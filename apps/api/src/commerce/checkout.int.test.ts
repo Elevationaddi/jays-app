@@ -144,6 +144,18 @@ describe('T05: multi-seller checkout', () => {
     expect(order.paymentStatus).toBe('succeeded');
     expect(order.paymentClientSecret).toBeNull();
     expect(order.merchants.every((m) => m.status === 'paid')).toBe(true);
+    // The order list says where each store's part is, not only that it was paid.
+    const list = await h
+      .http()
+      .get('/v1/orders')
+      .set('Authorization', bearer(customer))
+      .expect(200);
+    expect(list.body.items.find((o: { id: string }) => o.id === first.orderId)).toMatchObject({
+      status: 'paid',
+      itemCount: 5,
+      merchantCount: 2,
+      fulfilmentStatuses: ['paid'],
+    });
     expect(await stockOf(h, a.variantIds[0] as string)).toEqual({
       stock_on_hand: 3,
       stock_reserved: 0,

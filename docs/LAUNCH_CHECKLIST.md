@@ -13,11 +13,14 @@ Last updated: 28 November 2026. Related: [founder decisions](FOUNDER_DECISIONS.m
 - [ ] Resend domain verified and staging key added (founder)
 - [ ] Stripe test mode keys and webhook added (founder)
 - [ ] Firebase project created and server key added (founder)
+- [x] Screen audit done and design handoff delivered (ADR-0039, docs/design-handoff)
+- [ ] Stripe card entry built on checkout and booking, checked with Stripe test keys (today: mock payment step only)
 - [ ] Staging checks in setup guide section 10 pass, recorded with screenshots
 
 ## Pilot (Abu Dhabi, 30 days; needs founder approval to launch)
 
 - [ ] Phases 8 to 12 merged with passing CI
+- [ ] Founder approves the visual design, and it is built and audited (docs/design-handoff/12-acceptance-criteria.md)
 - [ ] Founder approves the list of 30 product and 20 service businesses
 - [x] Pilot promotion mechanism built: 0% at capture for 30 days, notices, dashboard, audit (PR #25, ADR-0034)
 - [ ] Pilot promotion recorded for each founder-approved business
@@ -40,4 +43,5 @@ Last updated: 28 November 2026. Related: [founder decisions](FOUNDER_DECISIONS.m
 - [ ] **Capacity:** the free tiers are enough for the expected volume, or the founder approves the paid upgrade
 - [ ] **App Store and Google Play:** accounts registered (official fees) and review passed
 - [ ] **Real devices:** iOS and Android testing actually performed and recorded
+- [ ] **Push on iOS:** Firebase iOS SDK added and checked on a device (ADR-0039)
 - [ ] **Security review:** phase 11 review done (docs/SECURITY_REVIEW.md); no open high-severity code finding, but the scanner host and data residency are open, and no external penetration test has been done

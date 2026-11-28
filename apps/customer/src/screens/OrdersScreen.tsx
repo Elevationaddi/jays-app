@@ -56,16 +56,31 @@ export function OrdersScreen() {
               <Text style={styles.text}>{money(o.totalFils, state.locale)}</Text>
             </View>
             <Text style={styles.muted}>
-              {dateOf(o.createdAt, state.locale)} · {tr('orders.items', { count: o.itemCount })} ·{' '}
-              {tr('myOrders.stores', { count: o.merchantCount })}
+              {dateOf(o.createdAt, state.locale)} ·{' '}
+              {o.itemCount === 1
+                ? tr('orders.items.one')
+                : tr('orders.items', { count: o.itemCount })}{' '}
+              ·{' '}
+              {o.merchantCount === 1
+                ? tr('myOrders.stores.one')
+                : tr('myOrders.stores', { count: o.merchantCount })}
             </Text>
             <Text
               style={[
                 styles.muted,
-                { color: o.status === 'paid' ? colors.success : colors.textMuted },
+                {
+                  color:
+                    o.status === 'paid' && !o.fulfilmentStatuses.includes('canceled')
+                      ? colors.success
+                      : colors.textMuted,
+                },
               ]}
             >
-              {tr(`orderStatus.${o.status}`)}
+              {o.status === 'paid' && o.fulfilmentStatuses.length
+                ? o.fulfilmentStatuses
+                    .map((st) => tr(`merchantOrderStatus.${st}`))
+                    .join(state.locale === 'ar' ? '، ' : ', ')
+                : tr(`orderStatus.${o.status}`)}
             </Text>
           </Pressable>
         ))

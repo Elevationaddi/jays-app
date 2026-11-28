@@ -5,10 +5,11 @@ import {
   customerCanCancel,
   type DeliveryMethod,
   type EmirateCode,
+  MERCHANT_ORDER_STATUSES,
   RETURN_WINDOW_DAYS,
   withinReturnWindow,
 } from '@jays/domain';
-import { type Expression, type SqlBool } from 'kysely';
+import { type Expression, sql, type SqlBool } from 'kysely';
 import { afterCursor, cursorTs, decodeCursor, toPage } from '../common/pagination.js';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { DB } from '../common/tokens.js';
@@ -160,6 +161,11 @@ export class OrdersService {
           .select((e) => e.fn.countAll<string>().as('n'))
           .whereRef('order_id', '=', 'o.id')
           .as('merchant_count'),
+        sql<
+          string[] | null
+        >`(SELECT array_agg(DISTINCT mo.status::text) FROM merchant_orders mo WHERE mo.order_id = o.id)`.as(
+          'fulfilment_statuses',
+        ),
       ])
       .where('o.user_id', '=', userId);
     if (cursor)
@@ -176,6 +182,9 @@ export class OrdersService {
       currency: 'AED' as const,
       itemCount: Number(r.item_count ?? 0),
       merchantCount: Number(r.merchant_count ?? 0),
+      fulfilmentStatuses: MERCHANT_ORDER_STATUSES.filter((st) =>
+        (r.fulfilment_statuses ?? []).includes(st),
+      ),
       createdAt: r.created_at.toISOString(),
     }));
   }

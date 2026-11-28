@@ -19,6 +19,7 @@ Plan: [implementation-plan.md](implementation-plan.md). Decisions: [adr/](adr/RE
 | 11 | Security, QA, app store preparation | Merged (PR #24); real devices not tested |
 | 12 | Pilot preparation (Abu Dhabi) | Built (PR #25); pilot not launched, needs founder approval |
 | 13 | Private staging preparation, image privacy, scanner and backup reviews | Built; **not deployed** (waits for Vercel plan and spending confirmation) |
+| 14 | Screen audit, fixes and design handoff | Built (this PR); design not started, waits for founder approval |
 
 **Mandatory constraint (28 November 2026):** no paid software subscriptions beyond Vercel, ChatGPT and Claude. AWS and Twilio are removed. See [ADR-0024](adr/0024-cost-constraints-and-vercel-first-architecture.md), the [founder decision register](FOUNDER_DECISIONS.md), [infrastructure costs](INFRASTRUCTURE_COSTS.md), the [founder setup guide](FOUNDER_SETUP_GUIDE.md) and the [launch checklist](LAUNCH_CHECKLIST.md).
 
@@ -27,6 +28,24 @@ Plan: [implementation-plan.md](implementation-plan.md). Decisions: [adr/](adr/RE
 - **Travel fees:** no longer carry commission ([ADR-0025](adr/0025-travel-fees-home-cancellations-pilot-promotion.md)). The booking ledger line leaves the travel fee out of the commission base, and a test checks it.
 - **Home-visit cancellations:** built in 8.8 ([ADR-0027](adr/0027-booking-policies-and-component-amounts.md)); the rule is still proposed until a consumer-protection review.
 - **Pilot promotion:** built in phase 12 ([ADR-0034](adr/0034-pilot-promotion.md)).
+
+## Phase 14: Screen audit, fixes and design handoff
+
+Decision: [ADR-0039](adr/0039-screen-audit-mode-switch-push-offboarding.md). Handoff: [docs/design-handoff/](design-handoff/README.md). **Nothing is deployed and no redesign has started** (the founder approves the visual designs first).
+
+| Area                                                                                                                                          | Completed development                         | Locally tested                                                                                   | Staging-tested | Real-provider-tested             |
+| --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------ | -------------- | -------------------------------- |
+| Audit of all 95 screens (both languages; portals at 1440 and 390 px with axe-core, links, overflow, Arabic)                                   | Yes                                           | 248 portal page views: 0 accessibility violations, 0 broken links, 0 sideways overflow (was 137) | No             | –                                |
+| Manage Products / Manage Services switch; gateway "Open workspace" fixed                                                                      | Yes                                           | Unit tests (`resolveMode`, `modeHome`); screenshots                                              | No             | –                                |
+| Untranslated codes on Arabic admin pages; customer plurals and order progress                                                                 | Yes                                           | Integration test (order list); screenshots                                                       | No             | –                                |
+| Device push registration, token refresh, permission button, sign-out unregister                                                               | Yes (Android; iOS needs the Firebase iOS SDK) | 5 unit tests; web build                                                                          | No             | **No** (no Firebase project yet) |
+| Leave a business; admin suspend and reactivate                                                                                                | Yes                                           | 2 integration tests                                                                              | No             | –                                |
+| Signed URL and secret query redaction in request logs                                                                                         | Yes                                           | 3 unit tests with real pino-http                                                                 | No             | –                                |
+| Webhook security: future timestamps, malformed headers and bodies, oversized body                                                             | Yes                                           | 1 unit and 1 integration test (mock Stripe HTTP)                                                 | No             | No                               |
+| Dependency advisories                                                                                                                         | `minimatch` override                          | `pnpm audit`: none                                                                               | –              | –                                |
+| Design handoff: spec, 95 screen specifications, inventory CSV, 186 screenshots, storyboard PDF (15 diagrams), Claude Design prompt, checklist | Yes                                           | Generated from code by `scripts/design-handoff/`                                                 | –              | –                                |
+
+- **Incomplete workflows found and not fixed:** Stripe card entry on checkout and booking (mock payment step only; needs Stripe test keys); push on iOS; uploads blocked in production until a scanner is hosted. Requirement items with no screen: see [13-gaps.md](design-handoff/13-gaps.md).
 
 ## Phase 13: Private staging preparation
 

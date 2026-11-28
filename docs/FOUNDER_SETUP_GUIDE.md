@@ -10,6 +10,23 @@ Step-by-step instructions for the accounts JAYS needs. Every account here is fre
 - **Staging first.** You approved a private staging environment (28 November 2026). Create the **staging** accounts and projects first: [STAGING.md](STAGING.md) is the order to follow. Production accounts wait for your later approval.
 - **Random secrets:** run `node scripts/staging/generate-secrets.mjs` on your own computer. It prints new values to your screen only. Paste them straight into Vercel.
 
+## Which accounts you need now, and which can wait
+
+The visual design comes next, and the app can be designed from the screenshots and documents in `docs/design-handoff/` without any new account. Accounts are needed only to put the current build on private staging and to test real providers.
+
+| Provider                    | Why JAYS needs it                                         | Plan                                                        | When                                                                                                                                              | If the free allowance runs out                                                                                                                               |
+| --------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Vercel**                  | Hosts the API, business portal, admin console and web app | Your existing plan (Pro needed for commercial use and cron) | **Now**, but only the spending controls (section 1, step 3). Projects are created when you approve the staging deployment                         | Usage beyond the included credit is billed unless spend management pauses the projects. Pausing takes the site offline; nothing is charged beyond your limit |
+| **Supabase**                | Database and private file storage                         | Free (2 projects)                                           | **Now** for staging (`jays-staging`). The production project can wait                                                                             | Not billed: a Free project is restricted when it passes 500 MB database, 1 GB storage or 5 GB egress, and pauses after a week without activity               |
+| **Stripe**                  | Card payments and payouts, in test mode                   | No plan; fees per live payment only (test mode is free)     | **Now**, test mode only. The card-entry screens on checkout and booking are the next piece of work and need the test keys to be built and checked | Not applicable: test mode never charges. Live payments need your approval                                                                                    |
+| **GitHub**                  | Staging migration and demo-data workflows                 | Free                                                        | **Now** (the `staging` environment and its secrets, section 6)                                                                                    | Actions stop for the month when the free minutes are used up (no card on file, so no charge)                                                                 |
+| **Resend**                  | Email (verification codes, receipts, notifications)       | Free: 100 a day, 3,000 a month                              | **After design.** It needs a verified domain, and buying one needs your approval. Until then staging shows codes in its log                       | Sending stops until the next day or month. JAYS stops non-essential email at 80 a day to keep sign-in codes working                                          |
+| **Firebase**                | Push notifications on phones                              | Spark (no cost)                                             | **After design**, when there are test builds of the mobile app                                                                                    | Sending push stays free on Spark. Never upgrade to Blaze                                                                                                     |
+| **Domain**                  | Email sending and final web addresses                     | Annual registrar fee                                        | **After design and branding** (section 8); needs your approval                                                                                    | —                                                                                                                                                            |
+| **Apple and Google stores** | Publishing the mobile apps                                | Store fees                                                  | **Later** (section 9); needs your approval                                                                                                        | —                                                                                                                                                            |
+
+Each section below says how to create the account, where its keys go (only into Vercel or GitHub, never chat), how to avoid paid upgrades and how to check it works.
+
 ## 1. Vercel (you already have it)
 
 1. Sign in at https://vercel.com.
@@ -109,8 +126,9 @@ You will create **two** projects: one for staging and one for production. Supaba
    - Go to **Project settings → Service accounts → Generate new private key**.
    - This downloads a JSON file. Its whole content becomes `FCM_SERVICE_ACCOUNT_JSON`, set only on the API project in Vercel.
    - Set `PUSH_PROVIDER=fcm`. Keep the project on **Spark**: sending push messages is free there.
-5. **iOS push:** this needs an APNs key from your Apple Developer account (see section 9).
-   - Upload it under **Project settings → Cloud Messaging → Apple app configuration**.
+5. **Android test builds with push:** the team builds the app with `EXPO_PUBLIC_PUSH_ENABLED=true` and `GOOGLE_SERVICES_JSON` pointing at the downloaded `google-services.json` (ADR-0039). The file is never committed to GitHub.
+6. **iOS push:** not available yet. It needs the Firebase iOS SDK added to the app (planned) and an APNs key from your Apple Developer account (see section 9), uploaded under **Project settings → Cloud Messaging → Apple app configuration**.
+7. **How to check:** in a test build, open **Account → Notifications** and tap **Allow notifications**. The status changes to "On", and the device appears in the team's check of registered devices.
 
 ## 6. GitHub: staging workflows (and backups later)
 
@@ -190,9 +208,7 @@ After the team deploys staging with your approval:
 
 1. **Customer website:** open it. Switch between English and Arabic, and check the layout flips right to left.
 2. **Sign-up email:** sign up with your own email. The verification email should arrive from your Resend domain.
-3. **Test payment:** in the shop, buy a test product with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC).
-   - The order shows as paid.
-   - The payment appears in Stripe's **test** dashboard.
+3. **Test payment:** not possible yet. The checkout and booking screens only have the local mock payment step; the Stripe card-entry screens are the next piece of work and need your Stripe test keys (section 4). Once they exist, you will buy a test product with Stripe's test card `4242 4242 4242 4242` (any future date, any CVC), see the order as paid, and find the payment in Stripe's **test** dashboard. Payout onboarding for businesses (**Finance → Set up payouts with Stripe**) can already be checked in test mode.
 4. **Booking:** book a test appointment. The confirmation appears in the app and by email.
 5. **Admin console:** sign in with your authenticator app. Check that the usage card shows database, storage and email use.
 6. **Push:** with a test build of the mobile app, allow notifications. A test order update should arrive as a push message.
