@@ -1,0 +1,56 @@
+# 13. Incomplete and partial screens
+
+How this was checked: every screen was opened with the fictional demo data in English and Arabic; portal screens were also audited automatically at 1440 px and 390 px (axe-core WCAG 2.1 AA, every internal link, sideways overflow, right-to-left and English text left on Arabic pages). A feature was not counted as complete because an endpoint or a screen file exists: each workflow was followed to its end.
+
+## Fixed in this round
+
+- **Business gateway (B-04):** the "Open workspace" button of an approved mode was disabled with "Coming in a later release", so neither mode could be opened from the gateway. It now opens the mode.
+- **Business workspace navigation:** all 15 tabs were shown flat, with no separation between products and services. The workspace now has a **Manage Products | Manage Services** switch; the tab row shows the shared tabs plus only the current mode's tabs, and remembers the last mode.
+- **Phone layouts:** 137 page views had sideways scrolling at 390 px (tab rows that did not wrap, tables, two-column forms, the admin side menu, hidden table labels). Now 0.
+- **Arabic pages:** raw codes were shown untranslated (payment status in admin bookings, admin account status, audit actor types).
+- **Customer orders list:** "1 items · 1 stores" now reads "1 item · 1 store", and a paid order shows where each store's part is (Processing, Shipped, Delivered) instead of only "Paid".
+- **Account removal:** business staff can leave a business (needed before deleting their account), and admins can be suspended and signed out everywhere (A-33).
+
+## Partial screens (16)
+
+| Screen                           | What is missing                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C-08 Checkout                    | Card entry with Stripe (Payment Sheet on phones, Payment Element on web) is not built. Only the local mock payment step ("Pay" / "Simulate a declined payment") exists, so a staging build with Stripe test keys cannot take a test card yet. Needs Stripe test keys from the founder to build and verify (FOUNDER_SETUP_GUIDE.md).<br>Apple Pay and Google Pay are not offered. |
+| C-12 Book a service              | Same payment gap as checkout (C-08): mock payment step only.                                                                                                                                                                                                                                                                                                                     |
+| C-13 Sign in and register        | Email and password only. Sign in with Apple or Google and phone OTP are not available (no SMS by founder decision).<br>Web preview: the session is kept in memory only, so a page reload signs the person out (phones keep it in the secure store).                                                                                                                              |
+| C-22 New support ticket          | Attachments depend on the malware scanner. Production keeps uploads blocked until a scanner is hosted (ADR-0032, ADR-0036).                                                                                                                                                                                                                                                      |
+| C-25 Notifications               | Push on the device: Android only, and only in a build made with the Firebase project file (EXPO_PUBLIC_PUSH_ENABLED=true). iOS needs the Firebase iOS SDK added to the app (ADR-0039). Web push is not offered. The in-app inbox works everywhere.                                                                                                                               |
+| C-27 Legal documents             | Legal texts are drafts for private testing, not reviewed by a lawyer.                                                                                                                                                                                                                                                                                                            |
+| C-28 Legal document              | Legal texts are drafts for private testing, not reviewed by a lawyer.                                                                                                                                                                                                                                                                                                            |
+| B-06 Onboarding and verification | Document uploads depend on the malware scanner. Production keeps them blocked until a scanner is hosted (ADR-0032, ADR-0036).                                                                                                                                                                                                                                                    |
+| B-12 Product editor              | Image uploads depend on the malware scanner in production (ADR-0036). Sharp re-encoding is built and tested locally but has not run on Vercel yet.                                                                                                                                                                                                                               |
+| B-16 Order detail and fulfilment | Delivery partner integration is a mock adapter: tracking numbers and status changes are entered by the business, not received from a courier.                                                                                                                                                                                                                                    |
+| B-25 Portfolio                   | Portfolio images depend on the malware scanner in production (ADR-0036).                                                                                                                                                                                                                                                                                                         |
+| B-28 Finance                     | Payout onboarding uses Stripe Connect in test mode only. No live payouts until the founder approves (CLAUDE.md, ADR-0030).<br>VAT figures follow proposed defaults that a tax adviser has not confirmed.                                                                                                                                                                         |
+| B-29 Tax document                | Tax document layout and wording are not confirmed by a tax adviser.                                                                                                                                                                                                                                                                                                              |
+| B-31 Legal document              | Legal texts are drafts for private testing, not reviewed by a lawyer.                                                                                                                                                                                                                                                                                                            |
+| A-18 Payouts                     | Payouts run against Stripe test mode or the mock provider only. Releasing real payouts needs founder approval.                                                                                                                                                                                                                                                                   |
+| A-22 Tax                         | Tax settings are proposed defaults, not confirmed by a tax adviser.                                                                                                                                                                                                                                                                                                              |
+
+## Across the product
+
+- Customer app web preview has no address per screen (state routing): links cannot open a specific screen except unsubscribe links, and the browser back button does not move between screens.
+- Customer app has no tablet or desktop layout; on wide screens it shows the phone column centred.
+- Business workspace in Manage Products mode still shows 13 tabs in two rows on a laptop. The information architecture is ready for a designed navigation (grouping, a side menu or an overflow menu).
+- Branding is a working name ("JAYS") with proposed colours; nothing is final or registered (founder decision D1).
+- Notification emails use plain templates; their design is part of the visual design work.
+
+## In the requirements but not built
+
+- Customer: separate category and brand pages (/shop/category, /shop/brand). Category and brand are filters on product search instead.
+- Customer: map view of venues and distance sorting. Venue search is a list.
+- Customer: saved venues (the wishlist covers products only).
+- Customer: promotion codes in the basket.
+- Customer: saved payment methods through the payment provider (depends on the Stripe card entry, C-08).
+- Business: a Clients list for service businesses (own customers, booking history, consent flags).
+- Business: seller-funded promotions (coupons with dates, limits and eligible items). The only promotion is the platform pilot commission waiver.
+- Business: a Settings page (notification preferences, support contact). Team and legal documents exist elsewhere.
+- Admin: a Customers screen (search accounts, support history, restrict abusive accounts, privacy requests with masked personal data). Customer privacy requests run from the customer app only.
+- Admin: platform promotions (coupons with funding and usage caps). Only the pilot commission waiver exists (A-32).
+- Admin: one Settings screen. Its parts exist separately: switching emirates on or off for customers and branches in Operations (A-31), notification templates (A-27), legal versions (A-29).
+- Customer tab bars differ from the requirement (Shop: Home, Categories/Search, Saved, Cart, Account; Services: Explore, Search, Saved, Appointments, Account). Built: Shop: Home, Cart, My orders, Account; Services: Home, Appointments, Account. The navigation design should settle this.

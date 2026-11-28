@@ -1,3 +1,4 @@
+import type * as ExpoNotificationsModule from 'expo-notifications';
 import { Platform } from 'react-native';
 import type { PushPermission, PushSource } from './push-sync';
 
@@ -5,7 +6,7 @@ export { stopPush, syncPush, type PushPermission, type PushSource } from './push
 
 const enabled = () => process.env['EXPO_PUBLIC_PUSH_ENABLED'] === 'true';
 
-type ExpoNotifications = typeof import('expo-notifications');
+type ExpoNotifications = typeof ExpoNotificationsModule;
 let loaded: Promise<ExpoNotifications> | null = null;
 const notifications = () => (loaded ??= import('expo-notifications'));
 

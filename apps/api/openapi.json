@@ -32020,6 +32020,20 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "fulfilmentStatuses": {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "enum": [
+                                "pending_payment",
+                                "paid",
+                                "processing",
+                                "shipped",
+                                "delivered",
+                                "canceled"
+                              ]
+                            }
+                          },
                           "createdAt": {
                             "type": "string",
                             "format": "date-time",
@@ -32033,6 +32047,7 @@
                           "currency",
                           "itemCount",
                           "merchantCount",
+                          "fulfilmentStatuses",
                           "createdAt"
                         ],
                         "additionalProperties": false

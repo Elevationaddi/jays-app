@@ -162,7 +162,8 @@ const en = {
   'business.mode.services': 'Manage Services',
   'business.mode.switch': 'Choose what to manage',
   'business.leave.title': 'Leave {business}',
-  'business.leave.body': 'You lose access to this business at once. An owner can invite you again. The only owner cannot leave: add another owner first. Leave every business before deleting your account.',
+  'business.leave.body':
+    'You lose access to this business at once. An owner can invite you again. The only owner cannot leave: add another owner first. Leave every business before deleting your account.',
   'business.leave.confirm': 'I understand I will lose access to this business',
   'business.leave.submit': 'Leave business',
   'business.leave.done': 'You left the business.',
@@ -1353,9 +1354,12 @@ const en = {
   'support.resolvedHint': 'This request is resolved. Reply to reopen it.',
   'push.title': 'Notifications on this device',
   'push.status.granted': 'On. You get order, appointment and support updates on this device.',
-  'push.status.undetermined': 'Off. Allow notifications to get order, appointment and support updates on this device.',
-  'push.status.denied': 'Blocked in your device settings. Turn them on there to get updates on this device.',
-  'push.status.unsupported': 'Not available in this version of the app. Updates still appear in this inbox and by email.',
+  'push.status.undetermined':
+    'Off. Allow notifications to get order, appointment and support updates on this device.',
+  'push.status.denied':
+    'Blocked in your device settings. Turn them on there to get updates on this device.',
+  'push.status.unsupported':
+    'Not available in this version of the app. Updates still appear in this inbox and by email.',
   'push.allow': 'Allow notifications',
   'push.openSettings': 'Open device settings',
   'inbox.title': 'Notifications',
@@ -2068,7 +2072,8 @@ const ar: Record<MessageKey, string> = {
   'business.mode.services': 'إدارة الخدمات',
   'business.mode.switch': 'اختر ما تريد إدارته',
   'business.leave.title': 'مغادرة {business}',
-  'business.leave.body': 'ستفقد الوصول إلى هذا النشاط التجاري فورًا. يمكن للمالك دعوتك مرة أخرى. لا يمكن للمالك الوحيد المغادرة: أضف مالكًا آخر أولًا. غادر جميع الأنشطة التجارية قبل حذف حسابك.',
+  'business.leave.body':
+    'ستفقد الوصول إلى هذا النشاط التجاري فورًا. يمكن للمالك دعوتك مرة أخرى. لا يمكن للمالك الوحيد المغادرة: أضف مالكًا آخر أولًا. غادر جميع الأنشطة التجارية قبل حذف حسابك.',
   'business.leave.confirm': 'أفهم أنني سأفقد الوصول إلى هذا النشاط التجاري',
   'business.leave.submit': 'مغادرة النشاط التجاري',
   'business.leave.done': 'غادرت النشاط التجاري.',
@@ -3233,9 +3238,11 @@ const ar: Record<MessageKey, string> = {
   'support.resolvedHint': 'تم حل هذا الطلب. أرسل ردًا لإعادة فتحه.',
   'push.title': 'الإشعارات على هذا الجهاز',
   'push.status.granted': 'مفعّلة. تصلك تحديثات الطلبات والمواعيد والدعم على هذا الجهاز.',
-  'push.status.undetermined': 'غير مفعّلة. اسمح بالإشعارات لتصلك تحديثات الطلبات والمواعيد والدعم على هذا الجهاز.',
+  'push.status.undetermined':
+    'غير مفعّلة. اسمح بالإشعارات لتصلك تحديثات الطلبات والمواعيد والدعم على هذا الجهاز.',
   'push.status.denied': 'محظورة في إعدادات جهازك. فعّلها من هناك لتصلك التحديثات على هذا الجهاز.',
-  'push.status.unsupported': 'غير متاحة في هذا الإصدار من التطبيق. تظهر التحديثات في صندوق الوارد هذا وعبر البريد الإلكتروني.',
+  'push.status.unsupported':
+    'غير متاحة في هذا الإصدار من التطبيق. تظهر التحديثات في صندوق الوارد هذا وعبر البريد الإلكتروني.',
   'push.allow': 'السماح بالإشعارات',
   'push.openSettings': 'فتح إعدادات الجهاز',
   'inbox.title': 'الإشعارات',

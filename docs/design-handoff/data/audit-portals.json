@@ -47,12 +47,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/gateway",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-05",
@@ -72,12 +67,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/onboarding",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-08",
@@ -87,12 +77,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/dashboard",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-09",
@@ -102,12 +87,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/storefront",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-10",
@@ -117,12 +97,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-11",
@@ -132,12 +107,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/new",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-12",
@@ -147,12 +117,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/fd7992af-23f8-4806-9921-46f58a9d5eb2",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-13",
@@ -162,12 +127,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/inventory",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-14",
@@ -177,12 +137,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/delivery",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-15",
@@ -192,12 +147,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-16",
@@ -207,12 +157,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders/1002af0c-001f-4a3f-904f-2b2096c617b5",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-17",
@@ -222,12 +167,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/returns",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-18",
@@ -237,12 +177,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/reviews",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-19",
@@ -252,12 +187,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-20",
@@ -267,12 +197,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar/67837e87-aa30-4a6e-bdbe-35adaba7da36",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-21",
@@ -282,12 +207,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-22",
@@ -297,12 +217,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/c2b1ab75-689e-46c1-bc8a-b97855393d8d",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-23",
@@ -312,12 +227,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/branches/961f3abb-7cc4-4f16-b477-7a8f7408e2d3",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-24",
@@ -327,12 +237,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/home",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-25",
@@ -342,12 +247,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/portfolio",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-26",
@@ -357,12 +257,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-27",
@@ -372,12 +267,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff/ee1f90be-d250-4c27-b009-7d6b4885e88a",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-28",
@@ -387,12 +277,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-29",
@@ -402,12 +287,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance/documents/9091b41a-9afc-436f-be5a-23f4a1908869",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-30",
@@ -417,12 +297,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/team",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1697px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-01",
@@ -472,12 +347,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/gateway",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: form.switcher, button.btn.secondary, a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-05",
@@ -497,12 +367,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/onboarding",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-08",
@@ -512,12 +377,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/dashboard",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-09",
@@ -527,12 +387,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/storefront",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, section.card"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-10",
@@ -542,12 +397,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-11",
@@ -557,12 +407,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/new",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-12",
@@ -572,12 +417,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/fd7992af-23f8-4806-9921-46f58a9d5eb2",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, section.card"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-13",
@@ -587,12 +427,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/inventory",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-14",
@@ -602,12 +437,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/delivery",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-15",
@@ -617,12 +447,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-16",
@@ -632,12 +457,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders/1002af0c-001f-4a3f-904f-2b2096c617b5",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-17",
@@ -647,12 +467,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/returns",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-18",
@@ -662,12 +477,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/reviews",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-19",
@@ -677,12 +487,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-20",
@@ -692,12 +497,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar/67837e87-aa30-4a6e-bdbe-35adaba7da36",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-21",
@@ -707,12 +507,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, table, tbody, tr, td, input"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-22",
@@ -722,12 +517,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/c2b1ab75-689e-46c1-bc8a-b97855393d8d",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-23",
@@ -737,12 +527,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/branches/961f3abb-7cc4-4f16-b477-7a8f7408e2d3",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, form.card, div.grid2, div.field, label, input"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-24",
@@ -752,12 +537,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/home",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-25",
@@ -767,12 +547,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/portfolio",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-26",
@@ -782,12 +557,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-27",
@@ -797,12 +567,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff/ee1f90be-d250-4c27-b009-7d6b4885e88a",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, section.card, h2, p.muted, form, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-28",
@@ -812,12 +577,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-29",
@@ -827,12 +587,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance/documents/9091b41a-9afc-436f-be5a-23f4a1908869",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-30",
@@ -842,12 +597,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/team",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1489px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-01",
@@ -898,10 +648,6 @@
     "status": 200,
     "landed": "/business/gateway",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Hamda Al Ketbi"
@@ -928,10 +674,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/onboarding",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "demo-licence-oud-orchid.pdf"
       }
@@ -945,12 +687,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/dashboard",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-09",
@@ -960,12 +697,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/storefront",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-10",
@@ -975,12 +707,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-11",
@@ -990,12 +717,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/new",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-12",
@@ -1005,12 +727,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/fd7992af-23f8-4806-9921-46f58a9d5eb2",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-13",
@@ -1020,12 +737,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/inventory",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-14",
@@ -1035,12 +747,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/delivery",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-15",
@@ -1050,12 +757,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-16",
@@ -1066,10 +768,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders/1002af0c-001f-4a3f-904f-2b2096c617b5",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo Villa 3, Fictional Street 12, Arabian Ranches | DXB"
@@ -1086,10 +784,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/returns",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Changed my mind (demo) | Wrong shade (demo)"
       }
@@ -1105,10 +799,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/reviews",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Jana | Very good quality. Delivery took one day longer than shown. | Good, but the shade was slightly different from the photo. | Nice result, I would book again. | Ahmed | Great value for the price. | Thank you for the feedback. We have shared it with our team. | Already ordered again. Highly recommended."
       }
@@ -1122,16 +812,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
-      {
-        "kind": "english-in-arabic",
-        "detail": "Amal (Senior stylist)"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-20",
@@ -1142,10 +823,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar/67837e87-aa30-4a6e-bdbe-35adaba7da36",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Amal (Senior stylist) | Sara Lim"
@@ -1160,12 +837,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-22",
@@ -1175,12 +847,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/c2b1ab75-689e-46c1-bc8a-b97855393d8d",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-23",
@@ -1190,12 +857,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/branches/961f3abb-7cc4-4f16-b477-7a8f7408e2d3",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-24",
@@ -1205,12 +867,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/home",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-25",
@@ -1220,12 +877,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/portfolio",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-26",
@@ -1236,10 +888,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Amal (Senior stylist) | Joanna (Stylist) | Shaikha (Henna artist)"
@@ -1256,10 +904,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff/ee1f90be-d250-4c27-b009-7d6b4885e88a",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Amal (Senior stylist)"
       }
@@ -1273,12 +917,7 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-29",
@@ -1289,10 +928,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance/documents/9091b41a-9afc-436f-be5a-23f4a1908869",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Oud & Orchid Salon and Shop (Demo) LLC"
@@ -1308,10 +943,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/team",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1522px wide in a 1440px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Hamda Al Ketbi"
@@ -1366,12 +997,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/gateway",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-05",
@@ -1393,10 +1019,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/onboarding",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "demo-licence-oud-orchid.pdf"
       }
@@ -1410,12 +1032,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/dashboard",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-09",
@@ -1425,12 +1042,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/storefront",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, section.card"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-10",
@@ -1440,12 +1052,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-11",
@@ -1455,12 +1062,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/new",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-12",
@@ -1470,12 +1072,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/products/fd7992af-23f8-4806-9921-46f58a9d5eb2",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, section.card"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-13",
@@ -1485,12 +1082,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/inventory",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-14",
@@ -1500,12 +1092,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/delivery",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-15",
@@ -1515,12 +1102,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-16",
@@ -1531,10 +1113,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/orders/1002af0c-001f-4a3f-904f-2b2096c617b5",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo Villa 3, Fictional Street 12, Arabian Ranches | DXB"
@@ -1551,10 +1129,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/returns",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Changed my mind (demo) | Wrong shade (demo)"
       }
@@ -1570,10 +1144,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/reviews",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Jana | Very good quality. Delivery took one day longer than shown. | Good, but the shade was slightly different from the photo. | Nice result, I would book again. | Ahmed | Great value for the price. | Thank you for the feedback. We have shared it with our team. | Already ordered again. Highly recommended."
       }
@@ -1587,16 +1157,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
-      {
-        "kind": "english-in-arabic",
-        "detail": "Amal (Senior stylist)"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-20",
@@ -1607,10 +1168,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/calendar/67837e87-aa30-4a6e-bdbe-35adaba7da36",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Amal (Senior stylist) | Sara Lim"
@@ -1625,12 +1182,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, table, tbody, tr, td, input"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-22",
@@ -1640,12 +1192,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/c2b1ab75-689e-46c1-bc8a-b97855393d8d",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-23",
@@ -1655,12 +1202,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/branches/961f3abb-7cc4-4f16-b477-7a8f7408e2d3",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, form.card, div.grid2, div.field, label, input"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-24",
@@ -1670,12 +1212,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/home",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-25",
@@ -1685,12 +1222,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/services/portfolio",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-26",
@@ -1701,10 +1233,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Amal (Senior stylist) | Joanna (Stylist) | Shaikha (Henna artist)"
@@ -1721,10 +1249,6 @@
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/staff/ee1f90be-d250-4c27-b009-7d6b4885e88a",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, section.card, h2, p.muted, form, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Amal (Senior stylist)"
       }
@@ -1738,12 +1262,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, table, thead, tr, th, tbody"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "B-29",
@@ -1754,10 +1273,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/finance/documents/9091b41a-9afc-436f-be5a-23f4a1908869",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a, table, thead, tr, th, tbody"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Oud & Orchid Salon and Shop (Demo) LLC"
@@ -1773,10 +1288,6 @@
     "status": 200,
     "landed": "/business/2ddafefe-9905-4b1a-91f7-9a7abf03cd9a/team",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 1314px wide in a 390px window: a"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Hamda Al Ketbi"
@@ -2141,12 +1652,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/businesses",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 609px wide in a 390px window: main.page, h1, nav.tabs.filters, a, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-06",
@@ -2156,12 +1662,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/businesses/7dde52fc-63b7-4a32-b21e-7daf183e0056",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 533px wide in a 390px window: section.card, h2, dl.kv, dt, span.ltr-inline, span.badge.approved"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-07",
@@ -2181,12 +1682,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/products/fd7992af-23f8-4806-9921-46f58a9d5eb2",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 754px wide in a 390px window: section.card, h2, div.stack, div.chips, div.grid2, div"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-09",
@@ -2196,12 +1692,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/services",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 491px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-10",
@@ -2231,12 +1722,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/bookings",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 657px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-13",
@@ -2246,12 +1732,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/orders",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 826px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-14",
@@ -2261,12 +1742,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/finance",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 401px wide in a 390px window: main.page"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-15",
@@ -2276,12 +1752,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/finance/payments",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 630px wide in a 390px window: main.page, h1, nav.tabs.filters, a, div.table-wrap, p"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-16",
@@ -2291,12 +1762,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/finance/payments/798873d5-5319-4c04-9269-7a78ad443078",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 485px wide in a 390px window: main.page, p, h1, nav.tabs.filters, a, section.card"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-17",
@@ -2346,12 +1812,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/finance/earnings",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 811px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-22",
@@ -2361,12 +1822,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/finance/tax",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 602px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.alert.warning"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-23",
@@ -2376,12 +1832,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/finance/tax/4749dc89-319e-4a1d-af6f-2182431ef8a9",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 508px wide in a 390px window: main.page, p, article.card.tax-doc, div.alert.warning, header, div"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-24",
@@ -2391,12 +1842,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/support",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 658px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-25",
@@ -2406,12 +1852,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/support/1a07a1eb-c0c8-4462-8818-e4c709730395",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 409px wide in a 390px window: main.page, p.meta, h1, div.split, section.card, aside.card"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-26",
@@ -2441,12 +1882,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/content",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 535px wide in a 390px window: main.page, h1, p.muted, section, h2, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-29",
@@ -2456,12 +1892,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/legal",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 462px wide in a 390px window: main.page, h1, p.muted, div.alert.warning, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-30",
@@ -2481,12 +1912,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/operations",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 549px wide in a 390px window: main.page, h1, p.muted, div.table-wrap"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-32",
@@ -2496,12 +1922,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/pilot",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 474px wide in a 390px window: main.page, h1, div.alert.info, div.stats, div.card.stat, span.muted"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-33",
@@ -2511,12 +1932,7 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/security",
-    "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 750px wide in a 390px window: main.page, section, h1, table, thead, tr"
-      }
-    ]
+    "issues": []
   },
   {
     "id": "A-01",
@@ -2579,7 +1995,7 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Bloom Bar Florist Beauty (pending review) (Demo) LLC | Fictional Licensing Authority (demo data) | Demo Owner | o***@demo.jays.example | merchant-draft-2026-11 | business.created | user"
+        "detail": "Demo superadmin admin | Bloom Bar Florist Beauty (pending review) (Demo) LLC | Fictional Licensing Authority (demo data) | Demo Owner | o***@demo.jays.example | merchant-draft-2026-11"
       }
     ]
   },
@@ -2609,7 +2025,7 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | product.approved | admin | product.submitted | user | product.created"
+        "detail": "Demo superadmin admin"
       }
     ]
   },
@@ -2669,7 +2085,7 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Hassan (Barber) | · succeeded | · refunded | Ivy (Nail technician) | Amal (Senior stylist) | Elena (Mobile nail technician)"
+        "detail": "Demo superadmin admin | Hassan (Barber) | Ivy (Nail technician) | Amal (Senior stylist) | Elena (Mobile nail technician)"
       }
     ]
   },
@@ -2984,7 +2400,7 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | active | Demo operations admin | Demo compliance admin | Demo catalog admin | Demo finance admin | Demo support admin"
+        "detail": "Demo superadmin admin | Demo operations admin | Demo compliance admin | Demo catalog admin | Demo finance admin | Demo support admin"
       }
     ]
   },
@@ -3033,10 +2449,6 @@
     "landed": "/admin/businesses",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 555px wide in a 390px window: main.page, h1, nav.tabs.filters, a, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | Bloom Bar Florist Beauty (pending review) (Demo) LLC"
       }
@@ -3052,12 +2464,8 @@
     "landed": "/admin/businesses/7dde52fc-63b7-4a32-b21e-7daf183e0056",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 550px wide in a 390px window: section.card, h2, dl.kv, dt, span.ltr-inline, span.badge.approved"
-      },
-      {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Bloom Bar Florist Beauty (pending review) (Demo) LLC | Fictional Licensing Authority (demo data) | Demo Owner | o***@demo.jays.example | merchant-draft-2026-11 | business.created | user"
+        "detail": "Demo superadmin admin | Bloom Bar Florist Beauty (pending review) (Demo) LLC | Fictional Licensing Authority (demo data) | Demo Owner | o***@demo.jays.example | merchant-draft-2026-11"
       }
     ]
   },
@@ -3086,12 +2494,8 @@
     "landed": "/admin/products/fd7992af-23f8-4806-9921-46f58a9d5eb2",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 698px wide in a 390px window: section.card, h2, div.stack, div.chips, div.grid2, div"
-      },
-      {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | product.approved | admin | product.submitted | user | product.created"
+        "detail": "Demo superadmin admin"
       }
     ]
   },
@@ -3104,10 +2508,6 @@
     "status": 200,
     "landed": "/admin/services",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 456px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, div.table-wrap"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
@@ -3154,12 +2554,8 @@
     "landed": "/admin/bookings",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 633px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Hassan (Barber) | · succeeded | · refunded | Ivy (Nail technician) | Amal (Senior stylist) | Elena (Mobile nail technician)"
+        "detail": "Demo superadmin admin | Hassan (Barber) | Ivy (Nail technician) | Amal (Senior stylist) | Elena (Mobile nail technician)"
       }
     ]
   },
@@ -3172,10 +2568,6 @@
     "status": 200,
     "landed": "/admin/orders",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 854px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | Fictional Express (demo)"
@@ -3207,10 +2599,6 @@
     "landed": "/admin/finance/payments",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 588px wide in a 390px window: main.page, h1, nav.tabs.filters, a, div.table-wrap, p"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
       }
@@ -3225,10 +2613,6 @@
     "status": 200,
     "landed": "/admin/finance/payments/798873d5-5319-4c04-9269-7a78ad443078",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 440px wide in a 390px window: main.page, p, h1, nav.tabs.filters, section.card, dl.kv"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
@@ -3305,10 +2689,6 @@
     "landed": "/admin/finance/earnings",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 739px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
       }
@@ -3323,10 +2703,6 @@
     "status": 200,
     "landed": "/admin/finance/tax",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 538px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.alert.warning"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
@@ -3343,10 +2719,6 @@
     "landed": "/admin/finance/tax/4749dc89-319e-4a1d-af6f-2182431ef8a9",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 476px wide in a 390px window: main.page, p, article.card.tax-doc, div.alert.warning, header, div"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | Mirage Grooming Lounge (Demo) LLC"
       }
@@ -3362,10 +2734,6 @@
     "landed": "/admin/support",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 641px wide in a 390px window: main.page, h1, p.muted, nav.tabs.filters, a, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | Charged twice? (demo) | Olivia Grant | Change my email address (demo) | Where is my order? (demo) | Can I change my stylist? (demo)"
       }
@@ -3380,10 +2748,6 @@
     "status": 200,
     "landed": "/admin/support/1a07a1eb-c0c8-4462-8818-e4c709730395",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 409px wide in a 390px window: main.page, p.meta, h1, div.split, section.card, aside.card"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | Charged twice? (demo) | Ahmed Saeed | I see two pending amounts on my card for one order. | Demo support admin | Thank you for contacting us. We are looking into this for yo"
@@ -3430,10 +2794,6 @@
     "landed": "/admin/content",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 518px wide in a 390px window: main.page, h1, p.muted, section, h2, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | Beauty | beauty | Makeup | makeup | Skincare | skincare | Haircare"
       }
@@ -3448,10 +2808,6 @@
     "status": 200,
     "landed": "/admin/legal",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 422px wide in a 390px window: main.page, h1, p.muted, div.alert.warning, div.table-wrap"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
@@ -3483,10 +2839,6 @@
     "landed": "/admin/operations",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 432px wide in a 390px window: main.page, h1, p.muted, div.table-wrap"
-      },
-      {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin | AUH | DXB | SHJ | AJM | UAQ | RAK | FUJ"
       }
@@ -3501,10 +2853,6 @@
     "status": 200,
     "landed": "/admin/pilot",
     "issues": [
-      {
-        "kind": "overflow",
-        "detail": "page is 392px wide in a 390px window: main.page"
-      },
       {
         "kind": "english-in-arabic",
         "detail": "Demo superadmin admin"
@@ -3521,12 +2869,8 @@
     "landed": "/admin/security",
     "issues": [
       {
-        "kind": "overflow",
-        "detail": "page is 728px wide in a 390px window: main.page, section, h1, table, thead, tr"
-      },
-      {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | active | Demo operations admin | Demo compliance admin | Demo catalog admin | Demo finance admin | Demo support admin"
+        "detail": "Demo superadmin admin | Demo operations admin | Demo compliance admin | Demo catalog admin | Demo finance admin | Demo support admin"
       }
     ]
   }

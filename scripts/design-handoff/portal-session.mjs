@@ -32,21 +32,42 @@ export async function context(account) {
   );
   const c = {
     biz,
-    product: await one(`SELECT id FROM products WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [biz]),
-    order: await one(
-      `SELECT id FROM merchant_orders WHERE business_id = $1 AND status = 'shipped' ORDER BY created_at LIMIT 1`,
+    product: await one(
+      `SELECT id FROM products WHERE business_id = $1 ORDER BY created_at LIMIT 1`,
       [biz],
-    ) ?? await one(`SELECT id FROM merchant_orders WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [biz]),
-    service: await one(`SELECT id FROM services WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [biz]),
-    branch: await one(`SELECT id FROM branches WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [biz]),
-    staff: await one(`SELECT id FROM staff WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [biz]),
+    ),
+    order:
+      (await one(
+        `SELECT id FROM merchant_orders WHERE business_id = $1 AND status = 'shipped' ORDER BY created_at LIMIT 1`,
+        [biz],
+      )) ??
+      (await one(
+        `SELECT id FROM merchant_orders WHERE business_id = $1 ORDER BY created_at LIMIT 1`,
+        [biz],
+      )),
+    service: await one(
+      `SELECT id FROM services WHERE business_id = $1 ORDER BY created_at LIMIT 1`,
+      [biz],
+    ),
+    branch: await one(
+      `SELECT id FROM branches WHERE business_id = $1 ORDER BY created_at LIMIT 1`,
+      [biz],
+    ),
+    staff: await one(`SELECT id FROM staff WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [
+      biz,
+    ]),
     booking: await one(
       `SELECT id FROM bookings WHERE business_id = $1 AND status = 'confirmed' ORDER BY start_at LIMIT 1`,
       [biz],
     ),
-    bizTaxDoc: await one(`SELECT id FROM tax_documents WHERE business_id = $1 ORDER BY created_at LIMIT 1`, [biz]),
+    bizTaxDoc: await one(
+      `SELECT id FROM tax_documents WHERE business_id = $1 ORDER BY created_at LIMIT 1`,
+      [biz],
+    ),
     queueBiz: await one(`SELECT id FROM businesses WHERE status = 'submitted' LIMIT 1`),
-    homeBiz: await one(`SELECT business_id AS id FROM home_service_profiles ORDER BY created_at LIMIT 1`),
+    homeBiz: await one(
+      `SELECT business_id AS id FROM home_service_profiles ORDER BY created_at LIMIT 1`,
+    ),
     payment: await one(`SELECT id FROM payments ORDER BY created_at DESC LIMIT 1`),
     taxDoc: await one(`SELECT id FROM tax_documents ORDER BY created_at DESC LIMIT 1`),
     ticket: await one(`SELECT id FROM support_tickets WHERE status = 'awaiting_reply' LIMIT 1`),
@@ -70,7 +91,8 @@ export async function signInBusiness(ctx, who) {
 let lastCode = '';
 export async function signInAdmin(ctx, who) {
   // TOTP codes are single use, so a second sign-in waits for the next 30-second code.
-  while (totpAt(who.totpSecret, new Date()) === lastCode) await new Promise((r) => setTimeout(r, 1000));
+  while (totpAt(who.totpSecret, new Date()) === lastCode)
+    await new Promise((r) => setTimeout(r, 1000));
   lastCode = totpAt(who.totpSecret, new Date());
   const p = await ctx.newPage();
   await p.goto(`${ADMIN}/sign-in`);
@@ -81,4 +103,3 @@ export async function signInAdmin(ctx, who) {
   await p.waitForURL(/admin\//);
   await p.close();
 }
-

@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storyboard</title>
+    <style>
+      :root {
+        --text: #26221f;
+        --muted: #5e5751;
+        --border: #e4ded6;
+        --surface: #fbf8f4;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, sans-serif;
+        color: var(--text);
+        background: var(--surface);
+      }
+      .page {
+        page-break-after: always;
+        break-after: page;
+        height: 208mm;
+        overflow: hidden;
+        padding: 22px 32px;
+        display: flex;
+        flex-direction: column;
+      }
+      .page:last-of-type {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      h1 {
+        font-size: 26px;
+        margin: 0 0 6px;
+      }
+      h2 {
+        font-size: 22px;
+        margin: 0 0 6px;
+      }
+      p {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.5;
+        max-width: 1000px;
+      }
+      .diagram {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px;
+        overflow: hidden;
+      }
+      .diagram pre {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+      }
+      .diagram svg {
+        width: 100%;
+        height: 100%;
+        max-width: none !important;
+      }
+      ol {
+        columns: 2;
+        font-size: 15px;
+        line-height: 1.8;
+      }
+      .foot {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 8px;
+      }
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <section class="page">
+      <h1>Storyboard: flows and mind maps</h1>
+      <p>
+        Design handoff, 28 November 2026. Fifteen diagrams of how the marketplace works today, drawn
+        from the code (statuses from the domain and contract packages, screen IDs from the screen
+        inventory). Working name "JAYS"; nothing here is final branding. Screen IDs: C = customer
+        app, B = business portal, A = admin console.
+      </p>
+      <ol>
+        <li>Platform architecture</li>
+        <li>Customer gateway</li>
+        <li>Shopping flow</li>
+        <li>Booking flow</li>
+        <li>Customer account</li>
+        <li>Product business (Manage Products)</li>
+        <li>Service business (Manage Services)</li>
+        <li>Hybrid business</li>
+        <li>Admin console</li>
+        <li>Merchant onboarding</li>
+        <li>Order lifecycle</li>
+        <li>Appointment lifecycle</li>
+        <li>Payment lifecycle</li>
+        <li>Refund and cancellation lifecycle</li>
+        <li>Support and dispute</li>
+      </ol>
+      <p class="foot">
+        Source: docs/design-handoff/storyboard/storyboard.html, built by
+        scripts/design-handoff/build-storyboard.mjs with Mermaid 11.17.2 (open source).
+      </p>
+    </section>
+    <section class="page">
+      <h2>1. Platform architecture</h2>
+      <p>
+        Three apps, one API. Free tiers only: Vercel hosting, Supabase Free (database and storage),
+        Resend Free (email), Firebase Cloud Messaging Spark (push), Stripe in test mode. No AWS, no
+        SMS.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  subgraph People
+    CU["Customer"]
+    BU["Business owner and staff"]
+    AD["Platform admin"]
+  end
+  subgraph Apps
+    CA["Customer app&lt;br/&gt;Expo: iOS, Android, web preview"]
+    BP["Business portal&lt;br/&gt;Next.js on Vercel"]
+    AC["Admin console&lt;br/&gt;Next.js on Vercel, authenticator code"]
+  end
+  API["API&lt;br/&gt;NestJS on Vercel functions&lt;br/&gt;OpenAPI v1"]
+  subgraph Data["Supabase Free"]
+    DB[("PostgreSQL&lt;br/&gt;ledger, orders, bookings,&lt;br/&gt;audit log")]
+    ST[("Private storage&lt;br/&gt;signed URLs")]
+  end
+  subgraph Providers["External (free or test mode)"]
+    PSP["Stripe Connect&lt;br/&gt;test mode only"]
+    EM["Resend Free&lt;br/&gt;email"]
+    PU["Firebase Cloud Messaging&lt;br/&gt;push"]
+    SC["Malware scanner&lt;br/&gt;not hosted yet: uploads blocked in production"]
+  end
+  CU --&gt; CA --&gt; API
+  BU --&gt; BP --&gt; API
+  AD --&gt; AC --&gt; API
+  API --&gt; DB
+  API --&gt; ST
+  API &lt;--&gt; PSP
+  API --&gt; EM
+  API --&gt; PU
+  API -.-&gt; SC
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>2. Customer gateway</h2>
+      <p>
+        The two-way choice comes first and stays one tap away. Switching keeps the basket and each
+        mode remembers its last screen.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  O["Open the app"] --&gt; L{"Language"}
+  L --&gt;|device language| W["C-01 Welcome"]
+  W --&gt; E["Choose an emirate&lt;br/&gt;(or 'Use my location')"]
+  E --&gt; M{"Shop Products or Book Services?"}
+  M --&gt;|Shop Products| S["C-02 Shop home&lt;br/&gt;tabs: Home, Cart, My orders, Account"]
+  M --&gt;|Book Services| V["C-09 Services home&lt;br/&gt;tabs: Home, Appointments, Account"]
+  S &lt;--&gt;|switch at the top| V
+  S --&gt; G{"Needs an account?"}
+  V --&gt; G
+  G --&gt;|checkout, booking, account| A["C-13 Sign in or register"] --&gt; B["Back to where they were"]
+  G --&gt;|browsing| C["Continue as a guest"]
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>3. Shopping flow</h2>
+      <p>
+        One basket across many stores; each store delivers its own part. The order is paid only when
+        the payment provider confirms it.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  H["C-02 Shop home"] --&gt; SR["C-03 Search and filters"]
+  H --&gt; ST["C-04 Store"]
+  SR --&gt; P["C-05 Product&lt;br/&gt;variant, price, stock,&lt;br/&gt;delivery and returns"]
+  ST --&gt; P
+  P --&gt; WL["C-06 Wishlist"]
+  P --&gt;|add| BK["C-07 Basket&lt;br/&gt;grouped by store"]
+  BK --&gt; CO["C-08 Checkout&lt;br/&gt;address, delivery per store,&lt;br/&gt;VAT and fees"]
+  CO --&gt; PL["Place order&lt;br/&gt;(idempotent; stock reserved)"]
+  PL --&gt; PY{"Payment"}
+  PY --&gt;|provider confirms| OK["Paid: basket emptied&lt;br/&gt;C-18 Order detail"]
+  PY --&gt;|declined or expired| NO["Failed: stock released,&lt;br/&gt;try again"]
+  PY -.-&gt;|not built yet| SP["Stripe card entry&lt;br/&gt;(Payment Sheet / Element)"]
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>4. Booking flow</h2>
+      <p>
+        Only real availability is shown. A chosen slot is held briefly while paying; the booking is
+        confirmed only after the provider confirms payment.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  H["C-09 Services home"] --&gt; SR["C-10 Search&lt;br/&gt;category, venue or home, date"]
+  H --&gt; V["C-11 Venue"]
+  SR --&gt; V
+  V --&gt; B1["C-12 Service and add-ons"]
+  B1 --&gt; B2["Professional:&lt;br/&gt;any or named"]
+  B2 --&gt; B3["Date and real slots"]
+  B3 --&gt; L{"Where?"}
+  L --&gt;|venue| BR["Branch"]
+  L --&gt;|home| HA["Address in a covered area&lt;br/&gt;travel fee, minimum amount"]
+  BR --&gt; RV["Review: policy and total"]
+  HA --&gt; RV
+  RV --&gt; HD["Slot held"] --&gt; PY{"Payment"}
+  PY --&gt;|confirmed| CF["Booking confirmed&lt;br/&gt;C-20 Appointment"]
+  PY --&gt;|failed or hold expired| RL["Slot released"]
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>5. Customer account</h2>
+      <p>The account is the hub for everything personal.</p>
+      <div class="diagram">
+        <pre class="mermaid">
+mindmap
+  root((C-16 Account))
+    Profile
+      Name and language
+      Addresses
+    Shopping
+      C-17 Orders
+        C-18 Order detail
+          Tracking per store
+          Cancel or return
+          Review
+          C-24 Tax documents
+      C-06 Wishlist
+    Services
+      C-19 Appointments
+        C-20 Appointment detail
+          Reschedule or cancel
+          Refund preview
+          Review
+    Help
+      C-21 Support tickets
+        C-22 New ticket
+        C-23 Conversation
+      C-25 Notifications
+        Push permission
+    Privacy and legal
+      C-26 Consents, export, deletion
+      C-27 Legal documents
+      C-29 Unsubscribe
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>6. Product business (Manage Products)</h2>
+      <p>
+        Products go live only after admin approval. Stock changes are transactional and never
+        negative.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+mindmap
+  root((Manage Products))
+    Catalogue
+      B-10 Products
+      B-11 New product
+      B-12 Editor
+        Variants and prices
+        Images
+        Submit for review
+    Stock
+      B-13 Inventory
+        Adjust with reason
+        Low-stock alerts
+    Delivery
+      B-14 Zones per emirate
+        Fee
+        Free threshold
+        Lead time
+    Orders
+      B-15 Orders
+      B-16 Process, ship, deliver
+    Returns
+      B-17 Approve, receive, refund
+    Shared
+      Dashboard
+      Storefront
+      Reviews
+      Finance
+      Team
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>7. Service business (Manage Services)</h2>
+      <p>
+        The calendar uses the same availability rules as customer booking, including travel time for
+        home visits. No double booking.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+mindmap
+  root((Manage Services))
+    Calendar
+      B-19 Day and week
+        Per branch and staff
+        Blocks
+      B-20 Booking
+        Check in
+        Complete
+        No-show
+        Cancel
+    Services
+      B-21 Services list
+      B-22 Duration, price, add-ons
+        Staff
+        Cancellation policy
+        Venue or home
+    Places
+      B-23 Branches
+        Hours and closures
+      B-24 Home visits
+        Areas and travel fee
+        Licence and admin review
+    People
+      B-26 Staff
+      B-27 Shifts and time off
+    Showcase
+      B-25 Portfolio
+    Shared
+      Dashboard
+      Storefront
+      Reviews
+      Finance
+      Team
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>8. Hybrid business</h2>
+      <p>
+        One business, two modes, each approved separately. The switch moves between them; shared
+        areas stay put.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  G["B-04 Gateway"] --&gt; C1["Manage Products card&lt;br/&gt;status badge"]
+  G --&gt; C2["Manage Services card&lt;br/&gt;status badge"]
+  C1 --&gt;|approved| MP["Products workspace"]
+  C2 --&gt;|approved| MS["Services workspace"]
+  C1 --&gt;|not activated| AC1["Activate, then set up (B-06)"]
+  C2 --&gt;|not activated| AC2["Activate, then set up (B-06)"]
+  MP &lt;--&gt;|"Manage Products | Manage Services switch"| MS
+  subgraph SH["Shared by both"]
+    D["Dashboard (figures of the current mode)"]
+    S["Storefront"]
+    R["Reviews"]
+    F["Finance"]
+    T["Team"]
+  end
+  MP --- SH
+  MS --- SH
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>9. Admin console</h2>
+      <p>
+        Invite-only with an authenticator code. Each menu item is shown only to roles that can use
+        it; every decision needs a reason and is audited.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+mindmap
+  root((Admin console))
+    Verification
+      A-05 Businesses
+      A-06 Business review
+      A-10 Home services
+      A-11 Home service review
+    Catalogue
+      A-07 Products
+      A-08 Product review
+      A-09 Services
+      A-28 Categories, brands, content
+    Activity
+      A-12 Bookings
+      A-13 Orders
+    Finance
+      A-14 Overview
+      A-15 Payments
+      A-17 Refunds
+      A-18 Payouts
+      A-19 Disputes
+      A-20 Reconciliation
+      A-21 Earnings
+      A-22 Tax
+    Customer care
+      A-24 Support queue
+      A-26 Reviews moderation
+      A-27 Notifications
+    Platform
+      A-29 Legal documents
+      A-31 Operations
+      A-32 Pilot
+      A-33 Security and audit
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>10. Merchant onboarding</h2>
+      <p>
+        Business statuses: draft, submitted, under_review, approved, rejected, suspended. Each mode
+        then has its own status: onboarding, pending_review, active, rejected, suspended.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+stateDiagram-v2
+  [*] --&gt; draft: B-05 create business
+  draft --&gt; submitted: B-06 licence, documents,&lt;br/&gt;legal acceptance, submit
+  submitted --&gt; under_review: A-06 start review
+  under_review --&gt; approved: approve (reason)
+  under_review --&gt; rejected: request changes (reason)
+  rejected --&gt; submitted: fix and resubmit
+  approved --&gt; suspended: suspend (reason)
+  suspended --&gt; approved: reactivate (reason)
+  approved --&gt; [*]
+  note right of approved
+    Each mode is approved separately.
+    A suspended business keeps its
+    fulfilment and support duties.
+  end note
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>11. Order lifecycle</h2>
+      <p>
+        Order statuses: pending_payment, paid, failed, expired, partially_refunded, refunded. Each
+        store part (merchant order): pending_payment, paid, processing, shipped, delivered,
+        canceled.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+stateDiagram-v2
+  [*] --&gt; pending_payment: place order (stock reserved)
+  pending_payment --&gt; paid: provider confirms
+  pending_payment --&gt; failed: declined
+  pending_payment --&gt; expired: not paid in time
+  failed --&gt; [*]: stock released
+  expired --&gt; [*]: stock released
+  state paid {
+    [*] --&gt; store_paid
+    store_paid --&gt; processing: business processes
+    processing --&gt; shipped: tracking entered
+    shipped --&gt; delivered
+    store_paid --&gt; canceled: cancel (refund)
+    processing --&gt; canceled
+  }
+  paid --&gt; partially_refunded: some items refunded
+  paid --&gt; refunded: everything refunded
+  partially_refunded --&gt; refunded
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>12. Appointment lifecycle</h2>
+      <p>
+        Booking statuses: held, confirmed, checked_in, completed, canceled, no_show, expired. Home
+        visits add travel: not_started, on_the_way, arrived.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+stateDiagram-v2
+  [*] --&gt; held: slot chosen
+  held --&gt; confirmed: payment confirmed
+  held --&gt; expired: hold ran out
+  confirmed --&gt; confirmed: reschedule (atomic)
+  confirmed --&gt; checked_in: business checks in
+  checked_in --&gt; completed
+  confirmed --&gt; no_show: client did not come
+  confirmed --&gt; canceled: client or business cancels
+  completed --&gt; [*]: review invited
+  canceled --&gt; [*]: refund by policy
+  no_show --&gt; [*]: no-show fee by policy
+  expired --&gt; [*]
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>13. Payment lifecycle</h2>
+      <p>
+        Card data never reaches the platform. Webhooks are verified (signature, time window, test
+        mode only) and processed once. Payouts follow the earnings eligibility, in test mode.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+stateDiagram-v2
+  [*] --&gt; requires_payment: payment intent created
+  requires_payment --&gt; succeeded: signed webhook "succeeded"
+  requires_payment --&gt; failed: signed webhook "failed"
+  succeeded --&gt; refund_pending: refund requested
+  refund_pending --&gt; partially_refunded
+  refund_pending --&gt; refunded
+  refund_pending --&gt; refund_failed
+  refund_failed --&gt; refund_pending: retry
+  state Earnings {
+    [*] --&gt; pending
+    pending --&gt; eligible: 7 days after delivery or completion
+    eligible --&gt; in_payout: weekly payout run
+    in_payout --&gt; paid_out
+  }
+  succeeded --&gt; Earnings: ledger entries (commission 10%, proposed)
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>14. Refund and cancellation lifecycle</h2>
+      <p>
+        A refund shows as done only when the provider confirms it. Return statuses: requested,
+        approved, rejected, received, refund_pending, refunded, refund_failed. Admin refund
+        requests: pending_approval, approved, rejected.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart TB
+  subgraph Products
+    R1["Customer asks to return&lt;br/&gt;(within 14 days, eligible item)"] --&gt; R2{"Business B-17"}
+    R2 --&gt;|reject with reason| RX["rejected"]
+    R2 --&gt;|approve| R3["approved"] --&gt; R4["received"] --&gt; R5["refund_pending"]
+    C1["Customer cancels before shipping"] --&gt; R5
+  end
+  subgraph Services
+    S1["Client cancels"] --&gt; S2{"More than 24 h before?&lt;br/&gt;(proposed policy)"}
+    S2 --&gt;|yes| S3["Full refund"]
+    S2 --&gt;|no| S4["Late cancellation fee"]
+    S5["Business cancels"] --&gt; S3
+    S6["No-show"] --&gt; S7["No-show fee by policy"]
+  end
+  subgraph Admin
+    A1["A-17 Refund request"] --&gt; A2{"pending_approval"}
+    A2 --&gt;|approved| R5
+    A2 --&gt;|rejected| AX["rejected"]
+  end
+  S3 --&gt; R5
+  S4 --&gt; R5
+  R5 --&gt; R6{"Provider"}
+  R6 --&gt;|confirms| R7["refunded"]
+  R6 --&gt;|fails| R8["refund_failed: retry or escalate"]
+  </pre>
+      </div>
+    </section>
+    <section class="page">
+      <h2>15. Support and dispute</h2>
+      <p>
+        Ticket statuses: open, assigned, awaiting_reply, resolved, reopened. Priorities low to
+        urgent; escalation to payment, security or operations. Support 9 AM to 9 PM daily, first
+        response within 24 hours. Disputes (chargebacks): open, won, lost.
+      </p>
+      <div class="diagram">
+        <pre class="mermaid">
+flowchart LR
+  subgraph Customer
+    T1["C-22 New ticket&lt;br/&gt;order, booking, payment,&lt;br/&gt;account or other"]
+    T5["C-23 Reply"]
+  end
+  subgraph Support["Admin support"]
+    T2["open"] --&gt; T3["assigned&lt;br/&gt;A-25, internal notes"]
+    T3 --&gt; T4["awaiting_reply"]
+    T3 --&gt; T6["resolved"]
+    T6 --&gt; T7["reopened"] --&gt; T3
+    T3 --&gt; ES{"Escalate?"}
+    ES --&gt;|payment| FIN["Finance: refund request A-17"]
+    ES --&gt;|security| SEC["Security"]
+    ES --&gt;|operations| OPS["Operations"]
+  end
+  subgraph Disputes["Chargebacks"]
+    D1["Provider opens dispute"] --&gt; D2["A-19 open&lt;br/&gt;evidence deadline"]
+    D2 --&gt; D3["won"]
+    D2 --&gt; D4["lost: balance adjusted,&lt;br/&gt;payout hold if negative"]
+  end
+  T1 --&gt; T2
+  T4 --&gt; T5 --&gt; T3
+  </pre>
+      </div>
+    </section>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"></script>
+    <script>
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'base',
+        themeVariables: {
+          primaryColor: '#F4EFF2',
+          primaryBorderColor: '#6B3F5E',
+          primaryTextColor: '#26221F',
+          lineColor: '#5E5751',
+          fontFamily: 'Inter, system-ui, sans-serif',
+          cScale0: '#EADFE6',
+          cScaleLabel0: '#26221F',
+          cScale1: '#E4ECF2',
+          cScaleLabel1: '#26221F',
+          cScale2: '#E8F0E4',
+          cScaleLabel2: '#26221F',
+          cScale3: '#F3EBDD',
+          cScaleLabel3: '#26221F',
+          cScale4: '#EEE4F1',
+          cScaleLabel4: '#26221F',
+          cScale5: '#E1EEEC',
+          cScaleLabel5: '#26221F',
+          cScale6: '#F2E3E0',
+          cScaleLabel6: '#26221F',
+          cScale7: '#E9E9F3',
+          cScaleLabel7: '#26221F',
+          cScale8: '#EFEFE2',
+          cScaleLabel8: '#26221F',
+          cScale9: '#E2E9F0',
+          cScaleLabel9: '#26221F',
+          cScale10: '#F1E6EA',
+          cScaleLabel10: '#26221F',
+          cScale11: '#E6EFE9',
+          cScaleLabel11: '#26221F',
+        },
+        securityLevel: 'strict',
+        flowchart: { htmlLabels: true, useMaxWidth: true },
+        mindmap: { useMaxWidth: true },
+      });
+      mermaid.run({ querySelector: '.mermaid' }).then(() => {
+        // Scale every diagram to fill its box (Mermaid draws them at their natural, often tiny, size).
+        for (const svg of document.querySelectorAll('.diagram svg')) {
+          svg.removeAttribute('style');
+          svg.setAttribute('width', '100%');
+          svg.setAttribute('height', '100%');
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        }
+        document.body.dataset.ready = '1';
+      });
+    </script>
+  </body>
+</html>

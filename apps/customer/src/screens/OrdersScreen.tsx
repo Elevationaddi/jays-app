@@ -68,10 +68,19 @@ export function OrdersScreen() {
             <Text
               style={[
                 styles.muted,
-                { color: o.status === 'paid' ? colors.success : colors.textMuted },
+                {
+                  color:
+                    o.status === 'paid' && !o.fulfilmentStatuses.includes('canceled')
+                      ? colors.success
+                      : colors.textMuted,
+                },
               ]}
             >
-              {tr(`orderStatus.${o.status}`)}
+              {o.status === 'paid' && o.fulfilmentStatuses.length
+                ? o.fulfilmentStatuses
+                    .map((st) => tr(`merchantOrderStatus.${st}`))
+                    .join(state.locale === 'ar' ? '، ' : ', ')
+                : tr(`orderStatus.${o.status}`)}
             </Text>
           </Pressable>
         ))

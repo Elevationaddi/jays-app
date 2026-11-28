@@ -29,7 +29,8 @@ export const REDACT_PATHS = [
 ];
 
 /** Query parameters that carry a secret: signed-URL tokens and signatures, unsubscribe tokens. */
-const SECRET_QUERY = /^(token|signature|sig|code|key|x-amz-signature|x-amz-credential|x-amz-security-token)$/i;
+const SECRET_QUERY =
+  /^(token|signature|sig|code|key|x-amz-signature|x-amz-credential|x-amz-security-token)$/i;
 
 /**
  * Removes secrets from a URL before it is logged: the token in a signed storage URL
@@ -44,7 +45,9 @@ export function redactUrl(url: string): string {
     .split('&')
     .map((pair) => {
       const [name = '', value] = pair.split('=', 2);
-      return value !== undefined && SECRET_QUERY.test(decodeURIComponent(name)) ? `${name}=[redacted]` : pair;
+      return value !== undefined && SECRET_QUERY.test(decodeURIComponent(name))
+        ? `${name}=[redacted]`
+        : pair;
     })
     .join('&');
   return `${safePath}?${safeQuery}`;

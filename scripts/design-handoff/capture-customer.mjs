@@ -48,9 +48,20 @@ const DATA = {
 };
 
 // A small static server with a fallback to index.html, so deep links (unsubscribe) load the app.
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.ttf': 'font/ttf', '.ico': 'image/x-icon' };
+const TYPES = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.ttf': 'font/ttf',
+  '.ico': 'image/x-icon',
+};
 const server = createServer((req, res) => {
-  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
+  const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(
+    /^(\.\.[/\\])+/,
+    '',
+  );
   let file = join(DIST, path);
   if (!existsSync(file) || statSync(file).isDirectory()) file = join(DIST, 'index.html');
   res.setHeader('Content-Type', TYPES[extname(file)] ?? 'application/octet-stream');
@@ -61,7 +72,11 @@ const PORT = Number(process.env.CUSTOMER_PORT ?? 8081);
 await new Promise((r) => server.listen(PORT, 'localhost', r));
 const BASE = `http://localhost:${PORT}`;
 
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 const byId = Object.fromEntries(SCREENS.filter((s) => s.app === 'customer').map((s) => [s.id, s]));
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -75,7 +90,11 @@ async function walk(browser, lang, results) {
   let page = null;
 
   const btn = (name, exact = false) =>
-    page.getByRole('button', { name: typeof name === 'string' ? (exact ? new RegExp(`^${escape(name)}$`) : name) : name }).first();
+    page
+      .getByRole('button', {
+        name: typeof name === 'string' ? (exact ? new RegExp(`^${escape(name)}$`) : name) : name,
+      })
+      .first();
   const tab = (key) => page.getByRole('tab', { name: new RegExp(`^${escape(t(key))}`) }).first();
   const settle = async (ms = 900) => {
     await page.waitForLoadState('networkidle').catch(() => undefined);
@@ -109,7 +128,9 @@ async function walk(browser, lang, results) {
       await page.setViewportSize(device.viewport);
       await page.waitForTimeout(300);
     }
-    const rtl = await page.evaluate(() => !!document.querySelector('[dir=rtl]') || document.documentElement.dir === 'rtl');
+    const rtl = await page.evaluate(
+      () => !!document.querySelector('[dir=rtl]') || document.documentElement.dir === 'rtl',
+    );
     results.push({ id: id + suffix, lang, file, fullFile, rtl });
     console.log(`ok   ${id}${suffix} ${lang}${fullFile ? ' (+full)' : ''}`);
   }
@@ -156,12 +177,16 @@ async function walk(browser, lang, results) {
       }
     }
     // The Shop Products / Book Services switch shows on the Home tab.
-    await tab('tab.home').click().catch(() => undefined);
+    await tab('tab.home')
+      .click()
+      .catch(() => undefined);
     await settle(400);
     const want = mode === 'services' ? t('mode.services') : t('mode.shop');
     await page.getByRole('tab', { name: want }).first().click();
     await settle();
-    await tab('tab.home').click().catch(() => undefined);
+    await tab('tab.home')
+      .click()
+      .catch(() => undefined);
     await settle(400);
   }
 
@@ -174,7 +199,11 @@ async function walk(browser, lang, results) {
       const names = await page
         ?.evaluate(() =>
           [...document.querySelectorAll('[role=button],[role=tab],[role=link],input')]
-            .map((e) => (e.getAttribute('aria-label') || e.innerText || e.placeholder || '').replace(/\s+/g, ' ').slice(0, 50))
+            .map((e) =>
+              (e.getAttribute('aria-label') || e.innerText || e.placeholder || '')
+                .replace(/\s+/g, ' ')
+                .slice(0, 50),
+            )
             .filter(Boolean)
             .slice(0, 30),
         )
@@ -263,7 +292,9 @@ async function walk(browser, lang, results) {
     const n = await all.count();
     let seenNew = false;
     for (let i = 0; i < n; i += 1) {
-      const label = ((await all.nth(i).getAttribute('aria-label')) ?? (await all.nth(i).innerText())).trim();
+      const label = (
+        (await all.nth(i).getAttribute('aria-label')) ?? (await all.nth(i).innerText())
+      ).trim();
       if (label.includes(t('support.new'))) seenNew = true;
       else if (seenNew && label.length > 3) {
         await all.nth(i).click();
@@ -284,7 +315,9 @@ async function walk(browser, lang, results) {
     // The first document in the list (titles come from the published drafts).
     const docs = page.getByRole('button').filter({ hasNotText: t('common.back') });
     for (let i = 0; i < (await docs.count()); i += 1) {
-      const label = ((await docs.nth(i).getAttribute('aria-label')) ?? (await docs.nth(i).innerText())).trim();
+      const label = (
+        (await docs.nth(i).getAttribute('aria-label')) ?? (await docs.nth(i).innerText())
+      ).trim();
       if (label.length > 8) {
         await docs.nth(i).click();
         break;
@@ -325,7 +358,10 @@ async function walk(browser, lang, results) {
     await start({ signedIn: true, mode: 'services' });
     await tab('tab.appointments').click();
     await shot('C-19');
-    await page.getByRole('button', { name: new RegExp(escape(t('bookingStatus.confirmed'))) }).first().click();
+    await page
+      .getByRole('button', { name: new RegExp(escape(t('bookingStatus.confirmed'))) })
+      .first()
+      .click();
     await shot('C-20');
   });
 
@@ -356,12 +392,17 @@ async function walk(browser, lang, results) {
       const type = await input.getAttribute('type');
       if (type === 'checkbox') continue;
       const label = `${(await input.getAttribute('aria-label')) ?? ''}`;
-      if (label === t('auth.password') || type === 'password') await input.fill('Design-Preview-Only-9x');
-      else if (label === t('auth.email') || label === t('auth.identifier') || type === 'email') await input.fill(`design.preview.${lang}.${Date.now()}@demo.jays.example`);
+      if (label === t('auth.password') || type === 'password')
+        await input.fill('Design-Preview-Only-9x');
+      else if (label === t('auth.email') || label === t('auth.identifier') || type === 'email')
+        await input.fill(`design.preview.${lang}.${Date.now()}@demo.jays.example`);
       else await input.fill(lang === 'ar' ? 'معاينة التصميم' : 'Design Preview');
     }
     // Only the required terms box; marketing consent stays off.
-    await page.getByRole('checkbox', { name: new RegExp(`^${escape(t('auth.terms').slice(0, 20))}`) }).first().click();
+    await page
+      .getByRole('checkbox', { name: new RegExp(`^${escape(t('auth.terms').slice(0, 20))}`) })
+      .first()
+      .click();
     await btn(t('common.continue'), true).click();
     await settle(2500);
     await shot('C-14');
@@ -386,6 +427,10 @@ try {
   server.close();
 }
 const missing = Object.keys(byId).flatMap((id) =>
-  ['en', 'ar'].filter((lang) => !results.some((r) => r.id === id && r.lang === lang && !r.failed)).map((lang) => `${id}/${lang}`),
+  ['en', 'ar']
+    .filter((lang) => !results.some((r) => r.id === id && r.lang === lang && !r.failed))
+    .map((lang) => `${id}/${lang}`),
 );
-console.log(`\n${results.filter((r) => !r.failed).length} customer screenshots; missing: ${missing.join(', ') || 'none'}`);
+console.log(
+  `\n${results.filter((r) => !r.failed).length} customer screenshots; missing: ${missing.join(', ') || 'none'}`,
+);

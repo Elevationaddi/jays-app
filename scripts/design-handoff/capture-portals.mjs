@@ -7,7 +7,14 @@ import { mkdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { optimizePng } from './optimize.mjs';
-import { ADMIN, BIZ, context, loadAccounts, signInAdmin, signInBusiness } from './portal-session.mjs';
+import {
+  ADMIN,
+  BIZ,
+  context,
+  loadAccounts,
+  signInAdmin,
+  signInBusiness,
+} from './portal-session.mjs';
 import { SCREENS } from './screens.mjs';
 
 const require = createRequire(import.meta.url);
@@ -23,7 +30,11 @@ if (!credsFile || !process.env.DATABASE_URL) {
 }
 const account = loadAccounts(credsFile);
 
-const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
 
 async function shoot(ctx, base, screen, ids, lang, results) {
   const page = await ctx.newPage();
@@ -39,7 +50,9 @@ async function shoot(ctx, base, screen, ids, lang, results) {
   const rtl = (await page.evaluate(() => document.documentElement.dir)) === 'rtl';
   const ok = (res?.status() ?? 0) < 400 && landed === new URL(`${base}${path}`).pathname;
   results.push({ id: screen.id, lang, file, status: res?.status(), landed, rtl, ok });
-  console.log(`${ok ? 'ok  ' : 'WARN'} ${screen.id} ${lang} ${path}${ok ? '' : ` -> ${landed} (${res?.status()})`}`);
+  console.log(
+    `${ok ? 'ok  ' : 'WARN'} ${screen.id} ${lang} ${path}${ok ? '' : ` -> ${landed} (${res?.status()})`}`,
+  );
   await page.close();
 }
 
@@ -49,12 +62,18 @@ const results = [];
 const viewport = { width: 1440, height: 900 };
 try {
   for (const lang of ['en', 'ar']) {
-    for (const [app, base] of [['business', BIZ], ['admin', ADMIN]]) {
-      const screens = SCREENS.filter((s) => s.app === app && !s.redirect && (!ONLY || ONLY.has(s.id)));
+    for (const [app, base] of [
+      ['business', BIZ],
+      ['admin', ADMIN],
+    ]) {
+      const screens = SCREENS.filter(
+        (s) => s.app === app && !s.redirect && (!ONLY || ONLY.has(s.id)),
+      );
       if (!screens.length) continue;
       const guest = await browser.newContext({ viewport, deviceScaleFactor: SCALE });
       await guest.addCookies([{ name: 'lang', value: lang, url: base }]);
-      for (const s of screens.filter((x) => x.guest)) await shoot(guest, base, s, ids, lang, results);
+      for (const s of screens.filter((x) => x.guest))
+        await shoot(guest, base, s, ids, lang, results);
       await guest.close();
 
       const authed = screens.filter((x) => !x.guest);
@@ -71,4 +90,6 @@ try {
   await browser.close();
 }
 const bad = results.filter((r) => !r.ok || (r.lang === 'ar' && !r.rtl));
-console.log(`\n${results.length} screenshots, ${bad.length} to check: ${bad.map((b) => `${b.id}/${b.lang}`).join(', ')}`);
+console.log(
+  `\n${results.length} screenshots, ${bad.length} to check: ${bad.map((b) => `${b.id}/${b.lang}`).join(', ')}`,
+);

@@ -889,7 +889,8 @@ describe('dashboards and exports', () => {
 
   it('exports CSV without contact details and audits every export', async () => {
     const o = await paidOrder(1);
-    const day = new Date().toISOString().slice(0, 10);
+    // Export days are Dubai dates (UTC+4): from 20:00 UTC, today's order is already tomorrow there.
+    const day = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
     const from = new Date(Date.now() - 2 * 86_400_000).toISOString().slice(0, 10);
     const q = `from=${from}&to=${day}`;
     await h

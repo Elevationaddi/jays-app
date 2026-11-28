@@ -639,6 +639,8 @@ export const orderListItemSchema = z.object({
   currency: z.literal('AED'),
   itemCount: z.number().int(),
   merchantCount: z.number().int(),
+  /** Where each store's part of the order is (distinct, in lifecycle order), for the order list. */
+  fulfilmentStatuses: z.array(merchantOrderStatusSchema),
   createdAt: isoDateTime,
 });
 export const orderListQuerySchema = z.strictObject({ ...cursorQuery });

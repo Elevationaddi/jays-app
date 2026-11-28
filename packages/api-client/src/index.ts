@@ -903,8 +903,16 @@ export function createApiClient(options: ApiClientOptions) {
       call('POST', '/admin/invites/confirm-mfa', adminSessionSchema, body),
     admins: (params?: { cursor?: string; limit?: number }) =>
       call('GET', `/admin/admins${q(params)}`, pageSchema(adminListItemSchema)),
-    changeAdminStatus: (adminId: string, body: { action: 'suspend' | 'reactivate'; reason: string }) =>
-      call('POST', `/admin/admins/${encodeURIComponent(adminId)}/status`, adminListItemSchema, body),
+    changeAdminStatus: (
+      adminId: string,
+      body: { action: 'suspend' | 'reactivate'; reason: string },
+    ) =>
+      call(
+        'POST',
+        `/admin/admins/${encodeURIComponent(adminId)}/status`,
+        adminListItemSchema,
+        body,
+      ),
     inviteAdmin: (body: z.input<typeof createAdminInviteRequestSchema>) =>
       call('POST', '/admin/admins/invites', adminInviteSchema, body),
     auditLogs: (params?: { cursor?: string; limit?: number }) =>

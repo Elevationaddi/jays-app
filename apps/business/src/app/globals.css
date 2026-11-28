@@ -800,3 +800,10 @@ textarea {
   gap: 8px;
   flex-wrap: wrap;
 }
+
+/* Scrolling tables contain their visually hidden labels; otherwise an absolutely positioned
+   label in a far column escapes the scroller and widens the whole page on phones. */
+.table-wrap,
+table {
+  position: relative;
+}

@@ -31,8 +31,12 @@ describe('log redaction (phase 11)', () => {
 
 describe('signed URL redaction', () => {
   it('removes the token from signed storage URLs and secret query parameters', () => {
-    expect(redactUrl('/v1/storage/objects/eyJhbGciOi.fictional.sig')).toBe('/v1/storage/objects/[redacted]');
-    expect(redactUrl('/v1/unsubscribe?token=fictional.token&lang=ar')).toBe('/v1/unsubscribe?token=[redacted]&lang=ar');
+    expect(redactUrl('/v1/storage/objects/eyJhbGciOi.fictional.sig')).toBe(
+      '/v1/storage/objects/[redacted]',
+    );
+    expect(redactUrl('/v1/unsubscribe?token=fictional.token&lang=ar')).toBe(
+      '/v1/unsubscribe?token=[redacted]&lang=ar',
+    );
     expect(
       redactUrl('/storage/v1/object/upload/sign/jays-files/a.png?token=fictional-supabase-token'),
     ).toBe('/storage/v1/object/upload/sign/jays-files/a.png?token=[redacted]');
@@ -47,7 +51,10 @@ describe('signed URL redaction', () => {
     });
     const out = JSON.stringify(req);
     expect(out).not.toContain('fictional-signed-token');
-    const unsub = serializeRequest({ url: '/v1/unsubscribe?token=abc.def', query: { token: 'abc.def' } });
+    const unsub = serializeRequest({
+      url: '/v1/unsubscribe?token=abc.def',
+      query: { token: 'abc.def' },
+    });
     expect(JSON.stringify(unsub)).not.toContain('abc.def');
   });
 
