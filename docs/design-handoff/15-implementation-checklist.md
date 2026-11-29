@@ -43,12 +43,12 @@ For building the approved design into the code. **Do not start before the founde
 
 ## 6. Gaps to build when approved
 
-- [ ] Stripe card entry on checkout and booking (C-08, C-12): needs Stripe test keys (FOUNDER_SETUP_GUIDE.md).
-- [ ] Push on iOS: add the Firebase iOS SDK; Android needs the Firebase project file (ADR-0039).
+- [ ] Real card entry on checkout and booking (C-08, C-12): only once a regulated payment provider is explicitly authorized (ADR-0041). Until then payments stay simulated.
+- [ ] Email and phone push: only once a provider is authorized. Until then notifications are in-app only.
 - [ ] The not-built requirements in [13-gaps.md](13-gaps.md), only those the founder confirms.
 
 ## Not allowed
 
 - Changing payment, booking, inventory or approval behaviour to fit a design.
-- Paid fonts, icons, maps or services.
+- Paid fonts, icons, maps or services, or any platform beyond Claude, ChatGPT, Vercel, GitHub and Render.
 - Registering a name, domain, app ID or store listing.

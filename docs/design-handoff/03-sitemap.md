@@ -24,6 +24,12 @@ flowchart TB
   C09 --> C11["C-11 Venue"]
   C10 --> C11
   C11 --> C12["C-12 Book a service"]
+  C02 --> C31["C-31 All categories"] --> C03
+  C02 --> C32["C-32 Brands A to Z"] --> C03
+  C09 --> C31
+  C09 --> C33["C-33 Venues near me"] --> C11
+  C09 --> C34["C-34 Saved venues"] --> C11
+  C16 --> C34
   ACC["Account tab"] --> C16["C-16 Account"]
   C16 --> C17["C-17 Orders"] --> C18["C-18 Order detail"] --> C24["C-24 Tax document"]
   C16 --> C19["C-19 Appointments"] --> C20["C-20 Appointment detail"]
@@ -34,7 +40,8 @@ flowchart TB
   C16 --> C27["C-27 Legal documents"] --> C28["C-28 Legal document"]
   AUTH["When sign-in is needed"] --> C13["C-13 Sign in and register"] --> C14["C-14 Verify email code"]
   C13 --> C15["C-15 Reset password"]
-  EMAIL["Email link"] --> C29["C-29 Unsubscribe"]
+  EMAIL["Unsubscribe link"] --> C29["C-29 Unsubscribe"]
+  PAY["Card page (inactive Stripe adapter)"] --> C30["C-30 Card payment page"]
 ```
 
 ## Business portal
@@ -53,6 +60,10 @@ flowchart TB
     B18["B-18 Reviews"]
     B28["B-28 Finance"] --> B29["B-29 Tax document"]
     B30["B-30 Team"]
+    B33["B-33 Promotions"]
+    B34["B-34 Clients"] --> B35["B-35 Client detail"]
+    B36["B-36 Alerts"]
+    B37["B-37 Settings"]
     B06
   end
   subgraph Products["Manage Products"]
@@ -106,6 +117,10 @@ flowchart TB
   SUP --> A24["A-24 Support queue"] --> A25["A-25 Support ticket"]
   SUP --> A26["A-26 Reviews moderation"]
   SUP --> A27["A-27 Notifications"]
+  SUP --> A35["A-35 Customers"] --> A36["A-36 Customer detail"]
+  A04 --> PROMO["Promotions"]
+  PROMO --> A37["A-37 Campaigns"]
+  PROMO --> A38["A-38 Promotion codes"]
   A04 --> PLAT["Platform"]
   PLAT --> A29["A-29 Legal documents"] --> A30["A-30 Legal document editor"]
   PLAT --> A31["A-31 Operations"]

@@ -368,6 +368,54 @@ export const SCREENS = [
     priority: 'P1',
   },
 
+  {
+    id: 'C-31',
+    app: C,
+    name: 'All categories',
+    route: '/shop/categories',
+    component: 'CategoriesScreen',
+    user: 'Guest or customer',
+    purpose:
+      'Directory of every category with its subcategories, for the current mode (also /services/categories). A category opens product or service search filtered to it and its subcategories.',
+    journeys: ['J02', 'J03'],
+    priority: 'P2',
+  },
+  {
+    id: 'C-32',
+    app: C,
+    name: 'Brands A to Z',
+    route: '/shop/brands',
+    component: 'BrandsScreen',
+    user: 'Guest or customer',
+    purpose: 'Brands grouped by letter; a brand opens product search filtered to that brand.',
+    journeys: ['J02'],
+    priority: 'P2',
+  },
+  {
+    id: 'C-33',
+    app: C,
+    name: 'Venues near me',
+    route: '/services/venues',
+    component: 'VenuesScreen',
+    user: 'Guest or customer',
+    purpose:
+      "Venues as a list, sorted by distance from the customer's position (asked for only from a button, rounded to about 100 m, never stored) or by the chosen emirate. No map (ADR-0041).",
+    journeys: ['J03'],
+    priority: 'P2',
+  },
+  {
+    id: 'C-34',
+    app: C,
+    name: 'Saved venues',
+    route: '/saved-venues',
+    component: 'SavedVenuesScreen',
+    user: 'Customer',
+    purpose:
+      'Salons and venues the customer saved (up to 200); unavailable ones stay listed, marked, until removed.',
+    journeys: ['J03', 'J04'],
+    priority: 'P2',
+  },
+
   // ---------------------------------------------------------------- Business portal (Next.js)
   {
     id: 'B-01',
@@ -725,6 +773,67 @@ export const SCREENS = [
     user: 'Anyone',
     purpose: 'Sends to the gateway or sign-in.',
     journeys: ['J06'],
+    priority: 'P3',
+  },
+
+  {
+    id: 'B-33',
+    app: B,
+    name: 'Promotions',
+    route: '/business/[businessId]/promotions',
+    path: (c) => `/business/${c.biz}/promotions`,
+    user: 'Business owner or manager',
+    purpose:
+      'Create and manage promotion codes the business funds (percentage or fixed, minimum spend, dates, limits), join open platform campaigns, pause or end codes, and see uses and admin pauses.',
+    journeys: ['J07', 'J08'],
+    priority: 'P2',
+  },
+  {
+    id: 'B-34',
+    app: B,
+    name: 'Clients',
+    route: '/business/[businessId]/clients',
+    path: (c) => `/business/${c.biz}/clients`,
+    user: 'Owner, manager or scheduler',
+    purpose:
+      'Customers who paid an order or had a confirmed booking with this business only: masked contacts, visits, spend, tags and marketing consent (yes or no).',
+    journeys: ['J08', 'J09'],
+    priority: 'P2',
+  },
+  {
+    id: 'B-35',
+    app: B,
+    name: 'Client detail',
+    route: '/business/[businessId]/clients/[userId]',
+    path: (c) => `/business/${c.biz}/clients/${c.client}`,
+    user: 'Owner, manager or scheduler',
+    purpose:
+      "One client's orders and bookings with this business, private notes (no health or sensitive data) and up to 10 tags.",
+    journeys: ['J08', 'J09'],
+    priority: 'P2',
+  },
+  {
+    id: 'B-36',
+    app: B,
+    name: 'Alerts',
+    route: '/business/[businessId]/notifications',
+    path: (c) => `/business/${c.biz}/notifications`,
+    user: 'Business team',
+    purpose:
+      'In-app team alerts: new paid orders, new bookings, customer cancellations and new reviews, sent only to members whose role can act on them.',
+    journeys: ['J07', 'J08', 'J09'],
+    priority: 'P2',
+  },
+  {
+    id: 'B-37',
+    app: B,
+    name: 'Settings',
+    route: '/business/[businessId]/settings',
+    path: (c) => `/business/${c.biz}/settings`,
+    user: 'Business owner or manager',
+    purpose:
+      'Which team alerts are sent, the default low-stock level for new variants, and the support email and phone.',
+    journeys: ['J09'],
     priority: 'P3',
   },
 
@@ -1105,6 +1214,54 @@ export const SCREENS = [
     user: 'Admin',
     purpose: 'Sends to the dashboard or sign-in.',
     journeys: ['J10'],
+    priority: 'P3',
+  },
+  {
+    id: 'A-35',
+    app: A,
+    name: 'Customers',
+    route: '/admin/customers',
+    path: () => '/admin/customers',
+    user: 'Support, operations or compliance',
+    purpose:
+      'Search customer accounts by exact email or phone, name prefix or id, with masked contacts.',
+    journeys: ['J12'],
+    priority: 'P2',
+  },
+  {
+    id: 'A-36',
+    app: A,
+    name: 'Customer detail',
+    route: '/admin/customers/[userId]',
+    path: (c) => `/admin/customers/${c.customer}`,
+    user: 'Support, operations or compliance',
+    purpose:
+      'Counts, consents and open verification requests; restrict or reinstate the account with a reason (ends every session); issue a one-time sign-up or password code after checking the caller.',
+    journeys: ['J12', 'J13'],
+    priority: 'P2',
+  },
+  {
+    id: 'A-37',
+    app: A,
+    name: 'Campaigns',
+    route: '/admin/campaigns',
+    path: () => '/admin/campaigns',
+    user: 'Operations',
+    purpose:
+      'Platform themed periods (mode, emirates, dates; draft, active, paused, ended) that businesses join with codes they fund. Shown on the customer homes.',
+    journeys: ['J12'],
+    priority: 'P2',
+  },
+  {
+    id: 'A-38',
+    app: A,
+    name: 'Promotion codes',
+    route: '/admin/promotions',
+    path: () => '/admin/promotions',
+    user: 'Operations',
+    purpose:
+      'Every business promotion code with its uses; pause one with a reason the business sees.',
+    journeys: ['J12'],
     priority: 'P3',
   },
 ];

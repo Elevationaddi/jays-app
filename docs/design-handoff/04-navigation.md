@@ -31,7 +31,7 @@ Rules:
 - **Sign-in is asked only when needed** (checkout, booking, account screens) and returns the person to where they were.
 - **Detail screens** have a back button labelled with where it goes ("← Account"; in Arabic the arrow points right).
 - **Account (C-16)** is the hub for orders, appointments, wishlist, notifications, support, privacy and legal.
-- **Notifications** open the related order, booking or ticket (deep links); a tapped push notification does the same.
+- **Notifications** (in the app only) open the related order, booking or ticket.
 - **Not settled:** the requirement asks for Search and Saved tabs as well (see [13-gaps.md](13-gaps.md)). The design should decide the final tab sets.
 
 ## Business portal

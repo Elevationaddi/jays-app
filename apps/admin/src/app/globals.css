@@ -143,11 +143,14 @@ h2 {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
+input:not([type]),
 input[type='text'],
 input[type='email'],
 input[type='tel'],
 input[type='password'],
 input[type='number'],
+input[type='time'],
+input[type='datetime-local'],
 select {
   min-height: 44px;
   padding: 8px 12px;
@@ -157,6 +160,7 @@ select {
   background: var(--surface-raised);
   color: var(--text);
   width: 100%;
+  min-width: 0;
 }
 input[dir='ltr'] {
   text-align: start;

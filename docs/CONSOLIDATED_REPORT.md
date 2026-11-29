@@ -1,109 +1,168 @@
-# Consolidated report: development, screen audit and design handoff
+# Final report: five approved platforms and marketplace completion
 
-28 November 2026, updated 29 November 2026 for the founder's decisions of that day (see the update at the end). Answers the founder's revised brief of 28 November. Every "tested" below names how; mock tests and real-provider tests are kept apart, and nothing untested is reported as passed.
+29 November 2026. This report answers the founder's brief "Mandatory Architecture Correction and Final Development". Every "tested" item says how it was tested. Simulated results are kept separate from real ones, and nothing untested is reported as passed. **Nothing was deployed, no account was created and nothing was bought.**
 
-## 1. Summary
+## 1. Architecture
 
-- **All 95 screens audited** in English and Arabic. Six broken or incomplete workflows were fixed, including the business gateway button that could not open a workspace and the missing Manage Products / Manage Services separation.
-- **Independent development finished** except where a founder account is needed: push registration on phones, leaving a business, admin suspension, log redaction, webhook security tests, dependency advisories, phone layouts, Arabic fixes.
-- **Design handoff delivered** in `docs/design-handoff/`: 15-section specification, a specification for each of the 95 screens, inventory CSV, 186 screenshots, a 15-diagram storyboard PDF, the Claude Design master prompt and an implementation checklist. No redesign has started.
-- **Cost added: AED 0.** Only open-source tools (Playwright, axe-core, sharp, Mermaid, expo-notifications). Nothing registered, bought, deployed or launched.
-- **Biggest remaining gap:** card entry with Stripe on checkout and booking is not built (only the local mock payment step exists). It needs your Stripe **test** keys.
+Only Claude, ChatGPT, Vercel, GitHub and Render are used ([ADR-0041](adr/0041-five-approved-platforms.md), recorded as mandatory in CLAUDE.md).
 
-## 2. Completed work
+| Need             | Where it runs                                                                                                                                |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hosting and cron | Vercel (existing Pro plan): the API function, business portal, admin console and customer web app                                            |
+| Files            | A private Vercel Blob store. Uploads and downloads go through signed API links (4 MB files)                                                  |
+| Database         | Local PostgreSQL (Docker) for development; Render Free PostgreSQL for private staging only                                                   |
+| Notifications    | In-app only: the customer inbox and the business portal Alerts. No email, SMS or push                                                        |
+| Sign-up codes    | Issued by support in the admin console. Only a hash is stored, the code is shown once, and the audit records the action without the code     |
+| Payments         | Simulated payment system stored in PostgreSQL, with signed webhooks retried by the cron. No card data, no money moved. Production refuses it |
+| Malware scanning | ClamAV locally and in CI. Production uploads stay blocked (fail closed)                                                                      |
+| Images           | Sharp re-encoding (strips EXIF and GPS)                                                                                                      |
+| Near me          | A list sorted by distance from branch coordinates, calculated in SQL. No maps account                                                        |
+| CI and backups   | GitHub Actions; encrypted backups to a separate private GitHub repository (switched off)                                                     |
 
-| Area                             | What was done                                                                                                                                                                                                                       | How it was tested                                                                                                       |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| Screen audit                     | 95 screens opened with the fictional demo data in both languages; 248 portal page views audited automatically (axe-core WCAG 2.1 AA, every internal link, sideways overflow at 390 px, right to left, English left on Arabic pages) | Automated audit locally: **0 accessibility violations, 0 broken links, 0 overflow** (overflow was 137 before the fixes) |
-| Business mode switch             | Manage Products / Manage Services switch; tabs per mode; last mode remembered; gateway "Open workspace" works                                                                                                                       | Unit tests; screenshots in both languages                                                                               |
-| Phone layouts                    | Portal CSS fixes (tab rows, tables, forms, admin menu, hidden table labels)                                                                                                                                                         | Audit at 390 px                                                                                                         |
-| Arabic                           | Untranslated payment status, admin status and audit actor codes fixed; customer singular forms; order list shows store progress instead of "Paid"                                                                                   | Integration test (order list); audit; screenshots                                                                       |
-| Push on phones                   | Permission button, device registration, token refresh, unregister on sign-out, tapped notification opens its item (ADR-0039)                                                                                                        | 5 unit tests (mock), web build. **Not tested on a device or with Firebase** (no Firebase project yet)                   |
-| Account deletion and offboarding | Customer deletion flow checked end to end; business staff can leave a business (needed before deleting their account); admins can be suspended (signed out everywhere) and reactivated                                              | 2 integration tests; existing deletion tests                                                                            |
-| Signed URLs in logs              | Storage tokens and secret query values replaced with `[redacted]` in request logs                                                                                                                                                   | 3 unit tests with the real logger                                                                                       |
-| Dependency advisories            | `minimatch` override (GHSA-g3hv-75wg-m249)                                                                                                                                                                                          | `pnpm audit`: no known vulnerabilities                                                                                  |
-| Webhook security                 | Future timestamps, malformed signature headers, signed non-JSON bodies, unsigned deliveries, 2 MB bodies refused before verification                                                                                                | Unit and integration tests with Stripe's HTTP faked (**mock**)                                                          |
-| Branding configurable            | App name and ID set per build (`APP_DISPLAY_NAME`, `APP_ID`); brand name and tokens already central                                                                                                                                 | Expo config output checked                                                                                              |
-| Vercel compatibility             | No change needed this round; the API's Vercel mode is checked in CI (phase 11)                                                                                                                                                      | CI                                                                                                                      |
-| Test fix                         | A time-zone-dependent export test that failed between 8 PM and midnight UTC                                                                                                                                                         | Integration suite                                                                                                       |
+Supabase, Stripe, Resend and Firebase remain in the code only as inactive optional adapters. Production no longer requires maps or email keys.
 
-Test totals on this branch: unit tests in every package pass (API 83, business 25, admin 6, customer 32, domain 144 and others); integration tests 219 of 219 pass on a fresh database; lint, typecheck and formatting pass; OpenAPI regenerated.
+## 2. Functionality built
 
-## 3. Incomplete work (not done, and why)
+All of this is backend logic with screens, built on the existing shopping and booking architecture ([ADR-0042](adr/0042-marketplace-completion.md)).
 
-| Item                                                    | Why                                                                                                                                                                          | What it needs                                                   |
-| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| Stripe card entry on checkout (C-08) and booking (C-12) | Not built; needs test keys to build and verify                                                                                                                               | Your Stripe test account (setup guide, section 4)               |
-| Push on iOS                                             | Needs the Firebase iOS SDK in the app                                                                                                                                        | Firebase project and APNs key (later)                           |
-| Uploads in production                                   | Production refuses to start without a malware scanner; no reliable no-cost host                                                                                              | Your decision on where ClamAV runs (ADR-0036)                   |
-| Requirement items with no screen                        | Category and brand pages, venue map, saved venues, promotion codes, business Clients list, seller promotions, business Settings, admin Customers screen, platform promotions | Your confirmation of which to build (design-handoff/13-gaps.md) |
-| Backups switched on                                     | Destination not approved                                                                                                                                                     | Your approval of ADR-0037                                       |
-| Visual design                                           | Waits for you to choose a direction                                                                                                                                          | Claude Design prompt (design-handoff/14)                        |
-| Real-provider QA (section 9 of the brief)               | **Not performed**: no provider credentials exist yet                                                                                                                         | Accounts in the setup guide                                     |
+- **Promotion codes**, funded by the business, for both products and services.
+  - Discount types: a percentage (up to 90%, with an optional cap) or a fixed amount.
+  - Rules: minimum spend, dates, a total limit and a per-customer limit.
+  - VAT is calculated on the discounted price, and commission on the price after the discount.
+  - Limits are enforced under concurrency with a row lock. A failed or expired payment frees its use.
+  - Refusal reasons are shown in English and Arabic.
+- **Campaigns:** themed periods run by the platform, which businesses join with codes they fund. They are shown on the customer homes.
+- **Saved venues:** up to 200 per customer.
+- **Location discovery:** distance sorting and a radius for venues and services, as a list.
+- **Category, subcategory and brand pages:** an all-categories directory for both modes and a brands A to Z list. Service search now includes subcategories.
+- **Business clients:** only customers who paid an order or had a confirmed booking with that business. Contacts are masked, with private notes, up to 10 tags and consent shown as yes or no.
+- **Business promotions:** create, pause and end codes, and join campaigns.
+- **Business settings:** switches for team alerts, a default low-stock level, and a support email and phone.
+- **Admin customers:** search, restrict (ends every session and blocks sign-in) and reinstate with a reason, and issue one-time codes.
+- **Admin campaign management** and **promotion moderation**: operations can pause any code, with a reason the business sees.
+- **Web sign-in now survives a page reload.**
+- **Staging and demo data:**
+  - Demo data covers promotions, the campaign, branch coordinates, saved venues and client notes.
+  - Staging workflows target Render and Vercel Blob.
+  - Weekly encrypted backups of images and documents, with separate keys (switched off).
+- The dependency audit is fixed (a vulnerable zod pulled in by the Vercel Blob client).
 
-## 4. Documents generated or updated
+## 3. Screens resolved
 
-- `docs/design-handoff/` (README and sections 1 to 15, `screens/`, `screenshots/`, `storyboard/`, `data/`, `screen-inventory.csv`)
-- `docs/adr/0039-screen-audit-mode-switch-push-offboarding.md`
-- `docs/FOUNDER_SETUP_GUIDE.md`: accounts needed now and after design, with plan, purpose and what happens when a free allowance runs out; push build steps; the staging payment check corrected (it said a test card payment works; it does not yet)
-- `docs/IMPLEMENTATION_STATUS.md` (phase 14), `docs/FOUNDER_DECISIONS.md` (Q9), `docs/LAUNCH_CHECKLIST.md`, `docs/adr/README.md`
-- Scripts in `scripts/design-handoff/` to regenerate all of it
+All 17 screens previously marked incomplete were reviewed, and each now has a stated status.
 
-## 5. Blockers
+| Screen                                                                       | Now                | Why                                                                                                 |
+| ---------------------------------------------------------------------------- | ------------------ | --------------------------------------------------------------------------------------------------- |
+| C-13 Sign in                                                                 | Implemented        | Web sign-in now survives a reload. Limitation: email and password only, and codes come from support |
+| C-25 Notifications                                                           | Implemented        | In-app only under the five-platform rule                                                            |
+| B-16 Order fulfilment                                                        | Implemented        | The business enters the courier and tracking number, which is the approved flow                     |
+| C-08 Checkout, C-12 Booking, B-28 Finance, A-18 Payouts                      | Simulated          | Simulated payments and payouts                                                                      |
+| C-22 Ticket attachments, B-06 Documents, B-12 Product images, B-25 Portfolio | Production blocker | No approved host for the malware scanner                                                            |
+| C-27, C-28, B-31 Legal                                                       | Production blocker | Lawyer's review                                                                                     |
+| B-29 Tax documents, A-22 Tax settings                                        | Production blocker | Tax adviser's review                                                                                |
+| C-30 Card page                                                               | Production blocker | Belongs to the inactive Stripe adapter; relevant only once a payment provider is authorized         |
 
-- **Technical:** malware scanner host (production); Stripe card entry (staging payments); iOS push SDK.
-- **Legal:** no lawyer appointed; legal documents are drafts; data stored in Mumbai (no UAE region on Supabase) needs a legal view.
-- **Tax:** no tax adviser appointed; VAT rules and tax documents are proposed defaults.
-- **Commercial:** Stripe's UAE Connect configuration not yet confirmed by Stripe; live payments, payouts and the fee model need your approval.
+**Redirect review:** B-07, B-32 and A-34 are redirects on purpose. A-03 is a real page (authenticator setup) that can only be reached from a valid invitation link.
 
-## 6. Your actions
+## 4. Screen count
 
-**Now (no cost):**
+**109 screens:** 34 in the customer app, 37 in the business portal and 38 in the admin console. 13 of them are new.
 
-1. Vercel: confirm the plan and set Spend Management with the pause action (setup guide, section 1).
-2. Supabase Free: create `jays-staging` (section 2).
-3. Stripe: create the account in **test mode**, turn on Connect (section 4). This unblocks the card-entry work.
-4. GitHub: create the `staging` environment and its secrets (section 6).
-5. Read the design handoff and give the Claude Design prompt to Claude Design, or tell the team to.
+| Status             | Count |
+| ------------------ | ----- |
+| Implemented        | 92    |
+| Simulated          | 4     |
+| Incomplete         | 0     |
+| Production blocker | 10    |
+| Redirect only      | 3     |
 
-**After design:** Resend (needs a domain, which needs your approval), Firebase (for phone test builds), domain, store accounts.
+## 5. Tests
 
-**Decisions:** scanner host; backup destination; which not-built requirements to build; visual direction.
+- **Unit tests:** 370 passed.
+- **Integration tests against PostgreSQL:** 239 passed, including 17 marketplace tests. They cover commission on the net price, two concurrent orders competing for the last use of a code, a use freed by an expired order, tenant isolation, restrict and reinstate, and assisted codes.
+- **CI:** green on PR #31 (format, lint, types, unit, build, OpenAPI drift, integration, container build, secret scan and dependency audit). PR #31 is merged.
+- **Portal audit:** 284 page views in English and Arabic at 1440 px and 390 px. Results: 0 accessibility violations, 0 broken links and 0 sideways overflow. The only flags are Latin demo names on Arabic pages, which are fictional user data.
+- **Not tested:** nothing has run on Vercel or Render yet (not deployed). No real payment provider was used. No real devices were tested.
 
-## 7. Credentials needed
+## 6. Design handoff ZIP
 
-Never paste them in chat; they go into Vercel or GitHub as the setup guide explains.
+`/mnt/project-files/design-handoff/jays-design-handoff-2026-11-29-final.zip`. It contains:
 
-| Credential                                                            | Where it goes                                       | When                                              |
-| --------------------------------------------------------------------- | --------------------------------------------------- | ------------------------------------------------- |
-| Supabase staging connection strings, URL, service role key            | Vercel (API), GitHub `staging` environment          | Now                                               |
-| Stripe test secret and publishable keys, two webhook signing secrets  | Vercel (API)                                        | Now (webhooks after the first staging deployment) |
-| Generated secrets (`JWT_KEYS`, `OTP_SECRET`, `MFA_ENCRYPTION_KEY`, …) | Vercel                                              | At staging deployment                             |
-| Resend sending key                                                    | Vercel (API)                                        | After a domain exists                             |
-| Firebase service account JSON; `google-services.json`                 | Vercel (API); a private shared folder for the build | With phone test builds                            |
+- the specification and per-screen requirements for all 109 screens;
+- the storyboard PDF (15 flows and mind maps);
+- the CSV inventory;
+- 263 English and Arabic screenshots;
+- the sitemap, navigation and journeys;
+- the components and the screen-to-API map;
+- responsive, accessibility and design system requirements;
+- the Claude Design prompt;
+- the implementation checklist and limitations;
+- the reports.
 
-## 8. Costs
+Each screen is marked implemented, simulated, incomplete or production blocker. There is no redesign, and branding is pending.
 
-No new cost this round. Running costs stay as in `docs/INFRASTRUCTURE_COSTS.md`: your existing Vercel plan; Supabase, Resend, Firebase and GitHub on free plans; Stripe free in test mode. Future costs needing approval: a domain (annual), store fees, and paid tiers if the pilot outgrows the free limits.
+## 7. Setup guide
 
-## 9. Readiness
+[FOUNDER_SETUP_GUIDE.md](FOUNDER_SETUP_GUIDE.md) has been rewritten click by click for existing accounts only. It covers:
 
-| Target              | Ready?                       | What is missing                                                                                                                            |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| **Private staging** | Code ready; **not deployed** | Your Vercel plan and spending confirmation, Supabase and Stripe test accounts, deployment approval. Test payments need the card-entry work |
-| **Production**      | **No**                       | Malware scanner host, legal and tax sign-off, data residency view, Stripe live approval, backups, approved visual design                   |
-| **App Store**       | **No**                       | Approved branding (name, icon, splash), Apple Developer account (fee, approval), iOS push SDK, real-device testing, store review           |
-| **Google Play**     | **No**                       | Approved branding, Play Console account (fee, approval), Firebase project file, real-device testing, store review                          |
+- **Part A (no deployment):** confirm Vercel Pro, set up Spend Management, create the Render staging database, create the GitHub `staging` environment and its secrets, and prepare the private backup repository.
+- **Part B (only after your authorization):** create the four Vercel projects from GitHub, create the private Blob store, migrate the database and load the demo data, then access the demo accounts.
+- The monthly rebuild of the Render database.
 
-## 10. Update of 29 November 2026
+Render does not need GitHub access, because nothing is deployed on Render.
 
-Answers the founder's "Founder Decisions and Final Preparation" message. Full details: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), phase 15.
+## 8. Database and storage recommendations
 
-- **Stripe card entry is built** (test mode, ADR-0040): the Payment Element on web checkout and booking, and a card payment page that phones open in the browser. Tested only with Stripe faked; it needs your Stripe test keys to be checked for real. The "biggest remaining gap" in section 1 is now this verification.
-- **Malware scanner:** Render Free was assessed against local ClamAV measurements and **rejected** (512 MB of memory against about 1 GB needed; sleeps after 15 minutes; no disk). It was not deployed. **Production stays blocked**; nothing bypasses scanning. Remaining options need your decision: your own always-on hardware, or Oracle Always Free with your approval.
-- **Backups:** prepared for a separate private GitHub repository (encrypted on the runner before upload, keys kept by you, daily, 30-day retention, download-and-compare check, failure and staleness alerts, monthly offline copy and restore check). **Switched off** until you approve the final configuration. The restore drill passes in CI.
-- **Vercel compatibility:** CI now traces the API like Vercel does and runs Sharp and the health route from that bundle (48.7 MB of the 250 MB limit). No Vercel deployment has been made.
-- **Audit re-run:** 248 portal page views, 0 failed pages, 0 accessibility violations, 0 RTL or overflow problems.
-- **Design handoff updated:** 96 screens with implemented / incomplete / proposed status, the new card payment screen, journeys by role, design system requirements, refreshed storyboard and CSV. New ZIP in the project files.
-- **Setup guide:** GitHub (staging and the backup repository) and Render (not needed) added; accounts needed now: Vercel spending controls, Supabase Free staging project, Stripe test mode, GitHub staging environment. Resend, Firebase, domain and stores wait until after design.
-- **Cost added: AED 0.** Nothing registered, bought, deployed or launched.
+- **Development:** local PostgreSQL. No change.
+- **Staging:** Render Free PostgreSQL with fictional data only. It expires 30 days after creation and has no backups, so staging is rebuilt monthly (about five minutes).
+- **Production database:** none is authorized. Render Free is "not for production". The option that stays inside the five approved platforms is a **paid Render PostgreSQL plan**, which needs your explicit approval because Render must otherwise stay free. Its price was not checked for this report. Until then, production stays blocked.
+- **Storage:** a private Vercel Blob store within the existing Pro credit, protected by Spend Management. No change is needed for the pilot's size.
+
+## 9. Backups
+
+The backups are built and **switched off**:
+
+- daily encrypted database backups to a separate private GitHub repository;
+- weekly encrypted images and documents, each with its own key;
+- 30-day retention;
+- checksums and a staleness alert;
+- a restore check;
+- an offline copy procedure;
+- a separate procedure for restoring files.
+
+The encryption is age public-key encryption, so the GitHub job cannot decrypt. Private keys never go to GitHub. To switch them on, you create the repository and the keys (setup guide, step 6), then set `BACKUPS_ENABLED=true` and later `FILE_BACKUPS_ENABLED=true`.
+
+## 10. Blockers
+
+**Production blockers:**
+
+1. No production database.
+2. No malware scanner host.
+3. No regulated payment provider (production refuses simulated payments).
+4. No email provider, so customers cannot recover an account by themselves.
+
+**Professional sign-offs still needed:**
+
+- legal review of all documents;
+- tax review of the VAT rules, including the VAT base for discounts the business funds;
+- a data protection review of where production data is stored.
+
+**Other:** App Store and Google Play accounts are outside the five platforms. Real-device testing has not been done.
+
+## 11. Staging readiness
+
+Staging is ready to deploy on Vercel, GitHub and Render Free with fictional data and simulated payments, once you follow the setup guide and give the authorization. The configuration, workflows, environment templates and demo data are prepared and were tested locally. Nothing is deployed.
+
+## 12. Founder actions
+
+1. Set Vercel Spend Management with "pause production deployment" (setup guide, step 2).
+2. Create the Render Free database and the GitHub `staging` secrets (steps 3 to 5).
+3. Give the final staging authorization, then follow Part B.
+4. Confirm the proposed commercial defaults ([FOUNDER_DECISIONS.md](FOUNDER_DECISIONS.md)): codes are funded by the business; commission is charged on the price after the discount; a 90% cap; one use per customer by default; 200 saved venues.
+5. Decide on the production database, the scanner host, the payment provider and the email provider. Each is outside today's rule or would be a paid plan.
+6. When ready, create the backup repository and keys, and approve switching backups on.
+7. Approve the visual design and branding, then the pilot business list (30 product and 20 service businesses in Abu Dhabi). The commercial terms are unchanged: 10% commission, and 0% for each pilot business's first 30 days.
+
+## 13. Expenses
+
+**AED 0** in extra subscriptions. Everything used is open source or an existing account. Vercel Blob and function usage will count against the existing Vercel Pro credit once staging is deployed, and the Spend Management limit pauses the projects instead of charging. Render and GitHub stay on their free plans with no card added.

@@ -387,11 +387,15 @@ const columns = [
   [
     'Status',
     (s) =>
-      ({ working: 'Implemented', partial: 'Incomplete', redirect: 'Redirect only' })[
-        STATUS[s.id]?.status ?? 'working'
-      ],
+      ({
+        implemented: 'Implemented',
+        simulated: 'Simulated',
+        incomplete: 'Incomplete',
+        blocker: 'Production blocker',
+        redirect: 'Redirect only',
+      })[STATUS[s.id]?.status ?? 'implemented'],
   ],
-  ['What is missing', (s) => STATUS[s.id]?.gaps ?? []],
+  ['Status details', (s) => [...(STATUS[s.id]?.gaps ?? []), ...(STATUS[s.id]?.notes ?? [])]],
   ['Sections and headings', (s) => s.headings],
   ['Buttons and actions', (s) => s.buttons],
   ['Links', (s) => s.links],

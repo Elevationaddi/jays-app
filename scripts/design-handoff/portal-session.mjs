@@ -72,6 +72,19 @@ export async function context(account) {
     taxDoc: await one(`SELECT id FROM tax_documents ORDER BY created_at DESC LIMIT 1`),
     ticket: await one(`SELECT id FROM support_tickets WHERE status = 'awaiting_reply' LIMIT 1`),
     legal: await one(`SELECT id FROM legal_documents WHERE kind = 'customer_terms' LIMIT 1`),
+    // A customer of this business (paid order or confirmed booking), for the client detail page.
+    client:
+      (await one(
+        `SELECT user_id AS id FROM bookings WHERE business_id = $1 AND user_id IS NOT NULL AND status IN ('confirmed','checked_in','completed') ORDER BY start_at LIMIT 1`,
+        [biz],
+      )) ??
+      (await one(
+        `SELECT o.user_id AS id FROM merchant_orders mo JOIN orders o ON o.id = mo.order_id WHERE mo.business_id = $1 AND mo.status <> 'pending_payment' LIMIT 1`,
+        [biz],
+      )),
+    customer: await one(
+      `SELECT u.id FROM users u WHERE u.email LIKE 'customer%@demo.jays.example' ORDER BY u.created_at LIMIT 1`,
+    ),
   };
   await db.end();
   for (const [k, v] of Object.entries(c)) if (!v) console.warn(`warning: no demo record for ${k}`);

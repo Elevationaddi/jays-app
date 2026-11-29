@@ -120,9 +120,10 @@
     <section class="page">
       <h2>1. Platform architecture</h2>
       <p>
-        Three apps, one API. Free tiers only: Vercel hosting, Supabase Free (database and storage),
-        Resend Free (email), Firebase Cloud Messaging Spark (push), Stripe in test mode. No AWS, no
-        SMS.
+        Three apps, one API, five approved platforms only (Claude, ChatGPT, Vercel, GitHub, Render;
+        ADR-0041). Vercel hosting and private Blob storage, PostgreSQL (Render Free for staging; no
+        production database yet), in-app notifications, simulated payments. No email, SMS, push or
+        maps provider.
       </p>
       <div class="diagram">
         <pre class="mermaid">
@@ -138,16 +139,17 @@ flowchart LR
     AC["Admin console&lt;br/&gt;Next.js on Vercel, authenticator code"]
   end
   API["API&lt;br/&gt;NestJS on Vercel functions&lt;br/&gt;OpenAPI v1"]
-  subgraph Data["Supabase Free"]
-    DB[("PostgreSQL&lt;br/&gt;ledger, orders, bookings,&lt;br/&gt;audit log")]
-    ST[("Private storage&lt;br/&gt;signed URLs")]
+  subgraph Data["Data"]
+    DB[("PostgreSQL: local, Render Free for staging&lt;br/&gt;ledger, orders, bookings, audit log,&lt;br/&gt;simulated payments, in-app notifications")]
+    ST[("Vercel Blob, private store&lt;br/&gt;served through signed API links")]
   end
-  subgraph Providers["External (free or test mode)"]
-    PSP["Stripe Connect&lt;br/&gt;test mode only"]
-    EM["Resend Free&lt;br/&gt;email"]
-    PU["Firebase Cloud Messaging&lt;br/&gt;push"]
-    SC["Malware scanner&lt;br/&gt;not hosted yet: uploads blocked in production"]
+  subgraph Built["Built in, no provider"]
+    PSP["Simulated payments&lt;br/&gt;signed webhooks, no card data"]
+    EM["In-app inbox and business Alerts&lt;br/&gt;codes issued by support"]
+    PU["Near me: distance in SQL&lt;br/&gt;no maps account"]
+    SC["ClamAV malware scanner&lt;br/&gt;no approved host: uploads blocked in production"]
   end
+  GH["GitHub: CI, staging workflows,&lt;br/&gt;encrypted backups (switched off)"]
   CU --&gt; CA --&gt; API
   BU --&gt; BP --&gt; API
   AD --&gt; AC --&gt; API
@@ -157,6 +159,7 @@ flowchart LR
   API --&gt; EM
   API --&gt; PU
   API -.-&gt; SC
+  GH -.-&gt; DB
   </pre>
       </div>
     </section>
@@ -194,13 +197,14 @@ flowchart TB
 flowchart TB
   H["C-02 Shop home"] --&gt; SR["C-03 Search and filters"]
   H --&gt; ST["C-04 Store"]
+  H --&gt; CD["C-31 Categories, C-32 Brands"] --&gt; SR
   SR --&gt; P["C-05 Product&lt;br/&gt;variant, price, stock,&lt;br/&gt;delivery and returns"]
   ST --&gt; P
   P --&gt; WL["C-06 Wishlist"]
   P --&gt;|add| BK["C-07 Basket&lt;br/&gt;grouped by store"]
-  BK --&gt; CO["C-08 Checkout&lt;br/&gt;address, delivery per store,&lt;br/&gt;VAT and fees"]
+  BK --&gt; CO["C-08 Checkout&lt;br/&gt;address, delivery per store,&lt;br/&gt;promotion code, VAT and fees"]
   CO --&gt; PL["Place order&lt;br/&gt;(idempotent; stock reserved)"]
-  PL --&gt; CE["Card entry: Stripe Payment Element&lt;br/&gt;(web) or C-30 card page (phone)&lt;br/&gt;test mode only"]
+  PL --&gt; CE["Simulated payment&lt;br/&gt;no card data, no money moved&lt;br/&gt;(a regulated provider later)"]
   CE --&gt; PY{"Payment"}
   PY --&gt;|provider confirms| OK["Paid: basket emptied&lt;br/&gt;C-18 Order detail"]
   PY --&gt;|declined or expired| NO["Failed: stock released,&lt;br/&gt;try again"]
@@ -218,6 +222,8 @@ flowchart TB
 flowchart TB
   H["C-09 Services home"] --&gt; SR["C-10 Search&lt;br/&gt;category, venue or home, date"]
   H --&gt; V["C-11 Venue"]
+  H --&gt; NM["C-33 Venues near me&lt;br/&gt;sorted by distance"] --&gt; V
+  H --&gt; SV["C-34 Saved venues"] --&gt; V
   SR --&gt; V
   V --&gt; B1["C-12 Service and add-ons"]
   B1 --&gt; B2["Professional:&lt;br/&gt;any or named"]
@@ -225,9 +231,9 @@ flowchart TB
   B3 --&gt; L{"Where?"}
   L --&gt;|venue| BR["Branch"]
   L --&gt;|home| HA["Address in a covered area&lt;br/&gt;travel fee, minimum amount"]
-  BR --&gt; RV["Review: policy and total"]
+  BR --&gt; RV["Review: policy, promotion code, total"]
   HA --&gt; RV
-  RV --&gt; HD["Slot held"] --&gt; CE["Card entry&lt;br/&gt;(Payment Element or C-30)"] --&gt; PY{"Payment"}
+  RV --&gt; HD["Slot held"] --&gt; CE["Simulated payment"] --&gt; PY{"Payment"}
   PY --&gt;|confirmed| CF["Booking confirmed&lt;br/&gt;C-20 Appointment"]
   PY --&gt;|failed or hold expired| RL["Slot released"]
   </pre>
@@ -251,6 +257,7 @@ mindmap
           Review
           C-24 Tax documents
       C-06 Wishlist
+      C-34 Saved venues
     Services
       C-19 Appointments
         C-20 Appointment detail
@@ -262,7 +269,7 @@ mindmap
         C-22 New ticket
         C-23 Conversation
       C-25 Notifications
-        Push permission
+        In-app only
     Privacy and legal
       C-26 Consents, export, deletion
       C-27 Legal documents
@@ -307,6 +314,9 @@ mindmap
       Reviews
       Finance
       Team
+      B-33 Promotions
+      B-36 Alerts
+      B-37 Settings
   </pre>
       </div>
     </section>
@@ -346,12 +356,18 @@ mindmap
       B-27 Shifts and time off
     Showcase
       B-25 Portfolio
+    Clients
+      B-34 Clients
+      B-35 Notes and tags
     Shared
       Dashboard
       Storefront
       Reviews
       Finance
       Team
+      B-33 Promotions
+      B-36 Alerts
+      B-37 Settings
   </pre>
       </div>
     </section>
@@ -419,6 +435,11 @@ mindmap
       A-24 Support queue
       A-26 Reviews moderation
       A-27 Notifications
+      A-35 Customers
+      A-36 Restrict, codes
+    Promotions
+      A-37 Campaigns
+      A-38 Promotion codes
     Platform
       A-29 Legal documents
       A-31 Operations
@@ -510,8 +531,9 @@ stateDiagram-v2
     <section class="page">
       <h2>13. Payment lifecycle</h2>
       <p>
-        Card data never reaches the platform. Webhooks are verified (signature, time window, test
-        mode only) and processed once. Payouts follow the earnings eligibility, in test mode.
+        Simulated payment system (ADR-0041): no card data, no money moved; production refuses it.
+        Its webhooks are signed, verified and processed once, and retried by the cron. Commission is
+        on the price after a business-funded promotion. Payouts are simulated records.
       </p>
       <div class="diagram">
         <pre class="mermaid">

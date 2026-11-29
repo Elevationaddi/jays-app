@@ -6,14 +6,14 @@
 
 ## What was checked
 
-| Check                                       | Scope                                                                     | Result                                                                                   |
-| ------------------------------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| axe-core (WCAG 2.0 and 2.1, A and AA rules) | All 62 portal screens with their own page, English and Arabic, at 1440 px | **0 violations**                                                                         |
-| Every internal link on each page            | Portal screens, English                                                   | **0 broken links**                                                                       |
-| Sideways scrolling at 390 px                | Portal screens, English and Arabic                                        | **0** after this round (was 137 page views)                                              |
-| `dir="rtl"` on Arabic pages                 | Portal screens                                                            | Correct on all                                                                           |
-| Colour contrast of design tokens            | `packages/ui` unit test                                                   | Text pairs at least 4.5 : 1                                                              |
-| Customer app                                | Screenshot review in both languages                                       | No automated audit (React Native); components set accessibility roles, labels and states |
+| Check                                       | Scope                                                                                                               | Result                                                                                   |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| axe-core (WCAG 2.0 and 2.1, A and AA rules) | All 71 portal screens with their own page, English and Arabic, at 1440 px (re-run 29 November with the new screens) | **0 violations**                                                                         |
+| Every internal link on each page            | Portal screens, English                                                                                             | **0 broken links**                                                                       |
+| Sideways scrolling at 390 px                | Portal screens, English and Arabic                                                                                  | **0** after this round (was 137 page views)                                              |
+| `dir="rtl"` on Arabic pages                 | Portal screens                                                                                                      | Correct on all                                                                           |
+| Colour contrast of design tokens            | `packages/ui` unit test                                                                                             | Text pairs at least 4.5 : 1                                                              |
+| Customer app                                | Screenshot review in both languages                                                                                 | No automated audit (React Native); components set accessibility roles, labels and states |
 
 Results: [data/audit-portals.json](data/audit-portals.json). Script: `scripts/design-handoff/audit-portals.mjs`.
 

@@ -22,11 +22,13 @@ You are designing the interface of a UAE beauty and lifestyle marketplace with t
 
 **Accessibility.** WCAG 2.1 AA: 4.5 : 1 text contrast, 3 : 1 for icons and borders, visible focus, 44 pt touch targets, layouts that survive 200% text, no colour-only status, reduced motion.
 
-**Layouts.** Customer: phone first (390 × 844), plus a tablet and desktop web layout. Business portal: laptop first (1440), plus tablet and phone, with a compact navigation for the long tab row and card versions of busy tables on phones. Admin console: desktop first, plus tablet, with the 16 menu items grouped (Verification, Catalogue, Activity, Finance, Customer care, Platform).
+**Layouts.** Customer: phone first (390 × 844), plus a tablet and desktop web layout. Business portal: laptop first (1440), plus tablet and phone, with a compact navigation for the long tab row and card versions of busy tables on phones. Admin console: desktop first, plus tablet, with the menu items grouped (Verification, Catalogue, Activity, Finance, Customer care, Platform).
 
 **Functional references only.** Boutiqaat (shopping) and Fresha (booking) show how such products behave. Do not copy their layouts, icons, illustrations, wording or branding.
 
-**Known gaps to design for.** Read `13-gaps.md`. In particular: card entry on checkout and booking (Stripe Payment Sheet on phones, Payment Element on web, with Apple Pay and Google Pay later); the customer tab bars (the requirement asks for Search and Saved tabs); push permission states; upload states that include "scanning" and "refused"; the business Clients list and seller promotions (not built: design them only if asked, marked as new).
+**Platforms and what they mean for design.** Only Claude, ChatGPT, Vercel, GitHub and Render are used (ADR-0041). So: payments are **simulated** for now (design the payment step so a regulated provider's card field can be added later, and keep the simulated notice visible); notifications live **in the app** (inbox, business Alerts), with no email or push; sign-up and password codes come **from support** (design that message clearly); "near me" is a **distance-sorted list**, not a map.
+
+**Known gaps to design for.** Read `13-gaps.md`. In particular: the customer tab bars (the requirement asks for Search and Saved tabs; categories, brands, venues near me and saved venues exist as screens); upload states that include "scanning" and "refused"; promotion codes at checkout and booking with their refusal messages; the new business Promotions, Clients, Alerts and Settings and the admin Customers, Campaigns and Promotion codes screens.
 
 **Deliverables, in this order.**
 

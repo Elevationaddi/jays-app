@@ -331,7 +331,9 @@ async function walk(browser, lang, results) {
     await start({ signedIn: true });
     await tab('myOrders.title').click();
     await shot('C-17');
-    await page.getByRole('button', { name: /^#/ }).nth(1).click();
+    const orderButtons = page.getByRole('button', { name: /^#/ });
+    // The second order when there is one (usually a delivered order with an invoice), else the first.
+    await orderButtons.nth((await orderButtons.count()) > 1 ? 1 : 0).click();
     await shot('C-18');
     await btn(new RegExp(`^${escape(t('tax.title.invoice'))}`)).click();
     await shot('C-24');
@@ -363,6 +365,28 @@ async function walk(browser, lang, results) {
       .first()
       .click();
     await shot('C-20');
+  });
+
+  // --- Directories, venues near me and saved venues (ADR-0042) -----------------------------
+  await scenario('C-31', async () => {
+    await start();
+    await btn(t('categories.all'), true).click();
+    await shot('C-31');
+  });
+  await scenario('C-32', async () => {
+    await start();
+    await btn(t('brands.title'), true).click();
+    await shot('C-32');
+  });
+  await scenario('C-33', async () => {
+    await start({ signedIn: true, mode: 'services' });
+    await btn(t('venues.nearShort'), true).click();
+    await shot('C-33');
+  });
+  await scenario('C-34', async () => {
+    await start({ signedIn: true, mode: 'services' });
+    await btn(t('venues.savedTitle'), true).click();
+    await shot('C-34');
   });
 
   // --- Signed out: reset password, register and verify --------------------------------------
