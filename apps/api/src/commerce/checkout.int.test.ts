@@ -268,7 +268,10 @@ describe('T06: failed, expired and late payments; webhook replay', () => {
     await runExpiry(h);
     expect((await getOrder(customer, order.orderId)).status).toBe('pending_payment');
     await endPaymentWindow(h, order.orderId);
-    expect(await runExpiry(h)).toBeGreaterThanOrEqual(1);
+    // Not the count: files run in parallel on one database, and an order placed in another file
+    // expires every overdue order first (placeOrder), so it may expire this one before we do.
+    // The order's own state below is what must hold.
+    await runExpiry(h);
     let after = await getOrder(customer, order.orderId);
     expect(after.status).toBe('expired');
     expect(after.merchants[0]).toMatchObject({
