@@ -82,6 +82,12 @@ jobs:
           PG_RESTORE: docker run --rm -i --network host postgres:17-alpine pg_restore
           PSQL: docker run --rm -i --network host postgres:17-alpine psql
         run: DRILL_ENCRYPTION=age infra/backup/drill.sh && DRILL_ENCRYPTION=openssl infra/backup/drill.sh
+      - name: Vercel bundle check (files traced as Vercel does; Sharp and the function entry run from the bundle)
+        run: |
+          pnpm --filter @jays/api build
+          set -a && . ./.env.example && set +a
+          export DATABASE_URL=postgresql://jays:jays@localhost:5432/jays_test REDIS_URL=redis://localhost:6379
+          node scripts/vercel/bundle-check.mjs
       - name: Demonstration data loads through the real flows (small set) and refuses a second run
         env:
           PSQL: docker run --rm -i --network host postgres:17-alpine psql

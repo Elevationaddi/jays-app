@@ -2,6 +2,7 @@ import type { Address, CreateOrderResponse, Emirate, QuoteView } from '@jays/con
 import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { CardPayment, useStripeKey } from '../components/CardPayment';
 import { Chips } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
 import { Totals } from '../components/Totals';
@@ -38,6 +39,7 @@ export function CheckoutScreen() {
   });
   // One key per quote: retrying "Place order" after a lost response returns the same order.
   const orderKey = useRef<{ quoteId: string; key: string } | null>(null);
+  const stripeKey = useStripeKey();
 
   useEffect(() => {
     if (!state.session) {
@@ -271,23 +273,38 @@ export function CheckoutScreen() {
 
       {step.name === 'pay' ? (
         <View style={styles.card}>
-          <Banner kind="info">{tr('checkout.mockNotice')}</Banner>
           <Body>
             {tr('checkout.payWindow', {
               time: timeOfDay(step.order.paymentExpiresAt, state.locale),
             })}
           </Body>
-          <Button
-            label={tr('checkout.pay', { amount: money(step.order.totalFils, state.locale) })}
-            onPress={() => void pay(step.order, 'success')}
-            busy={busy}
-          />
-          <Button
-            variant="ghost"
-            label={tr('checkout.payFail')}
-            onPress={() => void pay(step.order, 'fail')}
-            disabled={busy}
-          />
+          {stripeKey === undefined ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : stripeKey && step.order.paymentClientSecret ? (
+            <CardPayment
+              publishableKey={stripeKey}
+              clientSecret={step.order.paymentClientSecret}
+              kind="order"
+              id={step.order.orderId}
+              amountFils={step.order.totalFils}
+              onSubmitted={() => setStep({ name: 'waiting', orderId: step.order.orderId })}
+            />
+          ) : (
+            <>
+              <Banner kind="info">{tr('checkout.mockNotice')}</Banner>
+              <Button
+                label={tr('checkout.pay', { amount: money(step.order.totalFils, state.locale) })}
+                onPress={() => void pay(step.order, 'success')}
+                busy={busy}
+              />
+              <Button
+                variant="ghost"
+                label={tr('checkout.payFail')}
+                onPress={() => void pay(step.order, 'fail')}
+                disabled={busy}
+              />
+            </>
+          )}
         </View>
       ) : null}
 

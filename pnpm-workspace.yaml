@@ -15,3 +15,6 @@ overrides:
   # GHSA-g3hv-75wg-m249 (moderate, ReDoS). Expo's build-time fingerprint tool asks for ^10.2.6;
   # it only uses the Minimatch class, which 11.x keeps unchanged.
   '@expo/fingerprint>minimatch': '^11.0.1'
+  # GHSA-3g3m-2fjr-6pw4 (moderate) in glob <=14.0.1, which also pulls minimatch 10 (GHSA-g3hv-75wg-m249).
+  # @vercel/nft is a dev-only tool for the Vercel bundle check; glob 14 keeps the API it uses.
+  '@vercel/nft>glob': '14.0.6'

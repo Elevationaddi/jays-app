@@ -209,6 +209,50 @@ try {
       assert((await p.evaluate(() => window.__geo)) === 0, 'location was requested on load');
       await ctx.close();
     });
+
+    await check(
+      'the card page mounts Stripe and keeps the secret out of the address bar (ADR-0040)',
+      async () => {
+        // Stripe.js and the payment config are faked here: no network call reaches Stripe.
+        const fake = `window.__calls=[];window.Stripe=function(k,o){__calls.push(['init',k]);return{
+        elements:function(e){__calls.push(['elements',e.clientSecret]);return{create:function(){var h={};return{
+          mount:function(n){var i=document.createElement('input');i.setAttribute('aria-label','fake card');n.appendChild(i);setTimeout(function(){h.ready&&h.ready({})},20)},
+          on:function(ev,f){h[ev]=f},destroy:function(){}}}}},
+        confirmPayment:function(c){__calls.push(['confirm',c.confirmParams.return_url]);return Promise.resolve({paymentIntent:{status:'succeeded'}})}}};`;
+        const p = await browser.newPage();
+        await p.route('https://js.stripe.com/v3/', (r) =>
+          r.fulfill({ contentType: 'text/javascript', body: fake }),
+        );
+        await p.route('**/v1/payments/config', (r) =>
+          r.fulfill({
+            contentType: 'application/json',
+            body: JSON.stringify({
+              provider: 'stripe',
+              testMode: true,
+              publishableKey: 'pk_test_smoke000000',
+            }),
+          }),
+        );
+        const id = '6f1c2c8e-1d2a-4f7b-9a51-0b7a1e2f3c4d';
+        await p.goto(
+          `${WEB}/pay#cs=pi_1Smoke_secret_Test&kind=order&id=${id}&amount=12500&lang=en`,
+        );
+        await p.waitForSelector('input[aria-label="fake card"]', { timeout: 20000 });
+        assert(!p.url().includes('secret'), 'the client secret stayed in the address bar');
+        await p.getByRole('button').filter({ hasText: 'Pay' }).first().click();
+        await p.getByText('Payment sent').waitFor({ timeout: 5000 });
+        const calls = await p.evaluate(() => window.__calls);
+        assert(
+          calls.some((c) => c[0] === 'elements' && c[1] === 'pi_1Smoke_secret_Test'),
+          'no elements',
+        );
+        assert(
+          calls.some((c) => c[0] === 'confirm' && c[1].endsWith(`/orders/${id}`)),
+          'no confirm',
+        );
+        await p.close();
+      },
+    );
   }
 } finally {
   await browser.close();

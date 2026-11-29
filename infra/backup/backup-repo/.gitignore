@@ -1,0 +1,9 @@
+# Backups live ONLY as encrypted release assets. Never commit a dump, a key or an env file.
+*.dump
+*.sql
+*.sql.gz
+*.age
+*.enc
+*.key
+identity*
+.env*

@@ -1,6 +1,17 @@
-# ADR-0037: Encrypted backups on free infrastructure (proposed destination)
+# ADR-0037: Encrypted backups on free infrastructure
 
-Status: **Proposed.** The scripts and the restore drill are built and tested. The **daily schedule is not switched on**, because the founder asked for the storage destination and security design to be approved first (question 8, 28 November 2026).
+Status: **Destination approved, not switched on.** On 29 November 2026 the founder approved preparing a separate private GitHub repository for encrypted backups (option A, with the offline copy F), subject to confirming security and storage limits, with 30-day retention, automated integrity checks and failure alerts. Production backups stay **off** until the founder approves the final configuration. The scripts, the repository template and the restore drill are built and tested locally.
+
+## Update of 29 November 2026
+
+- **Retention:** 30 days of daily backups (replaces 7 daily, 4 weekly, 3 monthly). The monthly offline copy keeps older history: the last three monthly files on the founder's encrypted drive.
+- **Integrity, without the key:** `backup.sh` parses the dump's table of contents with `pg_restore --list` while it streams into `age`, so a truncated or corrupt dump fails the run and leaves no file (nothing unencrypted touches the disk). After upload, the workflow downloads the release asset again and runs `verify.sh` (checksum, `age` envelope, size) and a byte comparison.
+- **Integrity, with the key:** `restore-check.sh` restores a real backup into a scratch database on the founder's computer and runs `check-restored.sh` (tables, migrations, accounts, balanced ledger, append-only triggers). Monthly, by the founder, because only the founder holds the private key.
+- **Alerts:** a failed run opens an issue assigned to the owner (GitHub also emails failed runs). A second job opens an issue whenever the newest backup is more than 36 hours old, whatever the cause.
+- **Connection:** the Supabase **Session pooler** (port 5432, session mode) as a read-only role `jays_backup` (`pg_read_all_data`). The direct host is IPv6-only on Supabase Free and GitHub-hosted runners are IPv4-only ([Supabase](https://supabase.com/docs/guides/deployment/ci/backups)). Only the `public` schema is dumped: JAYS does not use Supabase's own auth or storage schemas.
+- **Switch:** the workflow does nothing unless the backup repository's variable `BACKUPS_ENABLED` is `true`, and it fetches the scripts from a pinned jays-app commit.
+- **Template:** `infra/backup/backup-repo/` (README, `.gitignore` that refuses dumps and keys, workflow). The founder creates the private repository and copies it in; Claude cannot create repositories.
+- **Restore procedure:** `docs/DEPLOYMENT.md`, "Restore from backup".
 
 Date: 2026-11-28
 
@@ -40,7 +51,7 @@ Facts that shape the choice:
    - The symmetric `openssl` passphrase mode stays available for self-hosting.
 2. **Where:** a new private repository, for example `Elevationaddi/jays-backups`. It is free and separate from the code repository, and only the founder has access. Each run uploads `jays-<timestamp>.dump.age` and its `.sha256` as assets of a dated release.
 3. **When:** daily at 02:30 Dubai time, from a scheduled GitHub Actions workflow. A run takes about 2 minutes, so roughly 60 of the 2,000 free minutes a month.
-4. **Retention:** 7 daily, 4 weekly (Sundays) and 3 monthly (the 1st) copies, about 14 files. At pilot size that is a few hundred MB at most. Older releases are deleted by the same workflow.
+4. **Retention:** 30 daily copies (updated 29 November 2026). At pilot size that is well under 1 GB. Older releases are deleted by the same workflow.
 5. **Secrets the workflow needs:**
    - `BACKUP_DATABASE_URL`: the production **direct** connection, with a database role that can only read (`pg_dump`);
    - `BACKUP_AGE_RECIPIENT`: the public key, which is not secret;
@@ -56,7 +67,7 @@ What still needs approval:
 - creating the private repository;
 - the founder generating the key pair.
 
-Then the workflow template (`infra/backup/github-actions-backup.example.yml`) is copied into the backup repository and switched on.
+Then the template in `infra/backup/backup-repo/` is copied into the backup repository and switched on with `BACKUPS_ENABLED=true`.
 
 ## Restoration drill
 

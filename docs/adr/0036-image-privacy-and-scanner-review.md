@@ -51,6 +51,7 @@ The full comparison is in [CLAMAV_HOSTING_REVIEW.md](../CLAMAV_HOSTING_REVIEW.md
 - **Ruled out:** Vercel Functions, Vercel Sandbox, Supabase, GitHub Actions, and free VMs with 1 GB or less cannot run `clamd` reliably, or would break their terms.
 - **Viable:** only existing hardware the business owns, or Oracle Cloud's Always Free tier. The second requires a card at sign-up, and its idle instances can be reclaimed. Both need the founder's decision, and neither has an SLA.
 - **Therefore:** production still refuses to start without `MALWARE_SCANNER=clamav` (with TLS). Staging keeps document uploads off (ADR-0035). Product images on staging are scanned by the mock, then re-encoded.
+- **Render Free (assessed 29 November 2026 at the founder's request):** rejected. Measured with the full official databases, `clamd` needs 970 MiB after loading and 1.9 GiB during a reload, and it refused to start under a 512 MiB cap; Render Free gives 512 MB and 0.1 CPU, sleeps after 15 minutes, has no persistent disk, and its docs say not to use it for production. Details in the review, §3 and §3a.
 - **Local testing:** a real `clamd` (ClamAV 1.5.4) was run in the development environment. It passed the real-provider test: a clean file was accepted and EICAR was detected over INSTREAM. Only a local test signature could be used, because that environment's network blocks ClamAV's signature CDN. `docker compose --profile scanner up -d clamav` runs the official image with the full databases on a developer machine.
 
 ## Consequences

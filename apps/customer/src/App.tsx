@@ -1,7 +1,7 @@
 import { StatusBar } from 'expo-status-bar';
 import { ApiClientError } from '@jays/api-client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Linking } from 'react-native';
+import { Linking, Platform } from 'react-native';
 import { makeApi } from './api';
 import { AppContext } from './context';
 import { deviceLocale } from './locale';
@@ -18,6 +18,7 @@ import { NotificationsScreen } from './screens/NotificationsScreen';
 import { OrderScreen, OrdersScreen } from './screens/OrdersScreen';
 import { LegalDocumentScreen, LegalScreen } from './screens/LegalScreens';
 import { PrivacyScreen, UnsubscribeScreen } from './screens/PrivacyScreens';
+import { PayScreen } from './screens/PayScreen';
 import { ProductScreen } from './screens/ProductScreen';
 import { ResetScreen } from './screens/ResetScreen';
 import { SearchScreen } from './screens/SearchScreen';
@@ -28,6 +29,7 @@ import { VerifyScreen } from './screens/VerifyScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { WishlistScreen } from './screens/WishlistScreen';
 import { loadRefreshToken, saveRefreshToken } from './secure-session';
+import { linkPathOf, parsePaymentFragment } from './payment-link';
 import { actionForLink, initialState, reducer, unsubscribeTokenFrom } from './state';
 
 export function App() {
@@ -72,12 +74,31 @@ export function App() {
     };
   }, [api]);
 
-  // A marketing unsubscribe link (…/unsubscribe?token=…) opens its screen, signed in or not.
+  // Links opened from outside: a marketing unsubscribe link (…/unsubscribe?token=…), the card
+  // payment page a phone opens (/pay#…, ADR-0040), or an order or appointment (/orders/<id>).
   useEffect(() => {
+    if (Platform.OS === 'web') {
+      const loc = (globalThis as { location?: Location }).location;
+      if (loc?.pathname === '/pay') {
+        const link = parsePaymentFragment(loc.hash);
+        // Take the client secret out of the address bar and the browser history.
+        (globalThis as { history?: History }).history?.replaceState(null, '', '/pay');
+        if (link) dispatch({ type: 'openPay', link });
+        else dispatch({ type: 'navigate', route: '/pay' });
+        return;
+      }
+    }
     void Linking.getInitialURL()
       .then((url) => {
-        const token = url ? unsubscribeTokenFrom(url) : null;
-        if (token) dispatch({ type: 'openUnsubscribe', token });
+        if (!url) return;
+        const token = unsubscribeTokenFrom(url);
+        if (token) {
+          dispatch({ type: 'openUnsubscribe', token });
+          return;
+        }
+        const path = linkPathOf(url);
+        const action = path ? actionForLink(path) : null;
+        if (action) dispatch(action);
       })
       .catch(() => undefined);
   }, []);
@@ -196,6 +217,8 @@ export function App() {
         return <LegalDocumentScreen />;
       case '/unsubscribe':
         return <UnsubscribeScreen />;
+      case '/pay':
+        return <PayScreen />;
       case '/shop/store':
       case '/services/store':
         return <StoreScreen />;

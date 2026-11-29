@@ -10,6 +10,12 @@
 #   BACKUP_PASSPHRASE_FILE  or: a file holding a symmetric passphrase (openssl AES-256, .dump.enc);
 #                           keep it in the secret manager, never next to the backups
 #   PG_DUMP                 pg_dump command, matching the server's major version (default pg_dump)
+#   PG_RESTORE              pg_restore command, same version, used to verify the dump (default pg_restore)
+#   BACKUP_SCHEMAS          optional comma-separated schemas to dump (e.g. "public" on Supabase,
+#                           whose own auth and storage schemas JAYS does not use); default: all
+#   BACKUP_VERIFY           on (default) | off. "on" reads the dump's table of contents with
+#                           pg_restore while it streams to the encryption step, so a truncated or
+#                           corrupt dump fails the backup. Nothing unencrypted is written to disk.
 #   BACKUP_METRICS_FILE     optional node_exporter textfile; on success it records
 #                           jays_backup_last_success_timestamp_seconds for the BackupMissing alert
 set -euo pipefail
@@ -32,8 +38,38 @@ umask 077
 # A failed dump never leaves a file that looks like a backup.
 trap 'status=$?; [ "$status" -eq 0 ] || rm -f "$out" "$out.sha256"' EXIT
 
-# Custom format (compressed, restorable table by table), one consistent snapshot.
-${PG_DUMP:-pg_dump} --format=custom --no-owner --no-privileges --dbname="$DATABASE_URL" | encrypt
+schema_args=()
+if [ -n "${BACKUP_SCHEMAS:-}" ]; then
+  IFS=',' read -ra schemas <<< "$BACKUP_SCHEMAS"
+  for s in "${schemas[@]}"; do schema_args+=("--schema=$s"); done
+fi
+dump() {
+  ${PG_DUMP:-pg_dump} --format=custom --no-owner --no-privileges "${schema_args[@]}" --dbname="$DATABASE_URL"
+}
+
+if [ "${BACKUP_VERIFY:-on}" = on ]; then
+  # Integrity before encryption: a second reader parses the archive's table of contents from a
+  # private named pipe while the same bytes are encrypted. Only a count is kept.
+  work="$(mktemp -d)"
+  trap 'status=$?; rm -rf "$work"; [ "$status" -eq 0 ] || rm -f "$out" "$out.sha256"' EXIT
+  mkfifo -m 600 "$work/pipe"
+  { ${PG_RESTORE:-pg_restore} --list > "$work/toc" && cat > /dev/null; } < "$work/pipe" &
+  reader=$!
+  # Custom format (compressed, restorable table by table), one consistent snapshot.
+  dump | tee "$work/pipe" | encrypt
+  if ! wait "$reader"; then
+    echo "backup failed verification: pg_restore could not read the dump" >&2
+    exit 1
+  fi
+  tables="$(grep -c ' TABLE DATA ' "$work/toc" || true)"
+  if [ "${tables:-0}" -lt 1 ]; then
+    echo "backup failed verification: the dump contains no table data" >&2
+    exit 1
+  fi
+  echo "verified: $tables tables in the dump" >&2
+else
+  dump | encrypt
+fi
 
 (cd "$dir" && sha256sum "$(basename "$out")" > "$(basename "$out").sha256")
 if [ -n "${BACKUP_METRICS_FILE:-}" ]; then

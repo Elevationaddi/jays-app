@@ -1,4 +1,5 @@
 import type { Challenge, Me, ProductSort, ServiceSort, TokenPair } from '@jays/contracts';
+import type { PaymentLink } from './payment-link';
 import type { Mode } from '@jays/domain';
 import type { Locale } from '@jays/i18n';
 
@@ -32,7 +33,8 @@ export type Route =
   | '/privacy'
   | '/legal'
   | '/legal/detail'
-  | '/unsubscribe';
+  | '/unsubscribe'
+  | '/pay';
 
 /** What a new support ticket is about, prefilled from an order or appointment. */
 export interface TicketDraft {
@@ -109,6 +111,8 @@ export interface AppState {
   legalKind: string | null;
   /** The token from a marketing unsubscribe link opened in the app. */
   unsubscribeToken: string | null;
+  /** The card payment page opened from a phone (`/pay#…`, ADR-0040). */
+  payLink: PaymentLink | null;
   /** A guest cart's token, merged into the account cart after sign-in. */
   cartToken: string | null;
   /** Items in the cart, for the tab badge. */
@@ -136,6 +140,7 @@ export type Action =
   | { type: 'openDocument'; documentId: string; back: Route }
   | { type: 'openLegal'; kind: string }
   | { type: 'openUnsubscribe'; token: string }
+  | { type: 'openPay'; link: PaymentLink }
   | { type: 'cart'; cartToken: string | null; count: number }
   | { type: 'requireSignIn'; returnTo: Route }
   | { type: 'challenge'; challenge: Challenge }
@@ -172,6 +177,7 @@ export function initialState(locale: Locale): AppState {
     legalKind: null,
     documentBack: '/orders',
     unsubscribeToken: null,
+    payLink: null,
     cartToken: null,
     cartCount: 0,
     auth: { returnTo: '/welcome', challenge: null },
@@ -334,6 +340,9 @@ export function reducer(state: AppState, action: Action): AppState {
       };
     case 'openLegal':
       return { ...state, route: '/legal/detail', legalKind: action.kind };
+    case 'openPay':
+      // The browser page a phone opens to pay by card; works signed out (the link is enough).
+      return { ...state, route: '/pay', payLink: action.link, locale: action.link.locale };
     case 'openUnsubscribe':
       // Works signed out: the link itself identifies the person.
       return { ...state, route: '/unsubscribe', unsubscribeToken: action.token };

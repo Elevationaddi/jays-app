@@ -11,6 +11,7 @@ import { addDays, coverageFor, localDateOf } from '@jays/domain';
 import { colors } from '@jays/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
+import { CardPayment, useStripeKey } from '../components/CardPayment';
 import { Chips, MultiChips, cardStyles as s } from '../components/Picker';
 import { RatingLine } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
@@ -36,6 +37,7 @@ type Step =
  */
 export function BookScreen() {
   const { state, api, dispatch, tr } = useApp();
+  const stripeKey = useStripeKey();
   const venueId = state.storeByMode.services;
   const [venue, setVenue] = useState<PublicVenue | 'loading' | 'error'>('loading');
   const [branchId, setBranchId] = useState<string | null>(null);
@@ -626,9 +628,22 @@ export function BookScreen() {
             })}
           </Body>
           <Body muted>{policy}</Body>
-          <Banner kind="info">{tr('checkout.mockNotice')}</Banner>
-          {step.payment ? (
+          {step.payment && stripeKey === undefined ? (
+            <ActivityIndicator color={colors.accent} />
+          ) : step.payment && stripeKey && step.payment.paymentClientSecret ? (
+            <CardPayment
+              publishableKey={stripeKey}
+              clientSecret={step.payment.paymentClientSecret}
+              kind="booking"
+              id={step.payment.bookingId}
+              amountFils={step.payment.amountFils}
+              onSubmitted={() =>
+                step.payment && setStep({ name: 'waiting', bookingId: step.payment.bookingId })
+              }
+            />
+          ) : step.payment ? (
             <>
+              <Banner kind="info">{tr('checkout.mockNotice')}</Banner>
               <Button
                 label={tr('book.pay', { amount: money(step.booking.priceFils, state.locale) })}
                 onPress={() => step.payment && void pay(step.payment, 'success')}

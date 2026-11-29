@@ -105,6 +105,7 @@ Add every value under **Settings → Environment Variables**, environment **Prod
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_APP_ENV`              | `staging` (notice, noindex)                                                                             |
 | `EXPO_PUBLIC_API_URL`              | `https://jays-staging-api.vercel.app/v1`                                                                |
+| `EXPO_PUBLIC_WEB_URL`              | the customer web build's own address; phone builds open its `/pay` card page (ADR-0040)                 |
 | `EXPO_PUBLIC_STAGING_ACCESS_TOKEN` | the same token. It is visible inside the web app, which only Vercel team members can open (ADR-0035 §2) |
 
 ### Email without a domain
@@ -120,7 +121,7 @@ Resend sends to anyone only from a **verified domain**, and buying a domain need
 Migrations never run inside Vercel. Two manual GitHub Actions workflows do it, from the **Actions** tab:
 
 1. **Add the secrets.** In **Settings → Environments → New environment**, name it `staging` and add these secrets:
-   - `STAGING_DATABASE_DIRECT_URL`: the Supabase **direct** connection, port 5432;
+   - `STAGING_DATABASE_DIRECT_URL`: the Supabase **Session pooler** connection, port 5432 (the direct connection is IPv6-only on Free and GitHub runners are IPv4-only);
    - `STAGING_MFA_ENCRYPTION_KEY`: the same value as the API's `MFA_ENCRYPTION_KEY`;
    - `STAGING_SUPABASE_URL` and `STAGING_SUPABASE_SERVICE_ROLE_KEY`: the same values as the API's, so demo images land in the staging bucket;
    - `DEMO_CREDENTIALS_PASSPHRASE`: a long passphrase from your password manager.
@@ -142,7 +143,9 @@ Deploy by merging to `main`, or with **Redeploy** in each project. Then check ea
 - [ ] A Stripe **test** webhook is accepted with a verified signature (raw body check, ADR-0033). If it fails with a signature error, set `NODEJS_HELPERS=0` and redeploy.
 - [ ] Sign-in rate limiting answers 429 after repeated wrong passwords.
 - [ ] A product image uploads and displays.
-- [ ] A test card payment (`4242 4242 4242 4242`) marks an order paid and appears in Stripe's **test** dashboard.
+- [ ] A test card payment (`4242 4242 4242 4242`) on the web checkout marks an order paid and appears in Stripe's **test** dashboard (ADR-0040).
+- [ ] The same for a booking; a declined test card (`4000 0000 0000 0002`) shows Stripe's message and the order stays unpaid; a 3-D Secure test card (`4000 0027 6000 3184`) completes after its challenge.
+- [ ] On an Android test build: the card page opens in the browser, "Back to the app" returns to the order, and the order shows paid.
 - [ ] The admin usage card shows database, storage and email against the free limits.
 - [ ] Cold start and warm request times are noted.
 - [ ] After a few days, compare Vercel's usage page with the estimate in INFRASTRUCTURE_COSTS.md.

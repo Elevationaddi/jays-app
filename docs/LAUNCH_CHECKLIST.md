@@ -9,7 +9,7 @@ Last updated: 28 November 2026. Related: [founder decisions](FOUNDER_DECISIONS.m
 - [ ] Founder confirms the Vercel plan and sets the spend limit and pause action (setup guide, step 1)
 - [ ] Supabase staging project created (founder)
 - [x] Phase 10 configuration merged: Vercel project files, cron routes, the PostgreSQL rate limiter, pooled connections (PR #23; nothing deployed)
-- [ ] Migrations applied to staging through the direct connection
+- [ ] Migrations applied to staging through the Session pooler (port 5432)
 - [ ] Resend domain verified and staging key added (founder)
 - [ ] Stripe test mode keys and webhook added (founder)
 - [ ] Firebase project created and server key added (founder)

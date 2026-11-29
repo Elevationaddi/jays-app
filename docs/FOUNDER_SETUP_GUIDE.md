@@ -58,7 +58,7 @@ You will create **two** projects: one for staging and one for production. Supaba
 4. Repeat for `jays-production`.
 5. In each project, open **Project Settings → Database → Connection string**. You need two values:
    - **Transaction pooler** (port 6543): this becomes `DATABASE_URL`.
-   - **Direct connection** (port 5432): this becomes `DATABASE_DIRECT_URL`, used only for migrations.
+   - **Session pooler** (port 5432): this becomes `DATABASE_DIRECT_URL`, used only for migrations and backups. Do **not** use the "Direct connection" string: on the Free plan it is IPv6-only, and GitHub Actions and Vercel only speak IPv4. The session pooler's user name looks like `postgres.<project-ref>` and its host like `aws-0-ap-south-1.pooler.supabase.com`; copy it from the **Connect** dialog rather than typing it.
 6. In each project, open **Project Settings → API**. Copy the **Project URL** (`SUPABASE_URL`) and the **service_role** key (`SUPABASE_SERVICE_ROLE_KEY`).
    - The service role key bypasses all security. It goes **only** into the API project's server-side variables in Vercel, never into a mobile app or a public website.
 7. **Storage:** in each project, open **Storage → New bucket**.
@@ -136,7 +136,7 @@ You will create **two** projects: one for staging and one for production. Supaba
 
 1. In the repository, open **Settings → Environments → New environment** and name it `staging`.
 2. Under **Environment secrets**, add:
-   - `STAGING_DATABASE_DIRECT_URL`: the **direct** staging connection string (step 2.5, port 5432);
+   - `STAGING_DATABASE_DIRECT_URL`: the staging **Session pooler** connection string (step 2.5, port 5432; not the IPv6-only direct connection);
    - `STAGING_MFA_ENCRYPTION_KEY`: the same value you gave the staging API's `MFA_ENCRYPTION_KEY`;
    - `STAGING_SUPABASE_URL` and `STAGING_SUPABASE_SERVICE_ROLE_KEY`: the same values you gave the staging API;
    - `DEMO_CREDENTIALS_PASSPHRASE`: a long passphrase from your password manager. It encrypts the file of demo account passwords.
@@ -162,7 +162,7 @@ When the team asks, after the projects exist:
 | Variable                                                                                  | Project                        | Where it comes from                                                           |
 | ----------------------------------------------------------------------------------------- | ------------------------------ | ----------------------------------------------------------------------------- |
 | `DATABASE_URL`                                                                            | API                            | Supabase transaction pooler (step 2.5)                                        |
-| `DATABASE_DIRECT_URL`                                                                     | API (migrations)               | Supabase direct connection (step 2.5)                                         |
+| `DATABASE_DIRECT_URL`                                                                     | API (migrations)               | Supabase session pooler, port 5432 (step 2.5)                                 |
 | `SUPABASE_URL`                                                                            | API                            | Supabase Project URL (step 2.6)                                               |
 | `SUPABASE_SERVICE_ROLE_KEY`                                                               | API                            | Supabase service role key (step 2.6)                                          |
 | `EMAIL_KEY`, `EMAIL_FROM`                                                                 | API                            | Resend (step 3)                                                               |

@@ -37,33 +37,7 @@ echo "backup: $(basename "$file") ($(du -h "$file" | cut -f1))"
 $PSQL "$admin" -qc "CREATE DATABASE $scratch"
 TARGET_DATABASE_URL="$target" "$here/restore.sh" "$file"
 
-# Exact row count of every table, compared side by side.
-counts() {
-  $PSQL "$1" -tAc "
-    SELECT string_agg(t || '=' || n, E'\n' ORDER BY t) FROM (
-      SELECT table_name AS t,
-             (xpath('/row/c/text()', query_to_xml(format('SELECT count(*) AS c FROM public.%I', table_name), false, true, '')))[1]::text AS n
-      FROM information_schema.tables
-      WHERE table_schema = 'public' AND table_type = 'BASE TABLE') s"
-}
-counts "$DATABASE_URL" > "$work/source.txt"
-counts "$target" > "$work/restored.txt"
-if ! diff -u "$work/source.txt" "$work/restored.txt"; then
-  echo "FAIL: row counts differ" >&2
-  exit 1
-fi
-echo "tables compared: $(wc -l < "$work/source.txt")"
-
-# The restored copy must keep its invariants: same migrations, a balanced ledger, and the
-# append-only triggers still refusing edits.
-check() {
-  local label="$1" sql="$2" want="$3" got
-  got="$($PSQL "$target" -tAc "$sql")"
-  if [ "$got" != "$want" ]; then echo "FAIL: $label (got $got, want $want)" >&2; exit 1; fi
-  echo "ok: $label"
-}
-migrations="$($PSQL "$DATABASE_URL" -tAc "SELECT string_agg(name, ',' ORDER BY name) FROM schema_migrations")"
-check "migrations match" "SELECT string_agg(name, ',' ORDER BY name) FROM schema_migrations" "$migrations"
-check "ledger balanced" "SELECT count(*) FROM (SELECT transaction_id FROM ledger_entries GROUP BY transaction_id HAVING sum(debit_fils) <> sum(credit_fils)) t" "0"
-check "append-only triggers present" "SELECT count(*) > 0 FROM pg_trigger WHERE tgname LIKE '%append_only%'" "t"
+# Exact row counts, migrations, a balanced ledger and the append-only triggers.
+"$here/check-restored.sh" "$target" "$DATABASE_URL"
+"$here/verify.sh" "$file"
 echo "restore drill passed"
