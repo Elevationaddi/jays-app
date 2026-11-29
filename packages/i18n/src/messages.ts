@@ -1936,13 +1936,15 @@ const en = {
   'error.businessNotApproved': 'Payouts can be set up once your business is approved.',
   'auth.error.smsUnavailable': 'Text messages are not available. Use an email address instead.',
   'near.use': 'Use my location',
-  'near.using': 'Sorted by distance from where you are now. Your location is used for this search only and is not saved.',
+  'near.using':
+    'Sorted by distance from where you are now. Your location is used for this search only and is not saved.',
   'near.radius': 'Distance',
   'near.anyDistance': 'Any distance',
   'near.withinKm': 'Within {km} km',
   'near.stop': 'Stop using my location',
   'near.denied': 'Location permission was not given. You can still browse by emirate.',
-  'near.unavailable': 'Your location could not be found right now. You can still browse by emirate.',
+  'near.unavailable':
+    'Your location could not be found right now. You can still browse by emirate.',
   'categories.all': 'All categories',
   'categories.empty': 'No categories yet.',
   'categories.clear': 'Clear category',
@@ -1984,24 +1986,29 @@ const en = {
   'promo.reason.EXPIRED': 'This code has expired.',
   'promo.reason.PAUSED': 'This code is paused at the moment.',
   'promo.reason.WRONG_MODE': 'This code is not valid for this kind of purchase.',
-  'promo.reason.MIN_SUBTOTAL': 'Your total is below this code\'s minimum.',
+  'promo.reason.MIN_SUBTOTAL': "Your total is below this code's minimum.",
   'promo.reason.USAGE_LIMIT': 'This code has been fully used.',
   'promo.reason.CUSTOMER_LIMIT': 'You have already used this code.',
-  'checkout.simulatedNotice': 'Simulated payment for testing: no card is asked for and no money moves. Choose an outcome to see how the app behaves.',
+  'checkout.simulatedNotice':
+    'Simulated payment for testing: no card is asked for and no money moves. Choose an outcome to see how the app behaves.',
   'auth.error.restricted': 'This account is restricted. Please contact support.',
-  'auth.assisted.verify': 'We do not send codes by email yet. Contact support from the details you registered with, and after checking it is you they will give you a code.',
-  'auth.assisted.reset': 'We do not send reset codes by email yet. Contact support; after checking it is you, they will give you a code to enter here.',
+  'auth.assisted.verify':
+    'We do not send codes by email yet. Contact support from the details you registered with, and after checking it is you they will give you a code.',
+  'auth.assisted.reset':
+    'We do not send reset codes by email yet. Contact support; after checking it is you, they will give you a code to enter here.',
   'error.savedVenuesFull': 'You can save up to 200 venues. Remove one to save another.',
   'business.nav.promotions': 'Promotions',
   'business.nav.clients': 'Clients',
   'business.nav.alerts': 'Alerts',
   'business.nav.settings': 'Settings',
   'promotions.title': 'Promotions',
-  'promotions.intro': 'Promotion codes you fund. The discount comes out of your price, and commission is charged on the price after the discount. A failed or expired payment frees its use.',
+  'promotions.intro':
+    'Promotion codes you fund. The discount comes out of your price, and commission is charged on the price after the discount. A failed or expired payment frees its use.',
   'promotions.saved': 'Promotion saved.',
   'promotions.empty': 'No promotion codes yet. Create one below.',
   'promotions.code': 'Code',
-  'promotions.codeHint': '3 to 24 letters, digits or dashes. Customers type it at checkout or when booking.',
+  'promotions.codeHint':
+    '3 to 24 letters, digits or dashes. Customers type it at checkout or when booking.',
   'promotions.offer': 'Offer',
   'promotions.window': 'Valid',
   'promotions.usage': 'Used',
@@ -2038,7 +2045,8 @@ const en = {
   'promotions.status.ended': 'Ended',
   'promotions.adminPaused': 'Paused by the platform: {reason}',
   'clients.title': 'Clients',
-  'clients.intro': 'People who booked with you or bought from you. Contact details are partly hidden; notes and tags are seen only by your team.',
+  'clients.intro':
+    'People who booked with you or bought from you. Contact details are partly hidden; notes and tags are seen only by your team.',
   'clients.search': 'Search by name',
   'clients.tag': 'Tag',
   'clients.find': 'Find',
@@ -2066,7 +2074,8 @@ const en = {
   'settings.intro': 'Alerts for your team, stock levels and the support contact customers see.',
   'settings.saved': 'Settings saved.',
   'settings.alerts': 'Team alerts',
-  'settings.alertsHint': 'Alerts appear under Alerts in this portal, for team members whose role can act on them. They are not sent by email or text.',
+  'settings.alertsHint':
+    'Alerts appear under Alerts in this portal, for team members whose role can act on them. They are not sent by email or text.',
   'settings.notifyNewOrder': 'New paid orders',
   'settings.notifyNewBooking': 'New bookings',
   'settings.notifyCancellation': 'Bookings canceled by customers',
@@ -2079,13 +2088,15 @@ const en = {
   'settings.supportPhone': 'Support phone',
   'settings.supportPhoneHint': 'International format, for example +971 4 000 0000.',
   'alerts.title': 'Alerts',
-  'alerts.intro': 'New orders, bookings, cancellations, reviews and returns for this business. Choose which ones you get in Settings.',
+  'alerts.intro':
+    'New orders, bookings, cancellations, reviews and returns for this business. Choose which ones you get in Settings.',
   'alerts.empty': 'No alerts yet.',
   'alerts.new': 'New',
   'alerts.open': 'Open',
   'alerts.markRead': 'Mark all as read',
   'error.codeTaken': 'You already have a code with this text.',
-  'error.promoInUse': 'This code has been used, so its text cannot change. End it and create a new one.',
+  'error.promoInUse':
+    'This code has been used, so its text cannot change. End it and create a new one.',
   'error.adminPaused': 'The platform paused this code. Contact support to resume it.',
   'error.promoEnded': 'This code has ended and cannot change.',
   'error.campaignUnavailable': 'That campaign is not open to join.',
@@ -2094,7 +2105,8 @@ const en = {
   'admin.nav.campaigns': 'Campaigns',
   'admin.nav.promotions': 'Promotion codes',
   'admin.customers.title': 'Customers',
-  'admin.customers.intro': 'Find a customer by exact email or phone, the start of their name, or their id. Contact details stay masked.',
+  'admin.customers.intro':
+    'Find a customer by exact email or phone, the start of their name, or their id. Contact details stay masked.',
   'admin.customers.search': 'Email, phone, name or id',
   'admin.customers.empty': 'No customers match.',
   'admin.customers.phone': 'Phone',
@@ -2108,7 +2120,8 @@ const en = {
   'admin.customers.status.deactivated': 'Deleted',
   'admin.customers.saved': 'Customer updated.',
   'admin.customers.activity': 'Activity',
-  'admin.customers.counts': '{orders} orders · {bookings} bookings · {tickets} tickets · {reviews} reviews',
+  'admin.customers.counts':
+    '{orders} orders · {bookings} bookings · {tickets} tickets · {reviews} reviews',
   'admin.customers.marketing': 'Marketing consent',
   'admin.customers.consents': 'Email: {email} · SMS: {sms} · Push: {push}',
   'admin.customers.yes': 'yes',
@@ -2118,10 +2131,12 @@ const en = {
   'admin.customers.restrictedBecause': 'Restricted because',
   'admin.customers.restrict': 'Restrict account',
   'admin.customers.reinstate': 'Reinstate account',
-  'admin.customers.restrictHint': 'Signs the customer out everywhere and blocks sign-in. Orders and bookings already paid are not changed. The reason is audited.',
+  'admin.customers.restrictHint':
+    'Signs the customer out everywhere and blocks sign-in. Orders and bookings already paid are not changed. The reason is audited.',
   'admin.customers.reinstateHint': 'Lets the customer sign in again. The reason is audited.',
   'admin.customers.assisted': 'Verification codes',
-  'admin.customers.assistedHint': 'The platform has no email provider, so sign-up and password codes are given by support. Check the caller is the account holder (for example by calling back the registered number) before issuing one. Only its hash is stored and it is shown once.',
+  'admin.customers.assistedHint':
+    'The platform has no email provider, so sign-up and password codes are given by support. Check the caller is the account holder (for example by calling back the registered number) before issuing one. Only its hash is stored and it is shown once.',
   'admin.customers.noOpenCodes': 'No sign-up or password request is waiting.',
   'admin.customers.openUntil': 'open until {time}',
   'admin.customers.purpose': 'Code for',
@@ -2132,9 +2147,11 @@ const en = {
   'admin.customers.codeIssued': 'Read this code to the customer now. It is not shown again.',
   'admin.customers.codeExpires': 'Valid until {time}',
   'admin.security.invited': 'Invitation created.',
-  'admin.security.inviteLinkOnce': 'No email provider is set up, so send this one-time link to the new administrator yourself through a trusted channel. It is not shown again.',
+  'admin.security.inviteLinkOnce':
+    'No email provider is set up, so send this one-time link to the new administrator yourself through a trusted channel. It is not shown again.',
   'admin.campaigns.title': 'Campaigns',
-  'admin.campaigns.intro': 'Themed periods that businesses join with codes they fund. The platform funds no discount itself until a tax adviser has reviewed it.',
+  'admin.campaigns.intro':
+    'Themed periods that businesses join with codes they fund. The platform funds no discount itself until a tax adviser has reviewed it.',
   'admin.campaigns.saved': 'Campaign saved.',
   'admin.campaigns.empty': 'No campaigns yet.',
   'admin.campaigns.new': 'New campaign',
@@ -2158,14 +2175,20 @@ const en = {
   'admin.campaigns.subtitleAr': 'Subtitle (Arabic)',
   'admin.campaigns.emirates': 'Emirates (none ticked means all)',
   'admin.promotions.title': 'Promotion codes',
-  'admin.promotions.intro': 'Every business\'s codes. Pause a misleading or abusive code with a reason; the business sees the reason and cannot resume it.',
+  'admin.promotions.intro':
+    "Every business's codes. Pause a misleading or abusive code with a reason; the business sees the reason and cannot resume it.",
   'admin.promotions.saved': 'Code updated.',
   'admin.promotions.empty': 'No codes match.',
   'admin.promotions.pause': 'Pause code',
   'admin.promotions.lift': 'Lift pause',
   'error.noOpenChallenge': 'There is no open sign-up or password request for this customer.',
-  'error.codesAreEmailed': 'Codes are sent by email on this deployment; support does not issue them.',
+  'error.codesAreEmailed':
+    'Codes are sent by email on this deployment; support does not issue them.',
   'error.accountDeactivated': 'This account has been deleted.',
+  'branch.latitude': 'Latitude (optional)',
+  'branch.longitude': 'Longitude (optional)',
+  'branch.coordinatesHint':
+    'Used to list this branch in "near me" searches. In a maps app, press and hold the branch and copy the two numbers, for example 24.4539 and 54.3773.',
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -4108,17 +4131,21 @@ const ar: Record<MessageKey, string> = {
   'promo.reason.MIN_SUBTOTAL': 'إجمالي طلبك أقل من الحد الأدنى لهذا الرمز.',
   'promo.reason.USAGE_LIMIT': 'تم استخدام هذا الرمز بالكامل.',
   'promo.reason.CUSTOMER_LIMIT': 'لقد استخدمت هذا الرمز من قبل.',
-  'checkout.simulatedNotice': 'دفع تجريبي للاختبار: لا يُطلب أي بطاقة ولا تُحوَّل أي أموال. اختر نتيجة لترى كيف يتصرف التطبيق.',
+  'checkout.simulatedNotice':
+    'دفع تجريبي للاختبار: لا يُطلب أي بطاقة ولا تُحوَّل أي أموال. اختر نتيجة لترى كيف يتصرف التطبيق.',
   'auth.error.restricted': 'هذا الحساب مقيّد. يرجى التواصل مع الدعم.',
-  'auth.assisted.verify': 'لا نرسل الرموز عبر البريد الإلكتروني بعد. تواصل مع الدعم باستخدام بياناتك المسجلة، وبعد التحقق من هويتك سيزوّدونك برمز.',
-  'auth.assisted.reset': 'لا نرسل رموز إعادة التعيين عبر البريد الإلكتروني بعد. تواصل مع الدعم؛ وبعد التحقق من هويتك سيزوّدونك برمز لإدخاله هنا.',
+  'auth.assisted.verify':
+    'لا نرسل الرموز عبر البريد الإلكتروني بعد. تواصل مع الدعم باستخدام بياناتك المسجلة، وبعد التحقق من هويتك سيزوّدونك برمز.',
+  'auth.assisted.reset':
+    'لا نرسل رموز إعادة التعيين عبر البريد الإلكتروني بعد. تواصل مع الدعم؛ وبعد التحقق من هويتك سيزوّدونك برمز لإدخاله هنا.',
   'error.savedVenuesFull': 'يمكنك حفظ ما يصل إلى 200 مركز. احذف واحدًا لحفظ آخر.',
   'business.nav.promotions': 'العروض',
   'business.nav.clients': 'العملاء',
   'business.nav.alerts': 'التنبيهات',
   'business.nav.settings': 'الإعدادات',
   'promotions.title': 'العروض',
-  'promotions.intro': 'رموز عروض تموّلها أنت. يُخصم الخصم من سعرك، وتُحتسب العمولة على السعر بعد الخصم. الدفع الفاشل أو المنتهي يُعيد الاستخدام.',
+  'promotions.intro':
+    'رموز عروض تموّلها أنت. يُخصم الخصم من سعرك، وتُحتسب العمولة على السعر بعد الخصم. الدفع الفاشل أو المنتهي يُعيد الاستخدام.',
   'promotions.saved': 'تم حفظ العرض.',
   'promotions.empty': 'لا توجد رموز عروض بعد. أنشئ رمزًا أدناه.',
   'promotions.code': 'الرمز',
@@ -4159,7 +4186,8 @@ const ar: Record<MessageKey, string> = {
   'promotions.status.ended': 'منتهٍ',
   'promotions.adminPaused': 'أوقفته المنصة: {reason}',
   'clients.title': 'العملاء',
-  'clients.intro': 'الأشخاص الذين حجزوا لديك أو اشتروا منك. بيانات التواصل مخفية جزئيًا؛ والملاحظات والوسوم يراها فريقك فقط.',
+  'clients.intro':
+    'الأشخاص الذين حجزوا لديك أو اشتروا منك. بيانات التواصل مخفية جزئيًا؛ والملاحظات والوسوم يراها فريقك فقط.',
   'clients.search': 'ابحث بالاسم',
   'clients.tag': 'وسم',
   'clients.find': 'بحث',
@@ -4187,7 +4215,8 @@ const ar: Record<MessageKey, string> = {
   'settings.intro': 'تنبيهات فريقك ومستويات المخزون وبيانات الدعم التي يراها العملاء.',
   'settings.saved': 'تم حفظ الإعدادات.',
   'settings.alerts': 'تنبيهات الفريق',
-  'settings.alertsHint': 'تظهر التنبيهات في صفحة التنبيهات في هذه البوابة لأعضاء الفريق الذين يمكنهم التصرف بها. لا تُرسل بالبريد أو الرسائل النصية.',
+  'settings.alertsHint':
+    'تظهر التنبيهات في صفحة التنبيهات في هذه البوابة لأعضاء الفريق الذين يمكنهم التصرف بها. لا تُرسل بالبريد أو الرسائل النصية.',
   'settings.notifyNewOrder': 'الطلبات المدفوعة الجديدة',
   'settings.notifyNewBooking': 'الحجوزات الجديدة',
   'settings.notifyCancellation': 'الحجوزات التي يلغيها العملاء',
@@ -4200,7 +4229,8 @@ const ar: Record<MessageKey, string> = {
   'settings.supportPhone': 'هاتف الدعم',
   'settings.supportPhoneHint': 'بالصيغة الدولية، مثل ‎+971 4 000 0000.',
   'alerts.title': 'التنبيهات',
-  'alerts.intro': 'الطلبات والحجوزات والإلغاءات والتقييمات والمرتجعات الجديدة لهذا النشاط. اختر ما يصلك من الإعدادات.',
+  'alerts.intro':
+    'الطلبات والحجوزات والإلغاءات والتقييمات والمرتجعات الجديدة لهذا النشاط. اختر ما يصلك من الإعدادات.',
   'alerts.empty': 'لا توجد تنبيهات بعد.',
   'alerts.new': 'جديد',
   'alerts.open': 'فتح',
@@ -4215,7 +4245,8 @@ const ar: Record<MessageKey, string> = {
   'admin.nav.campaigns': 'الحملات',
   'admin.nav.promotions': 'رموز العروض',
   'admin.customers.title': 'العملاء',
-  'admin.customers.intro': 'ابحث عن عميل بالبريد أو الهاتف كاملًا، أو ببداية الاسم، أو بالمعرّف. تبقى بيانات التواصل مخفية.',
+  'admin.customers.intro':
+    'ابحث عن عميل بالبريد أو الهاتف كاملًا، أو ببداية الاسم، أو بالمعرّف. تبقى بيانات التواصل مخفية.',
   'admin.customers.search': 'البريد أو الهاتف أو الاسم أو المعرّف',
   'admin.customers.empty': 'لا يوجد عملاء مطابقون.',
   'admin.customers.phone': 'الهاتف',
@@ -4229,7 +4260,8 @@ const ar: Record<MessageKey, string> = {
   'admin.customers.status.deactivated': 'محذوف',
   'admin.customers.saved': 'تم تحديث العميل.',
   'admin.customers.activity': 'النشاط',
-  'admin.customers.counts': '{orders} طلبات · {bookings} حجوزات · {tickets} تذاكر · {reviews} تقييمات',
+  'admin.customers.counts':
+    '{orders} طلبات · {bookings} حجوزات · {tickets} تذاكر · {reviews} تقييمات',
   'admin.customers.marketing': 'موافقة التسويق',
   'admin.customers.consents': 'البريد: {email} · الرسائل: {sms} · الإشعارات: {push}',
   'admin.customers.yes': 'نعم',
@@ -4239,10 +4271,12 @@ const ar: Record<MessageKey, string> = {
   'admin.customers.restrictedBecause': 'سبب التقييد',
   'admin.customers.restrict': 'تقييد الحساب',
   'admin.customers.reinstate': 'إعادة تفعيل الحساب',
-  'admin.customers.restrictHint': 'يسجّل خروج العميل من كل الأجهزة ويمنع تسجيل الدخول. لا تتغير الطلبات والحجوزات المدفوعة. يُسجَّل السبب في سجل التدقيق.',
+  'admin.customers.restrictHint':
+    'يسجّل خروج العميل من كل الأجهزة ويمنع تسجيل الدخول. لا تتغير الطلبات والحجوزات المدفوعة. يُسجَّل السبب في سجل التدقيق.',
   'admin.customers.reinstateHint': 'يسمح للعميل بتسجيل الدخول مجددًا. يُسجَّل السبب في سجل التدقيق.',
   'admin.customers.assisted': 'رموز التحقق',
-  'admin.customers.assistedHint': 'لا يوجد لدى المنصة مزوّد بريد، لذا يقدّم الدعم رموز التسجيل وكلمة المرور. تحقق من أن المتصل هو صاحب الحساب (مثلًا بمعاودة الاتصال بالرقم المسجل) قبل إصدار الرمز. يُحفظ الرمز مشفّرًا ويُعرض مرة واحدة.',
+  'admin.customers.assistedHint':
+    'لا يوجد لدى المنصة مزوّد بريد، لذا يقدّم الدعم رموز التسجيل وكلمة المرور. تحقق من أن المتصل هو صاحب الحساب (مثلًا بمعاودة الاتصال بالرقم المسجل) قبل إصدار الرمز. يُحفظ الرمز مشفّرًا ويُعرض مرة واحدة.',
   'admin.customers.noOpenCodes': 'لا يوجد طلب تسجيل أو كلمة مرور قيد الانتظار.',
   'admin.customers.openUntil': 'متاح حتى {time}',
   'admin.customers.purpose': 'الرمز لـ',
@@ -4253,9 +4287,11 @@ const ar: Record<MessageKey, string> = {
   'admin.customers.codeIssued': 'اقرأ هذا الرمز للعميل الآن. لن يظهر مرة أخرى.',
   'admin.customers.codeExpires': 'صالح حتى {time}',
   'admin.security.invited': 'تم إنشاء الدعوة.',
-  'admin.security.inviteLinkOnce': 'لا يوجد مزوّد بريد، لذا أرسل هذا الرابط لمرة واحدة إلى المسؤول الجديد بنفسك عبر قناة موثوقة. لن يظهر مرة أخرى.',
+  'admin.security.inviteLinkOnce':
+    'لا يوجد مزوّد بريد، لذا أرسل هذا الرابط لمرة واحدة إلى المسؤول الجديد بنفسك عبر قناة موثوقة. لن يظهر مرة أخرى.',
   'admin.campaigns.title': 'الحملات',
-  'admin.campaigns.intro': 'فترات موسمية تنضم إليها الأنشطة برموز تموّلها بنفسها. لا تموّل المنصة أي خصم حتى يراجعه مستشار ضريبي.',
+  'admin.campaigns.intro':
+    'فترات موسمية تنضم إليها الأنشطة برموز تموّلها بنفسها. لا تموّل المنصة أي خصم حتى يراجعه مستشار ضريبي.',
   'admin.campaigns.saved': 'تم حفظ الحملة.',
   'admin.campaigns.empty': 'لا توجد حملات بعد.',
   'admin.campaigns.new': 'حملة جديدة',
@@ -4279,7 +4315,8 @@ const ar: Record<MessageKey, string> = {
   'admin.campaigns.subtitleAr': 'العنوان الفرعي (بالعربية)',
   'admin.campaigns.emirates': 'الإمارات (عدم التحديد يعني الكل)',
   'admin.promotions.title': 'رموز العروض',
-  'admin.promotions.intro': 'رموز جميع الأنشطة. أوقف أي رمز مضلل أو مسيء مع ذكر السبب؛ يرى النشاط السبب ولا يمكنه استئنافه.',
+  'admin.promotions.intro':
+    'رموز جميع الأنشطة. أوقف أي رمز مضلل أو مسيء مع ذكر السبب؛ يرى النشاط السبب ولا يمكنه استئنافه.',
   'admin.promotions.saved': 'تم تحديث الرمز.',
   'admin.promotions.empty': 'لا توجد رموز مطابقة.',
   'admin.promotions.pause': 'إيقاف الرمز',
@@ -4287,6 +4324,10 @@ const ar: Record<MessageKey, string> = {
   'error.noOpenChallenge': 'لا يوجد طلب تسجيل أو كلمة مرور مفتوح لهذا العميل.',
   'error.codesAreEmailed': 'تُرسل الرموز بالبريد في هذه البيئة؛ ولا يصدرها الدعم.',
   'error.accountDeactivated': 'تم حذف هذا الحساب.',
+  'branch.latitude': 'خط العرض (اختياري)',
+  'branch.longitude': 'خط الطول (اختياري)',
+  'branch.coordinatesHint':
+    'يُستخدم لإظهار هذا الفرع في البحث عن الأقرب. في تطبيق الخرائط، اضغط مطولًا على موقع الفرع وانسخ الرقمين، مثل 24.4539 و54.3773.',
 };
 
 export const catalogs: Record<Locale, Record<MessageKey, string>> = { en, ar };

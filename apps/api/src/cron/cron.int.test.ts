@@ -36,7 +36,12 @@ describe('cron routes (ADR-0033)', () => {
     for (const [schedule, steps] of [
       [
         'minute',
-        ['notifications', 'expire-unpaid-orders', 'expire-booking-holds', 'simulated-payment-webhooks'],
+        [
+          'notifications',
+          'expire-unpaid-orders',
+          'expire-booking-holds',
+          'simulated-payment-webhooks',
+        ],
       ],
       ['five-minutes', ['booking-reminders', 'rate-limit-cleanup']],
       ['hourly', ['mark-earnings-eligible', 'complete-account-deletions', 'finance']],

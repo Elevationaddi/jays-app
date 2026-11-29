@@ -71,8 +71,17 @@ function branchBody(f: FormData) {
     area: text(f, 'area'),
     street: text(f, 'street'),
     building: text(f, 'building'),
+    // Optional position for "near me" lists (no maps account is used, ADR-0041). Blank clears it.
+    latitude: coordinate(text(f, 'latitude'), 90),
+    longitude: coordinate(text(f, 'longitude'), 180),
     hours: hours(f),
   };
+}
+
+function coordinate(value: string, limit: number): number | null {
+  if (!/^-?\d{1,3}(\.\d{1,7})?$/.test(value)) return null;
+  const n = Number(value);
+  return Math.abs(n) <= limit ? n : null;
 }
 
 export async function createBranch(f: FormData) {

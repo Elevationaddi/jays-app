@@ -51,10 +51,7 @@ import { CartService } from './commerce/cart.service.js';
 import { CheckoutService } from './commerce/checkout.service.js';
 import { CommerceController } from './commerce/commerce.controller.js';
 import { OrdersService } from './commerce/orders.service.js';
-import {
-  MockPaymentProvider,
-  type WebhookSink,
-} from './payments/mock-provider.js';
+import { MockPaymentProvider, type WebhookSink } from './payments/mock-provider.js';
 import {
   MockPspController,
   PaymentConfigController,

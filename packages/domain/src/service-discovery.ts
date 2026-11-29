@@ -3,7 +3,14 @@
  * waitlists and portfolios. Ratings and popularity come only from real reviews and bookings.
  */
 
-export const SERVICE_SORTS = ['relevance', 'price_asc', 'price_desc', 'rating', 'popular', 'distance'] as const;
+export const SERVICE_SORTS = [
+  'relevance',
+  'price_asc',
+  'price_desc',
+  'rating',
+  'popular',
+  'distance',
+] as const;
 export type ServiceSort = (typeof SERVICE_SORTS)[number];
 
 /** "Popular" counts appointments completed or confirmed within this many days. */

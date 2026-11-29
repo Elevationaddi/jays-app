@@ -120,10 +120,7 @@ export class PostgresSimulatedStore implements SimulatedStore {
         .where('intent_id', '=', record.intentId as string)
         .executeTakeFirstOrThrow();
       if (Number(refunded.total) + record.amountFils > capturedFils) return null;
-      await trx
-        .insertInto('simulated_psp_objects')
-        .values(this.recordRow(record, key))
-        .execute();
+      await trx.insertInto('simulated_psp_objects').values(this.recordRow(record, key)).execute();
       return record.ref;
     });
   }

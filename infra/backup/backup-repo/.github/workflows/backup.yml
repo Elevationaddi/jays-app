@@ -4,19 +4,29 @@
 # configuration. See README.md next to this folder.
 #
 # Secrets (backup repository > Settings > Secrets and variables > Actions):
-#   BACKUP_DATABASE_URL   Supabase SESSION POOLER (port 5432) as the read-only role jays_backup; the
-#                         direct host is IPv6-only on Free and GitHub runners are IPv4-only
-#   BACKUP_AGE_RECIPIENT  the age PUBLIC key (age1...). The private key is never stored in GitHub.
+#   BACKUP_DATABASE_URL   the Render PostgreSQL EXTERNAL connection string (TLS), ideally as a
+#                         read-only role (FOUNDER_SETUP_GUIDE.md, backups section) (ADR-0041)
+#   BACKUP_AGE_RECIPIENT  the database age PUBLIC key (age1...). The private key is never in GitHub.
+#   BLOB_READ_WRITE_TOKEN the Vercel Blob store token (only for the file backups below)
+#   BACKUP_MEDIA_AGE_RECIPIENT, BACKUP_DOCUMENTS_AGE_RECIPIENT
+#                         two MORE age public keys: images and private documents are encrypted to
+#                         separate keys, so no single key opens database, images and documents
 # Variables:
-#   BACKUPS_ENABLED       must be "true", or the scheduled run does nothing
+#   BACKUPS_ENABLED       must be "true", or the scheduled database run does nothing
+#   FILE_BACKUPS_ENABLED  must be "true", or the weekly file backups do nothing
 #   JAYS_SCRIPTS_COMMIT   the jays-app commit whose infra/backup scripts are used (pinned)
-#   PG_MAJOR              the database server's major PostgreSQL version (Supabase: 17 at writing)
+#   PG_MAJOR              the database server's major PostgreSQL version (Render: shown in its dashboard)
 name: Encrypted database backup
 
 on:
   schedule:
     - cron: '30 22 * * *' # 02:30 Dubai (UTC+4), daily
   workflow_dispatch:
+    inputs:
+      files:
+        description: 'Also back up uploaded files (media and documents) now'
+        type: boolean
+        default: false
 
 permissions:
   contents: write # create and delete releases in this repository only
@@ -58,7 +68,7 @@ jobs:
           PG_DUMP: /usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_dump
           PG_RESTORE: /usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_restore
           BACKUP_DIR: out
-          BACKUP_SCHEMAS: public # JAYS's own data; Supabase's auth and storage schemas are unused
+          BACKUP_SCHEMAS: public # the application's own data
         run: ./backup.sh > path.txt
 
       - name: Upload as a release asset
@@ -112,7 +122,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          newest="$(gh release list --limit 1 --json tagName -q '.[0].tagName' || true)"
+          newest="$(gh release list --limit 50 --json tagName -q '.[].tagName' | grep -m1 '^backup-' || true)"
           if [ -z "$newest" ]; then age_h=9999; else
             ts="${newest#backup-}"
             age_h=$(( ( $(date -u +%s) - $(date -u -d "${ts:0:4}-${ts:4:2}-${ts:6:2} ${ts:9:2}:${ts:11:2}:${ts:13:2}" +%s) ) / 3600 ))
@@ -124,3 +134,77 @@ jobs:
               --assignee "$GITHUB_REPOSITORY_OWNER" || true
             exit 1
           fi
+
+  files:
+    # Uploaded files, weekly (Sunday) or on request. Images and private documents are separate
+    # archives with separate keys and separate releases ("media-…", "documents-…"), 30 days kept.
+    if: >-
+      vars.FILE_BACKUPS_ENABLED == 'true' &&
+      ((github.event_name == 'schedule' && github.event.schedule == '30 22 * * *' && contains('Sun', 'Sun')) ||
+       (github.event_name == 'workflow_dispatch' && inputs.files))
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [media, documents]
+    steps:
+      - name: Weekly on Sundays only (Dubai date)
+        if: github.event_name == 'schedule'
+        run: |
+          [ "$(TZ=Asia/Dubai date +%u)" = 7 ] || { echo "not Sunday in Dubai: skipping"; echo "SKIP=1" >> "$GITHUB_ENV"; }
+      - name: Tools (age, Node and the pinned Vercel Blob client)
+        if: env.SKIP != '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age
+          npm init -y >/dev/null && npm install --no-audit --no-fund @vercel/blob@2.9.0 >/dev/null
+      - name: Fetch the scripts from jays-app at the pinned commit
+        if: env.SKIP != '1'
+        env:
+          COMMIT: ${{ vars.JAYS_SCRIPTS_COMMIT }}
+        run: |
+          test -n "$COMMIT" || { echo "Set the JAYS_SCRIPTS_COMMIT variable" >&2; exit 1; }
+          for f in storage-backup.sh storage-export.mjs storage-import.mjs; do
+            curl -fsSL -o "$f" "https://raw.githubusercontent.com/Elevationaddi/jays-app/$COMMIT/infra/backup/$f"
+          done
+          chmod +x storage-backup.sh
+      - name: Export and encrypt (public key only)
+        if: env.SKIP != '1'
+        env:
+          STORAGE_KIND: ${{ matrix.kind }}
+          BLOB_READ_WRITE_TOKEN: ${{ secrets.BLOB_READ_WRITE_TOKEN }}
+          BACKUP_MEDIA_AGE_RECIPIENT: ${{ secrets.BACKUP_MEDIA_AGE_RECIPIENT }}
+          BACKUP_DOCUMENTS_AGE_RECIPIENT: ${{ secrets.BACKUP_DOCUMENTS_AGE_RECIPIENT }}
+          BACKUP_DIR: out
+        run: ./storage-backup.sh > path.txt
+      - name: Upload, download again and compare
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$(cat path.txt)"
+          tag="${{ matrix.kind }}-$(date -u +%Y%m%dT%H%M%SZ)"
+          gh release create "$tag" "$file" "$file.sha256" --title "$tag" \
+            --notes "Encrypted with age (${{ matrix.kind }} key). Restore with infra/backup/storage-import.mjs."
+          mkdir check && gh release download "$tag" --dir check
+          cmp "$file" "check/$(basename "$file")"
+          (cd check && sha256sum -c "$(basename "$file").sha256")
+      - name: Retention (keep 30 days)
+        if: env.SKIP != '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cutoff="$(date -u -d '30 days ago' +%Y%m%d)"
+          prefix="${{ matrix.kind }}-"
+          gh release list --limit 500 --json tagName -q '.[].tagName' | grep "^$prefix" | while read -r tag; do
+            day="${tag:${#prefix}:8}"
+            if [ "$day" -lt "$cutoff" ]; then gh release delete "$tag" --yes --cleanup-tag; fi
+          done
+      - name: Alert on failure
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "File backup (${{ matrix.kind }}) failed $(date -u +%Y-%m-%d)" \
+            --body "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            --assignee "$GITHUB_REPOSITORY_OWNER" || true

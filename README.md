@@ -18,9 +18,9 @@ Copy these files into repository root. Start Claude Code in that directory and i
 - [Phased implementation plan](docs/implementation-plan.md)
 - [Implementation status](docs/IMPLEMENTATION_STATUS.md)
 - [Architecture decision records](docs/adr/README.md)
-- [Founder decision register](docs/FOUNDER_DECISIONS.md): includes the mandatory rule of **no paid software subscriptions beyond Vercel, ChatGPT and Claude**
+- [Founder decision register](docs/FOUNDER_DECISIONS.md): includes the mandatory five-platform rule and **no paid subscriptions beyond Vercel, ChatGPT and Claude**
 - [Infrastructure costs](docs/INFRASTRUCTURE_COSTS.md), the [founder setup guide](docs/FOUNDER_SETUP_GUIDE.md) and the [launch checklist](docs/LAUNCH_CHECKLIST.md)
-- Hosting target: Vercel, with Supabase Free for PostgreSQL and storage, Resend Free and Firebase Cloud Messaging ([ADR-0024](docs/adr/0024-cost-constraints-and-vercel-first-architecture.md)). AWS and Twilio are no longer planned
+- **Mandatory: five approved platforms only** (Claude, ChatGPT, Vercel, GitHub, Render; [ADR-0041](docs/adr/0041-five-approved-platforms.md)). Hosting and private file storage on Vercel, PostgreSQL on local Docker and Render Free for private staging, in-app notifications and simulated payments. Supabase, Stripe, Resend and Firebase remain only as inactive optional adapters. No production database, scanner host or payment provider is authorized yet, so production stays blocked
 - Full combined specification and storyboard: [`reference/`](reference/)
 
 ## Local development

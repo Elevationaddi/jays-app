@@ -657,6 +657,12 @@ describe('platform campaigns', () => {
       ).body,
     );
     expect(created.status).toBe('draft');
+    // The customer home shows at most five live campaigns; end campaigns left by earlier runs.
+    await h.db
+      .updateTable('campaigns')
+      .set({ status: 'ended' })
+      .where('id', '!=', created.id)
+      .execute();
     const v = await approvedVenue(h);
     await createPromo(v.businessId, v.owner, {
       code: 'SPRING',

@@ -1,53 +1,49 @@
 # Private staging runbook
 
-Design: [ADR-0035](adr/0035-private-staging.md), which builds on [ADR-0033](adr/0033-vercel-deployment.md). Accounts and keys: [FOUNDER_SETUP_GUIDE.md](FOUNDER_SETUP_GUIDE.md). Costs: [INFRASTRUCTURE_COSTS.md](INFRASTRUCTURE_COSTS.md).
+Design: [ADR-0035](adr/0035-private-staging.md) (private staging) and [ADR-0041](adr/0041-five-approved-platforms.md) (five approved platforms). Click-by-click steps for the founder: [FOUNDER_SETUP_GUIDE.md](FOUNDER_SETUP_GUIDE.md). Costs: [INFRASTRUCTURE_COSTS.md](INFRASTRUCTURE_COSTS.md).
 
-> **Status: prepared, not deployed.** The founder approved private staging on the existing Vercel account (question 1, 28 November 2026), subject to step 0 below. No Vercel project, Supabase project or key exists for JAYS yet. Keys never go through chat.
+> **Status: prepared, not deployed.** Staging may be deployed only after the founder confirms the configuration, sets the Vercel spending limit and gives the final staging authorization. Keys never go through chat.
 
 ## What staging is
 
-Staging is a private copy of the whole application, filled with fictional demonstration data:
+Staging is a private copy of the whole application, filled with fictional demonstration data, running **only on Vercel, GitHub and Render Free**:
 
-- customer web app;
-- business portal;
-- admin console;
-- API, with its cron jobs;
-- the Supabase database and private file storage.
+- customer web app, business portal and admin console (Vercel);
+- API with its cron jobs (Vercel);
+- private file storage (a private Vercel Blob store);
+- PostgreSQL (Render Free, rebuilt every month because free databases expire after 30 days);
+- migrations and demo data (GitHub Actions, manual).
 
 Rules:
 
-- **Who can get in:** only invited people.
-- **Payments:** Stripe test mode only. Live keys are refused by the code.
+- **Who can get in:** only invited people (Vercel sign-in on the web apps, an access header on the API, invite-only sign-up).
+- **Payments:** simulated. No card details are collected and no money moves. Declines, timeouts and refunds can be tested ([SIMULATED_PAYMENTS.md](SIMULATED_PAYMENTS.md)).
+- **Notifications:** in-app only. No email, SMS or push.
 - **Documents:** real documents cannot be uploaded.
 - **Search engines:** nothing is indexed.
 - **Data:** no real personal information.
 
-| Piece              | Service                                 | Plan               |
-| ------------------ | --------------------------------------- | ------------------ |
-| 4 staging projects | Vercel (existing account)               | Your existing plan |
-| Database, files    | Supabase project `jays-staging`         | Free               |
-| Email              | Resend (staging key)                    | Free               |
-| Payments           | Stripe **test mode**                    | No charge in test  |
-| Push               | Firebase project `jays-staging`         | Spark (no cost)    |
-| Migrations, seed   | GitHub Actions (manual workflows)       | Free minutes       |
-| Malware scanning   | Mock scanner (test mechanism, ADR-0032) | –                  |
+| Piece              | Service                                 | Plan                         |
+| ------------------ | --------------------------------------- | ---------------------------- |
+| 4 staging projects | Vercel (existing account)               | Existing Pro                 |
+| Files              | Vercel Blob, **private** store          | Existing Pro credit          |
+| Database           | Render Free PostgreSQL `jays-staging`   | Free (expires after 30 days) |
+| Notifications      | In-app inbox and business Alerts        | Built in                     |
+| Payments           | Simulated payment system                | Built in                     |
+| Migrations, demo   | GitHub Actions (manual workflows)       | Free minutes                 |
+| Malware scanning   | Mock scanner (document uploads are off) | –                            |
 
 ## 0. Before the first deployment (founder)
 
-- [ ] **Confirm the Vercel plan.** Open **Settings → Billing** and check whether the plan is **Pro** or **Hobby**. The connector can see the team ("elevationaddi's projects", with one existing project, `elevation-platform`), but not the plan.
-  - Staging needs Pro: Hobby runs cron jobs at most once a day, and its terms do not cover commercial use.
-  - If the plan is Hobby, stop here. Upgrading is a cost decision for you.
-- [ ] **Check the available usage.** On **Usage**, check how much of the included usage `elevation-platform` already uses. Staging shares it.
-- [ ] **Turn on spending controls.** In **Settings → Billing → Spend Management**:
-  - set a low amount;
-  - turn on the alerts;
-  - tick **Pause production deployments** when the amount is reached.
-- [ ] **Create the free accounts.** Supabase, Resend, Stripe (test mode) and Firebase Spark: setup guide, steps 2 to 5. Use the staging names.
-- [ ] **Approve.** Tell the team when the plan and spending controls are confirmed. The team then creates the four projects.
+Each step is described click by click in the setup guide.
 
-## 1. Create the four staging projects
+- [ ] Confirm the Vercel plan is **Pro** (setup guide, step 1).
+- [ ] Set **Spend Management** with a low amount and **pause projects** (setup guide, step 2).
+- [ ] Create the four projects from GitHub, Render database and private Blob store (steps 3 to 5).
+- [ ] Add the environment variables and GitHub staging secrets (steps 6 and 7).
+- [ ] Give the final staging authorization.
 
-For each row: **Add New → Project**, import `Elevationaddi/jays-app`, set the root directory, and leave "Include files outside the root directory" on.
+## 1. The four staging projects
 
 | Project                 | Root directory  | Framework preset      | Deployment Protection                             |
 | ----------------------- | --------------- | --------------------- | ------------------------------------------------- |
@@ -56,40 +52,39 @@ For each row: **Add New → Project**, import `Elevationaddi/jays-app`, set the 
 | `jays-staging-admin`    | `apps/admin`    | Next.js               | Vercel Authentication: **Standard Protection**    |
 | `jays-staging-web`      | `apps/customer` | Other (`vercel.json`) | Vercel Authentication: **Standard Protection**    |
 
-- **Production branch:** `main`, under **Settings → Git**. In these projects, "Production" means staging. Cron jobs only run on Production deployments.
-- **Domains:** do not add a custom domain. Standard Protection covers the `vercel.app` addresses only while there is none.
-- **Do not turn on Password Protection.** It is a paid add-on.
-- **Protection bypass:** on `jays-staging-api` only, if Vercel Authentication is ever turned on there, create a **Protection Bypass for Automation** secret for Stripe's webhook. With the recommended setting (off), this is not needed.
+- **Production branch:** `main`. In these projects "Production" means staging; cron jobs run only on Production deployments.
+- **Function region:** in `jays-staging-api`, **Settings → Functions → Function Region**, choose the region closest to the Render database (Frankfurt `fra1` for a Frankfurt database, Singapore `sin1` for Singapore).
+- **Domains:** no custom domain. **Do not turn on Password Protection**: it is a paid add-on.
 
 ## 2. Environment variables
 
-Add every value under **Settings → Environment Variables**, environment **Production** (of the staging project), and mark secrets **Sensitive**. Generate random values with `node scripts/staging/generate-secrets.mjs` on your own computer. The script prints new values to your terminal only.
+Add every value under **Settings → Environment Variables**, environment **Production**, and mark secrets **Sensitive**. Generate random values with `node scripts/staging/generate-secrets.mjs` on your own computer; it prints to your terminal only.
 
 ### `jays-staging-api`
 
-| Variable                                                                                                 | Value                                                                                                               |
-| -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| `APP_ENV`                                                                                                | `staging`                                                                                                           |
-| `DATABASE_URL`                                                                                           | Supabase `jays-staging` **transaction pooler** (port 6543)                                                          |
-| `RATE_LIMIT_STORE` / `SCHEDULERS` / `DB_POOL_MAX` / `TRUST_PROXY_HOPS`                                   | `postgres` / `off` / `3` / `1`                                                                                      |
-| `CRON_SECRET`                                                                                            | generated                                                                                                           |
-| `STAGING_ACCESS_TOKEN`                                                                                   | generated (also given to the three other projects)                                                                  |
-| `SIGNUP_MODE`                                                                                            | `allowlist`                                                                                                         |
-| `SIGNUP_ALLOWLIST`                                                                                       | the testers' emails, comma separated, plus `@demo.jays.example` for the demo accounts                               |
-| `DOCUMENT_UPLOADS`                                                                                       | `disabled`                                                                                                          |
-| `API_PUBLIC_URL`                                                                                         | `https://jays-staging-api.vercel.app/v1` (the project's address)                                                    |
-| `CORS_ORIGINS`                                                                                           | the business, admin and web `https://…vercel.app` addresses                                                         |
-| `ADMIN_WEB_URL`, `BUSINESS_WEB_URL`                                                                      | the admin and business addresses                                                                                    |
-| `JWT_KEYS`                                                                                               | `stg1:` + generated                                                                                                 |
-| `OTP_SECRET`, `MFA_ENCRYPTION_KEY`, `STORAGE_SIGNING_SECRET`, `METRICS_TOKEN`                            | generated, each different                                                                                           |
-| `STORAGE_PROVIDER`, `STORAGE_BUCKET`                                                                     | `supabase`, `jays-files`                                                                                            |
-| `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`                                                              | Supabase `jays-staging` (setup guide 2.6)                                                                           |
-| `MALWARE_SCANNER`                                                                                        | `mock` (a test mechanism; uploads of documents are off anyway)                                                      |
-| `NOTIFY_PROVIDER`, `EMAIL_KEY`, `EMAIL_FROM`                                                             | `resend` and the staging key (setup guide 3). Until a domain is verified, use `mock` (see "Email without a domain") |
-| `PUSH_PROVIDER`, `FCM_SERVICE_ACCOUNT_JSON`                                                              | `fcm` and the staging Firebase key, or `none` until it exists                                                       |
-| `PSP_PROVIDER`, `PSP_API_KEY`, `PSP_PUBLISHABLE_KEY`, `PSP_WEBHOOK_SECRET`, `PSP_CONNECT_WEBHOOK_SECRET` | `stripe` with **test** keys, or `mock` with a generated `PSP_WEBHOOK_SECRET` until Stripe exists                    |
-| `MOCK_PAYMENT_OUTCOMES`                                                                                  | `false`                                                                                                             |
-| `DELIVERY_PARTNER`                                                                                       | `none`                                                                                                              |
+| Variable                                                                      | Value                                                                                              |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `APP_ENV`                                                                     | `staging`                                                                                          |
+| `DATABASE_URL`                                                                | Render **External Database URL** with `?sslmode=require` added at the end                          |
+| `RATE_LIMIT_STORE` / `SCHEDULERS` / `DB_POOL_MAX` / `TRUST_PROXY_HOPS`        | `postgres` / `off` / `3` / `1`                                                                     |
+| `CRON_SECRET`                                                                 | generated                                                                                          |
+| `STAGING_ACCESS_TOKEN`                                                        | generated (also given to the three other projects)                                                 |
+| `SIGNUP_MODE` / `SIGNUP_ALLOWLIST`                                            | `allowlist` / the testers' emails, comma separated, plus `@demo.jays.example`                      |
+| `DOCUMENT_UPLOADS`                                                            | `disabled`                                                                                         |
+| `API_PUBLIC_URL`                                                              | `https://jays-staging-api.vercel.app/v1` (the project's address)                                   |
+| `CORS_ORIGINS`                                                                | the business, admin and web `https://…vercel.app` addresses                                        |
+| `ADMIN_WEB_URL`, `BUSINESS_WEB_URL`                                           | the admin and business addresses                                                                   |
+| `JWT_KEYS`                                                                    | `stg1:` + generated                                                                                |
+| `OTP_SECRET`, `MFA_ENCRYPTION_KEY`, `STORAGE_SIGNING_SECRET`, `METRICS_TOKEN` | generated, each different                                                                          |
+| `STORAGE_PROVIDER` / `STORAGE_BUCKET`                                         | `vercel-blob` / `jays-files` (must match the demo-data workflow)                                   |
+| `BLOB_READ_WRITE_TOKEN`                                                       | added automatically when the private Blob store is connected to this project (setup guide, step 5) |
+| `MALWARE_SCANNER`                                                             | `mock` (document uploads are off)                                                                  |
+| `NOTIFY_PROVIDER` / `PUSH_PROVIDER`                                           | `none` / `none`                                                                                    |
+| `PSP_PROVIDER` / `PSP_WEBHOOK_SECRET`                                         | `mock` / generated                                                                                 |
+| `MOCK_PAYMENT_OUTCOMES`                                                       | `true` (lets testers choose a decline or a timeout; production refuses it)                         |
+| `DELIVERY_PARTNER`                                                            | `none`                                                                                             |
+
+Do **not** add `EMAIL_KEY`, `MAPS_KEY`, Supabase, Stripe or Firebase values: those adapters are inactive.
 
 ### `jays-staging-business` and `jays-staging-admin`
 
@@ -105,70 +100,63 @@ Add every value under **Settings → Environment Variables**, environment **Prod
 | ---------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | `EXPO_PUBLIC_APP_ENV`              | `staging` (notice, noindex)                                                                             |
 | `EXPO_PUBLIC_API_URL`              | `https://jays-staging-api.vercel.app/v1`                                                                |
-| `EXPO_PUBLIC_WEB_URL`              | the customer web build's own address; phone builds open its `/pay` card page (ADR-0040)                 |
+| `EXPO_PUBLIC_WEB_URL`              | the customer web build's own address                                                                    |
 | `EXPO_PUBLIC_STAGING_ACCESS_TOKEN` | the same token. It is visible inside the web app, which only Vercel team members can open (ADR-0035 §2) |
 
-### Email without a domain
+### Sign-up and password codes without email
 
-Resend sends to anyone only from a **verified domain**, and buying a domain needs the founder's approval. Without one:
-
-- Resend's test sender delivers only to the Resend account owner's own address.
-- Until a domain is approved, staging uses `NOTIFY_PROVIDER=mock`. Codes then appear in the API log (Vercel → `jays-staging-api` → Logs, lines starting `[mock email]`), which only team members can read.
-- Real email tests (phase 16) wait for the domain.
+With `NOTIFY_PROVIDER=none` the app says the code must come from support. A support or operations admin opens **Admin → Customers**, finds the person, checks who they are, and presses **Issue a one-time code**. The code is shown once, only its hash is stored, and the audit log records the action without the code (ADR-0041). Admin invitations likewise show a one-time link to the inviting admin.
 
 ## 3. Database: migrations and demonstration data
 
-Migrations never run inside Vercel. Two manual GitHub Actions workflows do it, from the **Actions** tab:
+Migrations never run inside Vercel. Two manual GitHub Actions workflows do it, from the **Actions** tab.
 
-1. **Add the secrets.** In **Settings → Environments → New environment**, name it `staging` and add these secrets:
-   - `STAGING_DATABASE_DIRECT_URL`: the Supabase **Session pooler** connection, port 5432 (the direct connection is IPv6-only on Free and GitHub runners are IPv4-only);
+1. **Environment secrets** in **Settings → Environments → `staging`** (create it with **New environment**). Add yourself under **Required reviewers**, so every staging run waits for your approval. GitHub Free offers environments only for **public** repositories, which `jays-app` is today; if it is ever made private, move these to repository secrets.
+   - `STAGING_DATABASE_URL`: the Render External Database URL with `?sslmode=require`;
    - `STAGING_MFA_ENCRYPTION_KEY`: the same value as the API's `MFA_ENCRYPTION_KEY`;
-   - `STAGING_SUPABASE_URL` and `STAGING_SUPABASE_SERVICE_ROLE_KEY`: the same values as the API's, so demo images land in the staging bucket;
+   - `STAGING_BLOB_READ_WRITE_TOKEN`: the same value as the API's `BLOB_READ_WRITE_TOKEN`, so demo images land in the staging store;
+   - `STAGING_STORAGE_SIGNING_SECRET`: the same value as the API's `STORAGE_SIGNING_SECRET`;
    - `DEMO_CREDENTIALS_PASSPHRASE`: a long passphrase from your password manager.
-2. **Run "Staging: migrate database"** (type `staging` to confirm). It applies `packages/db/migrations` and refuses any database that is not marked as staging.
-3. **Run "Staging: load demonstration data"** (type `fictional-demo-data` to confirm). It loads the fictional dataset ([DEMO_DATA.md](DEMO_DATA.md)) with newly generated passwords, then publishes the draft legal documents (shown with the "draft, not reviewed" notice). The credentials file is encrypted with your passphrase and kept as a workflow artifact for one day. Download it, decrypt it (DEMO_DATA.md shows how) and keep it in your password manager.
+   - Environment **variable** `STAGING_API_PUBLIC_URL`: the API address ending in `/v1`.
+2. **Run "Staging: migrate database"** (type `staging` to confirm). It refuses any database that is not marked as staging.
+3. **Run "Staging: load demonstration data"** (type `fictional-demo-data`). It loads the fictional dataset ([DEMO_DATA.md](DEMO_DATA.md)) with newly generated passwords. The credentials file is encrypted with your passphrase and kept as a workflow artifact for one day.
+
+**Monthly rebuild.** Render deletes a free database 30 days after creation (plus 14 days of grace). Before that, create a new free database, update `DATABASE_URL` in `jays-staging-api` and `STAGING_DATABASE_URL` in GitHub, redeploy the API, and run both workflows again (about five minutes). Demo data is fictional, so nothing real is lost.
 
 ## 4. First deployment checks
 
-Deploy by merging to `main`, or with **Redeploy** in each project. Then check each item below, and record the results in `IMPLEMENTATION_STATUS.md` under "Staging-tested". Nothing is marked tested until it has actually run.
+Record results in `IMPLEMENTATION_STATUS.md` under "Staging-tested". Nothing is marked tested until it has actually run.
 
-- [ ] `GET /v1/health` answers 200 without the header. `GET /v1/health/ready` shows `database: up`, `redis: not_used`.
-- [ ] `GET /v1/categories` without `x-staging-access` answers **401** `STAGING_ACCESS_REQUIRED`. With the header, it answers 200.
-- [ ] `https://jays-staging-api.vercel.app/robots.txt` disallows everything. Every response has `X-Robots-Tag: noindex`.
-- [ ] The business, admin and web addresses ask for a Vercel sign-in in a private browser window.
-- [ ] Each page shows the demonstration-data notice, in English and Arabic.
-- [ ] Registering with an email that is not on the list answers "invitation only".
-- [ ] Starting a document upload in the business portal answers "uploads are switched off".
-- [ ] The **Cron Jobs** tab of `jays-staging-api` lists three jobs, and their runs answer 200.
-- [ ] A Stripe **test** webhook is accepted with a verified signature (raw body check, ADR-0033). If it fails with a signature error, set `NODEJS_HELPERS=0` and redeploy.
+- [ ] `GET /v1/health` answers 200 without the header. `GET /v1/health/ready` shows `database: up`.
+- [ ] `GET /v1/categories` without `x-staging-access` answers **401** `STAGING_ACCESS_REQUIRED`; with it, 200.
+- [ ] `robots.txt` disallows everything and every response has `X-Robots-Tag: noindex`.
+- [ ] The business, admin and web addresses ask for a Vercel sign-in in a private window.
+- [ ] Each page shows the demonstration-data notice, in English and Arabic, and says payments are simulated.
+- [ ] Registering with an email that is not on the list answers "invitation only". An allowed sign-up says to contact support for the code, and support can issue one.
+- [ ] The **Cron Jobs** tab of `jays-staging-api` lists the jobs, and their runs answer 200.
+- [ ] A product image uploads, is re-encoded, and displays through a signed API link (the Blob store is private).
+- [ ] A simulated card payment marks an order paid; choosing "decline" leaves it unpaid; a refund from the business portal appears in the admin ledger.
+- [ ] A booking with the demo promotion code shows the discount and the commission on the price after the discount.
+- [ ] "Use my location" in Book Services lists venues by distance.
 - [ ] Sign-in rate limiting answers 429 after repeated wrong passwords.
-- [ ] A product image uploads and displays.
-- [ ] A test card payment (`4242 4242 4242 4242`) on the web checkout marks an order paid and appears in Stripe's **test** dashboard (ADR-0040).
-- [ ] The same for a booking; a declined test card (`4000 0000 0000 0002`) shows Stripe's message and the order stays unpaid; a 3-D Secure test card (`4000 0027 6000 3184`) completes after its challenge.
-- [ ] On an Android test build: the card page opens in the browser, "Back to the app" returns to the order, and the order shows paid.
-- [ ] The admin usage card shows database, storage and email against the free limits.
-- [ ] Cold start and warm request times are noted.
-- [ ] After a few days, compare Vercel's usage page with the estimate in INFRASTRUCTURE_COSTS.md.
+- [ ] After a few days, compare Vercel's usage page (functions, Blob) with INFRASTRUCTURE_COSTS.md.
 
 ## 5. Health and monitoring
 
-- **Liveness:** `/v1/health`. **Readiness:** `/v1/health/ready`, which checks the database. **Metrics:** `/v1/metrics`, with `METRICS_TOKEN`.
-- Vercel's logs and the admin console's operations page (outbox, failed notifications, usage) are the monitoring. No paid monitoring service is used (ADR-0024).
+- **Liveness:** `/v1/health`. **Readiness:** `/v1/health/ready`. **Metrics:** `/v1/metrics`, with `METRICS_TOKEN`.
+- Vercel's logs and the admin operations page (outbox, failed notifications, simulated webhooks) are the monitoring. No paid monitoring service is used.
 
 ## 6. Rollback
 
-- **Application:** in the staging project, open **Deployments**, choose the last good deployment, then **⋯ → Promote**. It takes effect in seconds without a rebuild. Pro can promote any earlier deployment.
-- **One app only:** each project rolls back on its own. If the API changed a contract, roll the portals back at the same time.
-- **Database:** migrations only move forward. Before a risky migration, run the backup workflow once it is approved (ADR-0037). Otherwise reset staging: delete and recreate the Supabase project, run the migrate workflow, then the demo-data workflow. Staging data is fictional, so a reset loses nothing real.
-- **Keys:** if a staging key leaks, rotate it in the provider and in Vercel, then redeploy.
-  - `STAGING_ACCESS_TOKEN` must change in all four projects together.
-  - Changing `JWT_KEYS` signs everyone out. Use the `kid:secret` order to rotate without that (ADR-0009).
-- **Turning staging off:** pause the four projects (**Settings → General → Pause**) or delete them. Supabase Free also pauses a project after a week without activity.
+- **Application:** **Deployments**, choose the last good deployment, **⋯ → Promote**. If the API changed a contract, roll the portals back at the same time.
+- **Database:** migrations only move forward. Staging resets by creating a new Render database and running both workflows.
+- **Keys:** if a staging key leaks, rotate it in Vercel (and GitHub), then redeploy. `STAGING_ACCESS_TOKEN` must change in all four projects together; changing `JWT_KEYS` signs everyone out.
+- **Turning staging off:** pause the four projects (**Settings → General → Pause Project**) and delete the Render database.
 
 ## 7. What staging does not do
 
-- Take a real payment, or hold a live key.
-- Accept a real merchant document.
-- Run ClamAV. That waits for a host (ADR-0032 and [CLAMAV_HOSTING_REVIEW.md](CLAMAV_HOSTING_REVIEW.md)).
-- Send email to arbitrary addresses before a domain is approved.
+- Take a real payment, collect card details, or move money.
+- Accept a real merchant document, or run ClamAV (no approved host).
+- Send email, SMS or phone push.
 - Show its data to the public, or present it as real marketplace activity.
+- Serve as production: Render Free has no backups and expires.

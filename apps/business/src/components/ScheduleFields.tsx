@@ -139,6 +139,29 @@ export function BranchFields({
             defaultValue={branch?.building ?? ''}
           />
         </div>
+        <div className="field">
+          <label htmlFor="latitude">{tr('branch.latitude')}</label>
+          <input
+            id="latitude"
+            name="latitude"
+            inputMode="decimal"
+            dir="ltr"
+            pattern="-?[0-9]{1,2}(\.[0-9]{1,7})?"
+            defaultValue={branch?.latitude ?? ''}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="longitude">{tr('branch.longitude')}</label>
+          <input
+            id="longitude"
+            name="longitude"
+            inputMode="decimal"
+            dir="ltr"
+            pattern="-?[0-9]{1,3}(\.[0-9]{1,7})?"
+            defaultValue={branch?.longitude ?? ''}
+          />
+          <span className="hint">{tr('branch.coordinatesHint')}</span>
+        </div>
       </div>
       <HoursFields locale={locale} hours={branch?.hours ?? []} />
     </>

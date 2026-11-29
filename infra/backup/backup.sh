@@ -11,8 +11,8 @@
 #                           keep it in the secret manager, never next to the backups
 #   PG_DUMP                 pg_dump command, matching the server's major version (default pg_dump)
 #   PG_RESTORE              pg_restore command, same version, used to verify the dump (default pg_restore)
-#   BACKUP_SCHEMAS          optional comma-separated schemas to dump (e.g. "public" on Supabase,
-#                           whose own auth and storage schemas JAYS does not use); default: all
+#   BACKUP_SCHEMAS          optional comma-separated schemas to dump (e.g. "public" on a managed host,
+#                           whose extra schemas the app does not use); default: all
 #   BACKUP_VERIFY           on (default) | off. "on" reads the dump's table of contents with
 #                           pg_restore while it streams to the encryption step, so a truncated or
 #                           corrupt dump fails the backup. Nothing unencrypted is written to disk.

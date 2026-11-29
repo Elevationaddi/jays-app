@@ -8,22 +8,17 @@ The single list of the founder's decisions and what each one still needs. Detail
 - **Proposed:** built behind configuration and not active in production until the named sign-off.
 - **Blocked:** cannot be completed under the current constraints without a further decision.
 
-Last updated: 28 November 2026 (second set of answers, phases 13–17).
+Last updated: 29 November 2026 (mandatory architecture correction: five approved platforms).
 
-## Mandatory constraint
+## Mandatory constraint: five approved platforms
 
-**No paid software subscriptions beyond Vercel, ChatGPT and Claude.** This comes from the founder on 28 November 2026 ([ADR-0024](adr/0024-cost-constraints-and-vercel-first-architecture.md)).
+**Only Claude, ChatGPT, Vercel, GitHub and Render may be used.** This comes from the founder's brief of 29 November 2026 ([ADR-0041](adr/0041-five-approved-platforms.md)) and replaces the provider list of 28 November ([ADR-0024](adr/0024-cost-constraints-and-vercel-first-architecture.md)).
 
-- **Allowed:**
-  - free tiers that allow commercial use;
-  - open source;
-  - the existing Vercel plan within its included usage;
-  - free GitHub features;
-  - per-transaction payment fees, once approved.
-- **Not counted as free:** trials.
-- **Never without explicit founder authorisation:**
-  - registering, buying, activating or upgrading a paid service;
-  - switching on pay-as-you-go or overages.
+- **Paid subscriptions:** Claude, ChatGPT and Vercel only. Extra subscription budget is **AED 0**.
+- **Free only:** GitHub and Render must stay inside their free allowances.
+- **Allowed:** open-source and locally run tools (PostgreSQL in Docker, ClamAV, Sharp, age).
+- **Dropped:** Supabase, Stripe, Resend, Firebase and Oracle. Their code stays as inactive optional adapters; using any of them needs explicit founder approval and a new ADR.
+- **Never without explicit founder authorization:** registering for any other platform, buying, activating or upgrading a paid service, starting a trial, switching on pay-as-you-go or overages, deploying, live payments or payouts, unapproved tax rules, or launching the pilot.
 
 Where a requirement cannot be met within this rule, the blocker and the alternatives are documented and other work continues. Security, payment integrity, data protection and financial accuracy are never reduced to save cost.
 
@@ -81,8 +76,25 @@ Where a requirement cannot be met within this rule, the blocker and the alternat
 | R8  | Backups         | Separate private GitHub repository; encrypt first; keys apart; daily, 30-day retention; integrity checks and alerts; restore drill; offline copy; not activated before final approval | Prepared; **switched off**                                                                | Founder creates the repository and key pair, approves switching on | 0037, backup-repo/README        |
 | R9  | Design          | Full handoff (15 deliverables); no independent redesign                                                                                                                               | Updated 29 Nov                                                                            | Founder's approved designs                                         | design-handoff/README           |
 
+## Brief of 29 November 2026 (architecture correction and final development)
+
+| #   | Topic                | Decision                                                                                                                                       | Status                                              | Still needed                                                     | ADR / doc                   |
+| --- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------- | --------------------------- |
+| P1  | Platforms            | Only Claude, ChatGPT, Vercel, GitHub, Render; other providers become inactive adapters                                                         | **Applied** (mandatory)                             | –                                                                | 0041                        |
+| P2  | Database             | Local PostgreSQL for development; Render Free PostgreSQL where feasible                                                                        | Staging only; **production database blocked**       | An authorized production database                                | 0041, INFRASTRUCTURE_COSTS  |
+| P3  | Files                | Within approved platforms                                                                                                                      | Private Vercel Blob store, served through the API   | Founder sets a Spend Management limit                            | 0041                        |
+| P4  | Notifications        | In-app only                                                                                                                                    | Built; sign-up and password codes issued by support | An email provider for self-service recovery (production blocker) | 0041                        |
+| P5  | Payments             | Simulated, no real card data, no money moved                                                                                                   | Built; production refuses it                        | A regulated provider, explicitly authorized                      | 0041, SIMULATED_PAYMENTS.md |
+| P6  | Malware scanning     | Local ClamAV; production blocked without a host                                                                                                | **Blocker kept**                                    | A free, reliable host on an approved platform (none found)       | 0036, CLAMAV_HOSTING_REVIEW |
+| P7  | Backups              | Private GitHub repository, daily, encrypted, 30 days, separate keys, checks, alerts, restore tests, offline copy, media and documents apart    | Built; **switched off**                             | Founder creates the repository and keys, approves switching on   | 0037, backup-repo/README    |
+| P8  | Marketplace features | Category and brand pages, saved venues, location lists, promotion codes, business clients, promotions and settings, admin customers, campaigns | **Built**                                           | Confirm proposed defaults (below)                                | 0042                        |
+| P9  | Staging and guide    | Vercel, GitHub and Render only; demo accounts; click-by-click guide for existing accounts; no deployment                                       | Prepared; **not deployed**                          | Founder follows the guide and authorizes deployment              | STAGING.md, setup guide     |
+
+**Proposed defaults to confirm (ADR-0042):** promotion codes are funded by the business; commission is charged on the price after that discount; a code may take at most 90% off; one use per customer unless the business chooses more; a customer may save up to 200 venues. **Platform-funded discounts are not built**: they change who bears the discount, the VAT base and the ledger, so they wait for a tax adviser and a ledger design.
+
 ## Superseded
 
 - **AWS:** hosting, RDS, S3 and Secrets Manager (ADR-0017, ADR-0018). Replaced by ADR-0024.
 - **Twilio and SMS** (D14 in ADR-0018). Replaced by ADR-0024.
 - **Commission on travel fees** (ADR-0022). Replaced by ADR-0025.
+- **Supabase, Stripe, Resend, Firebase and Oracle as providers** (ADR-0024, ADR-0030 to ADR-0033, ADR-0040, R2 to R4 above). Replaced by the five-platform rule, ADR-0041.

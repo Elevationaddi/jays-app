@@ -20,7 +20,9 @@ describe('promotion codes (ADR-0042)', () => {
   it('rounds percent down, caps at the maximum and never exceeds the subtotal', () => {
     expect(promoDiscountFils(percent(10), 12_345)).toBe(1234);
     expect(promoDiscountFils(percent(50, 2_000), 10_000)).toBe(2_000);
-    expect(promoDiscountFils({ ...percent(1), discountType: 'fixed', discountValue: 5_000 }, 3_000)).toBe(3_000);
+    expect(
+      promoDiscountFils({ ...percent(1), discountType: 'fixed', discountValue: 5_000 }, 3_000),
+    ).toBe(3_000);
     expect(promoDiscountFils(percent(95), 10_000)).toBe(9_000);
   });
 

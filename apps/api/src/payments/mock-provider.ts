@@ -375,7 +375,9 @@ export class MockPaymentProvider implements PaymentProvider {
 
   /** Delivers queued webhook events, when the store queues them (PostgreSQL store). */
   async deliverPending(limit?: number): Promise<{ delivered: number; failed: number }> {
-    return this.store.deliverPending ? this.store.deliverPending(limit) : { delivered: 0, failed: 0 };
+    return this.store.deliverPending
+      ? this.store.deliverPending(limit)
+      : { delivered: 0, failed: 0 };
   }
 
   /** Test seam: make the provider's books disagree with ours (T15). */

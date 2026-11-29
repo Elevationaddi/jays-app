@@ -112,6 +112,7 @@ const h: Harness = await startHarness({
       'STORAGE_SIGNING_SECRET',
       'SUPABASE_URL',
       'SUPABASE_SERVICE_ROLE_KEY',
+      'BLOB_READ_WRITE_TOKEN',
       'API_PUBLIC_URL',
     ]),
   },
@@ -581,6 +582,33 @@ async function buildShop(b: Built): Promise<void> {
 const ALL_WEEK = (start: string, end: string) =>
   [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, start, end }));
 
+/**
+ * Approximate public district centres, so "near me" lists work on staging (ADR-0042). Branch
+ * buildings are fictional; only the district is real. Unknown areas get no position.
+ */
+const AREA_POSITIONS: Record<string, [number, number]> = {
+  'Al Nahda': [25.29, 55.37],
+  'Al Mushrif': [24.44, 54.39],
+  'Saadiyat Island': [24.54, 54.43],
+  'Arabian Ranches': [25.05, 55.27],
+  'Al Karamah': [25.25, 55.3],
+  'Al Wasl': [25.19, 55.24],
+  'Al Salamah': [25.5, 55.58],
+  'Al Raha Beach': [24.45, 54.6],
+  Jumeirah: [25.21, 55.25],
+  'Mohammed Bin Zayed City': [24.34, 54.54],
+  'Dubai Marina': [25.08, 55.14],
+  'Al Reem Island': [24.5, 54.4],
+  'Al Barsha': [25.11, 55.2],
+  'Khalifa City': [24.42, 54.58],
+  'Al Majaz': [25.33, 55.39],
+  'Al Khalidiyah': [24.47, 54.35],
+  'Jumeirah Lake Towers': [25.07, 55.14],
+  'Al Bateen': [24.46, 54.33],
+  'Business Bay': [25.19, 55.27],
+  Downtown: [25.2, 55.27],
+};
+
 async function buildServices(b: Built): Promise<void> {
   const svc = b.def.services;
   if (!svc) return;
@@ -598,6 +626,12 @@ async function buildServices(b: Built): Promise<void> {
             area: branch.area,
             street: 'Fictional Street',
             building: 'Demo Building',
+            ...(AREA_POSITIONS[branch.area]
+              ? {
+                  latitude: AREA_POSITIONS[branch.area]?.[0],
+                  longitude: AREA_POSITIONS[branch.area]?.[1],
+                }
+              : {}),
             hours: ALL_WEEK(branch.open, branch.close),
           })
           .expect(status(201))
@@ -834,6 +868,9 @@ log(`created ${customers.length} customers with addresses`);
 
 const shops = built.filter((b) => b.variants.some((x) => x.stock > 2));
 const counts = {
+  promoCodes: 0,
+  savedVenues: 0,
+  clientNotes: 0,
   orders: 0,
   failedPayments: 0,
   delivered: 0,
@@ -1214,6 +1251,107 @@ for (let i = 0; i < (small ? 3 : 12); i += 1) {
       .send({ action: 'resolve' });
 }
 log(`support tickets: ${counts.tickets}`);
+
+// --- Promotions, campaign, saved venues and client notes (ADR-0042) -------------------------
+
+{
+  const now = Date.now();
+  const iso = (days: number) => new Date(now + days * 86_400_000).toISOString();
+  const campaign = json(
+    (
+      await h
+        .http()
+        .post('/v1/admin/campaigns')
+        .set('Authorization', await adminAuth('operations'))
+        .send({
+          title: {
+            en: 'Demo Winter Glow Week (fictional)',
+            ar: 'أسبوع إشراقة الشتاء التجريبي (وهمي)',
+          },
+          subtitle: {
+            en: 'Offers funded by participating demo businesses.',
+            ar: 'عروض تموّلها الأنشطة التجريبية المشاركة.',
+          },
+          mode: 'both',
+          emirateCodes: [],
+          startsAt: iso(-1),
+          endsAt: iso(14),
+        })
+        .expect(status(201))
+    ).body,
+  );
+  let promos = 0;
+  for (const [i, b] of built.slice(0, small ? 4 : 10).entries()) {
+    const appliesTo = b.def.shop && b.def.services ? 'both' : b.def.shop ? 'products' : 'services';
+    const body = {
+      code: `DEMO${String(i + 1).padStart(2, '0')}${appliesTo === 'services' ? 'SPA' : 'GLOW'}`,
+      appliesTo,
+      discountType: i % 2 === 0 ? 'percent' : 'fixed',
+      discountValue: i % 2 === 0 ? 10 + (i % 3) * 5 : 2_500,
+      minSubtotalFils: i % 2 === 0 ? 0 : 10_000,
+      startsAt: iso(-1),
+      endsAt: iso(30),
+      usageLimit: 100,
+      perCustomerLimit: 1,
+      campaignId: i < 6 ? (campaign['id'] as string) : null,
+    };
+    await h
+      .http()
+      .post(`/v1/businesses/${b.businessId}/promo-codes`)
+      .set('Authorization', await auth(b.owner))
+      .send(body)
+      .expect(status(201));
+    promos += 1;
+  }
+  await h
+    .http()
+    .post(`/v1/admin/campaigns/${campaign['id'] as string}/status`)
+    .set('Authorization', await adminAuth('operations'))
+    .send({ status: 'active', reason: 'Demo campaign for staging (fictional)' })
+    .expect(status(200));
+  counts.promoCodes = promos;
+
+  // Saved venues for the first customers.
+  let saved = 0;
+  for (const c of customers.slice(0, 4)) {
+    for (const v of venues.slice(0, 3)) {
+      await h
+        .http()
+        .put(`/v1/me/saved-venues/${v.businessId}`)
+        .set('Authorization', await auth(c))
+        .expect(status(200));
+      saved += 1;
+    }
+  }
+  counts.savedVenues = saved;
+
+  // A private client note at each venue, for one of its clients.
+  let notes = 0;
+  for (const v of venues) {
+    const page = json(
+      (
+        await h
+          .http()
+          .get(`/v1/businesses/${v.businessId}/clients?limit=1`)
+          .set('Authorization', await auth(v.owner))
+          .expect(status(200))
+      ).body,
+    );
+    const first = (page['items'] as { userId: string }[])[0];
+    if (!first) continue;
+    await h
+      .http()
+      .put(`/v1/businesses/${v.businessId}/clients/${first.userId}/note`)
+      .set('Authorization', await auth(v.owner))
+      .send({ note: 'Prefers afternoon appointments (demo note, fictional).', tags: ['regular'] })
+      .expect(status(200));
+    notes += 1;
+  }
+  counts.clientNotes = notes;
+  log(
+    `promotions: ${promos} codes, 1 active campaign, ${saved} saved venues, ${notes} client notes`,
+  );
+}
 
 // --- Notifications: process the outbox in-process (mock email and push only) -----------------
 

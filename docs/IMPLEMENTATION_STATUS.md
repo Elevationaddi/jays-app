@@ -21,14 +21,52 @@ Plan: [implementation-plan.md](implementation-plan.md). Decisions: [adr/](adr/RE
 | 13 | Private staging preparation, image privacy, scanner and backup reviews | Built; **not deployed** (waits for Vercel plan and spending confirmation) |
 | 14 | Screen audit, fixes and design handoff | Merged (PR #28); design not started, waits for founder approval |
 | 15 | Founder decisions of 29 November: scanner and backup reviews, Vercel bundle check, Stripe card entry, design handoff update | Merged (PR #29) and PR #30; **nothing deployed** |
+| 16 | Five approved platforms and marketplace completion (promotions, campaigns, saved venues, location lists, category and brand pages, business clients, promotions and settings, admin customers) | Built; **nothing deployed** |
 
-**Mandatory constraint (28 November 2026):** no paid software subscriptions beyond Vercel, ChatGPT and Claude. AWS and Twilio are removed. See [ADR-0024](adr/0024-cost-constraints-and-vercel-first-architecture.md), the [founder decision register](FOUNDER_DECISIONS.md), [infrastructure costs](INFRASTRUCTURE_COSTS.md), the [founder setup guide](FOUNDER_SETUP_GUIDE.md) and the [launch checklist](LAUNCH_CHECKLIST.md).
+**Mandatory constraint (29 November 2026): five approved platforms only** (Claude, ChatGPT, Vercel, GitHub, Render). Supabase, Stripe, Resend, Firebase and Oracle are inactive optional adapters. See [ADR-0041](adr/0041-five-approved-platforms.md), the [founder decision register](FOUNDER_DECISIONS.md), [infrastructure costs](INFRASTRUCTURE_COSTS.md), the [founder setup guide](FOUNDER_SETUP_GUIDE.md) and the [launch checklist](LAUNCH_CHECKLIST.md). (It replaces the 28 November rule of ADR-0024.)
 
 ### Revised decisions applied
 
 - **Travel fees:** no longer carry commission ([ADR-0025](adr/0025-travel-fees-home-cancellations-pilot-promotion.md)). The booking ledger line leaves the travel fee out of the commission base, and a test checks it.
 - **Home-visit cancellations:** built in 8.8 ([ADR-0027](adr/0027-booking-policies-and-component-amounts.md)); the rule is still proposed until a consumer-protection review.
 - **Pilot promotion:** built in phase 12 ([ADR-0034](adr/0034-pilot-promotion.md)).
+
+## Phase 16: Five approved platforms and marketplace completion
+
+Decisions: [ADR-0041](adr/0041-five-approved-platforms.md) (mandatory five-platform rule) and [ADR-0042](adr/0042-marketplace-completion.md) (marketplace completion). **Nothing is deployed, no account was created and nothing was bought.**
+
+| Area                                                                                                                                               | Completed development | Locally tested                                                   | Staging-tested | Status                                                     |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ---------------------------------------------------------------- | -------------- | ---------------------------------------------------------- |
+| Files in a private Vercel Blob store, served through signed API links                                                                              | Yes                   | Adapter tests                                                    | No             | Implemented                                                |
+| Simulated payments persisted in PostgreSQL, signed webhooks retried by cron, refunds locked                                                        | Yes                   | `simulated-store.int.test.ts`                                    | No             | Simulated (production refuses it)                          |
+| In-app notifications only; assisted sign-up and password codes issued by support; one-time admin invitation links                                  | Yes                   | `marketplace.int.test.ts`                                        | No             | Implemented; self-service recovery is a production blocker |
+| Business-funded promotion codes for orders and bookings (VAT and commission on the net price, row lock for limits, derived usage, refusal reasons) | Yes                   | 8 domain tests and integration tests incl. a concurrent last use | No             | Implemented; defaults proposed                             |
+| Platform campaigns joined by business codes; shown on the customer homes                                                                           | Yes                   | Integration test                                                 | No             | Implemented                                                |
+| Saved venues, location lists (distance in SQL from branch coordinates), category, subcategory and brand pages                                      | Yes                   | Integration and state tests                                      | No             | Implemented                                                |
+| Business clients (notes, tags), promotions and settings (team alerts, default low-stock level, support contact)                                    | Yes                   | Integration tests incl. tenant isolation                         | No             | Implemented                                                |
+| Admin customers (search, restrict and reinstate with sessions ended), promotion moderation                                                         | Yes                   | Integration tests                                                | No             | Implemented                                                |
+| Web sign-in kept across reloads (refresh token in `sessionStorage`)                                                                                | Yes                   | State test                                                       | No             | Implemented                                                |
+| Demo data: promotions, campaign, coordinates, saved venues, client notes                                                                           | Yes                   | Small local run                                                  | No             | Implemented                                                |
+| File backups (images and documents, weekly, separate keys, no plaintext on disk)                                                                   | Yes; switched off     | Export and import round trip                                     | No             | Switched off until approved                                |
+| Staging workflows for Render and Vercel Blob; env templates; docs                                                                                  | Yes                   | –                                                                | No             | Prepared                                                   |
+
+### Verified locally (2026-11-29)
+
+- Unit tests: 370 passed across 13 packages (domain 152, API 83, customer 38, config 25, business 25, i18n 10, ui 9, worker 9, admin 6, contracts 5, api-client 5, db 3).
+- Integration tests against PostgreSQL: 239 passed in 31 files, including the 17 marketplace tests and the simulated payment store tests. One campaign test was made independent of campaigns left by earlier runs.
+- Lint, typecheck and formatting clean; OpenAPI regenerated.
+- Demo data: small local load with promotions, a campaign, branch coordinates, saved venues and client notes.
+
+### Known limitations
+
+- **Production blockers:** no production database, no malware scanner host, no regulated payment provider, no email provider (LAUNCH_CHECKLIST.md).
+- Platform-funded discounts are not built (tax and ledger review first).
+- Render Free databases expire after 30 days: staging is rebuilt monthly.
+- Phone push is off (`PUSH_PROVIDER=none`); notifications are in the app only.
+
+### Rollback
+
+Revert the PR. Migrations are additive (new tables for promotion codes and redemptions, campaigns, saved venues, client notes, business settings, simulated payment objects and events; new columns for booking discounts and account restriction (branch coordinates already existed)); a reverse migration drops them. Switching back to another provider needs its adapter re-enabled by configuration and the founder's approval.
 
 ## Phase 15: Founder decisions of 29 November 2026 and final preparation
 

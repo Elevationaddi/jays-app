@@ -277,7 +277,9 @@ export const businessSettingsInputSchema = z.strictObject({
 
 export const adminCustomerListQuerySchema = z.object({
   q: z.string().trim().max(254).optional(),
-  status: z.enum(['all', 'active', 'pending_verification', 'restricted', 'deactivated']).default('all'),
+  status: z
+    .enum(['all', 'active', 'pending_verification', 'restricted', 'deactivated'])
+    .default('all'),
   cursor: z.string().min(1).max(200).optional(),
   limit: z.coerce.number().int().min(1).max(100).default(30),
 });
