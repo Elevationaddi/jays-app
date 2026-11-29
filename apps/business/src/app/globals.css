@@ -143,6 +143,7 @@ h2 {
   font-size: 0.875rem;
   color: var(--text-muted);
 }
+input:not([type]),
 input[type='text'],
 input[type='email'],
 input[type='tel'],
@@ -159,6 +160,7 @@ select {
   background: var(--surface-raised);
   color: var(--text);
   width: 100%;
+  min-width: 0;
 }
 input[dir='ltr'] {
   text-align: start;

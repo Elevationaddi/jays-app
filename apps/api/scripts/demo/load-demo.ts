@@ -1311,9 +1311,9 @@ log(`support tickets: ${counts.tickets}`);
     .expect(status(200));
   counts.promoCodes = promos;
 
-  // Saved venues for the first customers.
+  // Saved venues for every demo customer, so the Saved venues screen has content for each.
   let saved = 0;
-  for (const c of customers.slice(0, 4)) {
+  for (const c of customers) {
     for (const v of venues.slice(0, 3)) {
       await h
         .http()

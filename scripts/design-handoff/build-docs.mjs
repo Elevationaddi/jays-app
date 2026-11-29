@@ -21,7 +21,13 @@ const APPS = {
   admin: { title: 'Admin console', file: 'admin.md' },
 };
 // The founder's brief asks for implemented / incomplete / proposed (29 November 2026).
-const STATUS_LABEL = { working: 'Implemented', partial: 'Incomplete', redirect: 'Redirect only' };
+const STATUS_LABEL = {
+  implemented: 'Implemented',
+  simulated: 'Simulated',
+  incomplete: 'Incomplete',
+  blocker: 'Production blocker',
+  redirect: 'Redirect only',
+};
 
 const esc = (s) =>
   String(s ?? '')
@@ -69,7 +75,7 @@ function layout(s) {
 }
 
 function screenSection(s) {
-  const st = STATUS[s.id] ?? { status: 'working' };
+  const st = STATUS[s.id] ?? { status: 'implemented' };
   const states = s.states ?? {};
   const stateLines = [
     ['Loading', states.loading],
@@ -97,7 +103,7 @@ function screenSection(s) {
 | **Route** | \`${s.route}\` |
 | **Source** | \`${s.file ?? '—'}\`${s.component ? ` (\`${s.component}\`)` : ''} |
 | **Priority** | ${s.priority} |
-| **Status** | ${STATUS_LABEL[st.status]} |
+| **Status** | ${STATUS_LABEL[st.status]}${st.gaps?.length ? ` (${esc(st.gaps.join(' '))})` : ''}${st.notes?.length ? `<br>${esc(st.notes.join(' '))}` : ''} |
 | **Journeys** | ${esc(inline(s.journeyNames))} |
 
 **Purpose.** ${s.purpose}
@@ -158,8 +164,8 @@ ${mine.map(screenSection).join('\n---\n\n')}`;
 // Inventory summary.
 const counts = (app) => {
   const mine = screens.filter((s) => s.app === app);
-  const by = (k) => mine.filter((s) => (STATUS[s.id]?.status ?? 'working') === k).length;
-  return `| ${APPS[app].title} | ${mine.length} | ${by('working')} | ${by('partial')} | ${by('redirect')} |`;
+  const by = (k) => mine.filter((s) => (STATUS[s.id]?.status ?? 'implemented') === k).length;
+  return `| ${APPS[app].title} | ${mine.length} | ${by('implemented')} | ${by('simulated')} | ${by('incomplete')} | ${by('blocker')} | ${by('redirect')} |`;
 };
 writeFileSync(
   join(DIR, '06-screen-inventory.md'),
@@ -167,18 +173,18 @@ writeFileSync(
 
 ${screens.length} screens: every route in the three apps. The full machine-readable inventory (37 columns) is [screen-inventory.csv](screen-inventory.csv); the detailed specification of each screen is in [screens/](screens/).
 
-| App | Screens | Implemented | Incomplete | Redirect only |
-|---|---|---|---|---|
+| App | Screens | Implemented | Simulated | Incomplete | Production blocker | Redirect only |
+|---|---|---|---|---|---|---|
 ${['customer', 'business', 'admin'].map(counts).join('\n')}
 
-**Implemented** means the screen loads with the demo data in English and Arabic and its workflow runs end to end against the local stack (with mock or faked payment, email and push providers; no real provider has been used). **Incomplete** screens work but miss part of the workflow, or have only been tested with a faked provider; see [13-gaps.md](13-gaps.md). **Proposed** items are in the requirements but have no screen yet; they are listed at the end of [13-gaps.md](13-gaps.md) and need the founder's confirmation before they are designed or built.
+**Implemented**: the screen loads with the demo data in English and Arabic and its workflow runs end to end against the local stack. **Simulated**: it works end to end, but against the simulated payment system (no card data, no money moved), which production refuses. **Incomplete**: part of the workflow is missing. **Production blocker**: it works on staging, but cannot go live until a named blocker is resolved (malware scanner host, legal review, tax review). Details for every non-implemented screen are in [13-gaps.md](13-gaps.md). All platforms follow the five-platform rule (ADR-0041).
 
 | ID | Screen | App | Route | Who | Priority | Status | Journeys |
 |---|---|---|---|---|---|---|---|
 ${screens
   .map(
     (s) =>
-      `| [${s.id}](screens/${APPS[s.app].file}#${anchor(s)}) | ${esc(s.name)} | ${APPS[s.app].title} | \`${s.route}\` | ${esc(s.user)} | ${s.priority} | ${STATUS_LABEL[STATUS[s.id]?.status ?? 'working']} | ${(s.journeys ?? []).join(', ')} |`,
+      `| [${s.id}](screens/${APPS[s.app].file}#${anchor(s)}) | ${esc(s.name)} | ${APPS[s.app].title} | \`${s.route}\` | ${esc(s.user)} | ${s.priority} | ${STATUS_LABEL[STATUS[s.id]?.status ?? 'implemented']} | ${(s.journeys ?? []).join(', ')} |`,
   )
   .join('\n')}
 `,
@@ -223,39 +229,65 @@ ${[...byEndpoint.entries()]
 );
 
 // Gaps.
-const partial = screens.filter((s) => STATUS[s.id]?.status === 'partial');
+const flagged = (k) => screens.filter((s) => STATUS[s.id]?.status === k);
+const table = (k) =>
+  flagged(k).length
+    ? `| Screen | Why |
+|---|---|
+${flagged(k)
+  .map((s) => `| ${s.id} ${esc(s.name)} | ${(STATUS[s.id].gaps ?? []).map(esc).join('<br>')} |`)
+  .join('\n')}`
+    : 'None.';
+const notes = screens.filter((s) => STATUS[s.id]?.notes?.length);
 writeFileSync(
   join(DIR, '13-gaps.md'),
-  `# 13. Incomplete screens and proposed items
+  `# 13. Screen status, limitations and production blockers
 
 How this was checked: every screen was opened with the fictional demo data in English and Arabic; portal screens were also audited automatically at 1440 px and 390 px (axe-core WCAG 2.1 AA, every internal link, sideways overflow, right-to-left and English text left on Arabic pages). A feature was not counted as complete because an endpoint or a screen file exists: each workflow was followed to its end.
 
-## Fixed in this round
+Platforms: only Claude, ChatGPT, Vercel, GitHub and Render (ADR-0041). Files are in a private Vercel Blob store, notifications are in-app only, and payments are simulated.
 
-- **Business gateway (B-04):** the "Open workspace" button of an approved mode was disabled with "Coming in a later release", so neither mode could be opened from the gateway. It now opens the mode.
-- **Business workspace navigation:** all 15 tabs were shown flat, with no separation between products and services. The workspace now has a **Manage Products | Manage Services** switch; the tab row shows the shared tabs plus only the current mode's tabs, and remembers the last mode.
-- **Phone layouts:** 137 page views had sideways scrolling at 390 px (tab rows that did not wrap, tables, two-column forms, the admin side menu, hidden table labels). Now 0.
-- **Arabic pages:** raw codes were shown untranslated (payment status in admin bookings, admin account status, audit actor types).
-- **Customer orders list:** "1 items · 1 stores" now reads "1 item · 1 store", and a paid order shows where each store's part is (Processing, Shipped, Delivered) instead of only "Paid".
-- **Account removal:** business staff can leave a business (needed before deleting their account), and admins can be suspended and signed out everywhere (A-33).
-- **Card entry (29 November):** checkout (C-08) and booking (C-12) now take a card with Stripe's Payment Element in test mode, through the new card payment page (C-30) on phones. Tested with Stripe faked; not yet against a real Stripe test account.
+## Resolved in this round (29 November 2026)
 
-## Incomplete screens (${partial.length})
+The 17 screens previously marked incomplete were reviewed one by one. Each is now implemented (with any limitation stated), simulated, or a named production blocker. Nothing is described as complete when it is not.
 
-| Screen | What is missing |
-|---|---|
-${partial.map((s) => `| ${s.id} ${esc(s.name)} | ${STATUS[s.id].gaps.map(esc).join('<br>')} |`).join('\n')}
+${notes.map((s) => `- **${s.id} ${esc(s.name)}:** ${STATUS[s.id].notes.map(esc).join(' ')}`).join('\n')}
+
+New screens built in this round: category and brand directories, venues near me, saved venues (customer); promotions, clients, client detail, alerts and settings (business); customers, customer detail, campaigns and promotion moderation (admin).
+
+## Simulated (${flagged('simulated').length})
+
+${table('simulated')}
+
+## Production blockers (${flagged('blocker').length})
+
+${table('blocker')}
+
+## Incomplete (${flagged('incomplete').length})
+
+${table('incomplete')}
+
+## Redirect-only screens (${flagged('redirect').length})
+
+Reviewed: each has no interface of its own on purpose.
+
+${flagged('redirect')
+  .map(
+    (s) =>
+      `- **${s.id} ${esc(s.name)}:** ${esc(s.purpose)}${STATUS[s.id].gaps ? ' ' + STATUS[s.id].gaps.map(esc).join(' ') : ''}`,
+  )
+  .join('\n')}
 
 ## Across the product
 
 ${list(GLOBAL_GAPS)}
 
-## Proposed: in the requirements, no screen yet (needs founder confirmation)
+## Not built (needs a founder decision)
 
 ${list(NOT_BUILT)}
 `,
 );
 
 console.log(
-  `wrote screens/*.md, 06, 08 and 13 for ${screens.length} screens (${partial.length} partial)`,
+  `wrote screens/*.md, 06, 08 and 13 for ${screens.length} screens (${flagged('incomplete').length} incomplete, ${flagged('simulated').length} simulated, ${flagged('blocker').length} blockers)`,
 );

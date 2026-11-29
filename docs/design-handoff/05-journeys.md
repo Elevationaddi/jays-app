@@ -48,13 +48,13 @@ flowchart LR
   I -->|declined| K["Order failed, stock released"]
 ```
 
-| Step     | Screen           | Needs                                                                           | Can go wrong                                                                                           |
-| -------- | ---------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Find     | C-02, C-03, C-04 | Filters that are easy to clear; results paginated                               | No results: suggest clearing filters                                                                   |
-| Decide   | C-05             | Variant, price, stock, delivery and returns policy, reviews                     | Out of stock: cannot add                                                                               |
-| Basket   | C-07             | Grouped by store; totals                                                        | Price changed or stock dropped: flagged                                                                |
-| Checkout | C-08             | Address, delivery option per store, VAT and delivery in the total before paying | Store does not deliver to the emirate                                                                  |
-| Pay      | C-08             | Clear waiting state until the provider confirms                                 | Declined: retry; time-out: the order page shows the final state. Card entry with Stripe not built yet. |
+| Step     | Screen           | Needs                                                                           | Can go wrong                                                                                                                                   |
+| -------- | ---------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Find     | C-02, C-03, C-04 | Filters that are easy to clear; results paginated                               | No results: suggest clearing filters                                                                                                           |
+| Decide   | C-05             | Variant, price, stock, delivery and returns policy, reviews                     | Out of stock: cannot add                                                                                                                       |
+| Basket   | C-07             | Grouped by store; totals                                                        | Price changed or stock dropped: flagged                                                                                                        |
+| Checkout | C-08             | Address, delivery option per store, VAT and delivery in the total before paying | Store does not deliver to the emirate                                                                                                          |
+| Pay      | C-08             | Clear waiting state until the provider confirms                                 | Declined: retry; time-out: the order page shows the final state. Payments are simulated (no card data); a promotion code can be applied first. |
 
 ## J03 Discover and book a service
 
@@ -62,6 +62,8 @@ flowchart LR
 flowchart LR
   A["Services home C-09"] --> B["Search C-10"] --> C["Venue C-11"]
   A --> C
+  A --> N["Venues near me C-33"] --> C
+  A --> S["Saved venues C-34"] --> C
   C --> D["Book C-12: service, add-ons"]
   D --> E["Professional: any or named"] --> F["Date and real slots"]
   F --> G{"At venue or at home?"}
@@ -88,22 +90,21 @@ flowchart LR
 | Order detail | C-18       | Tracking per store; cancel where allowed; return within 14 days; review; invoice | Return window passed; item not returnable |
 | Appointments | C-19, C-20 | Upcoming first; refund preview before cancelling; reschedule                     | Late cancellation fee applies             |
 | Documents    | C-24       | Tax invoice or credit note                                                       | Draft tax rules notice                    |
-| Password     | C-15       | Reset by email code                                                              | Code expired                              |
+| Password     | C-15       | Reset with a code issued by support (no email provider)                          | Code expired                              |
 
 ## J05 Customer support and notifications
 
-| Step          | Screen     | Needs                                                   | Can go wrong                                       |
-| ------------- | ---------- | ------------------------------------------------------- | -------------------------------------------------- |
-| Inbox         | C-25       | Newest first; unread highlighted; open the related item | Push blocked: link to device settings              |
-| Allow push    | C-25       | Asked only on tap                                       | Not available on this build or platform: explained |
-| Open a ticket | C-22       | Category, the order or booking, message, attachments    | Attachment refused (type, size, scan)              |
-| Conversation  | C-21, C-23 | Status and replies                                      | —                                                  |
+| Step          | Screen     | Needs                                                   | Can go wrong                          |
+| ------------- | ---------- | ------------------------------------------------------- | ------------------------------------- |
+| Inbox         | C-25       | Newest first; unread highlighted; open the related item | Empty: explained                      |
+| Open a ticket | C-22       | Category, the order or booking, message, attachments    | Attachment refused (type, size, scan) |
+| Conversation  | C-21, C-23 | Status and replies                                      | —                                     |
 
 ## J06 Business sign-up, gateway and onboarding
 
 ```mermaid
 flowchart LR
-  A["Register B-02"] --> B["Verify email B-03"] --> C["Gateway B-04"]
+  A["Register B-02"] --> B["Verify code B-03"] --> C["Gateway B-04"]
   C --> D["New business B-05: names, emirate, modes"]
   D --> E["Onboarding B-06: licence, documents, legal acceptance"]
   E --> F["Submit for review"] --> G{"Admin decision A-06"}
@@ -201,5 +202,5 @@ flowchart LR
 | Consents               | C-26             | Marketing per channel, with history | —                                                                                       |
 | Export data            | C-26             | A download of personal data         | —                                                                                       |
 | Delete account         | C-26             | Grace period; cancel within it      | Open orders, bookings, returns or memberships block it (leave a business on B-04 first) |
-| Unsubscribe            | C-29             | One tap from the email link         | Link expired                                                                            |
+| Unsubscribe            | C-29             | One tap from the link               | Link expired                                                                            |
 | Edit documents (admin) | A-29, A-30       | Versions in English and Arabic      | Publishing refused in production before review                                          |

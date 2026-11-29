@@ -15,7 +15,7 @@ const MERMAID_VERSION = '11.17.2';
 const D = [
   {
     title: '1. Platform architecture',
-    note: 'Three apps, one API. Free tiers only: Vercel hosting, Supabase Free (database and storage), Resend Free (email), Firebase Cloud Messaging Spark (push), Stripe in test mode. No AWS, no SMS.',
+    note: 'Three apps, one API, five approved platforms only (Claude, ChatGPT, Vercel, GitHub, Render; ADR-0041). Vercel hosting and private Blob storage, PostgreSQL (Render Free for staging; no production database yet), in-app notifications, simulated payments. No email, SMS, push or maps provider.',
     src: `flowchart LR
   subgraph People
     CU["Customer"]
@@ -28,16 +28,17 @@ const D = [
     AC["Admin console<br/>Next.js on Vercel, authenticator code"]
   end
   API["API<br/>NestJS on Vercel functions<br/>OpenAPI v1"]
-  subgraph Data["Supabase Free"]
-    DB[("PostgreSQL<br/>ledger, orders, bookings,<br/>audit log")]
-    ST[("Private storage<br/>signed URLs")]
+  subgraph Data["Data"]
+    DB[("PostgreSQL: local, Render Free for staging<br/>ledger, orders, bookings, audit log,<br/>simulated payments, in-app notifications")]
+    ST[("Vercel Blob, private store<br/>served through signed API links")]
   end
-  subgraph Providers["External (free or test mode)"]
-    PSP["Stripe Connect<br/>test mode only"]
-    EM["Resend Free<br/>email"]
-    PU["Firebase Cloud Messaging<br/>push"]
-    SC["Malware scanner<br/>not hosted yet: uploads blocked in production"]
+  subgraph Built["Built in, no provider"]
+    PSP["Simulated payments<br/>signed webhooks, no card data"]
+    EM["In-app inbox and business Alerts<br/>codes issued by support"]
+    PU["Near me: distance in SQL<br/>no maps account"]
+    SC["ClamAV malware scanner<br/>no approved host: uploads blocked in production"]
   end
+  GH["GitHub: CI, staging workflows,<br/>encrypted backups (switched off)"]
   CU --> CA --> API
   BU --> BP --> API
   AD --> AC --> API
@@ -46,7 +47,8 @@ const D = [
   API <--> PSP
   API --> EM
   API --> PU
-  API -.-> SC`,
+  API -.-> SC
+  GH -.-> DB`,
   },
   {
     title: '2. Customer gateway',
@@ -70,13 +72,14 @@ const D = [
     src: `flowchart TB
   H["C-02 Shop home"] --> SR["C-03 Search and filters"]
   H --> ST["C-04 Store"]
+  H --> CD["C-31 Categories, C-32 Brands"] --> SR
   SR --> P["C-05 Product<br/>variant, price, stock,<br/>delivery and returns"]
   ST --> P
   P --> WL["C-06 Wishlist"]
   P -->|add| BK["C-07 Basket<br/>grouped by store"]
-  BK --> CO["C-08 Checkout<br/>address, delivery per store,<br/>VAT and fees"]
+  BK --> CO["C-08 Checkout<br/>address, delivery per store,<br/>promotion code, VAT and fees"]
   CO --> PL["Place order<br/>(idempotent; stock reserved)"]
-  PL --> CE["Card entry: Stripe Payment Element<br/>(web) or C-30 card page (phone)<br/>test mode only"]
+  PL --> CE["Simulated payment<br/>no card data, no money moved<br/>(a regulated provider later)"]
   CE --> PY{"Payment"}
   PY -->|provider confirms| OK["Paid: basket emptied<br/>C-18 Order detail"]
   PY -->|declined or expired| NO["Failed: stock released,<br/>try again"]`,
@@ -87,6 +90,8 @@ const D = [
     src: `flowchart TB
   H["C-09 Services home"] --> SR["C-10 Search<br/>category, venue or home, date"]
   H --> V["C-11 Venue"]
+  H --> NM["C-33 Venues near me<br/>sorted by distance"] --> V
+  H --> SV["C-34 Saved venues"] --> V
   SR --> V
   V --> B1["C-12 Service and add-ons"]
   B1 --> B2["Professional:<br/>any or named"]
@@ -94,9 +99,9 @@ const D = [
   B3 --> L{"Where?"}
   L -->|venue| BR["Branch"]
   L -->|home| HA["Address in a covered area<br/>travel fee, minimum amount"]
-  BR --> RV["Review: policy and total"]
+  BR --> RV["Review: policy, promotion code, total"]
   HA --> RV
-  RV --> HD["Slot held"] --> CE["Card entry<br/>(Payment Element or C-30)"] --> PY{"Payment"}
+  RV --> HD["Slot held"] --> CE["Simulated payment"] --> PY{"Payment"}
   PY -->|confirmed| CF["Booking confirmed<br/>C-20 Appointment"]
   PY -->|failed or hold expired| RL["Slot released"]`,
   },
@@ -116,6 +121,7 @@ const D = [
           Review
           C-24 Tax documents
       C-06 Wishlist
+      C-34 Saved venues
     Services
       C-19 Appointments
         C-20 Appointment detail
@@ -127,7 +133,7 @@ const D = [
         C-22 New ticket
         C-23 Conversation
       C-25 Notifications
-        Push permission
+        In-app only
     Privacy and legal
       C-26 Consents, export, deletion
       C-27 Legal documents
@@ -164,7 +170,10 @@ const D = [
       Storefront
       Reviews
       Finance
-      Team`,
+      Team
+      B-33 Promotions
+      B-36 Alerts
+      B-37 Settings`,
   },
   {
     title: '7. Service business (Manage Services)',
@@ -197,12 +206,18 @@ const D = [
       B-27 Shifts and time off
     Showcase
       B-25 Portfolio
+    Clients
+      B-34 Clients
+      B-35 Notes and tags
     Shared
       Dashboard
       Storefront
       Reviews
       Finance
-      Team`,
+      Team
+      B-33 Promotions
+      B-36 Alerts
+      B-37 Settings`,
   },
   {
     title: '8. Hybrid business',
@@ -256,6 +271,11 @@ const D = [
       A-24 Support queue
       A-26 Reviews moderation
       A-27 Notifications
+      A-35 Customers
+      A-36 Restrict, codes
+    Promotions
+      A-37 Campaigns
+      A-38 Promotion codes
     Platform
       A-29 Legal documents
       A-31 Operations
@@ -322,7 +342,7 @@ const D = [
   },
   {
     title: '13. Payment lifecycle',
-    note: 'Card data never reaches the platform. Webhooks are verified (signature, time window, test mode only) and processed once. Payouts follow the earnings eligibility, in test mode.',
+    note: 'Simulated payment system (ADR-0041): no card data, no money moved; production refuses it. Its webhooks are signed, verified and processed once, and retried by the cron. Commission is on the price after a business-funded promotion. Payouts are simulated records.',
     src: `stateDiagram-v2
   [*] --> requires_payment: payment intent created
   requires_payment --> succeeded: signed webhook "succeeded"

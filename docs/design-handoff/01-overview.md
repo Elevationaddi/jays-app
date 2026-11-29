@@ -48,9 +48,9 @@ Shared by all: dashboard, storefront, reviews, finance and team.
 - **No fake states.** The interface never shows a payment, availability, approval or delivery that did not happen. Payment success is shown only after the provider confirms it.
 - **Bilingual and mirrored.** Every screen exists in Arabic (right to left) and English.
 - **Accessible.** WCAG 2.1 AA: contrast, labels, keyboard use, 44 pt touch targets, no colour-only status.
-- **No new costs.** Only free tiers and open source (founder constraint of 28 November 2026). For example, no SMS, no paid maps, no paid fonts.
+- **Five approved platforms only.** Claude, ChatGPT, Vercel, GitHub and Render (founder rule of 29 November 2026, ADR-0041). No other account or subscription: no SMS, no email or push provider, no maps account, no paid fonts. Notifications are in the app; payments are simulated; "near me" is a list sorted by distance.
 - **Functional references only.** Boutiqaat and Fresha show expected behaviour; do not copy them.
 
 ## Where things stand
 
-95 screens exist and work with the demo data in both languages. 16 are partial: the biggest gaps are card entry with Stripe on checkout and booking, push on iOS, uploads that wait for a malware scanner in production, and legal and tax texts that are drafts. See [13-gaps.md](13-gaps.md).
+109 screens exist and work with the demo data in both languages (13 added on 29 November: category and brand directories, venues near me, saved venues, business promotions, clients, alerts and settings, admin customers, campaigns and promotion moderation). None is incomplete. 4 run on simulated payments, 10 are production blockers (uploads that wait for a malware scanner host, legal and tax texts awaiting professional review, the inactive Stripe card page), and 3 only redirect. See [13-gaps.md](13-gaps.md).

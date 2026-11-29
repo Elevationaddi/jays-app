@@ -1049,6 +1049,110 @@
       "method": "POST",
       "path": "/v1/admin/notifications/failed/{id}/retry"
     },
+    "savedVenues": {
+      "method": "GET",
+      "path": "/v1/me/saved-venues"
+    },
+    "saveVenue": {
+      "method": "PUT",
+      "path": "/v1/me/saved-venues/{businessId}"
+    },
+    "unsaveVenue": {
+      "method": "DELETE",
+      "path": "/v1/me/saved-venues/{businessId}"
+    },
+    "venues": {
+      "method": "GET",
+      "path": "/v1/venues"
+    },
+    "campaigns": {
+      "method": "GET",
+      "path": "/v1/campaigns"
+    },
+    "checkPromo": {
+      "method": "GET",
+      "path": "/v1/promo-codes/check"
+    },
+    "businessPromos": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/promo-codes"
+    },
+    "businessOpenCampaigns": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/promo-codes/campaigns"
+    },
+    "createBusinessPromo": {
+      "method": "POST",
+      "path": "/v1/businesses/{businessId}/promo-codes"
+    },
+    "updateBusinessPromo": {
+      "method": "PUT",
+      "path": "/v1/businesses/{businessId}/promo-codes/{promoId}"
+    },
+    "setBusinessPromoStatus": {
+      "method": "POST",
+      "path": "/v1/businesses/{businessId}/promo-codes/{promoId}/status"
+    },
+    "businessClients": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/clients"
+    },
+    "businessClient": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/clients/{userId}"
+    },
+    "saveClientNote": {
+      "method": "PUT",
+      "path": "/v1/businesses/{businessId}/clients/{userId}/note"
+    },
+    "businessSettings": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/settings"
+    },
+    "saveBusinessSettings": {
+      "method": "PUT",
+      "path": "/v1/businesses/{businessId}/settings"
+    },
+    "adminCustomers": {
+      "method": "GET",
+      "path": "/v1/admin/customers"
+    },
+    "adminCustomer": {
+      "method": "GET",
+      "path": "/v1/admin/customers/{userId}"
+    },
+    "adminRestrictCustomer": {
+      "method": "POST",
+      "path": "/v1/admin/customers/{userId}/restriction"
+    },
+    "adminAssistedCode": {
+      "method": "POST",
+      "path": "/v1/admin/customers/{userId}/assisted-code"
+    },
+    "adminCampaigns": {
+      "method": "GET",
+      "path": "/v1/admin/campaigns"
+    },
+    "adminCreateCampaign": {
+      "method": "POST",
+      "path": "/v1/admin/campaigns"
+    },
+    "adminUpdateCampaign": {
+      "method": "PUT",
+      "path": "/v1/admin/campaigns/{campaignId}"
+    },
+    "adminCampaignStatus": {
+      "method": "POST",
+      "path": "/v1/admin/campaigns/{campaignId}/status"
+    },
+    "adminPromoCodes": {
+      "method": "GET",
+      "path": "/v1/admin/promo-codes"
+    },
+    "adminPausePromo": {
+      "method": "POST",
+      "path": "/v1/admin/promo-codes/{promoId}/pause"
+    },
     "adminExport": {
       "method": "GET",
       "path": "/v1/admin/exports/{kind}"
@@ -1227,6 +1331,10 @@
           "file": "apps/customer/src/screens/LegalScreens.tsx"
         },
         {
+          "name": "CampaignStrip",
+          "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
+        },
+        {
           "name": "ProductCard",
           "file": "apps/customer/src/components/ProductCard.tsx"
         },
@@ -1287,26 +1395,43 @@
           "name": "products",
           "method": "GET",
           "path": "/v1/products"
+        },
+        {
+          "name": "campaigns",
+          "method": "GET",
+          "path": "/v1/campaigns"
         }
       ],
       "permissions": [],
       "headings": [],
-      "buttons": ["Search", "Deals", "Best sellers", "Top rated", "At home", "Try again", "Review"],
+      "buttons": [
+        "Search",
+        "Deals",
+        "Best sellers",
+        "Top rated",
+        "At home",
+        "All categories",
+        "Brands",
+        "Near me",
+        "Saved venues",
+        "Try again",
+        "Review"
+      ],
       "links": [],
       "fields": ["Search"],
       "fieldTypes": [],
       "selects": 0,
       "forms": 0,
       "tables": 0,
-      "cards": 4,
-      "lists": 7,
+      "cards": 5,
+      "lists": 9,
       "modals": [],
       "validation": ["maxLength=100"],
       "states": {
         "loading": "Spinner with the \"Loading\" label while data loads",
         "empty": "Your orders and appointments will appear here.",
         "error": null,
-        "success": null,
+        "success": "Saved venues",
         "disabled": "Some controls are disabled until their conditions are met (see code)",
         "confirm": null,
         "noAccess": null
@@ -1323,15 +1448,17 @@
         "Title",
         "Field",
         "Button",
+        "CampaignStrip",
         "Banner",
         "ProductCard",
+        "PublicCampaignList",
         "RatingLine",
         "Heart",
         "SafeAreaView"
       ],
       "classes": [],
       "placeholders": ["Product or brand", "Service or venue", "Shows products in this category"],
-      "i18nKeys": 32,
+      "i18nKeys": 38,
       "i18nSample": [
         {
           "key": "gateway.greeting",
@@ -1374,7 +1501,7 @@
           "ar": "خدمة أو مكان"
         }
       ],
-      "lines": 667
+      "lines": 791
     },
     {
       "id": "C-03",
@@ -1451,6 +1578,11 @@
           "path": "/v1/categories${query({ mode })}"
         },
         {
+          "name": "brands",
+          "method": "GET",
+          "path": "/v1/brands"
+        },
+        {
           "name": "products",
           "method": "GET",
           "path": "/v1/products"
@@ -1462,7 +1594,7 @@
         }
       ],
       "permissions": [],
-      "headings": ["Search products"],
+      "headings": [],
       "buttons": ["Search", "Apply price", "Clear filters", "Try again", "Show more"],
       "links": [],
       "fields": ["Search", "Min price (AED)", "Max price (AED)"],
@@ -1471,7 +1603,7 @@
       "forms": 0,
       "tables": 0,
       "cards": 3,
-      "lists": 5,
+      "lists": 6,
       "modals": [],
       "validation": ["maxLength=100"],
       "states": {
@@ -1486,6 +1618,7 @@
       "search": ["text search", "pagination (cursor, next page)", "sorting", "filters"],
       "components": [
         "CategoryView",
+        "BrandView",
         "ProductFacets",
         "PublicProductListItem",
         "SearchFilters",
@@ -1494,8 +1627,8 @@
         "ModeSwitch",
         "Button",
         "Title",
-        "Field",
         "Chips",
+        "Field",
         "Checkbox",
         "Banner",
         "Body",
@@ -1506,17 +1639,32 @@
       ],
       "classes": [],
       "placeholders": ["Product or brand"],
-      "i18nKeys": 36,
+      "i18nKeys": 39,
       "i18nSample": [
+        {
+          "key": "search.title",
+          "en": "Search products",
+          "ar": "البحث عن المنتجات"
+        },
         {
           "key": "store.back",
           "en": "Back",
           "ar": "رجوع"
         },
         {
-          "key": "search.title",
-          "en": "Search products",
-          "ar": "البحث عن المنتجات"
+          "key": "categories.in",
+          "en": "Back to",
+          "ar": "العودة إلى"
+        },
+        {
+          "key": "categories.sub",
+          "en": "Subcategories",
+          "ar": "الفئات الفرعية"
+        },
+        {
+          "key": "categories.allIn",
+          "en": "All {name}",
+          "ar": "كل {name}"
         },
         {
           "key": "search.query",
@@ -1532,24 +1680,9 @@
           "key": "search.go",
           "en": "Search",
           "ar": "بحث"
-        },
-        {
-          "key": "search.sort",
-          "en": "Sort by",
-          "ar": "الترتيب حسب"
-        },
-        {
-          "key": "search.sort.",
-          "en": null,
-          "ar": null
-        },
-        {
-          "key": "search.filters",
-          "en": "Filters",
-          "ar": "عوامل التصفية"
         }
       ],
-      "lines": 620
+      "lines": 663
     },
     {
       "id": "C-04",
@@ -1609,6 +1742,10 @@
         {
           "name": "VenueServices",
           "file": "apps/customer/src/components/VenueServices.tsx"
+        },
+        {
+          "name": "SaveVenueButton",
+          "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
         }
       ],
       "api": [
@@ -1626,6 +1763,16 @@
           "name": "venue",
           "method": "GET",
           "path": "/v1/venues/{businessId}"
+        },
+        {
+          "name": "unsaveVenue",
+          "method": "DELETE",
+          "path": "/v1/me/saved-venues/{businessId}"
+        },
+        {
+          "name": "saveVenue",
+          "method": "PUT",
+          "path": "/v1/me/saved-venues/{businessId}"
         }
       ],
       "permissions": [],
@@ -1638,7 +1785,7 @@
       "forms": 0,
       "tables": 0,
       "cards": 3,
-      "lists": 2,
+      "lists": 3,
       "modals": [],
       "validation": [],
       "states": {
@@ -1650,7 +1797,7 @@
         "confirm": null,
         "noAccess": null
       },
-      "search": ["filters"],
+      "search": ["sorting", "filters"],
       "components": [
         "PublicStore",
         "PublicProductListItem",
@@ -1661,6 +1808,7 @@
         "ModeSwitch",
         "Banner",
         "Title",
+        "SaveVenueButton",
         "Body",
         "VenueServices",
         "ProductCard",
@@ -1713,7 +1861,7 @@
           "ar": "-{percent}٪"
         }
       ],
-      "lines": 457
+      "lines": 503
     },
     {
       "id": "C-05",
@@ -2324,6 +2472,8 @@
       "buttons": [
         "Save address",
         "Review order",
+        "Remove code",
+        "Apply code",
         "Place order and pay",
         "Back",
         "Pay {amount}",
@@ -2333,15 +2483,15 @@
         "I have paid: check the status"
       ],
       "links": [],
-      "fields": ["Area", "Street", "Building"],
+      "fields": ["Area", "Street", "Building", "Code"],
       "fieldTypes": [],
       "selects": 0,
       "forms": 0,
       "tables": 0,
-      "cards": 5,
-      "lists": 7,
+      "cards": 6,
+      "lists": 9,
       "modals": [],
-      "validation": [],
+      "validation": ["maxLength=24"],
       "states": {
         "loading": "Spinner with the \"Loading\" label while data loads",
         "empty": null,
@@ -2374,8 +2524,13 @@
       "placeholders": [
         "The card form opens in your browser. Come back to the app when you have paid."
       ],
-      "i18nKeys": 39,
+      "i18nKeys": 45,
       "i18nSample": [
+        {
+          "key": "promo.reason.",
+          "en": null,
+          "ar": null
+        },
         {
           "key": "cart.title",
           "en": "Cart",
@@ -2410,14 +2565,9 @@
           "key": "checkout.street",
           "en": "Street",
           "ar": "الشارع"
-        },
-        {
-          "key": "checkout.building",
-          "en": "Building",
-          "ar": "المبنى"
         }
       ],
-      "lines": 749
+      "lines": 814
     },
     {
       "id": "C-09",
@@ -2448,6 +2598,10 @@
         {
           "name": "LegalPendingBanner",
           "file": "apps/customer/src/screens/LegalScreens.tsx"
+        },
+        {
+          "name": "CampaignStrip",
+          "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
         },
         {
           "name": "ProductCard",
@@ -2510,26 +2664,43 @@
           "name": "products",
           "method": "GET",
           "path": "/v1/products"
+        },
+        {
+          "name": "campaigns",
+          "method": "GET",
+          "path": "/v1/campaigns"
         }
       ],
       "permissions": [],
       "headings": [],
-      "buttons": ["Search", "Deals", "Best sellers", "Top rated", "At home", "Try again", "Review"],
+      "buttons": [
+        "Search",
+        "Deals",
+        "Best sellers",
+        "Top rated",
+        "At home",
+        "All categories",
+        "Brands",
+        "Near me",
+        "Saved venues",
+        "Try again",
+        "Review"
+      ],
       "links": [],
       "fields": ["Search"],
       "fieldTypes": [],
       "selects": 0,
       "forms": 0,
       "tables": 0,
-      "cards": 4,
-      "lists": 7,
+      "cards": 5,
+      "lists": 9,
       "modals": [],
       "validation": ["maxLength=100"],
       "states": {
         "loading": "Spinner with the \"Loading\" label while data loads",
         "empty": "Your orders and appointments will appear here.",
         "error": null,
-        "success": null,
+        "success": "Saved venues",
         "disabled": "Some controls are disabled until their conditions are met (see code)",
         "confirm": null,
         "noAccess": null
@@ -2546,15 +2717,17 @@
         "Title",
         "Field",
         "Button",
+        "CampaignStrip",
         "Banner",
         "ProductCard",
+        "PublicCampaignList",
         "RatingLine",
         "Heart",
         "SafeAreaView"
       ],
       "classes": [],
       "placeholders": ["Product or brand", "Service or venue", "Shows products in this category"],
-      "i18nKeys": 32,
+      "i18nKeys": 38,
       "i18nSample": [
         {
           "key": "gateway.greeting",
@@ -2597,7 +2770,7 @@
           "ar": "خدمة أو مكان"
         }
       ],
-      "lines": 667
+      "lines": 791
     },
     {
       "id": "C-10",
@@ -2661,9 +2834,22 @@
         {
           "name": "Title",
           "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "currentPosition",
+          "file": "apps/customer/src/position.ts"
+        },
+        {
+          "name": "distanceLabel",
+          "file": "apps/customer/src/position.ts"
         }
       ],
       "api": [
+        {
+          "name": "categories",
+          "method": "GET",
+          "path": "/v1/categories${query({ mode })}"
+        },
         {
           "name": "searchServices",
           "method": "GET",
@@ -2671,8 +2857,15 @@
         }
       ],
       "permissions": [],
-      "headings": ["Find a service"],
-      "buttons": ["Search", "Try again", "Show more"],
+      "headings": [],
+      "buttons": [
+        "Clear category",
+        "Search",
+        "Stop using my location",
+        "Use my location",
+        "Try again",
+        "Show more"
+      ],
       "links": [],
       "fields": ["Search"],
       "fieldTypes": [],
@@ -2702,17 +2895,18 @@
         "Button",
         "Title",
         "Field",
-        "Chips",
-        "Checkbox",
-        "Banner",
         "Body",
+        "Chips",
+        "Banner",
+        "Checkbox",
         "ServiceCard",
         "RatingLine",
-        "SafeAreaView"
+        "SafeAreaView",
+        "PositionResult"
       ],
       "classes": [],
       "placeholders": ["Service or venue"],
-      "i18nKeys": 28,
+      "i18nKeys": 35,
       "i18nSample": [
         {
           "key": "store.back",
@@ -2723,6 +2917,11 @@
           "key": "serviceSearch.title",
           "en": "Find a service",
           "ar": "ابحث عن خدمة"
+        },
+        {
+          "key": "categories.clear",
+          "en": "Clear category",
+          "ar": "إزالة الفئة"
         },
         {
           "key": "search.query",
@@ -2740,22 +2939,17 @@
           "ar": "بحث"
         },
         {
-          "key": "search.sort",
-          "en": "Sort by",
-          "ar": "الترتيب حسب"
+          "key": "near.using",
+          "en": "Sorted by distance from where you are now. Your location is used for this search only and is not saved.",
+          "ar": "مرتبة حسب المسافة من موقعك الحالي. يُستخدم موقعك لهذا البحث فقط ولا يتم حفظه."
         },
         {
-          "key": "serviceSearch.sort.",
-          "en": null,
-          "ar": null
-        },
-        {
-          "key": "search.filters",
-          "en": "Filters",
-          "ar": "عوامل التصفية"
+          "key": "near.radius",
+          "en": "Distance",
+          "ar": "المسافة"
         }
       ],
-      "lines": 527
+      "lines": 649
     },
     {
       "id": "C-11",
@@ -2815,6 +3009,10 @@
         {
           "name": "VenueServices",
           "file": "apps/customer/src/components/VenueServices.tsx"
+        },
+        {
+          "name": "SaveVenueButton",
+          "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
         }
       ],
       "api": [
@@ -2832,6 +3030,16 @@
           "name": "venue",
           "method": "GET",
           "path": "/v1/venues/{businessId}"
+        },
+        {
+          "name": "unsaveVenue",
+          "method": "DELETE",
+          "path": "/v1/me/saved-venues/{businessId}"
+        },
+        {
+          "name": "saveVenue",
+          "method": "PUT",
+          "path": "/v1/me/saved-venues/{businessId}"
         }
       ],
       "permissions": [],
@@ -2844,7 +3052,7 @@
       "forms": 0,
       "tables": 0,
       "cards": 3,
-      "lists": 2,
+      "lists": 3,
       "modals": [],
       "validation": [],
       "states": {
@@ -2856,7 +3064,7 @@
         "confirm": null,
         "noAccess": null
       },
-      "search": ["filters"],
+      "search": ["sorting", "filters"],
       "components": [
         "PublicStore",
         "PublicProductListItem",
@@ -2867,6 +3075,7 @@
         "ModeSwitch",
         "Banner",
         "Title",
+        "SaveVenueButton",
         "Body",
         "VenueServices",
         "ProductCard",
@@ -2919,7 +3128,7 @@
           "ar": "-{percent}٪"
         }
       ],
-      "lines": 457
+      "lines": 503
     },
     {
       "id": "C-12",
@@ -3065,7 +3274,7 @@
         "I have paid: check the status"
       ],
       "links": [],
-      "fields": ["Area", "Street", "Building"],
+      "fields": ["Area", "Street", "Building", "Promotion code (optional)"],
       "fieldTypes": [],
       "selects": 0,
       "forms": 0,
@@ -3073,7 +3282,7 @@
       "cards": 0,
       "lists": 12,
       "modals": [],
-      "validation": [],
+      "validation": ["maxLength=24"],
       "states": {
         "loading": "Spinner with the \"Loading\" label while data loads",
         "empty": null,
@@ -3110,8 +3319,13 @@
       "placeholders": [
         "The card form opens in your browser. Come back to the app when you have paid."
       ],
-      "i18nKeys": 65,
+      "i18nKeys": 68,
       "i18nSample": [
+        {
+          "key": "promo.reason.",
+          "en": null,
+          "ar": null
+        },
         {
           "key": "waitlist.joined",
           "en": "You are on the waiting list. We will tell you once if a time opens; it is not held for you.",
@@ -3146,14 +3360,9 @@
           "key": "policy.travelFee",
           "en": "The travel fee is refunded in full if you cancel before the professional sets off.",
           "ar": "تُسترد رسوم الانتقال كاملة إذا ألغيت قبل انطلاق المختص."
-        },
-        {
-          "key": "service.summary",
-          "en": "{duration} min · {price}",
-          "ar": "{duration} دقيقة · {price}"
         }
       ],
-      "lines": 1079
+      "lines": 1109
     },
     {
       "id": "C-13",
@@ -3302,7 +3511,7 @@
           "ar": "كلمة المرور"
         }
       ],
-      "lines": 271
+      "lines": 278
     },
     {
       "id": "C-14",
@@ -3394,20 +3603,25 @@
         "ReturnType",
         "Screen",
         "Title",
-        "Body",
         "Banner",
+        "Body",
         "Field",
         "Button",
         "SafeAreaView"
       ],
       "classes": [],
       "placeholders": [],
-      "i18nKeys": 7,
+      "i18nKeys": 8,
       "i18nSample": [
         {
           "key": "auth.verify.title",
           "en": "Enter your code",
           "ar": "أدخل الرمز"
+        },
+        {
+          "key": "auth.assisted.verify",
+          "en": "We do not send codes by email yet. Contact support from the details you registered with, and after checking it is you they will give you a code.",
+          "ar": "لا نرسل الرموز عبر البريد الإلكتروني بعد. تواصل مع الدعم باستخدام بياناتك المسجلة، وبعد التحقق من هويتك سيزوّدونك برمز."
         },
         {
           "key": "auth.verify.sentTo",
@@ -3436,11 +3650,11 @@
         },
         {
           "key": "staging.notice",
-          "en": "Private staging. Every business, person, order, booking, review and payment here is fictional demonstration data. Payments are Stripe test mode only.",
-          "ar": "بيئة اختبار خاصة. جميع الأنشطة التجارية والأشخاص والطلبات والحجوزات والتقييمات والمدفوعات هنا بيانات تجريبية وهمية. المدفوعات في وضع الاختبار فقط."
+          "en": "Private staging. Every business, person, order, booking, review and payment here is fictional demonstration data. Payments are simulated: no card is charged and no money moves.",
+          "ar": "بيئة اختبار خاصة. جميع الأنشطة التجارية والأشخاص والطلبات والحجوزات والتقييمات والمدفوعات هنا بيانات تجريبية وهمية. المدفوعات تجريبية: لا يتم خصم أي بطاقة ولا تُحوَّل أي أموال."
         }
       ],
-      "lines": 198
+      "lines": 213
     },
     {
       "id": "C-15",
@@ -3538,7 +3752,7 @@
       ],
       "classes": [],
       "placeholders": ["At least 10 characters"],
-      "i18nKeys": 10,
+      "i18nKeys": 11,
       "i18nSample": [
         {
           "key": "common.back",
@@ -3561,6 +3775,11 @@
           "ar": "أرسل رمز إعادة التعيين"
         },
         {
+          "key": "auth.assisted.reset",
+          "en": "We do not send reset codes by email yet. Contact support; after checking it is you, they will give you a code to enter here.",
+          "ar": "لا نرسل رموز إعادة التعيين عبر البريد الإلكتروني بعد. تواصل مع الدعم؛ وبعد التحقق من هويتك سيزوّدونك برمز لإدخاله هنا."
+        },
+        {
           "key": "auth.verify.sentTo",
           "en": "We sent a 6-digit code to {destination}. It expires in 10 minutes.",
           "ar": "أرسلنا رمزاً من 6 أرقام إلى {destination}. تنتهي صلاحيته خلال 10 دقائق."
@@ -3574,14 +3793,9 @@
           "key": "auth.newPassword",
           "en": "New password",
           "ar": "كلمة المرور الجديدة"
-        },
-        {
-          "key": "auth.password.hint",
-          "en": "At least 10 characters",
-          "ar": "10 أحرف على الأقل"
         }
       ],
-      "lines": 216
+      "lines": 225
     },
     {
       "id": "C-16",
@@ -3662,7 +3876,7 @@
         "loading": "Spinner with the \"Loading\" label while data loads",
         "empty": null,
         "error": null,
-        "success": null,
+        "success": "Saved venues",
         "disabled": "Some controls are disabled until their conditions are met (see code)",
         "confirm": null,
         "noAccess": null
@@ -3671,7 +3885,7 @@
       "components": ["Screen", "Tabs", "ModeSwitch", "Title", "Body", "Button", "SafeAreaView"],
       "classes": [],
       "placeholders": [],
-      "i18nKeys": 20,
+      "i18nKeys": 21,
       "i18nSample": [
         {
           "key": "account.title",
@@ -3709,12 +3923,12 @@
           "ar": "المفضلة"
         },
         {
-          "key": "support.title",
-          "en": "Help and support",
-          "ar": "المساعدة والدعم"
+          "key": "venues.savedTitle",
+          "en": "Saved venues",
+          "ar": "المراكز المحفوظة"
         }
       ],
-      "lines": 273
+      "lines": 282
     },
     {
       "id": "C-17",
@@ -5780,6 +5994,565 @@
       "lines": 314
     },
     {
+      "id": "C-31",
+      "app": "customer",
+      "name": "All categories",
+      "route": "/shop/categories",
+      "component": "CategoriesScreen",
+      "user": "Guest or customer",
+      "purpose": "Directory of every category with its subcategories, for the current mode (also /services/categories). A category opens product or service search filtered to it and its subcategories.",
+      "journeys": ["J02", "J03"],
+      "priority": "P2",
+      "journeyNames": [
+        "J02 Discover and buy a product",
+        "J03 Discover and book a service (venue or home)"
+      ],
+      "layout": "Phone first (Expo: iOS, Android, web). One column, bottom tab bar (Home, Cart or Appointments, My orders, Account) and the Shop Products / Book Services switch at the top. Web shows the same column centred; no tablet or desktop layout yet.",
+      "rtl": "Arabic follows the device language; the whole layout mirrors (I18nManager / direction rtl). Prices, order numbers and phone numbers stay left-to-right.",
+      "screenshots": {
+        "en": "screenshots/en/C-31-all-categories.png",
+        "ar": "screenshots/ar/C-31-all-categories.png"
+      },
+      "file": "apps/customer/src/screens/MarketplaceScreens.tsx",
+      "usedModules": [
+        {
+          "name": "ModeSwitch",
+          "file": "apps/customer/src/components/ModeSwitch.tsx"
+        },
+        {
+          "name": "Tabs",
+          "file": "apps/customer/src/components/Tabs.tsx"
+        },
+        {
+          "name": "Body",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Screen",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Title",
+          "file": "apps/customer/src/components/ui.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "categories",
+          "method": "GET",
+          "path": "/v1/categories${query({ mode })}"
+        }
+      ],
+      "permissions": [],
+      "headings": ["All categories"],
+      "buttons": ["Try again"],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 0,
+      "cards": 2,
+      "lists": 2,
+      "modals": [],
+      "validation": [],
+      "states": {
+        "loading": "Spinner with the \"Loading\" label while data loads",
+        "empty": "No categories yet.",
+        "error": null,
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": ["filters"],
+      "components": [
+        "CategoryView",
+        "Screen",
+        "Tabs",
+        "ModeSwitch",
+        "BackTo",
+        "Title",
+        "LoadError",
+        "Body",
+        "Button",
+        "Banner",
+        "SafeAreaView"
+      ],
+      "classes": [],
+      "placeholders": [],
+      "i18nKeys": 13,
+      "i18nSample": [
+        {
+          "key": "store.back",
+          "en": "Back",
+          "ar": "رجوع"
+        },
+        {
+          "key": "categories.all",
+          "en": "All categories",
+          "ar": "كل الفئات"
+        },
+        {
+          "key": "common.loading",
+          "en": "Loading…",
+          "ar": "جارٍ التحميل…"
+        },
+        {
+          "key": "categories.empty",
+          "en": "No categories yet.",
+          "ar": "لا توجد فئات بعد."
+        },
+        {
+          "key": "common.retry",
+          "en": "Try again",
+          "ar": "حاول مرة أخرى"
+        },
+        {
+          "key": "store.loadError",
+          "en": "Could not load stores.",
+          "ar": "تعذّر تحميل المتاجر."
+        },
+        {
+          "key": "mode.switch",
+          "en": "Switch mode",
+          "ar": "تبديل الوضع"
+        },
+        {
+          "key": "tab.home",
+          "en": "Home",
+          "ar": "الرئيسية"
+        }
+      ],
+      "lines": 226
+    },
+    {
+      "id": "C-32",
+      "app": "customer",
+      "name": "Brands A to Z",
+      "route": "/shop/brands",
+      "component": "BrandsScreen",
+      "user": "Guest or customer",
+      "purpose": "Brands grouped by letter; a brand opens product search filtered to that brand.",
+      "journeys": ["J02"],
+      "priority": "P2",
+      "journeyNames": ["J02 Discover and buy a product"],
+      "layout": "Phone first (Expo: iOS, Android, web). One column, bottom tab bar (Home, Cart or Appointments, My orders, Account) and the Shop Products / Book Services switch at the top. Web shows the same column centred; no tablet or desktop layout yet.",
+      "rtl": "Arabic follows the device language; the whole layout mirrors (I18nManager / direction rtl). Prices, order numbers and phone numbers stay left-to-right.",
+      "screenshots": {
+        "en": "screenshots/en/C-32-brands-a-to-z.png",
+        "ar": "screenshots/ar/C-32-brands-a-to-z.png"
+      },
+      "file": "apps/customer/src/screens/MarketplaceScreens.tsx",
+      "usedModules": [
+        {
+          "name": "ModeSwitch",
+          "file": "apps/customer/src/components/ModeSwitch.tsx"
+        },
+        {
+          "name": "Tabs",
+          "file": "apps/customer/src/components/Tabs.tsx"
+        },
+        {
+          "name": "Body",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Screen",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Title",
+          "file": "apps/customer/src/components/ui.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "brands",
+          "method": "GET",
+          "path": "/v1/brands"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Brands"],
+      "buttons": ["Try again"],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 0,
+      "cards": 0,
+      "lists": 2,
+      "modals": [],
+      "validation": [],
+      "states": {
+        "loading": "Spinner with the \"Loading\" label while data loads",
+        "empty": "No brands yet.",
+        "error": null,
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": ["sorting", "filters"],
+      "components": [
+        "BrandView",
+        "Screen",
+        "Tabs",
+        "ModeSwitch",
+        "BackTo",
+        "Title",
+        "LoadError",
+        "Body",
+        "Button",
+        "Banner",
+        "SafeAreaView"
+      ],
+      "classes": [],
+      "placeholders": [],
+      "i18nKeys": 13,
+      "i18nSample": [
+        {
+          "key": "store.back",
+          "en": "Back",
+          "ar": "رجوع"
+        },
+        {
+          "key": "brands.title",
+          "en": "Brands",
+          "ar": "العلامات التجارية"
+        },
+        {
+          "key": "common.loading",
+          "en": "Loading…",
+          "ar": "جارٍ التحميل…"
+        },
+        {
+          "key": "brands.empty",
+          "en": "No brands yet.",
+          "ar": "لا توجد علامات تجارية بعد."
+        },
+        {
+          "key": "common.retry",
+          "en": "Try again",
+          "ar": "حاول مرة أخرى"
+        },
+        {
+          "key": "store.loadError",
+          "en": "Could not load stores.",
+          "ar": "تعذّر تحميل المتاجر."
+        },
+        {
+          "key": "mode.switch",
+          "en": "Switch mode",
+          "ar": "تبديل الوضع"
+        },
+        {
+          "key": "tab.home",
+          "en": "Home",
+          "ar": "الرئيسية"
+        }
+      ],
+      "lines": 220
+    },
+    {
+      "id": "C-33",
+      "app": "customer",
+      "name": "Venues near me",
+      "route": "/services/venues",
+      "component": "VenuesScreen",
+      "user": "Guest or customer",
+      "purpose": "Venues as a list, sorted by distance from the customer's position (asked for only from a button, rounded to about 100 m, never stored) or by the chosen emirate. No map (ADR-0041).",
+      "journeys": ["J03"],
+      "priority": "P2",
+      "journeyNames": ["J03 Discover and book a service (venue or home)"],
+      "layout": "Phone first (Expo: iOS, Android, web). One column, bottom tab bar (Home, Cart or Appointments, My orders, Account) and the Shop Products / Book Services switch at the top. Web shows the same column centred; no tablet or desktop layout yet.",
+      "rtl": "Arabic follows the device language; the whole layout mirrors (I18nManager / direction rtl). Prices, order numbers and phone numbers stay left-to-right.",
+      "screenshots": {
+        "en": "screenshots/en/C-33-venues-near-me.png",
+        "ar": "screenshots/ar/C-33-venues-near-me.png"
+      },
+      "file": "apps/customer/src/screens/MarketplaceScreens.tsx",
+      "usedModules": [
+        {
+          "name": "ModeSwitch",
+          "file": "apps/customer/src/components/ModeSwitch.tsx"
+        },
+        {
+          "name": "Chips",
+          "file": "apps/customer/src/components/Picker.tsx"
+        },
+        {
+          "name": "RatingLine",
+          "file": "apps/customer/src/components/ProductCard.tsx"
+        },
+        {
+          "name": "Tabs",
+          "file": "apps/customer/src/components/Tabs.tsx"
+        },
+        {
+          "name": "Banner",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Body",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Button",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Screen",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Title",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "currentPosition",
+          "file": "apps/customer/src/position.ts"
+        },
+        {
+          "name": "distanceLabel",
+          "file": "apps/customer/src/position.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "venues",
+          "method": "GET",
+          "path": "/v1/venues"
+        }
+      ],
+      "permissions": [],
+      "headings": [],
+      "buttons": ["Stop using my location", "Use my location", "Show more", "Try again"],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 0,
+      "cards": 2,
+      "lists": 3,
+      "modals": [],
+      "validation": [],
+      "states": {
+        "loading": "Spinner with the \"Loading\" label while data loads",
+        "empty": null,
+        "error": null,
+        "success": null,
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": ["pagination (cursor, next page)", "sorting", "filters"],
+      "components": [
+        "Sort",
+        "VenuePage",
+        "Screen",
+        "Tabs",
+        "ModeSwitch",
+        "BackTo",
+        "Title",
+        "Body",
+        "Chips",
+        "Button",
+        "Banner",
+        "LoadError",
+        "RatingLine",
+        "SafeAreaView",
+        "PositionResult"
+      ],
+      "classes": [],
+      "placeholders": [],
+      "i18nKeys": 24,
+      "i18nSample": [
+        {
+          "key": "store.back",
+          "en": "Back",
+          "ar": "رجوع"
+        },
+        {
+          "key": "near.using",
+          "en": "Sorted by distance from where you are now. Your location is used for this search only and is not saved.",
+          "ar": "مرتبة حسب المسافة من موقعك الحالي. يُستخدم موقعك لهذا البحث فقط ولا يتم حفظه."
+        },
+        {
+          "key": "near.radius",
+          "en": "Distance",
+          "ar": "المسافة"
+        },
+        {
+          "key": "near.anyDistance",
+          "en": "Any distance",
+          "ar": "أي مسافة"
+        },
+        {
+          "key": "near.withinKm",
+          "en": "Within {km} km",
+          "ar": "ضمن {km} كم"
+        },
+        {
+          "key": "near.stop",
+          "en": "Stop using my location",
+          "ar": "إيقاف استخدام موقعي"
+        },
+        {
+          "key": "near.use",
+          "en": "Use my location",
+          "ar": "استخدم موقعي"
+        },
+        {
+          "key": "search.sort",
+          "en": "Sort by",
+          "ar": "الترتيب حسب"
+        }
+      ],
+      "lines": 464
+    },
+    {
+      "id": "C-34",
+      "app": "customer",
+      "name": "Saved venues",
+      "route": "/saved-venues",
+      "component": "SavedVenuesScreen",
+      "user": "Customer",
+      "purpose": "Salons and venues the customer saved (up to 200); unavailable ones stay listed, marked, until removed.",
+      "journeys": ["J03", "J04"],
+      "priority": "P2",
+      "journeyNames": [
+        "J03 Discover and book a service (venue or home)",
+        "J04 Customer account, orders, appointments and after-sales"
+      ],
+      "layout": "Phone first (Expo: iOS, Android, web). One column, bottom tab bar (Home, Cart or Appointments, My orders, Account) and the Shop Products / Book Services switch at the top. Web shows the same column centred; no tablet or desktop layout yet.",
+      "rtl": "Arabic follows the device language; the whole layout mirrors (I18nManager / direction rtl). Prices, order numbers and phone numbers stay left-to-right.",
+      "screenshots": {
+        "en": "screenshots/en/C-34-saved-venues.png",
+        "ar": "screenshots/ar/C-34-saved-venues.png"
+      },
+      "file": "apps/customer/src/screens/MarketplaceScreens.tsx",
+      "usedModules": [
+        {
+          "name": "RatingLine",
+          "file": "apps/customer/src/components/ProductCard.tsx"
+        },
+        {
+          "name": "Tabs",
+          "file": "apps/customer/src/components/Tabs.tsx"
+        },
+        {
+          "name": "Body",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Button",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Screen",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Title",
+          "file": "apps/customer/src/components/ui.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "savedVenues",
+          "method": "GET",
+          "path": "/v1/me/saved-venues"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Saved venues"],
+      "buttons": ["Find venues", "Try again"],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 0,
+      "cards": 2,
+      "lists": 2,
+      "modals": [],
+      "validation": [],
+      "states": {
+        "loading": "Spinner with the \"Loading\" label while data loads",
+        "empty": "You have not saved any salons or venues yet.",
+        "error": null,
+        "success": "Saved venues / You have not saved any salons or venues yet.",
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": ["filters"],
+      "components": [
+        "SavedVenueList",
+        "Screen",
+        "Tabs",
+        "BackTo",
+        "Title",
+        "LoadError",
+        "Body",
+        "Button",
+        "RatingLine",
+        "SaveVenueButton",
+        "Banner",
+        "SafeAreaView"
+      ],
+      "classes": [],
+      "placeholders": [],
+      "i18nKeys": 14,
+      "i18nSample": [
+        {
+          "key": "tab.account",
+          "en": "Account",
+          "ar": "الحساب"
+        },
+        {
+          "key": "venues.savedTitle",
+          "en": "Saved venues",
+          "ar": "المراكز المحفوظة"
+        },
+        {
+          "key": "common.loading",
+          "en": "Loading…",
+          "ar": "جارٍ التحميل…"
+        },
+        {
+          "key": "venues.savedEmpty",
+          "en": "You have not saved any salons or venues yet.",
+          "ar": "لم تحفظ أي صالونات أو مراكز بعد."
+        },
+        {
+          "key": "venues.browse",
+          "en": "Find venues",
+          "ar": "ابحث عن مراكز"
+        },
+        {
+          "key": "venues.unavailable",
+          "en": "This venue is not taking bookings at the moment.",
+          "ar": "هذا المركز لا يستقبل الحجوزات حاليًا."
+        },
+        {
+          "key": "common.retry",
+          "en": "Try again",
+          "ar": "حاول مرة أخرى"
+        },
+        {
+          "key": "store.loadError",
+          "en": "Could not load stores.",
+          "ar": "تعذّر تحميل المتاجر."
+        }
+      ],
+      "lines": 241
+    },
+    {
       "id": "B-01",
       "app": "business",
       "name": "Sign in",
@@ -6240,6 +7013,9 @@
         "services.manage",
         "bookings.schedule",
         "finance.view",
+        "promotions.manage",
+        "clients.view",
+        "settings.manage",
         "members.view"
       ],
       "headings": ["Invitations", "Choose a workspace"],
@@ -6343,7 +7119,7 @@
           "ar": "اختر مساحة العمل"
         }
       ],
-      "lines": 488
+      "lines": 512
     },
     {
       "id": "B-05",
@@ -6605,6 +7381,9 @@
         "services.manage",
         "bookings.schedule",
         "finance.view",
+        "promotions.manage",
+        "clients.view",
+        "settings.manage",
         "members.view"
       ],
       "headings": [
@@ -6752,7 +7531,7 @@
           "ar": "تم الحفظ."
         }
       ],
-      "lines": 826
+      "lines": 850
     },
     {
       "id": "B-07",
@@ -7031,6 +7810,9 @@
         "services.manage",
         "bookings.schedule",
         "finance.view",
+        "promotions.manage",
+        "clients.view",
+        "settings.manage",
         "members.view"
       ],
       "headings": ["Storefront", "Preview", "Live version"],
@@ -7145,7 +7927,7 @@
           "ar": "غير منشورة بعد. تُنشر عند اعتماد نشاطك التجاري."
         }
       ],
-      "lines": 540
+      "lines": 564
     },
     {
       "id": "B-10",
@@ -9023,6 +9805,8 @@
         "area",
         "street",
         "building",
+        "latitude",
+        "longitude",
         "titleEn",
         "titleAr",
         "descriptionEn",
@@ -9045,6 +9829,8 @@
         "required",
         "maxLength=120",
         "maxLength=160",
+        "pattern=-?[0-9]1,2}(\\.[0-9]1,7})?",
+        "pattern=-?[0-9]1,3}(\\.[0-9]1,7})?",
         "minLength=10",
         "maxLength=2000",
         "API errors shown as translated messages"
@@ -9091,8 +9877,10 @@
         "check",
         "page"
       ],
-      "placeholders": [],
-      "i18nKeys": 40,
+      "placeholders": [
+        "Used to list this branch in \"near me\" searches. In a maps app, press and hold the branch and copy the two numbers, for example 24.4539 and 54.3773."
+      ],
+      "i18nKeys": 43,
       "i18nSample": [
         {
           "key": "services.title",
@@ -9135,7 +9923,7 @@
           "ar": "{count} موظف"
         }
       ],
-      "lines": 553
+      "lines": 576
     },
     {
       "id": "B-22",
@@ -9448,7 +10236,9 @@
         "emirate",
         "area",
         "street",
-        "building"
+        "building",
+        "latitude",
+        "longitude"
       ],
       "fieldTypes": ["hidden", "datetime-local", "text"],
       "selects": 1,
@@ -9464,6 +10254,8 @@
         "maxLength=80",
         "maxLength=120",
         "maxLength=160",
+        "pattern=-?[0-9]1,2}(\\.[0-9]1,7})?",
+        "pattern=-?[0-9]1,3}(\\.[0-9]1,7})?",
         "API errors shown as translated messages"
       ],
       "states": {
@@ -9498,12 +10290,15 @@
         "grow",
         "field",
         "grid2",
+        "hint",
         "page",
         "alert",
         "info"
       ],
-      "placeholders": [],
-      "i18nKeys": 18,
+      "placeholders": [
+        "Used to list this branch in \"near me\" searches. In a maps app, press and hold the branch and copy the two numbers, for example 24.4539 and 54.3773."
+      ],
+      "i18nKeys": 21,
       "i18nSample": [
         {
           "key": "common.saved",
@@ -9546,7 +10341,7 @@
           "ar": "إزالة"
         }
       ],
-      "lines": 329
+      "lines": 352
     },
     {
       "id": "B-24",
@@ -10712,7 +11507,10 @@
         "appointments.view_own",
         "services.manage",
         "bookings.schedule",
-        "finance.view"
+        "finance.view",
+        "promotions.manage",
+        "clients.view",
+        "settings.manage"
       ],
       "headings": ["Team", "Invite a team member", "Permissions"],
       "buttons": ["Invite a team member"],
@@ -10807,7 +11605,7 @@
           "ar": "يجب أن يكون لديه حساب ببريد إلكتروني أو رقم جوال موثّق. سيرى الدعوة عند تسجيل الدخول."
         }
       ],
-      "lines": 344
+      "lines": 368
     },
     {
       "id": "B-31",
@@ -10944,6 +11742,733 @@
       "i18nKeys": 0,
       "i18nSample": [],
       "lines": 6
+    },
+    {
+      "id": "B-33",
+      "app": "business",
+      "name": "Promotions",
+      "route": "/business/[businessId]/promotions",
+      "user": "Business owner or manager",
+      "purpose": "Create and manage promotion codes the business funds (percentage or fixed, minimum spend, dates, limits), join open platform campaigns, pause or end codes, and see uses and admin pauses.",
+      "journeys": ["J07", "J08"],
+      "priority": "P2",
+      "journeyNames": [
+        "J07 Manage Products: catalogue, stock, delivery, orders, returns",
+        "J08 Manage Services: branches, staff, services, calendar, home visits"
+      ],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-33-promotions.png",
+        "ar": "screenshots/ar/B-33-promotions.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/promotions/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "money",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "createPromo",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        },
+        {
+          "name": "setPromoStatus",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        },
+        {
+          "name": "updatePromo",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "businessPromos",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/promo-codes"
+        },
+        {
+          "name": "businessOpenCampaigns",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/promo-codes/campaigns"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        },
+        {
+          "name": "createBusinessPromo",
+          "method": "POST",
+          "path": "/v1/businesses/{businessId}/promo-codes"
+        },
+        {
+          "name": "setBusinessPromoStatus",
+          "method": "POST",
+          "path": "/v1/businesses/{businessId}/promo-codes/{promoId}/status"
+        },
+        {
+          "name": "updateBusinessPromo",
+          "method": "PUT",
+          "path": "/v1/businesses/{businessId}/promo-codes/{promoId}"
+        }
+      ],
+      "permissions": ["promotions.manage"],
+      "headings": ["New promotion code", "Promotions"],
+      "buttons": ["Create code", "Save"],
+      "links": [],
+      "fields": [
+        "code",
+        "appliesTo",
+        "discountType",
+        "discountValue",
+        "maxDiscount",
+        "minSubtotal",
+        "startsAt",
+        "endsAt",
+        "usageLimit",
+        "perCustomerLimit",
+        "campaignId"
+      ],
+      "fieldTypes": ["hidden", "datetime-local", "number"],
+      "selects": 3,
+      "forms": 3,
+      "tables": 1,
+      "cards": 1,
+      "lists": 3,
+      "modals": ["expandable panel (details)"],
+      "validation": [
+        "required",
+        "pattern=[A-Za-z0-9][A-Za-z0-9-]2,23}",
+        "maxLength=24",
+        "min=1",
+        "max=100",
+        "API errors shown as translated messages"
+      ],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "No promotion codes yet. Create one below.",
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": "Promotion saved.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": ["status filter"],
+      "components": [
+        "Record",
+        "Workspace",
+        "PromoRow",
+        "PromoFields",
+        "TopBar",
+        "BusinessNav",
+        "ErrorAlert",
+        "BusinessView"
+      ],
+      "classes": [
+        "alert",
+        "info",
+        "muted",
+        "table-wrap",
+        "card",
+        "btn",
+        "stack",
+        "grid2",
+        "field",
+        "hint",
+        "page"
+      ],
+      "placeholders": [
+        "3 to 24 letters, digits or dashes. Customers type it at checkout or when booking.",
+        "A percentage up to 90, or an amount in AED."
+      ],
+      "i18nKeys": 38,
+      "i18nSample": [
+        {
+          "key": "promotions.title",
+          "en": "Promotions",
+          "ar": "العروض"
+        },
+        {
+          "key": "business.team.noAccess",
+          "en": "Your role does not include team management.",
+          "ar": "دورك لا يشمل إدارة الفريق."
+        },
+        {
+          "key": "promotions.intro",
+          "en": "Promotion codes you fund. The discount comes out of your price, and commission is charged on the price after the discount. A failed or expired payment frees its use.",
+          "ar": "رموز عروض تموّلها أنت. يُخصم الخصم من سعرك، وتُحتسب العمولة على السعر بعد الخصم. الدفع الفاشل أو المنتهي يُعيد الاستخدام."
+        },
+        {
+          "key": "promotions.saved",
+          "en": "Promotion saved.",
+          "ar": "تم حفظ العرض."
+        },
+        {
+          "key": "promotions.empty",
+          "en": "No promotion codes yet. Create one below.",
+          "ar": "لا توجد رموز عروض بعد. أنشئ رمزًا أدناه."
+        },
+        {
+          "key": "promotions.code",
+          "en": "Code",
+          "ar": "الرمز"
+        },
+        {
+          "key": "promotions.offer",
+          "en": "Offer",
+          "ar": "العرض"
+        },
+        {
+          "key": "promotions.window",
+          "en": "Valid",
+          "ar": "الصلاحية"
+        }
+      ],
+      "lines": 494
+    },
+    {
+      "id": "B-34",
+      "app": "business",
+      "name": "Clients",
+      "route": "/business/[businessId]/clients",
+      "user": "Owner, manager or scheduler",
+      "purpose": "Customers who paid an order or had a confirmed booking with this business only: masked contacts, visits, spend, tags and marketing consent (yes or no).",
+      "journeys": ["J08", "J09"],
+      "priority": "P2",
+      "journeyNames": [
+        "J08 Manage Services: branches, staff, services, calendar, home visits",
+        "J09 Business finance, reviews and team"
+      ],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-34-clients.png",
+        "ar": "screenshots/ar/B-34-clients.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/clients/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "money",
+          "file": "apps/business/src/components/Workspace.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "businessClients",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/clients"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        }
+      ],
+      "permissions": ["clients.view"],
+      "headings": ["Clients"],
+      "buttons": ["Find"],
+      "links": ["Show more"],
+      "fields": ["q", "tag"],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 1,
+      "tables": 1,
+      "cards": 0,
+      "lists": 2,
+      "modals": [],
+      "validation": ["maxLength=80", "maxLength=30", "API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "Clients appear here after their first paid order or confirmed booking.",
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": ["text search", "pagination (cursor, next page)"],
+      "components": ["Record", "Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": [
+        "alert",
+        "info",
+        "inline-form",
+        "sr-only",
+        "btn",
+        "secondary",
+        "muted",
+        "table-wrap",
+        "badge",
+        "draft",
+        "page"
+      ],
+      "placeholders": [],
+      "i18nKeys": 16,
+      "i18nSample": [
+        {
+          "key": "clients.title",
+          "en": "Clients",
+          "ar": "العملاء"
+        },
+        {
+          "key": "business.team.noAccess",
+          "en": "Your role does not include team management.",
+          "ar": "دورك لا يشمل إدارة الفريق."
+        },
+        {
+          "key": "clients.intro",
+          "en": "People who booked with you or bought from you. Contact details are partly hidden; notes and tags are seen only by your team.",
+          "ar": "الأشخاص الذين حجزوا لديك أو اشتروا منك. بيانات التواصل مخفية جزئيًا؛ والملاحظات والوسوم يراها فريقك فقط."
+        },
+        {
+          "key": "clients.search",
+          "en": "Search by name",
+          "ar": "ابحث بالاسم"
+        },
+        {
+          "key": "clients.tag",
+          "en": "Tag",
+          "ar": "وسم"
+        },
+        {
+          "key": "clients.find",
+          "en": "Find",
+          "ar": "بحث"
+        },
+        {
+          "key": "clients.noMatch",
+          "en": "No clients match.",
+          "ar": "لا يوجد عملاء مطابقون."
+        },
+        {
+          "key": "clients.empty",
+          "en": "Clients appear here after their first paid order or confirmed booking.",
+          "ar": "يظهر العملاء هنا بعد أول طلب مدفوع أو حجز مؤكد."
+        }
+      ],
+      "lines": 186
+    },
+    {
+      "id": "B-35",
+      "app": "business",
+      "name": "Client detail",
+      "route": "/business/[businessId]/clients/[userId]",
+      "user": "Owner, manager or scheduler",
+      "purpose": "One client's orders and bookings with this business, private notes (no health or sensitive data) and up to 10 tags.",
+      "journeys": ["J08", "J09"],
+      "priority": "P2",
+      "journeyNames": [
+        "J08 Manage Services: branches, staff, services, calendar, home visits",
+        "J09 Business finance, reviews and team"
+      ],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-35-client-detail.png",
+        "ar": "screenshots/ar/B-35-client-detail.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "money",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "saveClientNote",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "businessClient",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/clients/{userId}"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        },
+        {
+          "name": "saveClientNote",
+          "method": "PUT",
+          "path": "/v1/businesses/{businessId}/clients/{userId}/note"
+        }
+      ],
+      "permissions": ["clients.view"],
+      "headings": ["History", "Private note", "Clients"],
+      "buttons": ["Save"],
+      "links": [],
+      "fields": ["note", "tags"],
+      "fieldTypes": ["hidden"],
+      "selects": 0,
+      "forms": 1,
+      "tables": 1,
+      "cards": 3,
+      "lists": 2,
+      "modals": [],
+      "validation": ["maxLength=2000", "maxLength=330", "API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": null,
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": "Note saved.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": [],
+      "components": ["Record", "Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": [
+        "alert",
+        "info",
+        "card",
+        "meta",
+        "muted",
+        "table-wrap",
+        "field",
+        "hint",
+        "btn",
+        "page"
+      ],
+      "placeholders": [
+        "Seen only by your team. Do not record health or other sensitive details.",
+        "Separate tags with commas, up to 10."
+      ],
+      "i18nKeys": 17,
+      "i18nSample": [
+        {
+          "key": "clients.title",
+          "en": "Clients",
+          "ar": "العملاء"
+        },
+        {
+          "key": "business.team.noAccess",
+          "en": "Your role does not include team management.",
+          "ar": "دورك لا يشمل إدارة الفريق."
+        },
+        {
+          "key": "clients.saved",
+          "en": "Note saved.",
+          "ar": "تم حفظ الملاحظة."
+        },
+        {
+          "key": "clients.counts",
+          "en": "{bookings} bookings · {orders} orders",
+          "ar": "{bookings} حجوزات · {orders} طلبات"
+        },
+        {
+          "key": "clients.marketingYes",
+          "en": "Agreed to marketing email",
+          "ar": "وافق على رسائل التسويق"
+        },
+        {
+          "key": "clients.marketingNo",
+          "en": "No marketing consent",
+          "ar": "لا توجد موافقة على التسويق"
+        },
+        {
+          "key": "clients.history",
+          "en": "History",
+          "ar": "السجل"
+        },
+        {
+          "key": "clients.noHistory",
+          "en": "No visits or orders yet.",
+          "ar": "لا توجد زيارات أو طلبات بعد."
+        }
+      ],
+      "lines": 219
+    },
+    {
+      "id": "B-36",
+      "app": "business",
+      "name": "Alerts",
+      "route": "/business/[businessId]/notifications",
+      "user": "Business team",
+      "purpose": "In-app team alerts: new paid orders, new bookings, customer cancellations and new reviews, sent only to members whose role can act on them.",
+      "journeys": ["J07", "J08", "J09"],
+      "priority": "P2",
+      "journeyNames": [
+        "J07 Manage Products: catalogue, stock, delivery, orders, returns",
+        "J08 Manage Services: branches, staff, services, calendar, home visits",
+        "J09 Business finance, reviews and team"
+      ],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-36-alerts.png",
+        "ar": "screenshots/ar/B-36-alerts.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/notifications/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "markAlertsRead",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "notifications",
+          "method": "GET",
+          "path": "/v1/me/notifications"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        },
+        {
+          "name": "markNotificationsRead",
+          "method": "POST",
+          "path": "/v1/me/notifications/read"
+        }
+      ],
+      "permissions": [],
+      "headings": [],
+      "buttons": ["Mark all as read"],
+      "links": ["Open"],
+      "fields": [],
+      "fieldTypes": ["hidden"],
+      "selects": 0,
+      "forms": 1,
+      "tables": 0,
+      "cards": 1,
+      "lists": 1,
+      "modals": [],
+      "validation": ["API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "No alerts yet.",
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": [],
+      "components": ["Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": [
+        "btn",
+        "secondary",
+        "muted",
+        "stack",
+        "card",
+        "meta",
+        "badge",
+        "active",
+        "page",
+        "alert",
+        "info"
+      ],
+      "placeholders": [],
+      "i18nKeys": 6,
+      "i18nSample": [
+        {
+          "key": "alerts.title",
+          "en": "Alerts",
+          "ar": "التنبيهات"
+        },
+        {
+          "key": "alerts.intro",
+          "en": "New orders, bookings, cancellations, reviews and returns for this business. Choose which ones you get in Settings.",
+          "ar": "الطلبات والحجوزات والإلغاءات والتقييمات والمرتجعات الجديدة لهذا النشاط. اختر ما يصلك من الإعدادات."
+        },
+        {
+          "key": "alerts.markRead",
+          "en": "Mark all as read",
+          "ar": "تعليم الكل كمقروء"
+        },
+        {
+          "key": "alerts.empty",
+          "en": "No alerts yet.",
+          "ar": "لا توجد تنبيهات بعد."
+        },
+        {
+          "key": "alerts.new",
+          "en": "New",
+          "ar": "جديد"
+        },
+        {
+          "key": "alerts.open",
+          "en": "Open",
+          "ar": "فتح"
+        }
+      ],
+      "lines": 124
+    },
+    {
+      "id": "B-37",
+      "app": "business",
+      "name": "Settings",
+      "route": "/business/[businessId]/settings",
+      "user": "Business owner or manager",
+      "purpose": "Which team alerts are sent, the default low-stock level for new variants, and the support email and phone.",
+      "journeys": ["J09"],
+      "priority": "P3",
+      "journeyNames": ["J09 Business finance, reviews and team"],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-37-settings.png",
+        "ar": "screenshots/ar/B-37-settings.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/settings/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "saveSettings",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "businessSettings",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/settings"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        },
+        {
+          "name": "saveBusinessSettings",
+          "method": "PUT",
+          "path": "/v1/businesses/{businessId}/settings"
+        }
+      ],
+      "permissions": ["settings.manage"],
+      "headings": ["Team alerts", "Stock", "Support contact for customers", "Settings"],
+      "buttons": ["Save"],
+      "links": [],
+      "fields": ["lowStockThreshold", "supportEmail", "supportPhone"],
+      "fieldTypes": ["checkbox", "hidden", "number", "email", "tel"],
+      "selects": 0,
+      "forms": 1,
+      "tables": 0,
+      "cards": 3,
+      "lists": 0,
+      "modals": [],
+      "validation": [
+        "min=0",
+        "max=1000",
+        "required",
+        "maxLength=254",
+        "maxLength=20",
+        "API errors shown as translated messages"
+      ],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": null,
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": "Settings saved.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": [],
+      "components": ["Record", "Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": [
+        "alert",
+        "info",
+        "check",
+        "stack",
+        "card",
+        "muted",
+        "field",
+        "hint",
+        "btn",
+        "page"
+      ],
+      "placeholders": [
+        "Alerts appear under Alerts in this portal, for team members whose role can act on them. They are not sent by email or text.",
+        "Used for new product variants; you can change it per variant.",
+        "International format, for example +971 4 000 0000."
+      ],
+      "i18nKeys": 14,
+      "i18nSample": [
+        {
+          "key": "settings.title",
+          "en": "Settings",
+          "ar": "الإعدادات"
+        },
+        {
+          "key": "business.team.noAccess",
+          "en": "Your role does not include team management.",
+          "ar": "دورك لا يشمل إدارة الفريق."
+        },
+        {
+          "key": "settings.intro",
+          "en": "Alerts for your team, stock levels and the support contact customers see.",
+          "ar": "تنبيهات فريقك ومستويات المخزون وبيانات الدعم التي يراها العملاء."
+        },
+        {
+          "key": "settings.saved",
+          "en": "Settings saved.",
+          "ar": "تم حفظ الإعدادات."
+        },
+        {
+          "key": "settings.alerts",
+          "en": "Team alerts",
+          "ar": "تنبيهات الفريق"
+        },
+        {
+          "key": "settings.alertsHint",
+          "en": "Alerts appear under Alerts in this portal, for team members whose role can act on them. They are not sent by email or text.",
+          "ar": "تظهر التنبيهات في صفحة التنبيهات في هذه البوابة لأعضاء الفريق الذين يمكنهم التصرف بها. لا تُرسل بالبريد أو الرسائل النصية."
+        },
+        {
+          "key": "settings.stock",
+          "en": "Stock",
+          "ar": "المخزون"
+        },
+        {
+          "key": "settings.lowStock",
+          "en": "Default low-stock level",
+          "ar": "مستوى المخزون المنخفض الافتراضي"
+        }
+      ],
+      "lines": 185
     },
     {
       "id": "A-01",
@@ -11419,7 +12944,7 @@
           "ar": "تتوفر مؤشرات السوق (إجمالي المبيعات حسب الوضع، التجار، الطلبات، الحجوزات) في المرحلة السادسة. لا توجد هنا أي أرقام تقديرية أو محاكاة."
         }
       ],
-      "lines": 347
+      "lines": 368
     },
     {
       "id": "A-05",
@@ -11542,7 +13067,7 @@
           "ar": "الأنماط"
         }
       ],
-      "lines": 292
+      "lines": 313
     },
     {
       "id": "A-06",
@@ -11703,7 +13228,7 @@
           "ar": "الملف القانوني"
         }
       ],
-      "lines": 557
+      "lines": 578
     },
     {
       "id": "A-07",
@@ -11825,7 +13350,7 @@
           "ar": "المتجر"
         }
       ],
-      "lines": 279
+      "lines": 300
     },
     {
       "id": "A-08",
@@ -11976,7 +13501,7 @@
           "ar": null
         }
       ],
-      "lines": 401
+      "lines": 422
     },
     {
       "id": "A-09",
@@ -12113,7 +13638,7 @@
           "ar": "لا توجد خدمات."
         }
       ],
-      "lines": 331
+      "lines": 352
     },
     {
       "id": "A-10",
@@ -12234,7 +13759,7 @@
           "ar": "رقم الرخصة"
         }
       ],
-      "lines": 274
+      "lines": 295
     },
     {
       "id": "A-11",
@@ -12379,7 +13904,7 @@
           "ar": "السبب: {reason}"
         }
       ],
-      "lines": 355
+      "lines": 376
     },
     {
       "id": "A-12",
@@ -12501,7 +14026,7 @@
           "ar": "التاريخ"
         }
       ],
-      "lines": 290
+      "lines": 311
     },
     {
       "id": "A-13",
@@ -12620,7 +14145,7 @@
           "ar": "لا توجد طلبات هنا."
         }
       ],
-      "lines": 280
+      "lines": 301
     },
     {
       "id": "A-14",
@@ -12824,7 +14349,7 @@
           "ar": "آخر مطابقة"
         }
       ],
-      "lines": 597
+      "lines": 618
     },
     {
       "id": "A-15",
@@ -12985,7 +14510,7 @@
           "ar": "مقابل"
         }
       ],
-      "lines": 376
+      "lines": 397
     },
     {
       "id": "A-16",
@@ -13169,7 +14694,7 @@
           "ar": "المسترد"
         }
       ],
-      "lines": 417
+      "lines": 438
     },
     {
       "id": "A-17",
@@ -13346,7 +14871,7 @@
           "ar": "المبلغ"
         }
       ],
-      "lines": 435
+      "lines": 456
     },
     {
       "id": "A-18",
@@ -13558,7 +15083,7 @@
           "ar": "لا يوجد نشاط دفعاته معلّقة."
         }
       ],
-      "lines": 525
+      "lines": 546
     },
     {
       "id": "A-19",
@@ -13743,7 +15268,7 @@
           "ar": "المبلغ"
         }
       ],
-      "lines": 419
+      "lines": 440
     },
     {
       "id": "A-20",
@@ -13939,7 +15464,7 @@
           "ar": "النظام"
         }
       ],
-      "lines": 444
+      "lines": 465
     },
     {
       "id": "A-21",
@@ -14124,7 +15649,7 @@
           "ar": "مقابل"
         }
       ],
-      "lines": 444
+      "lines": 465
     },
     {
       "id": "A-22",
@@ -14319,7 +15844,7 @@
           "ar": "عرض"
         }
       ],
-      "lines": 475
+      "lines": 496
     },
     {
       "id": "A-23",
@@ -14453,7 +15978,7 @@
           "ar": "الكمية"
         }
       ],
-      "lines": 279
+      "lines": 300
     },
     {
       "id": "A-24",
@@ -14571,7 +16096,7 @@
           "ar": "النوع"
         }
       ],
-      "lines": 265
+      "lines": 286
     },
     {
       "id": "A-25",
@@ -14744,7 +16269,7 @@
           "ar": "ملاحظة داخلية"
         }
       ],
-      "lines": 451
+      "lines": 472
     },
     {
       "id": "A-26",
@@ -14888,7 +16413,7 @@
           "ar": "{n} من 5 نجوم"
         }
       ],
-      "lines": 323
+      "lines": 344
     },
     {
       "id": "A-27",
@@ -15051,7 +16576,7 @@
           "ar": "فشلت"
         }
       ],
-      "lines": 365
+      "lines": 386
     },
     {
       "id": "A-28",
@@ -15240,7 +16765,7 @@
           "ar": "الاسم (بالعربية)"
         }
       ],
-      "lines": 528
+      "lines": 549
     },
     {
       "id": "A-29",
@@ -15374,7 +16899,7 @@
           "ar": "المسودة"
         }
       ],
-      "lines": 301
+      "lines": 322
     },
     {
       "id": "A-30",
@@ -15523,7 +17048,7 @@
           "ar": "تعديل المسودة"
         }
       ],
-      "lines": 345
+      "lines": 366
     },
     {
       "id": "A-31",
@@ -15655,7 +17180,7 @@
           "ar": "العملاء"
         }
       ],
-      "lines": 264
+      "lines": 285
     },
     {
       "id": "A-32",
@@ -15806,7 +17331,7 @@
           "ar": "عمولة 0% لمدة 30 يوماً، ثم العمولة المعتادة"
         }
       ],
-      "lines": 377
+      "lines": 398
     },
     {
       "id": "A-33",
@@ -15835,11 +17360,11 @@
           "file": "apps/admin/src/components/Shell.tsx"
         },
         {
-          "name": "changeAdminStatus",
-          "file": "apps/admin/src/app/admin/security/actions.ts"
+          "name": "InviteAdminForm",
+          "file": "apps/admin/src/components/OnceForms.tsx"
         },
         {
-          "name": "inviteAdmin",
+          "name": "changeAdminStatus",
           "file": "apps/admin/src/app/admin/security/actions.ts"
         }
       ],
@@ -15858,11 +17383,6 @@
           "name": "changeAdminStatus",
           "method": "POST",
           "path": "/v1/admin/admins/{adminId}/status"
-        },
-        {
-          "name": "inviteAdmin",
-          "method": "POST",
-          "path": "/v1/admin/admins/invites"
         }
       ],
       "permissions": [],
@@ -15889,12 +17409,12 @@
         "empty": null,
         "error": "Error banner from the ?error= code after a failed action",
         "success": null,
-        "disabled": null,
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
         "confirm": null,
         "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
       },
       "search": [],
-      "components": ["Record", "Shell", "ErrorAlert", "TopBar"],
+      "components": ["Record", "Shell", "ErrorAlert", "InviteAdminForm", "TopBar", "Failure"],
       "classes": [
         "alert",
         "info",
@@ -15903,20 +17423,20 @@
         "muted",
         "stack",
         "card",
-        "field",
-        "chips",
-        "check",
-        "btn",
         "admin-layout",
         "admin-nav",
         "list",
+        "btn",
         "ghost",
         "block",
         "page",
-        "admin-main"
+        "admin-main",
+        "field",
+        "chips",
+        "check"
       ],
       "placeholders": [],
-      "i18nKeys": 21,
+      "i18nKeys": 23,
       "i18nSample": [
         {
           "key": "admin.security.suspended",
@@ -15959,7 +17479,7 @@
           "ar": "المصادقة الثنائية"
         }
       ],
-      "lines": 388
+      "lines": 401
     },
     {
       "id": "A-34",
@@ -16007,6 +17527,595 @@
       "i18nKeys": 0,
       "i18nSample": [],
       "lines": 6
+    },
+    {
+      "id": "A-35",
+      "app": "admin",
+      "name": "Customers",
+      "route": "/admin/customers",
+      "user": "Support, operations or compliance",
+      "purpose": "Search customer accounts by exact email or phone, name prefix or id, with masked contacts.",
+      "journeys": ["J12"],
+      "priority": "P2",
+      "journeyNames": ["J12 Admin support, moderation, content, legal and operations"],
+      "layout": "Desktop first (Next.js). Top bar and a navigation list, then a wide main column with filters, tables and detail panels. Not designed for phones; tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/A-35-customers.png",
+        "ar": "screenshots/ar/A-35-customers.png"
+      },
+      "file": "apps/admin/src/app/admin/customers/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/admin/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "Shell",
+          "file": "apps/admin/src/components/Shell.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "adminCustomers",
+          "method": "GET",
+          "path": "/v1/admin/customers"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Customers"],
+      "buttons": ["Find"],
+      "links": ["Show more"],
+      "fields": ["q"],
+      "fieldTypes": ["hidden"],
+      "selects": 0,
+      "forms": 1,
+      "tables": 1,
+      "cards": 0,
+      "lists": 4,
+      "modals": [],
+      "validation": ["maxLength=254", "API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "No customers match.",
+        "error": "Error banner from the ?error= code after a failed action",
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": ["text search", "pagination (cursor, next page)"],
+      "components": ["Record", "Shell", "ErrorAlert", "TopBar"],
+      "classes": [
+        "alert",
+        "error",
+        "muted",
+        "inline-form",
+        "sr-only",
+        "btn",
+        "secondary",
+        "tabs",
+        "filters",
+        "badge",
+        "draft",
+        "admin-layout",
+        "admin-nav",
+        "list",
+        "ghost",
+        "block",
+        "page",
+        "admin-main"
+      ],
+      "placeholders": [],
+      "i18nKeys": 15,
+      "i18nSample": [
+        {
+          "key": "admin.forbidden",
+          "en": "Your admin role does not allow this page.",
+          "ar": "دورك الإداري لا يسمح بهذه الصفحة."
+        },
+        {
+          "key": "admin.customers.title",
+          "en": "Customers",
+          "ar": "العملاء"
+        },
+        {
+          "key": "admin.customers.intro",
+          "en": "Find a customer by exact email or phone, the start of their name, or their id. Contact details stay masked.",
+          "ar": "ابحث عن عميل بالبريد أو الهاتف كاملًا، أو ببداية الاسم، أو بالمعرّف. تبقى بيانات التواصل مخفية."
+        },
+        {
+          "key": "admin.customers.search",
+          "en": "Email, phone, name or id",
+          "ar": "البريد أو الهاتف أو الاسم أو المعرّف"
+        },
+        {
+          "key": "clients.find",
+          "en": "Find",
+          "ar": "بحث"
+        },
+        {
+          "key": "promotions.status",
+          "en": "Status",
+          "ar": "الحالة"
+        },
+        {
+          "key": "admin.customers.status.",
+          "en": null,
+          "ar": null
+        },
+        {
+          "key": "admin.customers.empty",
+          "en": "No customers match.",
+          "ar": "لا يوجد عملاء مطابقون."
+        }
+      ],
+      "lines": 313
+    },
+    {
+      "id": "A-36",
+      "app": "admin",
+      "name": "Customer detail",
+      "route": "/admin/customers/[userId]",
+      "user": "Support, operations or compliance",
+      "purpose": "Counts, consents and open verification requests; restrict or reinstate the account with a reason (ends every session); issue a one-time sign-up or password code after checking the caller.",
+      "journeys": ["J12", "J13"],
+      "priority": "P2",
+      "journeyNames": [
+        "J12 Admin support, moderation, content, legal and operations",
+        "J13 Privacy, legal documents and consent"
+      ],
+      "layout": "Desktop first (Next.js). Top bar and a navigation list, then a wide main column with filters, tables and detail panels. Not designed for phones; tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/A-36-customer-detail.png",
+        "ar": "screenshots/ar/A-36-customer-detail.png"
+      },
+      "file": "apps/admin/src/app/admin/customers/[userId]/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/admin/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "AssistedCodeForm",
+          "file": "apps/admin/src/components/OnceForms.tsx"
+        },
+        {
+          "name": "Shell",
+          "file": "apps/admin/src/components/Shell.tsx"
+        },
+        {
+          "name": "restrictCustomer",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "adminCustomer",
+          "method": "GET",
+          "path": "/v1/admin/customers/{userId}"
+        },
+        {
+          "name": "adminRestrictCustomer",
+          "method": "POST",
+          "path": "/v1/admin/customers/{userId}/restriction"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Verification codes"],
+      "buttons": ["Issue code"],
+      "links": [],
+      "fields": ["reason", "purpose"],
+      "fieldTypes": ["hidden"],
+      "selects": 1,
+      "forms": 2,
+      "tables": 0,
+      "cards": 3,
+      "lists": 5,
+      "modals": [],
+      "validation": [
+        "required",
+        "minLength=5",
+        "maxLength=1000",
+        "API errors shown as translated messages"
+      ],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": null,
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": "Customer updated. / Email: {email} · SMS: {sms} · Push: {push}",
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": [],
+      "components": ["Record", "Shell", "ErrorAlert", "AssistedCodeForm", "Failure", "TopBar"],
+      "classes": [
+        "alert",
+        "error",
+        "info",
+        "card",
+        "grid2",
+        "muted",
+        "field",
+        "btn",
+        "admin-layout",
+        "admin-nav",
+        "list",
+        "ghost",
+        "block",
+        "page",
+        "admin-main"
+      ],
+      "placeholders": [
+        "Lets the customer sign in again. The reason is audited.",
+        "Signs the customer out everywhere and blocks sign-in. Orders and bookings already paid are not changed. The reason is audited.",
+        "The platform has no email provider, so sign-up and password codes are given by support. Check the caller is the account holder (for example by calling back the registered number) before issuing one. Only its hash is stored and it is shown once."
+      ],
+      "i18nKeys": 33,
+      "i18nSample": [
+        {
+          "key": "admin.forbidden",
+          "en": "Your admin role does not allow this page.",
+          "ar": "دورك الإداري لا يسمح بهذه الصفحة."
+        },
+        {
+          "key": "admin.customers.yes",
+          "en": "yes",
+          "ar": "نعم"
+        },
+        {
+          "key": "admin.customers.no",
+          "en": "no",
+          "ar": "لا"
+        },
+        {
+          "key": "admin.customers.title",
+          "en": "Customers",
+          "ar": "العملاء"
+        },
+        {
+          "key": "admin.customers.noName",
+          "en": "No name set",
+          "ar": "لم يُحدَّد اسم"
+        },
+        {
+          "key": "admin.customers.saved",
+          "en": "Customer updated.",
+          "ar": "تم تحديث العميل."
+        },
+        {
+          "key": "auth.email",
+          "en": "Email",
+          "ar": "البريد الإلكتروني"
+        },
+        {
+          "key": "admin.customers.phone",
+          "en": "Phone",
+          "ar": "الهاتف"
+        }
+      ],
+      "lines": 428
+    },
+    {
+      "id": "A-37",
+      "app": "admin",
+      "name": "Campaigns",
+      "route": "/admin/campaigns",
+      "user": "Operations",
+      "purpose": "Platform themed periods (mode, emirates, dates; draft, active, paused, ended) that businesses join with codes they fund. Shown on the customer homes.",
+      "journeys": ["J12"],
+      "priority": "P2",
+      "journeyNames": ["J12 Admin support, moderation, content, legal and operations"],
+      "layout": "Desktop first (Next.js). Top bar and a navigation list, then a wide main column with filters, tables and detail panels. Not designed for phones; tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/A-37-campaigns.png",
+        "ar": "screenshots/ar/A-37-campaigns.png"
+      },
+      "file": "apps/admin/src/app/admin/campaigns/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/admin/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "Shell",
+          "file": "apps/admin/src/components/Shell.tsx"
+        },
+        {
+          "name": "createCampaign",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        },
+        {
+          "name": "setCampaignStatus",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        },
+        {
+          "name": "updateCampaign",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "adminCampaigns",
+          "method": "GET",
+          "path": "/v1/admin/campaigns"
+        },
+        {
+          "name": "adminCreateCampaign",
+          "method": "POST",
+          "path": "/v1/admin/campaigns"
+        },
+        {
+          "name": "adminCampaignStatus",
+          "method": "POST",
+          "path": "/v1/admin/campaigns/{campaignId}/status"
+        },
+        {
+          "name": "adminUpdateCampaign",
+          "method": "PUT",
+          "path": "/v1/admin/campaigns/{campaignId}"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Campaigns", "New campaign", "Emirates (none ticked means all)"],
+      "buttons": ["Create campaign (draft)", "Save"],
+      "links": [],
+      "fields": [
+        "status",
+        "reason",
+        "titleEn",
+        "titleAr",
+        "subtitleEn",
+        "subtitleAr",
+        "mode",
+        "startsAt",
+        "endsAt",
+        "emirates"
+      ],
+      "fieldTypes": ["hidden", "datetime-local", "checkbox"],
+      "selects": 2,
+      "forms": 3,
+      "tables": 0,
+      "cards": 2,
+      "lists": 6,
+      "modals": ["expandable panel (details)"],
+      "validation": [
+        "required",
+        "minLength=5",
+        "maxLength=1000",
+        "minLength=2",
+        "maxLength=80",
+        "maxLength=200",
+        "API errors shown as translated messages"
+      ],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "No campaigns yet.",
+        "error": "Error banner from the ?error= code after a failed action",
+        "success": "Campaign saved.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": ["status filter"],
+      "components": ["Record", "Shell", "ErrorAlert", "CampaignCard", "CampaignFields", "TopBar"],
+      "classes": [
+        "alert",
+        "error",
+        "muted",
+        "info",
+        "stack",
+        "card",
+        "btn",
+        "meta",
+        "inline-form",
+        "sr-only",
+        "secondary",
+        "grid2",
+        "field",
+        "chips",
+        "check",
+        "admin-layout",
+        "admin-nav",
+        "list",
+        "ghost",
+        "block",
+        "page",
+        "admin-main"
+      ],
+      "placeholders": [],
+      "i18nKeys": 23,
+      "i18nSample": [
+        {
+          "key": "admin.forbidden",
+          "en": "Your admin role does not allow this page.",
+          "ar": "دورك الإداري لا يسمح بهذه الصفحة."
+        },
+        {
+          "key": "admin.campaigns.title",
+          "en": "Campaigns",
+          "ar": "الحملات"
+        },
+        {
+          "key": "admin.campaigns.intro",
+          "en": "Themed periods that businesses join with codes they fund. The platform funds no discount itself until a tax adviser has reviewed it.",
+          "ar": "فترات موسمية تنضم إليها الأنشطة برموز تموّلها بنفسها. لا تموّل المنصة أي خصم حتى يراجعه مستشار ضريبي."
+        },
+        {
+          "key": "admin.campaigns.saved",
+          "en": "Campaign saved.",
+          "ar": "تم حفظ الحملة."
+        },
+        {
+          "key": "admin.campaigns.empty",
+          "en": "No campaigns yet.",
+          "ar": "لا توجد حملات بعد."
+        },
+        {
+          "key": "admin.campaigns.new",
+          "en": "New campaign",
+          "ar": "حملة جديدة"
+        },
+        {
+          "key": "admin.campaigns.create",
+          "en": "Create campaign (draft)",
+          "ar": "إنشاء حملة (مسودة)"
+        },
+        {
+          "key": "admin.campaigns.status.",
+          "en": null,
+          "ar": null
+        }
+      ],
+      "lines": 510
+    },
+    {
+      "id": "A-38",
+      "app": "admin",
+      "name": "Promotion codes",
+      "route": "/admin/promotions",
+      "user": "Operations",
+      "purpose": "Every business promotion code with its uses; pause one with a reason the business sees.",
+      "journeys": ["J12"],
+      "priority": "P3",
+      "journeyNames": ["J12 Admin support, moderation, content, legal and operations"],
+      "layout": "Desktop first (Next.js). Top bar and a navigation list, then a wide main column with filters, tables and detail panels. Not designed for phones; tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/A-38-promotion-codes.png",
+        "ar": "screenshots/ar/A-38-promotion-codes.png"
+      },
+      "file": "apps/admin/src/app/admin/promotions/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/admin/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "Shell",
+          "file": "apps/admin/src/components/Shell.tsx"
+        },
+        {
+          "name": "money",
+          "file": "apps/admin/src/app/admin/finance/shared.tsx"
+        },
+        {
+          "name": "pausePromo",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "adminPromoCodes",
+          "method": "GET",
+          "path": "/v1/admin/promo-codes"
+        },
+        {
+          "name": "adminPausePromo",
+          "method": "POST",
+          "path": "/v1/admin/promo-codes/{promoId}/pause"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Promotion codes"],
+      "buttons": ["Find"],
+      "links": [],
+      "fields": ["q", "reason"],
+      "fieldTypes": ["hidden"],
+      "selects": 0,
+      "forms": 2,
+      "tables": 0,
+      "cards": 1,
+      "lists": 4,
+      "modals": [],
+      "validation": [
+        "maxLength=40",
+        "required",
+        "minLength=5",
+        "maxLength=1000",
+        "API errors shown as translated messages"
+      ],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "No codes match.",
+        "error": "Error banner from the ?error= code after a failed action",
+        "success": "Code updated.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": ["text search"],
+      "components": ["Record", "Shell", "ErrorAlert", "TopBar"],
+      "classes": [
+        "alert",
+        "error",
+        "muted",
+        "info",
+        "inline-form",
+        "sr-only",
+        "btn",
+        "secondary",
+        "tabs",
+        "filters",
+        "stack",
+        "card",
+        "meta",
+        "admin-layout",
+        "admin-nav",
+        "list",
+        "ghost",
+        "block",
+        "page",
+        "admin-main"
+      ],
+      "placeholders": [],
+      "i18nKeys": 19,
+      "i18nSample": [
+        {
+          "key": "admin.forbidden",
+          "en": "Your admin role does not allow this page.",
+          "ar": "دورك الإداري لا يسمح بهذه الصفحة."
+        },
+        {
+          "key": "admin.promotions.title",
+          "en": "Promotion codes",
+          "ar": "رموز العروض"
+        },
+        {
+          "key": "admin.promotions.intro",
+          "en": "Every business's codes. Pause a misleading or abusive code with a reason; the business sees the reason and cannot resume it.",
+          "ar": "رموز جميع الأنشطة. أوقف أي رمز مضلل أو مسيء مع ذكر السبب؛ يرى النشاط السبب ولا يمكنه استئنافه."
+        },
+        {
+          "key": "admin.promotions.saved",
+          "en": "Code updated.",
+          "ar": "تم تحديث الرمز."
+        },
+        {
+          "key": "promotions.code",
+          "en": "Code",
+          "ar": "الرمز"
+        },
+        {
+          "key": "clients.find",
+          "en": "Find",
+          "ar": "بحث"
+        },
+        {
+          "key": "promotions.status",
+          "en": "Status",
+          "ar": "الحالة"
+        },
+        {
+          "key": "admin.customers.status.all",
+          "en": "All",
+          "ar": "الكل"
+        }
+      ],
+      "lines": 350
     }
   ]
 }
