@@ -75,10 +75,10 @@ Production refuses to start with any mock adapter, local storage, http addresses
 
 ## 3. Database migrations (staging first; production with approval)
 
-Migrations never run inside a function. From a trusted machine, with the **direct** connection string (port 5432):
+Migrations never run inside a function. From a trusted machine, with the **Session pooler** connection string (port 5432, session mode), because the direct host is IPv6-only on the Free plan and GitHub Actions runners only speak IPv4:
 
 ```sh
-DATABASE_URL='<direct connection>' pnpm db:migrate
+DATABASE_URL='<session pooler connection>' pnpm db:migrate
 ```
 
 Do not run `pnpm db:seed` against staging or production: the seed is fictional demo data for local use.
@@ -107,3 +107,36 @@ Deploy by pushing to a branch (Preview). Then check, and write the results in `I
 
 - Vercel keeps every deployment: **Deployments → … → Promote to Production** on the previous one rolls back in seconds.
 - Database migrations are forward-only. Each phase's rollback note in `IMPLEMENTATION_STATUS.md` says what a reverse migration involves. Take a backup (`infra/backup`) before running a production migration.
+
+## Backups (ADR-0037; not switched on until the founder approves the final configuration)
+
+The daily backup runs in a separate private repository from the template in `infra/backup/backup-repo/`. Its README has the founder's one-time setup and the monthly offline copy and restore check.
+
+**Read-only backup role.** In the Supabase SQL editor of the project being backed up (generate the password in your password manager; never paste it into chat):
+
+```sql
+CREATE ROLE jays_backup LOGIN PASSWORD '<generated password>';
+GRANT pg_read_all_data TO jays_backup;
+```
+
+Through the session pooler its user name is `jays_backup.<project-ref>`. Check it once from your computer: `pg_dump --schema=public --schema-only "<that connection string>" | head`.
+
+## Restore from backup
+
+1. Decide the target. Never restore over a live database: create a **new, empty** database (a new Supabase project, or a local PostgreSQL of the same major version for a check).
+2. Download the backup's two files (`.dump.age` and `.sha256`) from the backup repository's release.
+3. With the private key from the password manager saved to a file only you can read:
+
+   ```sh
+   TARGET_DATABASE_URL='<empty target, session pooler on Supabase>' \
+   BACKUP_AGE_IDENTITY_FILE=./jays-backup-key.txt \
+   infra/backup/restore.sh jays-<timestamp>.dump.age
+   ```
+
+   The script checks the checksum, refuses a target that already has tables, and restores in one transaction.
+
+4. Check the copy: `infra/backup/check-restored.sh '<target url>'` (tables, migrations, a balanced ledger, append-only triggers).
+5. Point the API at the restored database (`DATABASE_URL`, `DATABASE_DIRECT_URL` on Vercel), redeploy, and check `/v1/health/ready`.
+6. Delete the key file from the computer and write down what was restored, when and why.
+
+Data written after the backup's time is not in it (up to 24 hours). Stripe remains the record for payments in that window; run reconciliation after a restore.

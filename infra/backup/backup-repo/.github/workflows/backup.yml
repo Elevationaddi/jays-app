@@ -1,0 +1,126 @@
+# Daily encrypted database backup (ADR-0037). TEMPLATE: it lives in the code repository only as a
+# file to copy. It belongs in the separate PRIVATE backup repository (for example
+# Elevationaddi/jays-backups) and is NOT switched on until the founder approves the final
+# configuration. See README.md next to this folder.
+#
+# Secrets (backup repository > Settings > Secrets and variables > Actions):
+#   BACKUP_DATABASE_URL   Supabase SESSION POOLER (port 5432) as the read-only role jays_backup; the
+#                         direct host is IPv6-only on Free and GitHub runners are IPv4-only
+#   BACKUP_AGE_RECIPIENT  the age PUBLIC key (age1...). The private key is never stored in GitHub.
+# Variables:
+#   BACKUPS_ENABLED       must be "true", or the scheduled run does nothing
+#   JAYS_SCRIPTS_COMMIT   the jays-app commit whose infra/backup scripts are used (pinned)
+#   PG_MAJOR              the database server's major PostgreSQL version (Supabase: 17 at writing)
+name: Encrypted database backup
+
+on:
+  schedule:
+    - cron: '30 22 * * *' # 02:30 Dubai (UTC+4), daily
+  workflow_dispatch:
+
+permissions:
+  contents: write # create and delete releases in this repository only
+  issues: write # open an alert issue when a run fails
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    if: vars.BACKUPS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PG_MAJOR: ${{ vars.PG_MAJOR || '17' }}
+    steps:
+      - name: Tools (PostgreSQL client matching the server, and age)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq age postgresql-common
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y -qq "postgresql-client-$PG_MAJOR"
+
+      - name: Fetch the backup scripts from jays-app at the pinned commit
+        env:
+          COMMIT: ${{ vars.JAYS_SCRIPTS_COMMIT }}
+        run: |
+          test -n "$COMMIT" || { echo "Set the JAYS_SCRIPTS_COMMIT variable" >&2; exit 1; }
+          for f in backup.sh verify.sh; do
+            curl -fsSL -o "$f" "https://raw.githubusercontent.com/Elevationaddi/jays-app/$COMMIT/infra/backup/$f"
+            chmod +x "$f"
+          done
+
+      - name: Dump, verify and encrypt (public key only; this job cannot decrypt)
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          PG_DUMP: /usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_dump
+          PG_RESTORE: /usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_restore
+          BACKUP_DIR: out
+          BACKUP_SCHEMAS: public # JAYS's own data; Supabase's auth and storage schemas are unused
+        run: ./backup.sh > path.txt
+
+      - name: Upload as a release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          file="$(cat path.txt)"
+          tag="backup-$(date -u +%Y%m%dT%H%M%SZ)"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          gh release create "$tag" "$file" "$file.sha256" --title "$tag" \
+            --notes "Encrypted with age. Restore with infra/backup/restore.sh and the offline private key."
+
+      - name: Integrity check of the uploaded copy (download it again and verify)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir check
+          gh release download "$TAG" --dir check
+          ./verify.sh "check/$(basename "$(cat path.txt)")"
+          cmp "$(cat path.txt)" "check/$(basename "$(cat path.txt)")"
+
+      - name: Retention (keep 30 days)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cutoff="$(date -u -d '30 days ago' +%Y%m%d)"
+          gh release list --limit 500 --json tagName -q '.[].tagName' | grep '^backup-' | while read -r tag; do
+            day="${tag:7:8}"
+            if [ "$day" -lt "$cutoff" ]; then gh release delete "$tag" --yes --cleanup-tag; fi
+          done
+          echo "kept: $(gh release list --limit 500 --json tagName -q '.[].tagName' | grep -c '^backup-')"
+
+      - name: Alert on failure (opens an issue; GitHub also emails the owner)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create --title "Backup failed $(date -u +%Y-%m-%d)" \
+            --body "The daily backup run failed: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. No backup was kept for this run. Check the log; the database URL or key may have changed." \
+            --assignee "$GITHUB_REPOSITORY_OWNER" || true
+
+  stale:
+    # Second alarm: fires if no backup has been kept for 36 hours, whatever the reason.
+    if: always() && vars.BACKUPS_ENABLED == 'true'
+    needs: backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Newest backup is less than 36 hours old
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          newest="$(gh release list --limit 1 --json tagName -q '.[0].tagName' || true)"
+          if [ -z "$newest" ]; then age_h=9999; else
+            ts="${newest#backup-}"
+            age_h=$(( ( $(date -u +%s) - $(date -u -d "${ts:0:4}-${ts:4:2}-${ts:6:2} ${ts:9:2}:${ts:11:2}:${ts:13:2}" +%s) ) / 3600 ))
+          fi
+          echo "newest: ${newest:-none} (${age_h} h old)"
+          if [ "$age_h" -ge 36 ]; then
+            gh issue create --title "No backup for ${age_h} hours" \
+              --body "The newest backup is ${newest:-missing}. Check the workflow runs." \
+              --assignee "$GITHUB_REPOSITORY_OWNER" || true
+            exit 1
+          fi

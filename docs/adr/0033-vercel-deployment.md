@@ -65,7 +65,7 @@ ADR-0024 chose Vercel for hosting and listed what had to change for serverless: 
 
 - `DB_POOL_MAX` sets connections per instance (default 10; **3 on Vercel**), and idle connections close after 10 seconds, because frozen instances should not hold them.
 - `DATABASE_URL` is Supabase's **transaction pooler** (port 6543). The code uses only transaction-scoped features (row locks, `pg_advisory_xact_lock`, `SKIP LOCKED`), which transaction pooling allows.
-- Migrations run against the **direct** connection (port 5432) from a machine or a GitHub Actions job, never from a function, and only with approval for production.
+- Migrations run against a **session-mode** connection (port 5432) from a machine or a GitHub Actions job. On Supabase Free this must be the **Session pooler**: the direct host is IPv6-only and GitHub runners are IPv4-only (update of 29 November 2026). Never from a function, and only with approval for production.
 
 ### 7. Free-tier usage card
 

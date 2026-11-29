@@ -98,7 +98,7 @@ Decision: [ADR-0033](adr/0033-vercel-deployment.md). Runbook: [DEPLOYMENT.md](DE
 - **Cron instead of timers and the worker:** three protected routes (every minute, every 5 minutes, hourly) run notifications, expiries, reminders, payout eligibility, account deletions, reconciliation and weekly payouts. The worker and the cron routes share the same SQL. Needs Vercel Pro.
 - **No Redis:** rate limits can be counted in PostgreSQL with one atomic upsert per check, failing closed. Readiness no longer needs Redis in that mode.
 - **Files never pass through a function:** business documents go straight from the browser to storage; images (4 MB at most) still use server actions under the 4.5 MB limit.
-- **Small connection pools** behind Supabase's transaction pooler; migrations only over the direct connection.
+- **Small connection pools** behind Supabase's transaction pooler; migrations only over a session-mode connection (the Session pooler on Supabase Free).
 - **Free-plan usage card** on the admin dashboard: database, stored files and email against the limits, amber at 80%.
 - **Security headers** on the portals and the web build.
 - **Tests:** 10 new integration tests (cron routes, PostgreSQL limits including concurrency, the function entry, readiness), 1 for the usage card, 2 config tests and 2 portal tests.
