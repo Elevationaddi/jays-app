@@ -11,6 +11,7 @@ import {
   priceOrder,
   type PricedOrder,
   PricingError,
+  type PromoRule,
   type PricingLine,
   QUOTE_TTL_SECONDS,
   type TaxClass,
@@ -25,6 +26,7 @@ import { DB } from '../common/tokens.js';
 import { conflict, notFound, policy } from '../catalog/product-views.js';
 import { purchasableVariants } from '../catalog/public-products.service.js';
 import { nonReturnableCategoryIds } from '../catalog/returnability.js';
+import { PromoRefusedError, PromotionsService } from '../marketplace/promotions.service.js';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider.js';
 
 type Trx = Transaction<Database>;
@@ -34,6 +36,8 @@ type Localized = { en: string; ar: string };
 /** What a quote stores per line, beyond the pricing inputs: the snapshot the order keeps (T13). */
 interface QuoteLine extends PricingLine {
   lineTotalFils: number;
+  /** Promotion share; absent on quotes made before ADR-0042 (zero). */
+  discountFils?: number;
   taxRateBps: number;
   taxFils: number;
   title: Localized;
@@ -48,6 +52,8 @@ interface QuoteGroup {
   /** method is absent on quotes made before ADR-0029: standard. */
   delivery: DeliveryZoneRule & { emirate: EmirateCode; method?: DeliveryMethod };
   deliveryOptions?: DeliveryOption[];
+  /** Seller-funded promotion applied to this store (ADR-0042). */
+  promo?: { id: string; code: string };
   subtotalFils: number;
   deliveryFils: number;
   deliveryTaxFils: number;
@@ -105,6 +111,7 @@ export class CheckoutService {
     @Inject(DB) private readonly db: Db,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
+    @Inject(PromotionsService) private readonly promotions: PromotionsService,
   ) {}
 
   /** D4: the sellers that charge VAT. */
@@ -170,9 +177,10 @@ export class CheckoutService {
     zones: Map<string, DeliveryZoneRule>,
     rates: Record<TaxClass, number>,
     vatRegistered: ReadonlySet<string>,
+    discounts?: ReadonlyMap<string, PromoRule>,
   ): PricedOrder {
     try {
-      return priceOrder(lines, zones, rates, undefined, vatRegistered);
+      return priceOrder(lines, zones, rates, undefined, vatRegistered, discounts);
     } catch (error) {
       if (error instanceof PricingError && error.code === 'NO_DELIVERY_ZONE') {
         throw policy('DELIVERY_UNAVAILABLE', 'Some sellers do not deliver to this address.', {
@@ -187,6 +195,7 @@ export class CheckoutService {
     userId: string,
     addressId: string,
     deliveryMethods: Readonly<Record<string, DeliveryMethod>> = {},
+    promoCode?: string,
   ): Promise<QuoteView> {
     const now = this.clock.now();
     const address = await this.db
@@ -267,7 +276,35 @@ export class CheckoutService {
         .execute(),
       this.vatRegistered(this.db, businessIds),
     ]);
-    const priced = this.price(lines, zones.chosen, rates, vatRegistered);
+    // A promotion code applies to the store in the cart that owns it (ADR-0042).
+    const discounts = new Map<string, PromoRule>();
+    const promoOf = new Map<string, { id: string; code: string }>();
+    if (promoCode) {
+      const gross = new Map<string, number>();
+      for (const l of lines) {
+        gross.set(l.businessId, (gross.get(l.businessId) ?? 0) + l.unitPriceFils * l.qty);
+      }
+      let refusal: PromoRefusedError | null = null;
+      for (const businessId of [...businessIds].sort()) {
+        try {
+          const applied = await this.promotions.resolve(this.db, {
+            code: promoCode,
+            businessId,
+            userId,
+            mode: 'products',
+            subtotalFils: gross.get(businessId) ?? 0,
+          });
+          discounts.set(businessId, applied.rule);
+          promoOf.set(businessId, { id: applied.promoId, code: applied.code });
+          break;
+        } catch (error) {
+          if (!(error instanceof PromoRefusedError)) throw error;
+          if (!refusal || error.reason !== 'NOT_FOUND') refusal = error;
+        }
+      }
+      if (discounts.size === 0) throw refusal ?? new PromoRefusedError('NOT_FOUND');
+    }
+    const priced = this.price(lines, zones.chosen, rates, vatRegistered, discounts);
     const storeName = new Map(stores.map((s) => [s.business_id, s.live_name as Localized]));
     const emirate = address.emirate_code as EmirateCode;
     const groups: QuoteGroup[] = priced.groups.map((g) => ({
@@ -289,6 +326,7 @@ export class CheckoutService {
         method: (zones.chosen.get(g.businessId) as DeliveryOption).method,
       },
       deliveryOptions: zones.options.get(g.businessId) ?? [],
+      ...(promoOf.has(g.businessId) ? { promo: promoOf.get(g.businessId) } : {}),
       subtotalFils: g.subtotalFils,
       deliveryFils: g.deliveryFils,
       deliveryTaxFils: g.deliveryTaxFils,
@@ -316,6 +354,7 @@ export class CheckoutService {
         breakdown: JSON.stringify(groups),
         subtotal_fils: priced.subtotalFils,
         delivery_fils: priced.deliveryFils,
+        discount_fils: priced.discountFils,
         tax_fils: priced.taxFils,
         total_fils: priced.totalFils,
         expires_at: expiresAt,
@@ -342,6 +381,7 @@ export class CheckoutService {
           qty: l.qty,
           unitPriceFils: l.unitPriceFils,
           lineTotalFils: l.lineTotalFils,
+          discountFils: l.discountFils ?? 0,
           taxFils: l.taxFils,
         })),
         delivery: {
@@ -362,6 +402,7 @@ export class CheckoutService {
         discountFils: g.discountFils,
         taxFils: g.taxFils,
         totalFils: g.totalFils,
+        promoCode: g.promo?.code ?? null,
       })),
     };
   }
@@ -443,6 +484,29 @@ export class CheckoutService {
       if (Object.keys(short).length > 0) {
         throw conflict('OUT_OF_STOCK', 'Some items sold out while you were checking out.', short);
       }
+      // Promotion codes are checked again with the code rows locked, so usage limits hold even
+      // when two customers check out at once (ADR-0042). Locked after the variants.
+      const discounts = new Map<string, PromoRule>();
+      for (const g of [...groups].sort((a, b) => (a.businessId < b.businessId ? -1 : 1))) {
+        if (!g.promo) continue;
+        try {
+          const applied = await this.promotions.resolve(trx, {
+            code: g.promo.code,
+            businessId: g.businessId,
+            userId,
+            mode: 'products',
+            subtotalFils: g.subtotalFils,
+            lock: true,
+          });
+          if (applied.promoId !== g.promo.id) throw new PromoRefusedError('NOT_FOUND');
+          discounts.set(g.businessId, applied.rule);
+        } catch (error) {
+          if (!(error instanceof PromoRefusedError)) throw error;
+          throw conflict('PROMO_INVALID', `${error.message} Review your order again.`, {
+            promoCode: [error.reason],
+          });
+        }
+      }
       // Delivery fees and tax rates must still produce exactly the quoted totals.
       const repriced = this.price(
         lines,
@@ -465,6 +529,7 @@ export class CheckoutService {
           trx,
           groups.map((g) => g.businessId),
         ),
+        discounts,
       );
       if (stale || repriced.totalFils !== quote.total_fils || repriced.taxFils !== quote.tax_fils) {
         throw conflict('QUOTE_STALE', 'Prices or delivery fees changed. Review your order again.');
@@ -546,6 +611,7 @@ export class CheckoutService {
               qty: l.qty,
               unit_price_fils: l.unitPriceFils,
               line_total_fils: l.lineTotalFils,
+              discount_fils: l.discountFils ?? 0,
               tax_class: l.taxClass,
               tax_rate_bps: l.taxRateBps,
               tax_fils: l.taxFils,
@@ -559,6 +625,14 @@ export class CheckoutService {
             })),
           )
           .execute();
+        if (g.promo && g.discountFils > 0) {
+          await this.promotions.recordUse(trx, {
+            promoId: g.promo.id,
+            userId,
+            discountFils: g.discountFils,
+            merchantOrderId: mo.id,
+          });
+        }
       }
       await trx
         .insertInto('reservations')

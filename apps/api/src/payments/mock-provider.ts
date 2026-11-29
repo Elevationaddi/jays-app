@@ -17,7 +17,7 @@ export interface WebhookDelivery {
   headers: Record<string, string>;
 }
 
-/** Where the mock sends its signed webhooks. */
+/** Where the simulated provider sends its signed webhooks (in-memory store only). */
 export type WebhookSink = (delivery: WebhookDelivery) => void;
 
 interface MockIntent {
@@ -68,23 +68,137 @@ export function verifySignature(
 }
 
 /**
- * Local stand-in for a real PSP. It behaves like one where it matters: intents are idempotent,
- * the customer "pays" on a separate hosted step (`confirm`), and the outcome arrives later as a
- * signed webhook — never as a return value. Outcomes for testing (ADR-0006):
- * success, fail, timeout (no webhook at all) and duplicate (the same event delivered twice).
- * State lives in memory, so intents do not survive an API restart (local development only).
+ * Where the simulated provider keeps its own books (ADR-0041). `MemorySimulatedStore` for unit and
+ * integration tests (and one-process local runs); `PostgresSimulatedStore` wherever more than one
+ * API instance can serve requests (Vercel), so an intent created by one instance can be paid
+ * through another.
+ */
+export interface SimulatedStore {
+  findIntentByKey(key: string): Promise<MockIntent | null>;
+  findIntent(intentId: string): Promise<MockIntent | null>;
+  insertIntent(intent: MockIntent, key: string): Promise<MockIntent>;
+  /** Moves an unpaid intent to a final status atomically; false when it was already final. */
+  settleIntent(intentId: string, status: 'succeeded' | 'failed', at: Date): Promise<boolean>;
+  findRecordByKey(kind: 'refund' | 'payout', key: string): Promise<string | null>;
+  /**
+   * Records a refund if the intent's refunds stay within its captured amount, atomically. Returns
+   * the existing refund id when the key was used before, or null when the refund is refused.
+   */
+  insertRefund(record: ProviderRecord, key: string, capturedFils: number): Promise<string | null>;
+  insertPayout(record: ProviderRecord, key: string): Promise<string>;
+  accountFor(key: string, proposedId: string): Promise<string>;
+  listRecords(from: Date, to: Date): Promise<ProviderRecord[]>;
+  tamperAmount(ref: string, amountFils: number): Promise<void>;
+  /** Hands a signed event over for delivery. */
+  enqueue(id: string, delivery: WebhookDelivery): Promise<void>;
+  /** Stores that queue events deliver them here (the cron route calls it every minute). */
+  deliverPending?(limit?: number): Promise<{ delivered: number; failed: number }>;
+}
+
+export class MemorySimulatedStore implements SimulatedStore {
+  private readonly intents = new Map<string, MockIntent>();
+  private readonly intentKeys = new Map<string, string>();
+  private readonly recordKeys = new Map<string, string>();
+  private readonly accountKeys = new Map<string, string>();
+  private readonly records = new Map<string, ProviderRecord>();
+
+  constructor(private readonly sink: WebhookSink) {}
+
+  async findIntentByKey(key: string) {
+    const id = this.intentKeys.get(key);
+    return id ? (this.intents.get(id) ?? null) : null;
+  }
+
+  async findIntent(intentId: string) {
+    return this.intents.get(intentId) ?? null;
+  }
+
+  async insertIntent(intent: MockIntent, key: string) {
+    this.intents.set(intent.intentId, intent);
+    this.intentKeys.set(key, intent.intentId);
+    return intent;
+  }
+
+  async settleIntent(intentId: string, status: 'succeeded' | 'failed', at: Date) {
+    const intent = this.intents.get(intentId);
+    if (!intent || intent.status !== 'requires_payment') return false;
+    intent.status = status;
+    intent.updatedAt = at;
+    return true;
+  }
+
+  async findRecordByKey(kind: 'refund' | 'payout', key: string) {
+    return this.recordKeys.get(`${kind}:${key}`) ?? null;
+  }
+
+  async insertRefund(record: ProviderRecord, key: string, capturedFils: number) {
+    const done = this.recordKeys.get(`refund:${key}`);
+    if (done) return done;
+    const refunded = [...this.records.values()]
+      .filter((r) => r.kind === 'refund' && r.intentId === record.intentId)
+      .reduce((total, r) => total + r.amountFils, 0);
+    if (refunded + record.amountFils > capturedFils) return null;
+    this.recordKeys.set(`refund:${key}`, record.ref);
+    this.records.set(record.ref, record);
+    return record.ref;
+  }
+
+  async insertPayout(record: ProviderRecord, key: string) {
+    const done = this.recordKeys.get(`payout:${key}`);
+    if (done) return done;
+    this.recordKeys.set(`payout:${key}`, record.ref);
+    this.records.set(record.ref, record);
+    return record.ref;
+  }
+
+  async accountFor(key: string, proposedId: string) {
+    const existing = this.accountKeys.get(key);
+    if (existing) return existing;
+    this.accountKeys.set(key, proposedId);
+    return proposedId;
+  }
+
+  async listRecords(from: Date, to: Date) {
+    const inWindow = (d: Date) => d >= from && d < to;
+    const payments: ProviderRecord[] = [...this.intents.values()]
+      .filter((i) => i.status !== 'requires_payment' && inWindow(i.updatedAt))
+      .map((i) => ({
+        kind: 'payment',
+        ref: i.intentId,
+        intentId: i.intentId,
+        amountFils: i.amountFils,
+        currency: i.currency,
+        status: i.status === 'succeeded' ? 'succeeded' : 'failed',
+        at: i.updatedAt,
+      }));
+    return [...payments, ...[...this.records.values()].filter((r) => inWindow(r.at))];
+  }
+
+  async tamperAmount(ref: string, amountFils: number) {
+    const intent = this.intents.get(ref);
+    if (intent) intent.amountFils = amountFils;
+    const record = this.records.get(ref);
+    if (record) record.amountFils = amountFils;
+  }
+
+  async enqueue(_id: string, delivery: WebhookDelivery) {
+    this.sink(delivery);
+  }
+}
+
+/**
+ * Simulated payment system (ADR-0041, formerly "mock PSP"). It behaves like a real provider where
+ * it matters: intents are idempotent, the customer "pays" on a separate hosted step (`confirm`)
+ * where the tester picks the outcome, and the outcome arrives later as a signed webhook, never as
+ * a return value. **No card details are collected and no money moves.** Outcomes for testing
+ * (ADR-0006): success, fail (declined), timeout (no webhook at all) and duplicate (the same event
+ * delivered twice). Production refuses this provider, so real payments stay off.
  */
 export class MockPaymentProvider implements PaymentProvider {
   readonly name = 'mock' as const;
   readonly signatureHeader = WEBHOOK_SIGNATURE_HEADER;
   readonly requiresPayoutAccount = false;
-  private readonly accountKeys = new Map<string, string>();
-  private readonly intents = new Map<string, MockIntent>();
-  private readonly intentKeys = new Map<string, string>();
-  private readonly refundKeys = new Map<string, string>();
-  private readonly payoutKeys = new Map<string, string>();
-  /** The provider's own books: refunds and payouts as it sees them, for reconciliation. */
-  private readonly records = new Map<string, ProviderRecord>();
+  private readonly store: SimulatedStore;
   /** Test seams: make the provider unreachable, make refunds or payouts fail, lose webhooks. */
   unavailable = false;
   failRefunds = false;
@@ -94,9 +208,12 @@ export class MockPaymentProvider implements PaymentProvider {
 
   constructor(
     private readonly secret: string,
-    private readonly sink: WebhookSink,
+    sinkOrStore: WebhookSink | SimulatedStore,
     private readonly clock: Clock,
-  ) {}
+  ) {
+    this.store =
+      typeof sinkOrStore === 'function' ? new MemorySimulatedStore(sinkOrStore) : sinkOrStore;
+  }
 
   async createIntent(input: {
     amountFils: number;
@@ -105,27 +222,25 @@ export class MockPaymentProvider implements PaymentProvider {
     metadata: Record<string, string>;
   }): Promise<PaymentIntent> {
     if (this.unavailable) throw new ProviderUnavailableError();
-    const existing = this.intentKeys.get(input.idempotencyKey);
-    if (existing) {
-      const intent = this.intents.get(existing) as MockIntent;
-      return { intentId: intent.intentId, clientSecret: intent.clientSecret };
-    }
-    const intent: MockIntent = {
-      intentId: `pi_mock_${randomUUID().replaceAll('-', '')}`,
-      clientSecret: `pi_secret_${randomBytes(24).toString('base64url')}`,
-      amountFils: input.amountFils,
-      currency: input.currency,
-      status: 'requires_payment',
-      updatedAt: this.clock.now(),
-    };
-    this.intents.set(intent.intentId, intent);
-    this.intentKeys.set(input.idempotencyKey, intent.intentId);
+    const existing = await this.store.findIntentByKey(input.idempotencyKey);
+    if (existing) return { intentId: existing.intentId, clientSecret: existing.clientSecret };
+    const intent = await this.store.insertIntent(
+      {
+        intentId: `pi_mock_${randomUUID().replaceAll('-', '')}`,
+        clientSecret: `pi_secret_${randomBytes(24).toString('base64url')}`,
+        amountFils: input.amountFils,
+        currency: input.currency,
+        status: 'requires_payment',
+        updatedAt: this.clock.now(),
+      },
+      input.idempotencyKey,
+    );
     return { intentId: intent.intentId, clientSecret: intent.clientSecret };
   }
 
   /** The hosted payment step. Returns how many webhooks were queued. */
-  confirm(intentId: string, clientSecret: string, outcome: MockPaymentOutcome): number {
-    const intent = this.intents.get(intentId);
+  async confirm(intentId: string, clientSecret: string, outcome: MockPaymentOutcome) {
+    const intent = await this.store.findIntent(intentId);
     if (
       !intent ||
       intent.clientSecret.length !== clientSecret.length ||
@@ -134,28 +249,23 @@ export class MockPaymentProvider implements PaymentProvider {
       throw new MockIntentError('NOT_FOUND');
     }
     if (intent.status !== 'requires_payment') throw new MockIntentError('ALREADY_CONFIRMED');
-    switch (outcome) {
-      case 'timeout':
-        // The customer never finishes and the provider never calls back.
-        return 0;
-      case 'fail':
-        intent.status = 'failed';
-        intent.updatedAt = this.clock.now();
-        this.emit('payment_intent.payment_failed', intent, { failureCode: 'card_declined' });
-        return 1;
-      case 'success':
-        intent.status = 'succeeded';
-        intent.updatedAt = this.clock.now();
-        this.emit('payment_intent.succeeded', intent);
-        return 1;
-      case 'duplicate': {
-        intent.status = 'succeeded';
-        intent.updatedAt = this.clock.now();
-        const delivery = this.emit('payment_intent.succeeded', intent);
-        if (!this.dropWebhooks) this.sink(delivery);
-        return 2;
-      }
+    if (outcome === 'timeout') return 0; // The customer never finishes; no callback.
+    const status = outcome === 'fail' ? 'failed' : 'succeeded';
+    if (!(await this.store.settleIntent(intentId, status, this.clock.now()))) {
+      throw new MockIntentError('ALREADY_CONFIRMED');
     }
+    if (outcome === 'fail') {
+      await this.emit('payment_intent.payment_failed', intent, { failureCode: 'card_declined' });
+      return 1;
+    }
+    const delivery = await this.emit('payment_intent.succeeded', intent);
+    if (outcome === 'duplicate') {
+      if (!this.dropWebhooks) {
+        await this.store.enqueue(`evt_mock_${randomUUID().replaceAll('-', '')}`, delivery);
+      }
+      return 2;
+    }
+    return 1;
   }
 
   async refund(input: {
@@ -165,31 +275,28 @@ export class MockPaymentProvider implements PaymentProvider {
     reference: string;
   }): Promise<{ refundId: string }> {
     if (this.unavailable) throw new ProviderUnavailableError();
-    const done = this.refundKeys.get(input.idempotencyKey);
+    const done = await this.store.findRecordByKey('refund', input.idempotencyKey);
     if (done) return { refundId: done };
-    const intent = this.intents.get(input.intentId);
+    const intent = await this.store.findIntent(input.intentId);
     if (!intent || intent.status !== 'succeeded' || input.amountFils > intent.amountFils) {
       throw new Error('refund refused by provider');
     }
     if (this.failRefunds) throw new Error('refund refused by provider');
-    const refunded = [...this.records.values()]
-      .filter((r) => r.kind === 'refund' && r.intentId === input.intentId)
-      .reduce((total, r) => total + r.amountFils, 0);
-    if (refunded + input.amountFils > intent.amountFils) {
-      throw new Error('refund refused by provider: exceeds captured amount');
-    }
-    const refundId = `re_mock_${randomUUID().replaceAll('-', '')}`;
-    this.refundKeys.set(input.idempotencyKey, refundId);
-    this.records.set(refundId, {
-      kind: 'refund',
-      ref: refundId,
-      intentId: intent.intentId,
-      amountFils: input.amountFils,
-      currency: intent.currency,
-      status: 'succeeded',
-      at: this.clock.now(),
-    });
-    this.emit('refund.succeeded', intent, {
+    const refundId = await this.store.insertRefund(
+      {
+        kind: 'refund',
+        ref: `re_mock_${randomUUID().replaceAll('-', '')}`,
+        intentId: intent.intentId,
+        amountFils: input.amountFils,
+        currency: intent.currency,
+        status: 'succeeded',
+        at: this.clock.now(),
+      },
+      input.idempotencyKey,
+      intent.amountFils,
+    );
+    if (!refundId) throw new Error('refund refused by provider: exceeds captured amount');
+    await this.emit('refund.succeeded', intent, {
       refundId,
       amountFils: input.amountFils,
       reference: input.reference,
@@ -206,21 +313,22 @@ export class MockPaymentProvider implements PaymentProvider {
     idempotencyKey: string;
   }): Promise<{ payoutId: string }> {
     if (this.unavailable) throw new ProviderUnavailableError();
-    const done = this.payoutKeys.get(input.idempotencyKey);
+    const done = await this.store.findRecordByKey('payout', input.idempotencyKey);
     if (done) return { payoutId: done };
-    const payoutId = `po_mock_${randomUUID().replaceAll('-', '')}`;
-    this.payoutKeys.set(input.idempotencyKey, payoutId);
     const failed = this.failPayouts;
-    this.records.set(payoutId, {
-      kind: 'payout',
-      ref: payoutId,
-      intentId: null,
-      amountFils: input.amountFils,
-      currency: input.currency,
-      status: failed ? 'failed' : 'paid',
-      at: this.clock.now(),
-    });
-    this.emitRaw(failed ? 'payout.failed' : 'payout.paid', {
+    const payoutId = await this.store.insertPayout(
+      {
+        kind: 'payout',
+        ref: `po_mock_${randomUUID().replaceAll('-', '')}`,
+        intentId: null,
+        amountFils: input.amountFils,
+        currency: input.currency,
+        status: failed ? 'failed' : 'paid',
+        at: this.clock.now(),
+      },
+      input.idempotencyKey,
+    );
+    await this.emitRaw(failed ? 'payout.failed' : 'payout.paid', {
       payoutId,
       reference: input.reference,
       amountFils: input.amountFils,
@@ -231,17 +339,18 @@ export class MockPaymentProvider implements PaymentProvider {
   }
 
   /**
-   * Local stand-in for hosted onboarding: the account is ready at once, and the onboarding link
-   * goes straight back to the business portal. Production refuses the mock (ADR-0006).
+   * Simulated onboarding: the account is ready at once, and the onboarding link goes straight back
+   * to the business portal. No identity or bank details are collected.
    */
   async createPayoutAccount(input: {
     businessId: string;
     idempotencyKey: string;
   }): Promise<PayoutAccountStatus> {
     if (this.unavailable) throw new ProviderUnavailableError();
-    const existing = this.accountKeys.get(input.idempotencyKey);
-    const accountId = existing ?? `acct_mock_${randomBytes(8).toString('hex')}`;
-    this.accountKeys.set(input.idempotencyKey, accountId);
+    const accountId = await this.store.accountFor(
+      input.idempotencyKey,
+      `acct_mock_${randomBytes(8).toString('hex')}`,
+    );
     return { accountId, detailsSubmitted: true, payoutsEnabled: true };
   }
 
@@ -261,27 +370,17 @@ export class MockPaymentProvider implements PaymentProvider {
 
   async listRecords(input: { from: Date; to: Date }): Promise<ProviderRecord[]> {
     if (this.unavailable) throw new ProviderUnavailableError();
-    const inWindow = (d: Date) => d >= input.from && d < input.to;
-    const payments: ProviderRecord[] = [...this.intents.values()]
-      .filter((i) => i.status !== 'requires_payment' && inWindow(i.updatedAt))
-      .map((i) => ({
-        kind: 'payment',
-        ref: i.intentId,
-        intentId: i.intentId,
-        amountFils: i.amountFils,
-        currency: i.currency,
-        status: i.status === 'succeeded' ? 'succeeded' : 'failed',
-        at: i.updatedAt,
-      }));
-    return [...payments, ...[...this.records.values()].filter((r) => inWindow(r.at))];
+    return this.store.listRecords(input.from, input.to);
+  }
+
+  /** Delivers queued webhook events, when the store queues them (PostgreSQL store). */
+  async deliverPending(limit?: number): Promise<{ delivered: number; failed: number }> {
+    return this.store.deliverPending ? this.store.deliverPending(limit) : { delivered: 0, failed: 0 };
   }
 
   /** Test seam: make the provider's books disagree with ours (T15). */
-  tamperAmount(ref: string, amountFils: number) {
-    const intent = this.intents.get(ref);
-    if (intent) intent.amountFils = amountFils;
-    const record = this.records.get(ref);
-    if (record) record.amountFils = amountFils;
+  async tamperAmount(ref: string, amountFils: number) {
+    await this.store.tamperAmount(ref, amountFils);
   }
 
   verifyWebhook(rawBody: Buffer, signature: string | undefined, now: Date): ProviderEvent | null {
@@ -327,7 +426,7 @@ export class MockPaymentProvider implements PaymentProvider {
       amountFils?: number;
       reference?: string;
     } = {},
-  ): WebhookDelivery {
+  ): Promise<WebhookDelivery> {
     return this.emitRaw(type, {
       intentId: intent.intentId,
       amountFils: extra.amountFils ?? intent.amountFils,
@@ -338,9 +437,10 @@ export class MockPaymentProvider implements PaymentProvider {
     });
   }
 
-  private emitRaw(type: string, data: Record<string, unknown>): WebhookDelivery {
+  private async emitRaw(type: string, data: Record<string, unknown>): Promise<WebhookDelivery> {
+    const id = `evt_mock_${randomUUID().replaceAll('-', '')}`;
     const body = JSON.stringify({
-      id: `evt_mock_${randomUUID().replaceAll('-', '')}`,
+      id,
       type,
       created: Math.floor(this.clock.now().getTime() / 1000),
       data,
@@ -352,7 +452,7 @@ export class MockPaymentProvider implements PaymentProvider {
         [WEBHOOK_SIGNATURE_HEADER]: signWebhook(this.secret, body, this.clock.now()),
       },
     };
-    if (!this.dropWebhooks) this.sink(delivery);
+    if (!this.dropWebhooks) await this.store.enqueue(id, delivery);
     return delivery;
   }
 }

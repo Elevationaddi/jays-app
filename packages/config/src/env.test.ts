@@ -189,8 +189,6 @@ describe('apiEnvSchema', () => {
       expect.arrayContaining([
         'PSP_PROVIDER',
         'MOCK_PAYMENT_OUTCOMES',
-        'MAPS_KEY',
-        'EMAIL_KEY',
         'METRICS_TOKEN',
         'JWT_KEYS',
         'PSP_WEBHOOK_SECRET',
@@ -207,6 +205,41 @@ describe('apiEnvSchema', () => {
         'PUSH_PROVIDER',
         'API_PUBLIC_URL',
       ]),
+    );
+  });
+});
+
+describe('five approved platforms (ADR-0041)', () => {
+  it('needs no maps or email account in production', () => {
+    const paths = issuesOf(() =>
+      parseEnv(apiEnvSchema, { ...local, APP_ENV: 'production', NOTIFY_PROVIDER: 'none' }),
+    );
+    expect(paths).not.toContain('MAPS_KEY');
+    expect(paths).not.toContain('EMAIL_KEY');
+    expect(paths).not.toContain('NOTIFY_PROVIDER');
+  });
+
+  it('defaults to no push and accepts in-app-only notifications', () => {
+    const env = parseEnv(apiEnvSchema, { ...local, NOTIFY_PROVIDER: 'none' });
+    expect(env.PUSH_PROVIDER).toBe('none');
+    expect(env.NOTIFY_PROVIDER).toBe('none');
+  });
+
+  it('requires the Blob token for Vercel Blob storage', () => {
+    expect(
+      issuesOf(() => parseEnv(apiEnvSchema, { ...local, STORAGE_PROVIDER: 'vercel-blob' })),
+    ).toContain('BLOB_READ_WRITE_TOKEN');
+    const env = parseEnv(apiEnvSchema, {
+      ...local,
+      STORAGE_PROVIDER: 'vercel-blob',
+      BLOB_READ_WRITE_TOKEN: 'vercel_blob_rw_fictional_0000000000',
+    });
+    expect(env.STORAGE_PROVIDER).toBe('vercel-blob');
+  });
+
+  it('still refuses the simulated payment system in production', () => {
+    expect(issuesOf(() => parseEnv(apiEnvSchema, { ...local, APP_ENV: 'production' }))).toContain(
+      'PSP_PROVIDER',
     );
   });
 });

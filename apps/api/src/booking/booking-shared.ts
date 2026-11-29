@@ -431,6 +431,7 @@ export const BOOKING_COLUMNS = [
   'b.addons',
   'b.addons_fils',
   'b.travel_status',
+  'b.discount_fils',
 ] as const;
 
 export interface BookingRow {
@@ -462,6 +463,7 @@ export interface BookingRow {
   addons: BookedAddon[];
   addons_fils: number;
   travel_status: 'not_started' | 'on_the_way' | 'arrived' | null;
+  discount_fils: number;
 }
 
 function core(row: BookingRow) {
@@ -500,6 +502,7 @@ function core(row: BookingRow) {
     travelStatus: row.travel_status,
     addons: row.addons,
     addonsFils: row.addons_fils,
+    discountFils: row.discount_fils,
     priceFils: row.price_fils,
     taxFils: row.tax_fils,
     currency: 'AED' as const,
@@ -604,7 +607,7 @@ export async function bookingAmounts(
     addonsFils: parts.addonsFils,
     travelFeeFils: parts.travelFeeFils,
     vatFils: row.tax_fils,
-    discountFils: 0,
+    discountFils: row.discount_fils,
     commissionFils: e ? e.commission_fils - e.commission_refunded_fils : null,
     commissionVatFils: e ? e.commission_vat_fils - e.commission_vat_refunded_fils : null,
     processingFeeFils: null,

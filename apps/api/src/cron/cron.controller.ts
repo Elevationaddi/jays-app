@@ -20,6 +20,8 @@ import { PostgresRateLimiter } from '../common/rate-limit.js';
 import { DB } from '../common/tokens.js';
 import { API_ENV, type ApiEnv } from '../config.js';
 import { FinanceScheduler } from '../finance/finance-scheduler.js';
+import { MockPaymentProvider } from '../payments/mock-provider.js';
+import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider.js';
 
 /**
  * What each schedule runs (ADR-0033). Every step is idempotent and safe to overlap with another
@@ -27,8 +29,16 @@ import { FinanceScheduler } from '../finance/finance-scheduler.js';
  * SKIP LOCKED, and daily reconciliation and weekly payouts claim their row first.
  */
 export const CRON_SCHEDULES = {
-  /** Every minute: notifications and expiring unpaid orders and booking holds. */
-  minute: ['notifications', 'expire-unpaid-orders', 'expire-booking-holds'],
+  /**
+   * Every minute: notifications, expiring unpaid orders and booking holds, and the simulated
+   * payment system's queued webhooks (ADR-0041; nothing to do with a real provider).
+   */
+  minute: [
+    'notifications',
+    'expire-unpaid-orders',
+    'expire-booking-holds',
+    'simulated-payment-webhooks',
+  ],
   /** Every 5 minutes: booking reminders and old rate-limit windows. */
   'five-minutes': ['booking-reminders', 'rate-limit-cleanup'],
   /**
@@ -59,6 +69,7 @@ export class CronController {
     @Inject(DB) private readonly db: Db,
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(FinanceScheduler) private readonly finance: FinanceScheduler,
+    @Inject(PAYMENT_PROVIDER) private readonly payments: PaymentProvider,
   ) {}
 
   @Get(':schedule')
@@ -97,6 +108,10 @@ export class CronController {
         }
         return total;
       }
+      case 'simulated-payment-webhooks':
+        return this.payments instanceof MockPaymentProvider
+          ? (await this.payments.deliverPending(50)).delivered
+          : 0;
       case 'rate-limit-cleanup':
         return PostgresRateLimiter.cleanup(this.db);
       case 'finance': {

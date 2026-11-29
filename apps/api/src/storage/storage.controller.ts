@@ -3,7 +3,6 @@ import { ApiExcludeController } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { ApiError } from '../common/error.filter.js';
-import { LocalObjectStorage } from './local-storage.js';
 import { OBJECT_STORAGE, type ObjectStorage } from './storage.js';
 
 const denied = () =>
@@ -29,8 +28,8 @@ async function readBody(req: Request, max: number): Promise<Buffer> {
 
 /**
  * Serves the API's signed storage URLs (ADR-0012, ADR-0032). Downloads work with every adapter,
- * so images go through the API and its CDN; uploads here are for the local adapter only (with
- * Supabase, clients upload straight to storage). Excluded from OpenAPI: these URLs are opaque.
+ * so images go through the API and its CDN; uploads here are for the adapters that accept them
+ * (local and Vercel Blob; the inactive Supabase adapter uploads straight to storage). Excluded from OpenAPI: these URLs are opaque.
  */
 @ApiExcludeController()
 @Controller('storage/objects')
@@ -41,7 +40,7 @@ export class StorageController {
   ) {}
 
   private claims(token: string, method: 'GET' | 'PUT') {
-    if (method === 'PUT' && !(this.storage instanceof LocalObjectStorage)) throw denied();
+    if (method === 'PUT' && !this.storage.acceptsApiUploads) throw denied();
     const claims = this.storage.verify(token, this.clock.now());
     if (!claims || claims.m !== method) throw denied();
     return claims;

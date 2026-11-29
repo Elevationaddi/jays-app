@@ -15,3 +15,4 @@ export * from './discovery.js';
 export * from './service-discovery.js';
 export * from './legal.js';
 export * from './pilot.js';
+export * from './promotions.js';

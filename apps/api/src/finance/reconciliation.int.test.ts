@@ -125,7 +125,7 @@ describe('daily reconciliation (T15)', () => {
     // A payment the provider's books record with a different amount.
     const { booking: tampered } = await booked(v, '14:00');
     const tamperedPayment = await paymentOf(tampered.id);
-    h.psp.tamperAmount(tamperedPayment.provider_intent_id as string, 1);
+    await h.psp.tamperAmount(tamperedPayment.provider_intent_id as string, 1);
 
     // A clean payment.
     const { booking: clean } = await booked(v, '16:00');

@@ -33,6 +33,11 @@ export const BUSINESS_CAPABILITIES = [
   'returns.manage',
   'reviews.respond',
   'dashboard.view',
+  // Phase 16 (ADR-0042): seller-funded promotion codes, the client list with private notes, and
+  // the business settings page.
+  'promotions.manage',
+  'clients.view',
+  'settings.manage',
 ] as const;
 export type BusinessCapability = (typeof BUSINESS_CAPABILITIES)[number];
 
@@ -52,13 +57,16 @@ const MANAGER: readonly BusinessCapability[] = [
   'returns.manage',
   'reviews.respond',
   'dashboard.view',
+  'promotions.manage',
+  'clients.view',
+  'settings.manage',
 ];
 
 export const BUSINESS_GRANTS: Record<BusinessPermission, readonly BusinessCapability[]> = {
   owner: BUSINESS_CAPABILITIES,
   manager: MANAGER,
   fulfillment: ['business.view', 'inventory.adjust', 'orders.fulfill', 'returns.manage'],
-  scheduler: ['business.view', 'bookings.schedule', 'appointments.view_all'],
+  scheduler: ['business.view', 'bookings.schedule', 'appointments.view_all', 'clients.view'],
   finance: ['business.view', 'finance.view', 'dashboard.view'],
   // Staff see their own appointments unless granted a manager permission (docs/03-business.md).
   professional: ['business.view', 'appointments.view_own'],
@@ -151,6 +159,11 @@ export const PLATFORM_CAPABILITIES = [
   'operations.manage',
   // Phase 8.8 (ADR-0028): legal document drafts and versions.
   'legal.manage',
+  // Phase 16 (ADR-0042): customer accounts (masked), restrictions and admin-assisted codes;
+  // platform campaigns and moderation of businesses' promotion codes.
+  'customers.view',
+  'customers.manage',
+  'promotions.manage',
 ] as const;
 export type PlatformCapability = (typeof PLATFORM_CAPABILITIES)[number];
 
@@ -172,6 +185,7 @@ export const PLATFORM_GRANTS: Record<PlatformRole, readonly PlatformCapability[]
     'reviews.moderate',
     'exports.run',
     'legal.manage',
+    'customers.view',
   ],
   catalog: [
     'businesses.view',
@@ -193,6 +207,9 @@ export const PLATFORM_GRANTS: Record<PlatformRole, readonly PlatformCapability[]
     'support.handle',
     'notifications.manage',
     'operations.manage',
+    'customers.view',
+    'customers.manage',
+    'promotions.manage',
   ],
   finance: [
     'businesses.view',
@@ -213,6 +230,8 @@ export const PLATFORM_GRANTS: Record<PlatformRole, readonly PlatformCapability[]
     'orders.view',
     'reviews.moderate',
     'support.handle',
+    'customers.view',
+    'customers.manage',
   ],
   analyst: ['finance.view', 'orders.view', 'exports.run'],
 };

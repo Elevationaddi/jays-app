@@ -50,6 +50,11 @@ export const challengeSchema = z.object({
   destination: z.string(),
   expiresAt: isoDateTime,
   resendAvailableAt: isoDateTime,
+  /**
+   * `sent`: the code was sent to the destination. `assisted`: no email provider exists
+   * (NOTIFY_PROVIDER=none, ADR-0041), so the person asks JAYS support, who issue the code.
+   */
+  delivery: z.enum(['sent', 'assisted']),
 });
 export type Challenge = z.infer<typeof challengeSchema>;
 

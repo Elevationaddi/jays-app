@@ -23,7 +23,9 @@ export interface StoredObject {
 }
 
 export interface ObjectStorage {
-  readonly name: 'local' | 'supabase';
+  readonly name: 'local' | 'supabase' | 'vercel-blob';
+  /** True when clients upload through the API's own signed upload route (local, Vercel Blob). */
+  readonly acceptsApiUploads: boolean;
   /** A URL the client uploads to directly; the API never receives the file body. */
   signUpload(
     key: string,

@@ -114,6 +114,14 @@ export const serviceListQuerySchema = z.strictObject({
   maxPriceFils: z.coerce.number().int().min(0).optional(),
   minRating: z.coerce.number().int().min(1).max(5).optional(),
   sort: serviceSortSchema.default('relevance'),
+  /**
+   * Location-based discovery (ADR-0042): the customer's position, sent only after they choose
+   * "Use my location". Distances are straight-line to the nearest branch offering the service.
+   */
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+  /** With lat and lng: only services with a branch within this distance. */
+  radiusKm: z.coerce.number().min(1).max(200).optional(),
   cursor: z.string().min(1).max(300).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
@@ -134,6 +142,8 @@ export const publicServiceListItemSchema = z.object({
   rating: rating.nullable(),
   addonCount: z.number().int(),
   currency: z.literal('AED'),
+  /** Metres to the nearest branch offering it; null without a position or branch coordinates. */
+  distanceMetres: z.number().int().nullable(),
 });
 export type PublicServiceListItem = z.infer<typeof publicServiceListItemSchema>;
 

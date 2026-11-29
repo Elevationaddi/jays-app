@@ -281,7 +281,7 @@ describe('T06: failed, expired and late payments; webhook replay', () => {
     expect(await stockOf(h, v)).toEqual({ stock_on_hand: 2, stock_reserved: 0 });
 
     // The customer completes payment anyway, after expiry.
-    h.psp.confirm(order.paymentIntentId as string, order.paymentClientSecret as string, 'success');
+    await h.psp.confirm(order.paymentIntentId as string, order.paymentClientSecret as string, 'success');
     await h.deliverWebhooks(); // payment succeeded -> refund requested (refund webhook queued)
     await h.deliverWebhooks(); // refund succeeded
     after = await getOrder(customer, order.orderId);
@@ -305,7 +305,7 @@ describe('T06: failed, expired and late payments; webhook replay', () => {
     await runExpiry(h);
     h.psp.failRefunds = true;
     try {
-      h.psp.confirm(
+      await h.psp.confirm(
         order.paymentIntentId as string,
         order.paymentClientSecret as string,
         'success',
