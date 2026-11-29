@@ -109,6 +109,7 @@ describe('register and verify', () => {
     expect(Object.keys(reg.body).sort()).toEqual([
       'challengeId',
       'channel',
+      'delivery',
       'destination',
       'expiresAt',
       'resendAvailableAt',

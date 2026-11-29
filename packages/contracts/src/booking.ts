@@ -434,6 +434,8 @@ export const holdRequestSchema = z
     addressId: z.uuid().nullable().optional(),
     /** Add-ons of this service, each at most once (phase 8.7). */
     addonIds: z.array(z.uuid()).max(10).default([]),
+    /** A seller-funded promotion code of this business (ADR-0042); off the service price only. */
+    promoCode: z.string().trim().min(1).max(40).optional(),
   })
   .refine((b) => b.location !== 'home' || !!b.addressId, {
     message: 'required for a home visit',
@@ -511,6 +513,8 @@ const bookingCore = {
   /** Add-ons as booked; their total is addonsFils, included in priceFils. */
   addons: z.array(publicAddonSchema),
   addonsFils: z.number().int(),
+  /** Promotion discount taken off the service price (ADR-0042); priceFils is already net. */
+  discountFils: z.number().int(),
   priceFils: z.number().int(),
   taxFils: z.number().int(),
   currency: z.literal('AED'),

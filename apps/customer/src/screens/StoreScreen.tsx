@@ -7,6 +7,7 @@ import { ProductCard, gridStyle } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Screen, Title } from '../components/ui';
 import { VenueServices } from '../components/VenueServices';
+import { SaveVenueButton } from './MarketplaceScreens';
 import { useApp } from '../context';
 
 /**
@@ -84,6 +85,9 @@ export function StoreScreen() {
             </View>
           </View>
           <Title>{store.name[state.locale]}</Title>
+          {mode === 'services' && storeId ? (
+            <SaveVenueButton businessId={storeId} name={store.name[state.locale]} />
+          ) : null}
           <Body>{store.description[state.locale]}</Body>
           {venue && venue.services.length > 0 ? (
             <VenueServices venue={venue} />

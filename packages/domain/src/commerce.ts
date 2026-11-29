@@ -1,3 +1,4 @@
+import { allocateDiscount, promoDiscountFils, type PromoRule } from './promotions.js';
 import {
   addFils,
   extractInclusiveTax,
@@ -216,6 +217,8 @@ export interface DeliveryZoneRule {
 
 export interface PricedLine extends PricingLine {
   lineTotalFils: number;
+  /** Promotion discount on this line (ADR-0042); tax is extracted from total minus discount. */
+  discountFils: number;
   taxRateBps: number;
   taxFils: number;
 }
@@ -267,6 +270,12 @@ export function priceOrder(
    * registered charges no VAT, so its lines and delivery carry none. Omitted: every business.
    */
   vatRegistered?: ReadonlySet<string>,
+  /**
+   * Seller-funded promotion per business (ADR-0042). The discount comes off that business's
+   * product subtotal (never delivery), is spread over its lines, and free delivery is judged on
+   * the subtotal after the discount.
+   */
+  discounts?: ReadonlyMap<string, PromoRule>,
 ): PricedOrder {
   if (lines.length === 0) throw new PricingError('EMPTY');
   for (const l of lines) {
@@ -294,18 +303,30 @@ export function priceOrder(
   const groups: PricedGroup[] = businessIds.map((businessId) => {
     const zone = zones.get(businessId) as DeliveryZoneRule;
     const charges = !vatRegistered || vatRegistered.has(businessId);
-    const priced: PricedLine[] = (byBusiness.get(businessId) ?? []).map((line) => {
-      const lineTotal = multiplyFils(fils(line.unitPriceFils), line.qty);
+    const raw = (byBusiness.get(businessId) ?? []).map((line) => ({
+      line,
+      lineTotal: multiplyFils(fils(line.unitPriceFils), line.qty),
+    }));
+    const gross = addFils(...raw.map((r) => fils(r.lineTotal)));
+    const rule = discounts?.get(businessId);
+    const discount = rule ? promoDiscountFils(rule, gross) : 0;
+    const shares = allocateDiscount(
+      raw.map((r) => r.lineTotal),
+      discount,
+    );
+    const priced: PricedLine[] = raw.map(({ line, lineTotal }, i) => {
       const bps = charges ? taxRates[line.taxClass] : 0;
+      const lineDiscount = shares[i] ?? 0;
       return {
         ...line,
         lineTotalFils: lineTotal,
+        discountFils: lineDiscount,
         taxRateBps: bps,
-        taxFils: extractInclusiveTax(lineTotal, bps, rounding),
+        taxFils: extractInclusiveTax(fils(lineTotal - lineDiscount), bps, rounding),
       };
     });
-    const subtotal = addFils(...priced.map((l) => fils(l.lineTotalFils)));
-    const free = zone.freeOverFils !== null && subtotal >= zone.freeOverFils;
+    const subtotal = gross;
+    const free = zone.freeOverFils !== null && subtotal - discount >= zone.freeOverFils;
     const delivery = fils(free ? 0 : zone.feeFils);
     const deliveryTax = extractInclusiveTax(delivery, charges ? taxRates.standard : 0, rounding);
     const tax = addFils(deliveryTax, ...priced.map((l) => fils(l.taxFils)));
@@ -315,9 +336,9 @@ export function priceOrder(
       subtotalFils: subtotal,
       deliveryFils: delivery,
       deliveryTaxFils: deliveryTax,
-      discountFils: 0,
+      discountFils: discount,
       taxFils: tax,
-      totalFils: addFils(subtotal, delivery),
+      totalFils: subtotal - discount + delivery,
       delivery: zone,
     };
   });
@@ -327,7 +348,7 @@ export function priceOrder(
     groups,
     subtotalFils: sum((g) => g.subtotalFils),
     deliveryFils: sum((g) => g.deliveryFils),
-    discountFils: 0,
+    discountFils: sum((g) => g.discountFils),
     taxFils: sum((g) => g.taxFils),
     totalFils: sum((g) => g.totalFils),
   };

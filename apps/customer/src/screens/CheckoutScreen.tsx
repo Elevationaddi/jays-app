@@ -8,7 +8,7 @@ import { Tabs } from '../components/Tabs';
 import { Totals } from '../components/Totals';
 import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
 import { useApp } from '../context';
-import { errorKey } from '../errors';
+import { errorKey, promoReason } from '../errors';
 import { money, newIdempotencyKey, timeOfDay } from '../format';
 
 type Step =
@@ -39,6 +39,10 @@ export function CheckoutScreen() {
   });
   // One key per quote: retrying "Place order" after a lost response returns the same order.
   const orderKey = useRef<{ quoteId: string; key: string } | null>(null);
+  // A promotion code typed by the customer, and the one the current quote applies.
+  const [promoText, setPromoText] = useState('');
+  const [promo, setPromo] = useState<string | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
   const stripeKey = useStripeKey();
 
   useEffect(() => {
@@ -80,7 +84,24 @@ export function CheckoutScreen() {
   const review = () =>
     run(async () => {
       if (!addressId) return;
-      setStep({ name: 'review', quote: await api.quote(addressId) });
+      setStep({ name: 'review', quote: await api.quote(addressId, undefined, promo ?? undefined) });
+    });
+
+  /** Re-quotes with a promotion code (or without, to remove it); the server checks the code. */
+  const applyPromo = (quote: QuoteView, code: string | null) =>
+    run(async () => {
+      if (!addressId) return;
+      setPromoError(null);
+      const methods = Object.fromEntries(quote.groups.map((g) => [g.store.id, g.delivery.method]));
+      try {
+        const next = await api.quote(addressId, methods, code ?? undefined);
+        setPromo(code);
+        setStep({ name: 'review', quote: next });
+      } catch (e) {
+        const reason = promoReason(e);
+        if (!reason) throw e;
+        setPromoError(tr(`promo.reason.${reason}`));
+      }
     });
 
   /** Re-quotes with another delivery method for one seller (ADR-0029). */
@@ -89,7 +110,7 @@ export function CheckoutScreen() {
       if (!addressId) return;
       const methods = Object.fromEntries(quote.groups.map((g) => [g.store.id, g.delivery.method]));
       methods[storeId] = method;
-      setStep({ name: 'review', quote: await api.quote(addressId, methods) });
+      setStep({ name: 'review', quote: await api.quote(addressId, methods, promo ?? undefined) });
     });
 
   const place = (quote: QuoteView) =>
@@ -261,6 +282,50 @@ export function CheckoutScreen() {
               ) : null}
             </View>
           ))}
+          <View style={styles.card}>
+            <Text style={styles.text}>{tr('promo.title')}</Text>
+            {step.quote.groups.some((g) => g.promoCode) ? (
+              <>
+                {step.quote.groups
+                  .filter((g) => g.promoCode)
+                  .map((g) => (
+                    <Body key={g.store.id}>
+                      {tr('promo.applied', {
+                        code: g.promoCode ?? '',
+                        store: g.store.name[state.locale],
+                      })}
+                    </Body>
+                  ))}
+                <Button
+                  variant="ghost"
+                  label={tr('promo.remove')}
+                  onPress={() => {
+                    setPromoText('');
+                    void applyPromo(step.quote, null);
+                  }}
+                  disabled={busy}
+                />
+              </>
+            ) : (
+              <>
+                <Field
+                  label={tr('promo.code')}
+                  value={promoText}
+                  onChangeText={(v) => setPromoText(v.toUpperCase())}
+                  autoCapitalize="characters"
+                  maxLength={24}
+                  ltr
+                />
+                <Button
+                  variant="secondary"
+                  label={tr('promo.apply')}
+                  onPress={() => void applyPromo(step.quote, promoText.trim() || null)}
+                  disabled={busy || !promoText.trim()}
+                />
+              </>
+            )}
+            {promoError ? <Banner kind="error">{promoError}</Banner> : null}
+          </View>
           <Totals t={step.quote} />
           <Button label={tr('checkout.place')} onPress={() => void place(step.quote)} busy={busy} />
           <Button
@@ -291,7 +356,7 @@ export function CheckoutScreen() {
             />
           ) : (
             <>
-              <Banner kind="info">{tr('checkout.mockNotice')}</Banner>
+              <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
               <Button
                 label={tr('checkout.pay', { amount: money(step.order.totalFils, state.locale) })}
                 onPress={() => void pay(step.order, 'success')}

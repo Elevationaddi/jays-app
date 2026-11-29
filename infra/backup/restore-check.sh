@@ -4,7 +4,7 @@
 # Nothing is uploaded anywhere.
 #
 #   restore-check.sh <backup.dump.age>
-#   ADMIN_URL                 a local PostgreSQL server (same major version as Supabase), e.g.
+#   ADMIN_URL                 a local PostgreSQL server (same major version as the server), e.g.
 #                             postgresql://postgres:postgres@localhost:5432/postgres
 #   BACKUP_AGE_IDENTITY_FILE  the age private key
 set -euo pipefail

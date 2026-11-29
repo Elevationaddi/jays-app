@@ -17,7 +17,7 @@ import { RatingLine } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
 import { useApp } from '../context';
-import { errorKey } from '../errors';
+import { errorKey, promoReason } from '../errors';
 import { money, newIdempotencyKey, shortDate, timeIn } from '../format';
 
 const DAYS = 14;
@@ -50,6 +50,9 @@ export function BookScreen() {
   const [error, setError] = useState<string | null>(null);
   // One key per chosen time: retrying "Hold" after a lost response returns the same hold.
   const holdKey = useRef<{ slot: string; key: string } | null>(null);
+  // An optional promotion code from this venue, checked by the server when the time is held.
+  const [promoText, setPromoText] = useState('');
+  const [promoError, setPromoError] = useState<string | null>(null);
   // Home visits (D9): where the appointment happens, and which saved address.
   const [location, setLocation] = useState<'venue' | 'home'>('venue');
   const [addresses, setAddresses] = useState<Address[] | null>(null);
@@ -182,22 +185,33 @@ export function BookScreen() {
         return;
       }
       if (location === 'home' && !addressId) return;
-      const choice = `${slot}|${location}|${addressId ?? ''}|${addonIds.join(',')}`;
+      const code = promoText.trim() || undefined;
+      const choice = `${slot}|${location}|${addressId ?? ''}|${addonIds.join(',')}|${code ?? ''}`;
       if (holdKey.current?.slot !== choice) {
         holdKey.current = { slot: choice, key: newIdempotencyKey('hold') };
       }
-      const booking = await api.holdBooking(
-        {
-          branchId,
-          serviceId: service.id,
-          startAt: slot,
-          staffId: staffId === ANY ? null : staffId,
-          location,
-          ...(location === 'home' ? { addressId } : {}),
-          addonIds,
-        },
-        holdKey.current.key,
-      );
+      setPromoError(null);
+      let booking;
+      try {
+        booking = await api.holdBooking(
+          {
+            branchId,
+            serviceId: service.id,
+            startAt: slot,
+            staffId: staffId === ANY ? null : staffId,
+            location,
+            ...(location === 'home' ? { addressId } : {}),
+            addonIds,
+            ...(code ? { promoCode: code } : {}),
+          },
+          holdKey.current.key,
+        );
+      } catch (e) {
+        const reason = promoReason(e);
+        if (!reason) throw e;
+        setPromoError(tr(`promo.reason.${reason}`));
+        return;
+      }
       setStep({ name: 'pay', booking, payment: await api.payBooking(booking.id) });
     });
 
@@ -581,6 +595,15 @@ export function BookScreen() {
               disabled={busy}
             />
           ) : null}
+          <Field
+            label={tr('promo.codeOptional')}
+            value={promoText}
+            onChangeText={(v) => setPromoText(v.toUpperCase())}
+            autoCapitalize="characters"
+            maxLength={24}
+            ltr
+          />
+          {promoError ? <Banner kind="error">{promoError}</Banner> : null}
           <Body muted>{policy}</Body>
           <Button
             label={state.session ? tr('book.hold') : tr('book.signIn')}
@@ -620,6 +643,13 @@ export function BookScreen() {
               })}
             </Body>
           ) : null}
+          {step.booking.discountFils > 0 ? (
+            <Body>
+              {tr('promo.bookingDiscount', {
+                amount: money(step.booking.discountFils, state.locale),
+              })}
+            </Body>
+          ) : null}
           <Body>
             {tr('book.held', {
               time: step.booking.holdExpiresAt
@@ -643,7 +673,7 @@ export function BookScreen() {
             />
           ) : step.payment ? (
             <>
-              <Banner kind="info">{tr('checkout.mockNotice')}</Banner>
+              <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
               <Button
                 label={tr('book.pay', { amount: money(step.booking.priceFils, state.locale) })}
                 onPress={() => step.payment && void pay(step.payment, 'success')}

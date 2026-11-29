@@ -183,6 +183,7 @@ describe('tenant isolation and permissions (T03)', () => {
       'business.view',
       'bookings.schedule',
       'appointments.view_all',
+      'clients.view',
     ]);
     const outbox = await h.db
       .selectFrom('outbox')

@@ -17,6 +17,9 @@ export class StorageUnavailableError extends Error {
 }
 
 /**
+ * INACTIVE OPTIONAL ADAPTER (ADR-0041): Supabase is no longer an approved platform. Kept so it can
+ * be switched on later with the founder's approval; not used by any environment.
+ *
  * Supabase Storage on the free plan (ADR-0032): one **private** bucket, reached only by the API
  * with the service role key, over the Storage REST API with `fetch` (no SDK).
  *
@@ -29,6 +32,7 @@ export class StorageUnavailableError extends Error {
  */
 export class SupabaseObjectStorage implements ObjectStorage {
   readonly name = 'supabase' as const;
+  readonly acceptsApiUploads = false;
   private readonly signer: UrlSigner;
   private readonly base: string;
 

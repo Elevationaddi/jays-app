@@ -327,6 +327,14 @@ export class AuthService {
         'Email, phone or password is not correct.',
       );
     }
+    if (user.status === 'restricted') {
+      // Only after the password matched, so this does not reveal which accounts exist.
+      throw new ApiError(
+        HttpStatus.FORBIDDEN,
+        'ACCOUNT_RESTRICTED',
+        'This account is restricted. Please contact JAYS support.',
+      );
+    }
     if (user.status === 'pending_verification') {
       // The password proves who this is, so it is safe to send a new code to the registered contact.
       const channel: ContactChannel = user.email ? 'email' : 'sms';
@@ -535,6 +543,7 @@ export class AuthService {
       destination: maskContact(row.destination),
       expiresAt: row.expires_at.toISOString(),
       resendAvailableAt: row.resend_available_at.toISOString(),
+      delivery: this.notifier.supports(row.channel) ? 'sent' : 'assisted',
     };
   }
 
@@ -617,7 +626,12 @@ export class AuthService {
     }
   }
 
+  /**
+   * With NOTIFY_PROVIDER=none nothing is sent: the code stays undelivered and an administrator
+   * issues a fresh one for the open challenge (admin-assisted verification, ADR-0041).
+   */
   private async deliver(send: PendingSend): Promise<void> {
+    if (!this.notifier.supports(send.channel)) return;
     try {
       await this.notifier.send({
         channel: send.channel,

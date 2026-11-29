@@ -59,6 +59,11 @@ export const adminInviteSchema = z.object({
   adminId: z.uuid(),
   email: z.string(),
   status: z.literal('invited'),
+  /**
+   * Only when no email provider exists (NOTIFY_PROVIDER=none, ADR-0041): the one-time invitation
+   * link, shown once to the inviting administrator to pass on in person. Never stored or logged.
+   */
+  inviteLink: z.url().optional(),
   expiresAt: isoDateTime,
 });
 

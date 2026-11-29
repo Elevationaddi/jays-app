@@ -20,6 +20,7 @@ const secrets = {
   STORAGE_SIGNING_SECRET: value(),
   METRICS_TOKEN: value(),
   CRON_SECRET: value(),
+  PSP_WEBHOOK_SECRET: value(), // signs the simulated payment system's webhooks (ADR-0041)
   ...(target === 'staging' ? { STAGING_ACCESS_TOKEN: value() } : {}),
 };
 

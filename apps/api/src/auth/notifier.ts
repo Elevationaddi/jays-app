@@ -72,3 +72,19 @@ export class MockNotifier implements Notifier {
     return [...this.sent].reverse().find((m) => m.to === to);
   }
 }
+
+/**
+ * NOTIFY_PROVIDER=none (ADR-0041): none of the five approved platforms sends email or SMS, so
+ * nothing leaves the system. Notifications reach people through the in-app inbox, and sign-up and
+ * password codes are issued by an administrator (admin-assisted verification). Callers check
+ * `supports()` first; `send` refuses so that a missed check can never look like a delivery.
+ */
+export class NoDeliveryNotifier implements Notifier {
+  supports(): boolean {
+    return false;
+  }
+
+  async send(): Promise<void> {
+    throw new Error('no email or SMS provider is configured (NOTIFY_PROVIDER=none)');
+  }
+}

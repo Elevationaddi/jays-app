@@ -139,6 +139,19 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'error.alreadyReported';
     case 'BUSINESS_NOT_APPROVED':
       return 'error.businessNotApproved';
+    case 'CODE_TAKEN':
+      return 'error.codeTaken';
+    case 'PROMO_IN_USE':
+      return 'error.promoInUse';
+    case 'ADMIN_PAUSED':
+      return 'error.adminPaused';
+    case 'PROMO_ENDED':
+      return 'error.promoEnded';
+    case 'CAMPAIGN_ENDED':
+    case 'CAMPAIGN_UNAVAILABLE':
+      return 'error.campaignUnavailable';
+    case 'CAMPAIGN_MODE':
+      return 'error.campaignMode';
     default:
       return 'common.error';
   }

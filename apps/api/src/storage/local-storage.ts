@@ -19,6 +19,7 @@ export type { StorageClaims } from './signed-urls.js';
  */
 export class LocalObjectStorage implements ObjectStorage {
   readonly name = 'local' as const;
+  readonly acceptsApiUploads = true;
   private readonly root: string;
   private readonly signer: UrlSigner;
 

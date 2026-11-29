@@ -29,6 +29,9 @@ export function Shell({
     | 'content'
     | 'operations'
     | 'legal'
+    | 'customers'
+    | 'campaigns'
+    | 'promotions'
     | 'security';
   children: ReactNode;
 }) {
@@ -74,6 +77,24 @@ export function Shell({
       href: '/admin/orders',
       label: t(locale, 'admin.nav.orders'),
       show: admin.capabilities.includes('orders.view'),
+    },
+    {
+      key: 'customers',
+      href: '/admin/customers',
+      label: t(locale, 'admin.nav.customers'),
+      show: admin.capabilities.includes('customers.view'),
+    },
+    {
+      key: 'campaigns',
+      href: '/admin/campaigns',
+      label: t(locale, 'admin.nav.campaigns'),
+      show: admin.capabilities.includes('promotions.manage'),
+    },
+    {
+      key: 'promotions',
+      href: '/admin/promotions',
+      label: t(locale, 'admin.nav.promotions'),
+      show: admin.capabilities.includes('promotions.manage'),
     },
     {
       key: 'support',

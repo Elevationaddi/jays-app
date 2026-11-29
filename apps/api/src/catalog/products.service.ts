@@ -217,7 +217,23 @@ export class ProductsService {
       .execute();
   }
 
-  private variantValues(businessId: string, productId: string, v: VariantInput, sort: number) {
+  /** The business's default low-stock level for new variants (business settings, ADR-0042). */
+  private async defaultLowStock(conn: Db | Transaction<Database>, businessId: string) {
+    const row = await conn
+      .selectFrom('business_settings')
+      .select('low_stock_threshold')
+      .where('business_id', '=', businessId)
+      .executeTakeFirst();
+    return row?.low_stock_threshold ?? 5;
+  }
+
+  private variantValues(
+    businessId: string,
+    productId: string,
+    v: VariantInput,
+    sort: number,
+    defaultLowStock: number,
+  ) {
     return {
       product_id: productId,
       business_id: businessId,
@@ -228,7 +244,7 @@ export class ProductsService {
       tax_class: v.taxClass,
       barcode: v.barcode ?? null,
       weight_grams: v.weightGrams ?? null,
-      ...(v.lowStockThreshold === undefined ? {} : { low_stock_threshold: v.lowStockThreshold }),
+      low_stock_threshold: v.lowStockThreshold ?? defaultLowStock,
       sort_order: sort,
     };
   }
@@ -265,9 +281,14 @@ export class ProductsService {
           .executeTakeFirstOrThrow();
         productId = row.id;
         await this.setMedia(trx, productId, ctx.businessId, body.mediaIds);
+        const lowStock = await this.defaultLowStock(trx, ctx.businessId);
         await trx
           .insertInto('variants')
-          .values(body.variants.map((v, i) => this.variantValues(ctx.businessId, productId, v, i)))
+          .values(
+            body.variants.map((v, i) =>
+              this.variantValues(ctx.businessId, productId, v, i, lowStock),
+            ),
+          )
           .execute();
         await writeAudit(trx, {
           actorType: 'user',
@@ -475,7 +496,15 @@ export class ProductsService {
           throw policy('TOO_MANY_VARIANTS', 'A product can have 50 variants.');
         const row = await trx
           .insertInto('variants')
-          .values(this.variantValues(ctx.businessId, productId, body, Number(count.n)))
+          .values(
+            this.variantValues(
+              ctx.businessId,
+              productId,
+              body,
+              Number(count.n),
+              await this.defaultLowStock(trx, ctx.businessId),
+            ),
+          )
           .returning('id')
           .executeTakeFirstOrThrow();
         await writeAudit(trx, {

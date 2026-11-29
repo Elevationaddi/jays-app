@@ -48,7 +48,9 @@ import {
   type BookingLocation,
   type ServiceLocationMode,
   withTravel,
+  promoDiscountFils,
 } from '@jays/domain';
+import { PromotionsService } from '../marketplace/promotions.service.js';
 import type { BusinessContext } from '../businesses/business-access.guard.js';
 import { writeAudit } from '../common/audit.js';
 import { CLOCK, type Clock } from '../common/clock.js';
@@ -129,6 +131,7 @@ export class BookingsService {
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
     @Inject(PaymentsService) private readonly payments: PaymentsService,
+    @Inject(PromotionsService) private readonly promotions: PromotionsService,
   ) {}
 
   // -------------------------------------------------------------------------------------------
@@ -650,6 +653,7 @@ export class BookingsService {
     now: Date,
     travelFeeFils = 0,
     addonsFils = 0,
+    discountFils = 0,
   ) {
     const [rates, business] = await Promise.all([
       currentTaxRates(conn, now),
@@ -663,7 +667,9 @@ export class BookingsService {
     const bps = business.tax_registered ? rates[service.tax_class] : 0;
     // Add-ons and the travel fee are part of the same supply, so they take the service's VAT
     // treatment.
-    const total = service.price_fils + addonsFils + travelFeeFils;
+    // A promotion comes off the service price only, never add-ons or travel (ADR-0042).
+    const total =
+      service.price_fils - Math.min(discountFils, service.price_fils) + addonsFils + travelFeeFils;
     return {
       price_fils: total,
       tax_fils: extractInclusiveTax(fils(total), bps, 'half_up'),
@@ -713,12 +719,25 @@ export class BookingsService {
               : null;
           const travel = await this.travelFor(trx, service, body.location, address, now);
           const extras = await this.addonsFor(trx, service, body.addonIds ?? []);
+          // Locks the code row so usage limits hold under concurrency (ADR-0042).
+          const promo = body.promoCode
+            ? await this.promotions.resolve(trx, {
+                code: body.promoCode,
+                businessId: service.business_id,
+                userId,
+                mode: 'services',
+                subtotalFils: service.price_fils,
+                lock: true,
+              })
+            : null;
+          const discountFils = promo ? promoDiscountFils(promo.rule, service.price_fils) : 0;
           const price = await this.priceOf(
             trx,
             service,
             now,
             travel.travelFeeFils,
             extras.priceFils,
+            discountFils,
           );
           const policy: PolicySnapshot = {
             cutoffHours: service.cancel_cutoff_hours,
@@ -770,10 +789,19 @@ export class BookingsService {
                   travel_buffer_min: travel.travelBufferMin,
                   addons: JSON.stringify(extras.addons),
                   addons_fils: extras.priceFils,
+                  discount_fils: discountFils,
                 })
                 .returning('id')
                 .executeTakeFirstOrThrow(),
           );
+          if (promo && discountFils > 0) {
+            await this.promotions.recordUse(trx, {
+              promoId: promo.promoId,
+              userId,
+              discountFils,
+              bookingId: booking.id,
+            });
+          }
           await writeAudit(trx, {
             actorType: 'user',
             actorId: userId,
@@ -786,6 +814,7 @@ export class BookingsService {
               serviceId: service.id,
               location: body.location,
               addonIds: extras.addons.map((a) => a.id),
+              ...(promo ? { promoCode: promo.code, discountFils } : {}),
             },
             requestId: meta.requestId,
           });

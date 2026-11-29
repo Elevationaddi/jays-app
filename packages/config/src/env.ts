@@ -15,8 +15,11 @@ export type AppEnv = (typeof APP_ENVS)[number];
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace'] as const;
 
 /**
- * Payment providers with an adapter. `stripe` is Stripe Connect in **test mode only** (ADR-0030):
- * live keys are refused in every environment until the founder approves live payments.
+ * Payment providers with an adapter (ADR-0041). `mock` is the **simulated payment system**: no
+ * card details are collected and no money moves; it is the only provider used in development and
+ * private staging, and production refuses it, so real payments stay off until the founder
+ * approves a regulated provider. `stripe` is an INACTIVE OPTIONAL adapter (Stripe Connect, test
+ * mode only, ADR-0030); Stripe is not an approved platform and no environment uses it.
  */
 export const PSP_PROVIDERS = ['mock', 'stripe'] as const;
 
@@ -25,23 +28,28 @@ export const STRIPE_TEST_SECRET_KEY = /^(sk|rk)_test_[A-Za-z0-9]{10,}$/;
 export const STRIPE_TEST_PUBLISHABLE_KEY = /^pk_test_[A-Za-z0-9]{10,}$/;
 
 /**
- * Email providers with an adapter (ADR-0031). `resend` sends email through Resend's free plan.
- * There is no SMS provider (ADR-0024): with `resend`, sign-up and recovery by phone are refused.
+ * Email providers (ADR-0041). `none` sends no email or SMS at all: notifications are in-app only
+ * (database-backed inbox), and sign-up and password codes are issued by an administrator
+ * (admin-assisted verification). This is the setting for private staging, because none of the
+ * five approved platforms sends email. `mock` writes messages to the local log (development
+ * only). `resend` is an INACTIVE OPTIONAL adapter (ADR-0031); Resend is not an approved platform.
  */
-export const NOTIFY_PROVIDERS = ['mock', 'resend'] as const;
+export const NOTIFY_PROVIDERS = ['none', 'mock', 'resend'] as const;
 
 /**
- * Push providers (ADR-0031). `none` sends no push; `mock` records pushes locally and production
- * refuses it; `fcm` uses Firebase Cloud Messaging (HTTP v1) on the no-cost Spark plan.
+ * Push providers (ADR-0041). `none` (default): no device push; notifications reach people through
+ * the in-app inbox. `mock` records pushes locally and production refuses it. `fcm` is an INACTIVE
+ * OPTIONAL adapter (Firebase Cloud Messaging, ADR-0031); Firebase is not an approved platform.
  */
 export const PUSH_PROVIDERS = ['none', 'mock', 'fcm'] as const;
 
 /**
- * Object storage adapters. `local` keeps files on disk and serves HMAC-signed URLs from the API
- * itself, so uploads behave like signed S3 URLs locally. A real S3-compatible adapter is required
- * before production (ADR-0012), so production refuses `local`.
+ * Object storage adapters (ADR-0041). `local` keeps files on disk and serves HMAC-signed URLs from
+ * the API itself (development; production refuses it). `vercel-blob` uses a **private** Vercel
+ * Blob store on the founder's existing Vercel plan (needs BLOB_READ_WRITE_TOKEN; files up to 4 MB).
+ * `supabase` is an INACTIVE OPTIONAL adapter (ADR-0032); Supabase is not an approved platform.
  */
-export const STORAGE_PROVIDERS = ['local', 'supabase'] as const;
+export const STORAGE_PROVIDERS = ['local', 'vercel-blob', 'supabase'] as const;
 
 /**
  * Malware scanners. The mock flags the EICAR test file; production refuses it (ADR-0012).
@@ -169,7 +177,9 @@ const apiShape = {
   CLAMAV_HOST: z.string().min(1).max(253).optional(),
   CLAMAV_PORT: z.coerce.number().int().min(1).max(65535).default(3310),
   CLAMAV_TLS: booleanFlag,
-  /** Supabase project URL and service role key (server only; never sent to a client). */
+  /** Read-write token of the private Vercel Blob store (server only; never sent to a client). */
+  BLOB_READ_WRITE_TOKEN: z.string().min(20).optional(),
+  /** Inactive optional adapter: Supabase project URL and service role key (server only). */
   SUPABASE_URL: z.url().optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
   DELIVERY_PARTNER: z.enum(DELIVERY_PARTNERS).default('none'),
@@ -249,7 +259,9 @@ function productionIssues(env: Record<string, unknown>, shape: z.ZodRawShape): I
       message: 'development switch is not allowed in production',
     });
   }
-  for (const key of ['MAPS_KEY', 'EMAIL_KEY', 'METRICS_TOKEN'] as const) {
+  // No maps or email account exists under the five-platform rule (ADR-0041): only the metrics
+  // token is always required. EMAIL_KEY is required only with the inactive Resend adapter.
+  for (const key of ['METRICS_TOKEN'] as const) {
     if (key in shape && env[key] === undefined) {
       issues.push({ path: key, message: 'is required in production' });
     }
@@ -357,6 +369,13 @@ function withProductionGuards<T extends z.ZodRawShape>(shape: T) {
       if (typeof url === 'string' && !url.startsWith('https://') && record['APP_ENV'] !== 'local') {
         ctx.addIssue({ code: 'custom', path: ['SUPABASE_URL'], message: 'must be https://' });
       }
+    }
+    if (record['STORAGE_PROVIDER'] === 'vercel-blob' && !record['BLOB_READ_WRITE_TOKEN']) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['BLOB_READ_WRITE_TOKEN'],
+        message: 'is required for Vercel Blob storage',
+      });
     }
     if (record['MALWARE_SCANNER'] === 'clamav') {
       if (!record['CLAMAV_HOST']) {

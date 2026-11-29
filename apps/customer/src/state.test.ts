@@ -230,4 +230,19 @@ describe('product discovery', () => {
     // Starting a booking from the venue page clears any earlier prefill.
     expect(run([{ type: 'startBooking', serviceId: 's-2' }], s).bookPrefill).toEqual({});
   });
+
+  it('keeps marketplace directories in their mode and forgets saved venues on sign-out (ADR-0042)', () => {
+    const s = run([
+      { type: 'chooseMode', mode: 'services' },
+      { type: 'navigate', route: '/services/venues' },
+      { type: 'savedVenues', businessIds: ['b-1'] },
+      { type: 'chooseMode', mode: 'shop' },
+      { type: 'navigate', route: '/shop/brands' },
+    ]);
+    expect(s.mode).toBe('shop');
+    expect(s.routeByMode.services).toBe('/services/venues');
+    expect(run([{ type: 'chooseMode', mode: 'services' }], s).route).toBe('/services/venues');
+    expect(s.savedVenues).toEqual(['b-1']);
+    expect(run([{ type: 'signedOut' }], s).savedVenues).toBeNull();
+  });
 });

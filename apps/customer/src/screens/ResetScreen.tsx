@@ -57,7 +57,9 @@ export function ResetScreen() {
       ) : (
         <>
           <Body muted>
-            {tr('auth.verify.sentTo', { destination: `⁦${challenge.destination}⁩` })}
+            {challenge.delivery === 'assisted'
+              ? tr('auth.assisted.reset')
+              : tr('auth.verify.sentTo', { destination: `⁦${challenge.destination}⁩` })}
           </Body>
           <Field
             label={tr('auth.code')}

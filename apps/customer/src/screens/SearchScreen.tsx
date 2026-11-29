@@ -1,4 +1,5 @@
 import type {
+  BrandView,
   CategoryView,
   ProductFacets,
   ProductSort,
@@ -36,7 +37,9 @@ export function SearchScreen() {
   const [text, setText] = useState(f.q ?? '');
   const [min, setMin] = useState(toAed(f.minPriceFils));
   const [max, setMax] = useState(toAed(f.maxPriceFils));
-  const [categories, setCategories] = useState<CategoryView[]>([]);
+  const [allCategories, setAllCategories] = useState<CategoryView[]>([]);
+  const [brands, setBrands] = useState<BrandView[]>([]);
+  const categories = allCategories.filter((x) => x.depth === 0);
   const [facets, setFacets] = useState<ProductFacets | null>(null);
   const [items, setItems] = useState<PublicProductListItem[] | 'loading' | 'error'>('loading');
   const [cursor, setCursor] = useState<string | null>(null);
@@ -60,9 +63,27 @@ export function SearchScreen() {
   useEffect(() => {
     api
       .categories('shop')
-      .then((c) => setCategories(c.items.filter((x) => x.depth === 0)))
-      .catch(() => setCategories([]));
+      .then((c) => setAllCategories(c.items))
+      .catch(() => setAllCategories([]));
+    api
+      .brands()
+      .then((b) => setBrands(b.items))
+      .catch(() => setBrands([]));
   }, [api]);
+
+  // Category and brand pages are this screen with that filter: the title names it, and a
+  // category lists its subcategories (and a subcategory its siblings) to narrow down.
+  const current = allCategories.find((c) => c.id === f.category) ?? null;
+  const parent = current?.parentId
+    ? (allCategories.find((c) => c.id === current.parentId) ?? null)
+    : current;
+  const subcategories = parent ? allCategories.filter((c) => c.parentId === parent.id) : [];
+  const brand = brands.find((b) => b.id === f.brand) ?? null;
+  const heading = current
+    ? current.name[state.locale]
+    : brand && !f.q
+      ? brand.name[state.locale]
+      : tr('search.title');
 
   useEffect(() => {
     let cancelled = false;
@@ -114,7 +135,30 @@ export function SearchScreen() {
           onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
         />
       </View>
-      <Title>{tr('search.title')}</Title>
+      <Title>{heading}</Title>
+      {current?.parentId && parent ? (
+        <View style={{ alignItems: 'flex-start' }}>
+          <Button
+            variant="ghost"
+            label={`${tr('categories.in')} ${parent.name[state.locale]}`}
+            onPress={() => set({ category: parent.id })}
+          />
+        </View>
+      ) : null}
+      {subcategories.length > 0 && parent ? (
+        <Chips
+          label={tr('categories.sub')}
+          value={f.category ?? parent.id}
+          onChange={(c) => set({ category: c })}
+          options={[
+            {
+              value: parent.id,
+              label: tr('categories.allIn', { name: parent.name[state.locale] }),
+            },
+            ...subcategories.map((c) => ({ value: c.id, label: c.name[state.locale] })),
+          ]}
+        />
+      ) : null}
       <Field
         label={tr('search.query')}
         value={text}
@@ -142,7 +186,7 @@ export function SearchScreen() {
       {categories.length > 0 ? (
         <Chips
           label={tr('categories.title')}
-          value={f.category ?? 'all'}
+          value={parent?.id ?? 'all'}
           onChange={(c) => set({ category: c === 'all' ? undefined : c })}
           options={[
             { value: 'all', label: tr('search.allCategories') },

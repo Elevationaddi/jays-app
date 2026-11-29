@@ -9,6 +9,7 @@ import {
 import type { NotificationTemplateView } from '@jays/contracts';
 import type { Db } from '@jays/db';
 import {
+  type BusinessCapability,
   hasBusinessCapability,
   NOTIFICATION_MAX_ATTEMPTS,
   renderTemplate,
@@ -153,6 +154,7 @@ export class NotificationsService {
   }
 
   private async deliver(outboxId: string, eventType: string, payload: Record<string, unknown>) {
+    await this.deliverBusinessAlerts(outboxId, eventType, payload);
     const prepared = await this.prepare(eventType, payload);
     if (!prepared || prepared.recipients.length === 0) return;
     const templates = await this.latestTemplates(eventType);
@@ -175,7 +177,8 @@ export class NotificationsService {
         .execute();
       // Push before email, so a full email allowance never holds push back.
       if (r.push) await this.sendPush(outboxId, r, title, body);
-      if (!r.email) continue;
+      // In-app only when no email provider exists (NOTIFY_PROVIDER=none, ADR-0041).
+      if (!r.email || !this.notifier.supports('email')) continue;
       const sent = await this.db
         .selectFrom('notification_deliveries')
         .select('id')
@@ -490,11 +493,125 @@ export class NotificationsService {
       }));
   }
 
-  private async members(
-    businessId: string,
-    capability: 'returns.manage' | 'finance.view',
-    link: string,
+  /**
+   * In-app alerts for a business's team (new order, new booking, customer cancellation, new
+   * review), each switched on or off in the business's settings (ADR-0042). Only members whose
+   * role can act on the alert receive it. In-app only: no email or push is sent for these.
+   */
+  private async deliverBusinessAlerts(
+    outboxId: string,
+    eventType: string,
+    p: Record<string, unknown>,
   ) {
+    const str = (k: string) => (typeof p[k] === 'string' ? (p[k] as string) : null);
+    const alerts: {
+      businessId: string;
+      flag: 'notify_new_order' | 'notify_new_booking' | 'notify_cancellation' | 'notify_review';
+      capability: BusinessCapability;
+      link: string;
+      text: Record<Locale, { title: string; body: string }>;
+    }[] = [];
+    if (eventType === 'order.paid') {
+      const rows = await this.db
+        .selectFrom('merchant_orders')
+        .select(['id', 'business_id', 'total_fils'])
+        .where('order_id', '=', str('orderId') ?? NIL)
+        .execute();
+      for (const mo of rows) {
+        alerts.push({
+          businessId: mo.business_id,
+          flag: 'notify_new_order',
+          capability: 'orders.fulfill',
+          link: `/business/${mo.business_id}/orders/${mo.id}`,
+          text: {
+            en: {
+              title: `New order ${ref(mo.id)}`,
+              body: `A paid order for ${aed(mo.total_fils)} is ready to fulfil.`,
+            },
+            ar: {
+              title: `طلب جديد ${ref(mo.id)}`,
+              body: `طلب مدفوع بقيمة ${aed(mo.total_fils)} جاهز للتجهيز.`,
+            },
+          },
+        });
+      }
+    } else if (
+      (eventType === 'booking.confirmed' && str('source') !== 'manual') ||
+      (eventType === 'booking.canceled' && str('by') === 'customer')
+    ) {
+      const b = await this.db
+        .selectFrom('bookings')
+        .select(['id', 'business_id', 'start_at'])
+        .where('id', '=', str('bookingId') ?? NIL)
+        .executeTakeFirst();
+      if (b) {
+        const confirmed = eventType === 'booking.confirmed';
+        const when = { en: dubaiTime(b.start_at, 'en'), ar: dubaiTime(b.start_at, 'ar') };
+        alerts.push({
+          businessId: b.business_id,
+          flag: confirmed ? 'notify_new_booking' : 'notify_cancellation',
+          capability: 'bookings.schedule',
+          link: `/business/${b.business_id}/calendar/${b.id}`,
+          text: confirmed
+            ? {
+                en: { title: `New booking ${ref(b.id)}`, body: `Booked and paid for ${when.en}.` },
+                ar: { title: `حجز جديد ${ref(b.id)}`, body: `تم الحجز والدفع لموعد ${when.ar}.` },
+              }
+            : {
+                en: {
+                  title: `Booking ${ref(b.id)} canceled`,
+                  body: `The customer canceled ${when.en}.`,
+                },
+                ar: { title: `إلغاء الحجز ${ref(b.id)}`, body: `ألغى العميل موعد ${when.ar}.` },
+              },
+        });
+      }
+    } else if (eventType === 'review.created') {
+      const businessId = str('businessId');
+      if (businessId) {
+        alerts.push({
+          businessId,
+          flag: 'notify_review',
+          capability: 'reviews.respond',
+          link: `/business/${businessId}/reviews`,
+          text: {
+            en: {
+              title: 'New review',
+              body: 'A customer left a review. You can reply from Reviews.',
+            },
+            ar: { title: 'تقييم جديد', body: 'ترك عميل تقييمًا. يمكنك الرد من صفحة التقييمات.' },
+          },
+        });
+      }
+    }
+    for (const a of alerts) {
+      const settings = await this.db
+        .selectFrom('business_settings')
+        .select(['notify_new_order', 'notify_new_booking', 'notify_cancellation', 'notify_review'])
+        .where('business_id', '=', a.businessId)
+        .executeTakeFirst();
+      // No saved settings means the defaults, which are all on.
+      if (settings && !settings[a.flag]) continue;
+      const recipients = await this.members(a.businessId, a.capability, a.link);
+      if (recipients.length === 0) continue;
+      await this.db
+        .insertInto('notifications')
+        .values(
+          recipients.map((r) => ({
+            user_id: r.userId,
+            outbox_id: outboxId,
+            event_type: `business.${eventType}`,
+            title: a.text[r.locale].title,
+            body: a.text[r.locale].body,
+            link: r.link,
+          })),
+        )
+        .onConflict((oc) => oc.columns(['outbox_id', 'user_id']).doNothing())
+        .execute();
+    }
+  }
+
+  private async members(businessId: string, capability: BusinessCapability, link: string) {
     const rows = await this.db
       .selectFrom('memberships')
       .select(['user_id', 'permissions'])

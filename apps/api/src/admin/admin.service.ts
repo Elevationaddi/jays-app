@@ -232,6 +232,13 @@ export class AdminService {
     });
     const link = new URL('/invite', this.env.ADMIN_WEB_URL);
     link.searchParams.set('token', token);
+    const result = {
+      adminId,
+      email: body.email,
+      status: 'invited' as const,
+      expiresAt: expiresAt.toISOString(),
+    };
+    if (!this.notifier.supports('email')) return { ...result, inviteLink: link.toString() };
     try {
       await this.notifier.send({
         channel: 'email',
@@ -247,12 +254,7 @@ export class AdminService {
         'The invitation was saved but the email could not be sent.',
       );
     }
-    return {
-      adminId,
-      email: body.email,
-      status: 'invited' as const,
-      expiresAt: expiresAt.toISOString(),
-    };
+    return result;
   }
 
   /** Step 1 of accepting: set a password and receive a new TOTP secret to enrol. */

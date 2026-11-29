@@ -18,3 +18,6 @@ overrides:
   # GHSA-3g3m-2fjr-6pw4 (moderate) in glob <=14.0.1, which also pulls minimatch 10 (GHSA-g3hv-75wg-m249).
   # @vercel/nft is a dev-only tool for the Vercel bundle check; glob 14 keeps the API it uses.
   '@vercel/nft>glob': '14.0.6'
+  # GHSA-mrhx-c7xc-m3w5 (high) in zod <4.6.6, pulled by @vercel/blob > @vercel/oidc > @vercel/cli-config.
+  # The rest of the repository already uses zod 4.6.7; a minor update within zod 4.
+  '@vercel/cli-config>zod': '^4.6.7'

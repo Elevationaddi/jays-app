@@ -479,6 +479,8 @@ export const quoteRequestSchema = z.strictObject({
   addressId: z.uuid(),
   /** The delivery method per seller (store id). Omitted: standard where offered (ADR-0029). */
   deliveryMethods: z.record(z.uuid(), deliveryMethodSchema).optional(),
+  /** A seller-funded promotion code (ADR-0042); applies to the store in the cart that owns it. */
+  promoCode: z.string().trim().min(1).max(40).optional(),
 });
 
 const pricedLineSchema = z.object({
@@ -490,6 +492,8 @@ const pricedLineSchema = z.object({
   qty: z.number().int(),
   unitPriceFils: fils,
   lineTotalFils: fils,
+  /** This line's share of the store's promotion discount. */
+  discountFils: fils,
   taxFils: fils,
 });
 
@@ -519,6 +523,8 @@ export const quoteGroupSchema = z.object({
   discountFils: fils,
   taxFils: fils,
   totalFils: fils,
+  /** The promotion code applied to this store, if any. */
+  promoCode: z.string().nullable(),
 });
 
 export const totalsSchema = z.object({

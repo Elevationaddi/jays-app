@@ -51,11 +51,7 @@ import { CartService } from './commerce/cart.service.js';
 import { CheckoutService } from './commerce/checkout.service.js';
 import { CommerceController } from './commerce/commerce.controller.js';
 import { OrdersService } from './commerce/orders.service.js';
-import {
-  httpWebhookSink,
-  MockPaymentProvider,
-  type WebhookSink,
-} from './payments/mock-provider.js';
+import { MockPaymentProvider, type WebhookSink } from './payments/mock-provider.js';
 import {
   MockPspController,
   PaymentConfigController,
@@ -92,7 +88,22 @@ import { OnboardingController } from './onboarding/onboarding.controller.js';
 import { OnboardingService } from './onboarding/onboarding.service.js';
 import { LocalObjectStorage } from './storage/local-storage.js';
 import { ClamavScanner } from './storage/clamav-scanner.js';
+import {
+  AdminCustomersController,
+  AdminPromotionsController,
+  BusinessMarketplaceController,
+  PromoCheckController,
+  SavedVenuesController,
+  VenueDiscoveryController,
+} from './marketplace/marketplace.controllers.js';
+import { AdminCustomersService } from './marketplace/admin-customers.service.js';
+import { ClientsService } from './marketplace/clients.service.js';
+import { PromotionsService } from './marketplace/promotions.service.js';
+import { BusinessSettingsService } from './marketplace/settings.service.js';
+import { VenuesService } from './marketplace/venues.service.js';
+import { PostgresSimulatedStore } from './payments/simulated-store.js';
 import { SupabaseObjectStorage } from './storage/supabase-storage.js';
+import { VercelBlobObjectStorage } from './storage/vercel-blob-storage.js';
 import { MockMalwareScanner } from './storage/scanner.js';
 import {
   DELIVERY_PARTNER,
@@ -119,7 +130,7 @@ import { AuthService } from './auth/auth.service.js';
 import { SecretBox } from './auth/crypto.js';
 import { OptionalUserAuthGuard, UserAuthGuard } from './auth/guards.js';
 import { AccessTokens } from './auth/jwt.js';
-import { MockNotifier, type Notifier } from './auth/notifier.js';
+import { MockNotifier, NoDeliveryNotifier, type Notifier } from './auth/notifier.js';
 import {
   ADMIN_ACCESS_TTL_SECONDS,
   ADMIN_REFRESH_ABSOLUTE_SECONDS,
@@ -202,7 +213,8 @@ export class AppModule {
     pushSender,
   }: AppModuleOptions): DynamicModule {
     const theClock = clock ?? systemClock;
-    const provider =
+    // The payment provider needs the database for the simulated system's books (ADR-0041).
+    const buildProvider = (db: Db) =>
       paymentProvider ??
       (env.PSP_PROVIDER === 'stripe'
         ? new StripePaymentProvider(
@@ -215,8 +227,10 @@ export class AppModule {
       new MockPaymentProvider(
         env.PSP_WEBHOOK_SECRET,
         webhookSink ??
-          httpWebhookSink(`${env.API_PUBLIC_URL.replace(/\/$/, '')}/webhooks/payments`, (error) =>
-            console.error('mock webhook delivery failed', error),
+          new PostgresSimulatedStore(
+            db,
+            theClock,
+            `${env.API_PUBLIC_URL.replace(/\/$/, '')}/webhooks/payments`,
           ),
         theClock,
       );
@@ -285,6 +299,12 @@ export class AppModule {
         WebhooksController,
         PaymentConfigController,
         PushDevicesController,
+        SavedVenuesController,
+        VenueDiscoveryController,
+        PromoCheckController,
+        BusinessMarketplaceController,
+        AdminCustomersController,
+        AdminPromotionsController,
         // The mock provider's hosted payment step. Production cannot run the mock (ADR-0006).
         ...(env.PSP_PROVIDER === 'mock' ? [MockPspController] : []),
         // The API serves its own signed storage URLs (images with every adapter, ADR-0032).
@@ -301,7 +321,11 @@ export class AppModule {
         },
         { provide: DB, useFactory: (infra: Infrastructure) => infra.db, inject: [Infrastructure] },
         { provide: CLOCK, useValue: theClock },
-        { provide: PAYMENT_PROVIDER, useValue: provider },
+        {
+          provide: PAYMENT_PROVIDER,
+          useFactory: (infra: Infrastructure) => buildProvider(infra.db),
+          inject: [Infrastructure],
+        },
         {
           provide: EMAIL_BUDGET,
           useFactory: (infra: Infrastructure) =>
@@ -314,7 +338,9 @@ export class AppModule {
             notifier ??
             (env.NOTIFY_PROVIDER === 'resend'
               ? new ResendNotifier(env.EMAIL_KEY as string, env.EMAIL_FROM as string, budget)
-              : new MockNotifier(env.APP_ENV !== 'test')),
+              : env.NOTIFY_PROVIDER === 'none'
+                ? new NoDeliveryNotifier()
+                : new MockNotifier(env.APP_ENV !== 'test')),
           inject: [EMAIL_BUDGET],
         },
         {
@@ -333,6 +359,11 @@ export class AppModule {
                   : null,
         },
         PushDevicesService,
+        PromotionsService,
+        VenuesService,
+        ClientsService,
+        BusinessSettingsService,
+        AdminCustomersService,
         {
           provide: RATE_LIMITER,
           useFactory: (infra: Infrastructure) =>
@@ -350,19 +381,25 @@ export class AppModule {
           provide: OBJECT_STORAGE,
           useValue:
             storage ??
-            (env.STORAGE_PROVIDER === 'supabase'
-              ? new SupabaseObjectStorage(
-                  env.SUPABASE_URL as string,
-                  env.SUPABASE_SERVICE_ROLE_KEY as string,
-                  env.STORAGE_BUCKET,
+            (env.STORAGE_PROVIDER === 'vercel-blob'
+              ? new VercelBlobObjectStorage(
+                  env.BLOB_READ_WRITE_TOKEN as string,
                   env.STORAGE_SIGNING_SECRET,
                   env.API_PUBLIC_URL,
                 )
-              : new LocalObjectStorage(
-                  env.STORAGE_LOCAL_DIR,
-                  env.STORAGE_SIGNING_SECRET,
-                  env.API_PUBLIC_URL,
-                )),
+              : env.STORAGE_PROVIDER === 'supabase'
+                ? new SupabaseObjectStorage(
+                    env.SUPABASE_URL as string,
+                    env.SUPABASE_SERVICE_ROLE_KEY as string,
+                    env.STORAGE_BUCKET,
+                    env.STORAGE_SIGNING_SECRET,
+                    env.API_PUBLIC_URL,
+                  )
+                : new LocalObjectStorage(
+                    env.STORAGE_LOCAL_DIR,
+                    env.STORAGE_SIGNING_SECRET,
+                    env.API_PUBLIC_URL,
+                  )),
         },
         {
           provide: MALWARE_SCANNER,

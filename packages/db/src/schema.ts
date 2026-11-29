@@ -54,6 +54,8 @@ export interface UsersTable {
   notify_sms: Generated<boolean>;
   notify_push: Generated<boolean>;
   deleted_at: Timestamp | null;
+  restricted_reason: string | null;
+  restricted_at: Timestamp | null;
 }
 
 export type ChallengePurpose = 'verify_contact' | 'password_reset';
@@ -806,6 +808,8 @@ export interface BookingsTable {
   addons_fils: Generated<number>;
   reminder_sent_at: Timestamp | null;
   travel_status: 'not_started' | 'on_the_way' | 'arrived' | null;
+  /** Promotion discount taken off the service price (price_fils is already net of it). */
+  discount_fils: Generated<number>;
 }
 
 /** An add-on as booked (T13): later edits never change a booking. */
@@ -1406,6 +1410,112 @@ export interface RateLimitCountersTable {
   reset_at: Date;
 }
 
+// Phase 16 (ADR-0042) ------------------------------------------------------------------------
+
+export interface SavedVenuesTable {
+  user_id: string;
+  business_id: string;
+  created_at: CreatedAt;
+}
+
+export type CampaignMode = 'shop' | 'services' | 'both';
+export type CampaignStatus = 'draft' | 'active' | 'paused' | 'ended';
+
+export interface CampaignsTable {
+  id: Id;
+  title: Localized;
+  subtitle: Localized;
+  mode: CampaignMode;
+  emirate_codes: ColumnType<string[], string[] | undefined, string[]>;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  status: Generated<CampaignStatus>;
+  created_by: string;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export type PromoAppliesTo = 'products' | 'services' | 'both';
+export type PromoDiscountType = 'percent' | 'fixed';
+export type PromoStatus = 'active' | 'paused' | 'ended';
+
+export interface PromoCodesTable {
+  id: Id;
+  business_id: string;
+  code: string;
+  applies_to: PromoAppliesTo;
+  discount_type: PromoDiscountType;
+  discount_value: number;
+  max_discount_fils: number | null;
+  min_subtotal_fils: Generated<number>;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  usage_limit: number | null;
+  per_customer_limit: Generated<number>;
+  status: Generated<PromoStatus>;
+  campaign_id: string | null;
+  admin_paused_reason: string | null;
+  created_by: string;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface PromoRedemptionsTable {
+  id: Id;
+  promo_code_id: string;
+  user_id: string;
+  merchant_order_id: string | null;
+  booking_id: string | null;
+  discount_fils: number;
+  created_at: CreatedAt;
+}
+
+export interface BusinessClientNotesTable {
+  business_id: string;
+  user_id: string;
+  note: Generated<string>;
+  tags: ColumnType<string[], string[] | undefined, string[]>;
+  updated_by: string;
+  updated_at: UpdatedAt;
+}
+
+export interface BusinessSettingsTable {
+  business_id: string;
+  notify_new_order: Generated<boolean>;
+  notify_new_booking: Generated<boolean>;
+  notify_cancellation: Generated<boolean>;
+  notify_review: Generated<boolean>;
+  low_stock_threshold: Generated<number>;
+  support_email: string | null;
+  support_phone: string | null;
+  updated_by: string;
+  updated_at: UpdatedAt;
+}
+
+/** The simulated payment provider's own books (ADR-0041). */
+export interface SimulatedPspObjectsTable {
+  id: string;
+  kind: 'intent' | 'refund' | 'payout' | 'account';
+  idempotency_key: string;
+  status: string;
+  intent_id: string | null;
+  amount_fils: number | null;
+  currency: string | null;
+  client_secret: string | null;
+  updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
+export interface SimulatedPspEventsTable {
+  id: string;
+  body: string;
+  headers: ColumnType<Record<string, string>, string, string>;
+  created_at: CreatedAt;
+  next_attempt_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  attempts: Generated<number>;
+  delivered_at: Timestamp | null;
+  last_error: string | null;
+}
+
 export type PushPlatform = 'ios' | 'android' | 'web';
 
 export interface PushDevicesTable {
@@ -1581,6 +1691,14 @@ export interface Database {
   notification_deliveries: NotificationDeliveriesTable;
   email_usage: EmailUsageTable;
   rate_limit_counters: RateLimitCountersTable;
+  simulated_psp_objects: SimulatedPspObjectsTable;
+  simulated_psp_events: SimulatedPspEventsTable;
+  saved_venues: SavedVenuesTable;
+  campaigns: CampaignsTable;
+  promo_codes: PromoCodesTable;
+  promo_redemptions: PromoRedemptionsTable;
+  business_client_notes: BusinessClientNotesTable;
+  business_settings: BusinessSettingsTable;
   pilot_promotions: PilotPromotionsTable;
   push_devices: PushDevicesTable;
   consent_records: ConsentRecordsTable;
@@ -1628,6 +1746,8 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'notify_push',
     'deleted_at',
     'is_demo',
+    'restricted_reason',
+    'restricted_at',
   ],
   verification_challenges: [
     'id',
@@ -2214,6 +2334,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'addons_fils',
     'reminder_sent_at',
     'travel_status',
+    'discount_fils',
   ],
   fee_rules: [
     'id',
@@ -2501,6 +2622,83 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
   notification_deliveries: ['id', 'outbox_id', 'user_id', 'channel', 'sent_at'],
   email_usage: ['day', 'essential', 'other', 'updated_at'],
   rate_limit_counters: ['key', 'count', 'reset_at'],
+  simulated_psp_objects: [
+    'id',
+    'kind',
+    'idempotency_key',
+    'status',
+    'intent_id',
+    'amount_fils',
+    'currency',
+    'client_secret',
+    'updated_at',
+  ],
+  saved_venues: ['user_id', 'business_id', 'created_at'],
+  campaigns: [
+    'id',
+    'title',
+    'subtitle',
+    'mode',
+    'emirate_codes',
+    'starts_at',
+    'ends_at',
+    'status',
+    'created_by',
+    'created_at',
+    'updated_at',
+  ],
+  promo_codes: [
+    'id',
+    'business_id',
+    'code',
+    'applies_to',
+    'discount_type',
+    'discount_value',
+    'max_discount_fils',
+    'min_subtotal_fils',
+    'starts_at',
+    'ends_at',
+    'usage_limit',
+    'per_customer_limit',
+    'status',
+    'campaign_id',
+    'admin_paused_reason',
+    'created_by',
+    'created_at',
+    'updated_at',
+  ],
+  promo_redemptions: [
+    'id',
+    'promo_code_id',
+    'user_id',
+    'merchant_order_id',
+    'booking_id',
+    'discount_fils',
+    'created_at',
+  ],
+  business_client_notes: ['business_id', 'user_id', 'note', 'tags', 'updated_by', 'updated_at'],
+  business_settings: [
+    'business_id',
+    'notify_new_order',
+    'notify_new_booking',
+    'notify_cancellation',
+    'notify_review',
+    'low_stock_threshold',
+    'support_email',
+    'support_phone',
+    'updated_by',
+    'updated_at',
+  ],
+  simulated_psp_events: [
+    'id',
+    'body',
+    'headers',
+    'created_at',
+    'next_attempt_at',
+    'attempts',
+    'delivered_at',
+    'last_error',
+  ],
   push_devices: [
     'id',
     'user_id',

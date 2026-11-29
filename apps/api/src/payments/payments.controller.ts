@@ -110,7 +110,7 @@ export class MockPspController {
   @ApiZodBody(mockConfirmRequestSchema)
   @ApiZodResponse(200, mockConfirmResponseSchema, 'Webhooks queued.')
   @ApiErrors(400, 404, 409, 422)
-  confirm(
+  async confirm(
     @Req() req: Request,
     @ZodBody(mockConfirmRequestSchema) body: z.infer<typeof mockConfirmRequestSchema>,
   ) {
@@ -123,7 +123,10 @@ export class MockPspController {
       );
     }
     try {
-      const queued = this.provider.confirm(intentId, body.clientSecret, body.outcome);
+      const queued = await this.provider.confirm(intentId, body.clientSecret, body.outcome);
+      // Deliver the outcome now, so the order or booking updates before the tester looks.
+      // Anything that fails here is retried by the every-minute cron route.
+      await this.provider.deliverPending();
       return { intentId, outcome: body.outcome, webhooksQueued: queued };
     } catch (error) {
       if (error instanceof MockIntentError) {

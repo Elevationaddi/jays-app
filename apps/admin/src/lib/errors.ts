@@ -126,6 +126,16 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'error.noOpenReport';
     case 'NOT_FAILED':
       return 'error.notFailed';
+    case 'NO_OPEN_CHALLENGE':
+      return 'error.noOpenChallenge';
+    case 'CODES_ARE_EMAILED':
+      return 'error.codesAreEmailed';
+    case 'ACCOUNT_DEACTIVATED':
+      return 'error.accountDeactivated';
+    case 'CAMPAIGN_ENDED':
+      return 'error.campaignUnavailable';
+    case 'PROMO_ENDED':
+      return 'error.promoEnded';
     default:
       return 'common.error';
   }

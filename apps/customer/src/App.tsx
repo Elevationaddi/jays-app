@@ -13,6 +13,12 @@ import { BookScreen } from './screens/BookScreen';
 import { CartScreen } from './screens/CartScreen';
 import { CheckoutScreen } from './screens/CheckoutScreen';
 import { ModeHome } from './screens/ModeHome';
+import {
+  BrandsScreen,
+  CategoriesScreen,
+  SavedVenuesScreen,
+  VenuesScreen,
+} from './screens/MarketplaceScreens';
 import { DocumentScreen } from './screens/DocumentScreen';
 import { NotificationsScreen } from './screens/NotificationsScreen';
 import { OrderScreen, OrdersScreen } from './screens/OrdersScreen';
@@ -123,6 +129,15 @@ export function App() {
       .catch(() => undefined);
   }, [api, signedInUser]);
 
+  // Saved venue ids for the save buttons on venue pages.
+  useEffect(() => {
+    if (!signedInUser) return;
+    api
+      .savedVenues()
+      .then((l) => dispatch({ type: 'savedVenues', businessIds: l.items.map((i) => i.businessId) }))
+      .catch(() => undefined);
+  }, [api, signedInUser]);
+
   // Push (ADR-0039): register silently after sign-in if the device already allows it, follow
   // token changes, and open a tapped notification's link. Permission is asked only from a button.
   const pushSource = useMemo(() => expoPushSource(), []);
@@ -185,6 +200,15 @@ export function App() {
         return <ServiceSearchScreen />;
       case '/wishlist':
         return <WishlistScreen />;
+      case '/shop/categories':
+      case '/services/categories':
+        return <CategoriesScreen />;
+      case '/shop/brands':
+        return <BrandsScreen />;
+      case '/services/venues':
+        return <VenuesScreen />;
+      case '/saved-venues':
+        return <SavedVenuesScreen />;
       case '/cart':
         return <CartScreen />;
       case '/checkout':

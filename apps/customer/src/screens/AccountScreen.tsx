@@ -63,6 +63,15 @@ export function AccountScreen() {
           />
           <Button
             variant="secondary"
+            label={
+              state.savedVenues?.length
+                ? `${tr('venues.savedTitle')} (${state.savedVenues.length})`
+                : tr('venues.savedTitle')
+            }
+            onPress={() => dispatch({ type: 'navigate', route: '/saved-venues' })}
+          />
+          <Button
+            variant="secondary"
             label={tr('support.title')}
             onPress={() => dispatch({ type: 'navigate', route: '/support' })}
           />

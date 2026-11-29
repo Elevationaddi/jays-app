@@ -103,6 +103,8 @@ describe('admin sign-in requires MFA (T03)', () => {
         'orders.view',
         'reviews.moderate',
         'support.handle',
+        'customers.view',
+        'customers.manage',
       ],
     });
     await h.http().get('/v1/admin/me').set('Authorization', bearer(session)).expect(200);

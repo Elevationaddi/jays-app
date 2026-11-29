@@ -82,6 +82,32 @@ export class ServiceDiscoveryService {
   // Search
 
   async search(query: ServiceListQuery) {
+    const hasPoint = query.lat !== undefined && query.lng !== undefined;
+    if ((query.lat === undefined) !== (query.lng === undefined)) {
+      throw new ApiError(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', 'lat and lng go together.', {
+        lng: ['lat and lng go together'],
+      });
+    }
+    if (!hasPoint && (query.sort === 'distance' || query.radiusKm !== undefined)) {
+      throw new ApiError(
+        HttpStatus.BAD_REQUEST,
+        'VALIDATION_FAILED',
+        'Sorting or filtering by distance needs your location.',
+        { sort: ['distance needs lat and lng'] },
+      );
+    }
+    // Straight-line metres to the nearest active branch with coordinates offering the service
+    // (haversine in SQL; no maps service is used, ADR-0042).
+    const distance = hasPoint
+      ? sql`(SELECT min(2 * 6371000 * asin(least(1, sqrt(
+            power(sin(radians((br.latitude::float8 - ${query.lat}::float8) / 2)), 2)
+            + cos(radians(${query.lat}::float8)) * cos(radians(br.latitude::float8))
+            * power(sin(radians((br.longitude::float8 - ${query.lng}::float8) / 2)), 2)))))
+           FROM branch_services bs JOIN branches br ON br.id = bs.branch_id
+           JOIN emirates e ON e.code = br.emirate_code
+          WHERE bs.service_id = s.id AND br.status = 'active' AND e.enabled
+            AND br.latitude IS NOT NULL AND br.longitude IS NOT NULL)`
+      : sql`NULL::float8`;
     const offset = decodeOffset(query.cursor);
     const since = new Date(this.clock.now().getTime() - SERVICE_POPULAR_WINDOW_DAYS * 86_400_000);
     const like = query.q ? escapeLike(query.q) : null;
@@ -114,7 +140,14 @@ export class ServiceDiscoveryService {
         : query.location === 'home'
           ? homeOk
           : sql`(${venueOk} OR ${homeOk})`,
-      query.category ? sql`s.category_id = ${query.category}` : sql`TRUE`,
+      // The category and its subcategories (the tree has at most three levels).
+      query.category
+        ? sql`s.category_id IN (
+            SELECT c.id FROM categories c LEFT JOIN categories c1 ON c1.id = c.parent_id
+            WHERE c.id = ${query.category} OR c.parent_id = ${query.category}
+              OR c1.parent_id = ${query.category})`
+        : sql`TRUE`,
+      query.radiusKm !== undefined ? sql`${distance} <= ${query.radiusKm * 1000}` : sql`TRUE`,
       query.minPriceFils !== undefined ? sql`s.price_fils >= ${query.minPriceFils}` : sql`TRUE`,
       query.maxPriceFils !== undefined ? sql`s.price_fils <= ${query.maxPriceFils}` : sql`TRUE`,
       query.minRating !== undefined
@@ -137,6 +170,7 @@ export class ServiceDiscoveryService {
       price_desc: sql`s.price_fils DESC, s.id`,
       rating: sql`${ratingAvg} DESC, coalesce(rv.n, 0) DESC, s.id`,
       popular: sql`coalesce(pop.n, 0) DESC, s.id`,
+      distance: sql`${distance} ASC NULLS LAST, s.id`,
     }[query.sort];
     const rows = await sql<{
       id: string;
@@ -154,8 +188,9 @@ export class ServiceDiscoveryService {
       rv_n: string | null;
       addon_count: string;
       image: string | null;
+      distance: number | null;
     }>`
-      SELECT s.id, s.title, s.category_id, s.price_fils, s.duration_min, s.location_mode,
+      SELECT ${distance} AS distance, s.id, s.title, s.category_id, s.price_fils, s.duration_min, s.location_mode,
              s.business_id, coalesce(sf.live_name, b.display_name) AS name,
              sf.live_logo_media_id AS logo,
              coalesce(${homeOpen}, false) AS home_open,
@@ -208,6 +243,7 @@ export class ServiceDiscoveryService {
       rating: ratingSummary(Number(r.rv_sum ?? 0), Number(r.rv_n ?? 0)),
       addonCount: Number(r.addon_count),
       currency: 'AED',
+      distanceMetres: r.distance === null ? null : Math.round(Number(r.distance)),
     }));
     return {
       items,
