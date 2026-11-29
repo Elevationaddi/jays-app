@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { LegalPendingBanner } from './LegalScreens';
+import { CampaignStrip } from './MarketplaceScreens';
 import { ProductCard, gridStyle, toListItem } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
@@ -157,6 +158,41 @@ export function ModeHome() {
           </View>
         </>
       )}
+      <View style={styles.chips}>
+        <Button
+          variant="secondary"
+          label={tr('categories.all')}
+          onPress={() =>
+            dispatch({
+              type: 'navigate',
+              route: shop ? '/shop/categories' : '/services/categories',
+            })
+          }
+        />
+        {shop ? (
+          <Button
+            variant="secondary"
+            label={tr('brands.title')}
+            onPress={() => dispatch({ type: 'navigate', route: '/shop/brands' })}
+          />
+        ) : (
+          <>
+            <Button
+              variant="secondary"
+              label={tr('venues.nearShort')}
+              onPress={() => dispatch({ type: 'navigate', route: '/services/venues' })}
+            />
+            {state.session ? (
+              <Button
+                variant="ghost"
+                label={tr('venues.savedTitle')}
+                onPress={() => dispatch({ type: 'navigate', route: '/saved-venues' })}
+              />
+            ) : null}
+          </>
+        )}
+      </View>
+      <CampaignStrip />
       {load.state === 'loading' ? (
         <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
       ) : load.state === 'error' ? (
@@ -192,9 +228,16 @@ export function ModeHome() {
                       <Text style={styles.chipText}>{c.name[state.locale]}</Text>
                     </Pressable>
                   ) : (
-                    <View key={c.id} style={styles.chip}>
+                    <Pressable
+                      key={c.id}
+                      accessibilityRole="button"
+                      onPress={() =>
+                        dispatch({ type: 'searchServices', filters: { category: c.id } })
+                      }
+                      style={({ pressed }) => [styles.chip, pressed && { opacity: 0.85 }]}
+                    >
                       <Text style={styles.chipText}>{c.name[state.locale]}</Text>
-                    </View>
+                    </Pressable>
                   ),
                 )}
               </View>

@@ -219,6 +219,34 @@ import {
   type homeServiceDecisionRequestSchema,
   type homeServiceProfileInputSchema,
 } from '@jays/contracts';
+import {
+  adminCustomerDetailSchema,
+  adminCustomerPageSchema,
+  adminPromoCodeSchema,
+  assistedCodeSchema,
+  businessSettingsSchema,
+  campaignListSchema,
+  campaignSchema,
+  clientDetailSchema,
+  clientPageSchema,
+  promoCheckSchema,
+  promoCodeListSchema,
+  promoCodeSchema,
+  publicCampaignListSchema,
+  savedVenueListSchema,
+  venuePageSchema,
+  type adminCustomerListQuerySchema,
+  type adminCustomerRestrictRequestSchema,
+  type adminPromoListQuerySchema,
+  type adminPromoPauseRequestSchema,
+  type assistedCodeRequestSchema,
+  type businessSettingsInputSchema,
+  type campaignInputSchema,
+  type campaignStatusRequestSchema,
+  type clientNoteInputSchema,
+  type promoCodeInputSchema,
+  type venueListQuerySchema,
+} from '@jays/contracts';
 import type { ProductSort } from '@jays/contracts';
 import { z } from 'zod';
 
@@ -591,10 +619,15 @@ export function createApiClient(options: ApiClientOptions) {
         cartHeaders(cartToken),
       ),
     mergeCart: (cartToken: string) => call('POST', '/cart/merge', cartSchema, { cartToken }),
-    quote: (addressId: string, deliveryMethods?: Record<string, 'standard' | 'express'>) =>
+    quote: (
+      addressId: string,
+      deliveryMethods?: Record<string, 'standard' | 'express'>,
+      promoCode?: string,
+    ) =>
       call('POST', '/checkout/quote', quoteSchema, {
         addressId,
         ...(deliveryMethods ? { deliveryMethods } : {}),
+        ...(promoCode ? { promoCode } : {}),
       }),
     /** Send the same idempotency key when retrying, so a lost response never creates two orders. */
     createOrder: (quoteId: string, idempotencyKey: string) =>
@@ -625,6 +658,9 @@ export function createApiClient(options: ApiClientOptions) {
         maxPriceFils?: number;
         minRating?: number;
         sort?: ServiceSort;
+        lat?: number;
+        lng?: number;
+        radiusKm?: number;
         cursor?: string;
         limit?: number;
       } = {},
@@ -1324,6 +1360,103 @@ export function createApiClient(options: ApiClientOptions) {
         'POST',
         `/admin/notifications/failed/${encodeURIComponent(id)}/retry`,
         outboxHealthSchema,
+      ),
+    // Marketplace completion (ADR-0042): saved venues, venue discovery, promotions, campaigns,
+    // business clients and settings, admin customers.
+    savedVenues: () => call('GET', '/me/saved-venues', savedVenueListSchema),
+    saveVenue: (businessId: string) =>
+      call('PUT', `/me/saved-venues/${encodeURIComponent(businessId)}`, savedVenueListSchema),
+    unsaveVenue: (businessId: string) =>
+      call('DELETE', `/me/saved-venues/${encodeURIComponent(businessId)}`, savedVenueListSchema),
+    venues: (params: Partial<z.output<typeof venueListQuerySchema>> = {}) =>
+      call('GET', `/venues${query(params)}`, venuePageSchema),
+    campaigns: (params: { mode: 'shop' | 'services'; emirate?: string }) =>
+      call('GET', `/campaigns${query(params)}`, publicCampaignListSchema),
+    checkPromo: (params: {
+      code: string;
+      businessId: string;
+      mode: 'products' | 'services';
+      subtotalFils?: number;
+    }) => call('GET', `/promo-codes/check${query(params)}`, promoCheckSchema),
+    businessPromos: (id: string) => call('GET', `${biz(id)}/promo-codes`, promoCodeListSchema),
+    businessOpenCampaigns: (id: string) =>
+      call('GET', `${biz(id)}/promo-codes/campaigns`, campaignListSchema),
+    createBusinessPromo: (id: string, body: z.input<typeof promoCodeInputSchema>) =>
+      call('POST', `${biz(id)}/promo-codes`, promoCodeSchema, body),
+    updateBusinessPromo: (
+      id: string,
+      promoId: string,
+      body: z.input<typeof promoCodeInputSchema>,
+    ) =>
+      call('PUT', `${biz(id)}/promo-codes/${encodeURIComponent(promoId)}`, promoCodeSchema, body),
+    setBusinessPromoStatus: (id: string, promoId: string, status: 'active' | 'paused' | 'ended') =>
+      call(
+        'POST',
+        `${biz(id)}/promo-codes/${encodeURIComponent(promoId)}/status`,
+        promoCodeSchema,
+        { status },
+      ),
+    businessClients: (
+      id: string,
+      params: { q?: string; tag?: string; cursor?: string; limit?: number } = {},
+    ) => call('GET', `${biz(id)}/clients${query(params)}`, clientPageSchema),
+    businessClient: (id: string, userId: string) =>
+      call('GET', `${biz(id)}/clients/${encodeURIComponent(userId)}`, clientDetailSchema),
+    saveClientNote: (id: string, userId: string, body: z.input<typeof clientNoteInputSchema>) =>
+      call(
+        'PUT',
+        `${biz(id)}/clients/${encodeURIComponent(userId)}/note`,
+        clientDetailSchema,
+        body,
+      ),
+    businessSettings: (id: string) => call('GET', `${biz(id)}/settings`, businessSettingsSchema),
+    saveBusinessSettings: (id: string, body: z.input<typeof businessSettingsInputSchema>) =>
+      call('PUT', `${biz(id)}/settings`, businessSettingsSchema, body),
+    adminCustomers: (params: Partial<z.output<typeof adminCustomerListQuerySchema>> = {}) =>
+      call('GET', `/admin/customers${query(params)}`, adminCustomerPageSchema),
+    adminCustomer: (userId: string) =>
+      call('GET', `/admin/customers/${encodeURIComponent(userId)}`, adminCustomerDetailSchema),
+    adminRestrictCustomer: (
+      userId: string,
+      body: z.input<typeof adminCustomerRestrictRequestSchema>,
+    ) =>
+      call(
+        'POST',
+        `/admin/customers/${encodeURIComponent(userId)}/restriction`,
+        adminCustomerDetailSchema,
+        body,
+      ),
+    adminAssistedCode: (userId: string, body: z.input<typeof assistedCodeRequestSchema>) =>
+      call(
+        'POST',
+        `/admin/customers/${encodeURIComponent(userId)}/assisted-code`,
+        assistedCodeSchema,
+        body,
+      ),
+    adminCampaigns: () => call('GET', '/admin/campaigns', campaignListSchema),
+    adminCreateCampaign: (body: z.input<typeof campaignInputSchema>) =>
+      call('POST', '/admin/campaigns', campaignSchema, body),
+    adminUpdateCampaign: (campaignId: string, body: z.input<typeof campaignInputSchema>) =>
+      call('PUT', `/admin/campaigns/${encodeURIComponent(campaignId)}`, campaignSchema, body),
+    adminCampaignStatus: (campaignId: string, body: z.input<typeof campaignStatusRequestSchema>) =>
+      call(
+        'POST',
+        `/admin/campaigns/${encodeURIComponent(campaignId)}/status`,
+        campaignSchema,
+        body,
+      ),
+    adminPromoCodes: (params: Partial<z.output<typeof adminPromoListQuerySchema>> = {}) =>
+      call(
+        'GET',
+        `/admin/promo-codes${query(params)}`,
+        z.object({ items: z.array(adminPromoCodeSchema), nextCursor: z.string().nullable() }),
+      ),
+    adminPausePromo: (promoId: string, body: z.input<typeof adminPromoPauseRequestSchema>) =>
+      call(
+        'POST',
+        `/admin/promo-codes/${encodeURIComponent(promoId)}/pause`,
+        adminPromoCodeSchema,
+        body,
       ),
     adminExport: (kind: string, params: { from: string; to: string }) =>
       download(`/admin/exports/${encodeURIComponent(kind)}${query(params)}`),

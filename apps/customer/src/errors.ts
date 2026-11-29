@@ -64,6 +64,36 @@ export function errorKey(error: unknown): { key: MessageKey; seconds: number } {
     WISHLIST_FULL: 'error.wishlistFull',
     STOCK_ALERTS_FULL: 'error.stockAlertsFull',
     IN_STOCK: 'error.inStockNow',
+    ACCOUNT_RESTRICTED: 'auth.error.restricted',
+    PROMO_INVALID: 'promo.reason.NOT_FOUND',
+    SAVED_VENUES_FULL: 'error.savedVenuesFull',
   };
   return { key: map[error.code] ?? 'common.error', seconds };
+}
+
+export type PromoReason =
+  | 'NOT_FOUND'
+  | 'NOT_STARTED'
+  | 'EXPIRED'
+  | 'PAUSED'
+  | 'WRONG_MODE'
+  | 'MIN_SUBTOTAL'
+  | 'USAGE_LIMIT'
+  | 'CUSTOMER_LIMIT';
+const PROMO_REASONS: readonly PromoReason[] = [
+  'NOT_FOUND',
+  'NOT_STARTED',
+  'EXPIRED',
+  'PAUSED',
+  'WRONG_MODE',
+  'MIN_SUBTOTAL',
+  'USAGE_LIMIT',
+  'CUSTOMER_LIMIT',
+];
+
+/** Why the server refused a promotion code, or null when the error is about something else. */
+export function promoReason(error: unknown): PromoReason | null {
+  if (!(error instanceof ApiClientError) || error.code !== 'PROMO_INVALID') return null;
+  const reason = error.fieldErrors['promoCode']?.[0];
+  return PROMO_REASONS.find((r) => r === reason) ?? 'NOT_FOUND';
 }

@@ -365,3 +365,18 @@ export const venuePageSchema = z.object({
   items: z.array(venueListItemSchema),
   nextCursor: z.string().nullable(),
 });
+
+export type SavedVenueList = z.infer<typeof savedVenueListSchema>;
+export type VenuePage = z.infer<typeof venuePageSchema>;
+export type VenueListItem = z.infer<typeof venueListItemSchema>;
+export type PublicCampaignList = z.infer<typeof publicCampaignListSchema>;
+export type PromoCheck = z.infer<typeof promoCheckSchema>;
+export type AdminPromoCodeView = z.infer<typeof adminPromoCodeSchema>;
+export type ClientPage = z.infer<typeof clientPageSchema>;
+export type ClientSummary = z.infer<typeof clientSummarySchema>;
+export type ClientDetail = z.infer<typeof clientDetailSchema>;
+export type BusinessSettings = z.infer<typeof businessSettingsSchema>;
+export type AdminCustomerPage = z.infer<typeof adminCustomerPageSchema>;
+export type AdminCustomer = z.infer<typeof adminCustomerSchema>;
+export type AdminCustomerDetail = z.infer<typeof adminCustomerDetailSchema>;
+export type AssistedCode = z.infer<typeof assistedCodeSchema>;

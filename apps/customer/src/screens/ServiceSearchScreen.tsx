@@ -9,9 +9,11 @@ import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Checkbox, Field, Screen, Title } from '../components/ui';
 import { useApp } from '../context';
 import { money } from '../format';
+import { currentPosition, distanceLabel } from '../position';
 import type { ServiceFilters } from '../state';
 
 const SORTS: ServiceSort[] = ['relevance', 'popular', 'rating', 'price_asc', 'price_desc'];
+const NEAR_SORTS: ServiceSort[] = ['distance', ...SORTS];
 const PAGE = 20;
 
 /**
@@ -29,12 +31,35 @@ export function ServiceSearchScreen() {
 
   const set = (patch: Partial<ServiceFilters>) =>
     dispatch({ type: 'searchServices', filters: { ...f, ...patch } });
+  const near = f.lat !== undefined && f.lng !== undefined;
+  const [locating, setLocating] = useState(false);
+  const [categoryName, setCategoryName] = useState<string | null>(null);
+  useEffect(() => {
+    if (!f.category) return setCategoryName(null);
+    let cancelled = false;
+    api
+      .categories('services')
+      .then((c) => {
+        const found = c.items.find((i) => i.id === f.category);
+        if (!cancelled) setCategoryName(found ? found.name[state.locale] : null);
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [api, f.category, state.locale]);
+  const [locationNote, setLocationNote] = useState<'denied' | 'unavailable' | null>(null);
   const params = {
     q: f.q,
+    category: f.category,
+    lat: f.lat,
+    lng: f.lng,
+    radiusKm: f.radiusKm,
     location: f.location,
     minRating: f.minRating,
     emirate: state.emirate ?? undefined,
-    sort: f.sort ?? ('relevance' as const),
+    sort:
+      f.sort === 'distance' && !near ? ('relevance' as const) : (f.sort ?? ('relevance' as const)),
   };
   const key = JSON.stringify(params);
 
@@ -70,6 +95,15 @@ export function ServiceSearchScreen() {
 
   const applyText = () => set({ q: text.trim() || undefined });
 
+  async function useMyLocation() {
+    setLocating(true);
+    setLocationNote(null);
+    const r = await currentPosition();
+    setLocating(false);
+    if (r.status === 'ok') set({ lat: r.lat, lng: r.lng, sort: 'distance' });
+    else setLocationNote(r.status);
+  }
+
   return (
     <Screen footer={<Tabs />}>
       <ModeSwitch />
@@ -80,7 +114,16 @@ export function ServiceSearchScreen() {
           onPress={() => dispatch({ type: 'navigate', route: '/services' })}
         />
       </View>
-      <Title>{tr('serviceSearch.title')}</Title>
+      <Title>{categoryName ?? tr('serviceSearch.title')}</Title>
+      {f.category ? (
+        <View style={{ alignItems: 'flex-start' }}>
+          <Button
+            variant="ghost"
+            label={tr('categories.clear')}
+            onPress={() => set({ category: undefined })}
+          />
+        </View>
+      ) : null}
       <Field
         label={tr('search.query')}
         value={text}
@@ -91,6 +134,46 @@ export function ServiceSearchScreen() {
         placeholder={tr('serviceSearch.placeholder')}
       />
       <Button variant="secondary" label={tr('search.go')} onPress={applyText} />
+      {near ? (
+        <View style={{ gap: spacing[1] }}>
+          <Body muted>{tr('near.using')}</Body>
+          <Chips
+            label={tr('near.radius')}
+            value={String(f.radiusKm ?? 0)}
+            onChange={(v) => set({ radiusKm: v === '0' ? undefined : Number(v) })}
+            options={[
+              { value: '0', label: tr('near.anyDistance') },
+              { value: '5', label: tr('near.withinKm', { km: 5 }) },
+              { value: '10', label: tr('near.withinKm', { km: 10 }) },
+              { value: '25', label: tr('near.withinKm', { km: 25 }) },
+            ]}
+          />
+          <Button
+            variant="ghost"
+            label={tr('near.stop')}
+            onPress={() =>
+              set({
+                lat: undefined,
+                lng: undefined,
+                radiusKm: undefined,
+                sort: f.sort === 'distance' ? undefined : f.sort,
+              })
+            }
+          />
+        </View>
+      ) : (
+        <Button
+          variant="ghost"
+          label={tr('near.use')}
+          busy={locating}
+          onPress={() => void useMyLocation()}
+        />
+      )}
+      {locationNote ? (
+        <Banner kind="info">
+          {tr(locationNote === 'denied' ? 'near.denied' : 'near.unavailable')}
+        </Banner>
+      ) : null}
 
       <Text style={styles.section} accessibilityRole="header">
         {tr('search.sort')}
@@ -99,7 +182,10 @@ export function ServiceSearchScreen() {
         label={tr('search.sort')}
         value={f.sort ?? 'relevance'}
         onChange={(sort) => set({ sort })}
-        options={SORTS.map((s) => ({ value: s, label: tr(`serviceSearch.sort.${s}`) }))}
+        options={(near ? NEAR_SORTS : SORTS).map((s) => ({
+          value: s,
+          label: tr(`serviceSearch.sort.${s}`),
+        }))}
       />
       <Text style={styles.section} accessibilityRole="header">
         {tr('search.filters')}
@@ -174,7 +260,11 @@ function ServiceCard({ service: s }: { service: PublicServiceListItem }) {
       ) : null}
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.title}>{s.title[state.locale]}</Text>
-        <Text style={styles.muted}>{s.venue.name[state.locale]}</Text>
+        <Text style={styles.muted}>
+          {s.distanceMetres !== null && s.distanceMetres !== undefined
+            ? `${s.venue.name[state.locale]} · ${distanceLabel(s.distanceMetres, state.locale)}`
+            : s.venue.name[state.locale]}
+        </Text>
         <RatingLine rating={s.rating} />
         <Text style={styles.text}>
           {tr('service.summary', {

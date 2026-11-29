@@ -140,7 +140,13 @@ export class ServiceDiscoveryService {
         : query.location === 'home'
           ? homeOk
           : sql`(${venueOk} OR ${homeOk})`,
-      query.category ? sql`s.category_id = ${query.category}` : sql`TRUE`,
+      // The category and its subcategories (the tree has at most three levels).
+      query.category
+        ? sql`s.category_id IN (
+            SELECT c.id FROM categories c LEFT JOIN categories c1 ON c1.id = c.parent_id
+            WHERE c.id = ${query.category} OR c.parent_id = ${query.category}
+              OR c1.parent_id = ${query.category})`
+        : sql`TRUE`,
       query.radiusKm !== undefined ? sql`${distance} <= ${query.radiusKm * 1000}` : sql`TRUE`,
       query.minPriceFils !== undefined ? sql`s.price_fils >= ${query.minPriceFils}` : sql`TRUE`,
       query.maxPriceFils !== undefined ? sql`s.price_fils <= ${query.maxPriceFils}` : sql`TRUE`,

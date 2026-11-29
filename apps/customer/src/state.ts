@@ -16,6 +16,11 @@ export type Route =
   | '/appointments/detail'
   | '/shop/product'
   | '/shop/search'
+  | '/shop/categories'
+  | '/shop/brands'
+  | '/services/categories'
+  | '/services/venues'
+  | '/saved-venues'
   | '/wishlist'
   | '/cart'
   | '/checkout'
@@ -59,6 +64,11 @@ export interface SearchFilters {
 /** Service search filters (phase 8.7). */
 export interface ServiceFilters {
   q?: string;
+  category?: string;
+  /** The customer's position, only while they chose "Use my location" (never stored). */
+  lat?: number;
+  lng?: number;
+  radiusKm?: number;
   location?: 'venue' | 'home';
   minRating?: number;
   sort?: ServiceSort;
@@ -92,6 +102,8 @@ export interface AppState {
   recentProductIds: string[];
   /** Ids of saved products, for the heart buttons; null until loaded or when signed out. */
   wishlist: string[] | null;
+  /** Ids of saved venues (salons, spas), for the save buttons; null until loaded or signed out. */
+  savedVenues: string[] | null;
   /** The order open in /orders/detail. */
   orderId: string | null;
   /** The service being booked in /services/book (at the venue open in services mode). */
@@ -130,6 +142,7 @@ export type Action =
   | { type: 'openProduct'; productId: string }
   | { type: 'search'; filters: SearchFilters }
   | { type: 'wishlist'; productIds: string[] | null }
+  | { type: 'savedVenues'; businessIds: string[] | null }
   | { type: 'openOrder'; orderId: string }
   | { type: 'startBooking'; serviceId: string }
   | { type: 'openService'; venueId: string; serviceId: string; prefill?: BookPrefill }
@@ -166,6 +179,7 @@ export function initialState(locale: Locale): AppState {
     search: {},
     recentProductIds: [],
     wishlist: null,
+    savedVenues: null,
     orderId: null,
     bookServiceId: null,
     bookPrefill: {},
@@ -228,6 +242,8 @@ export function modeOf(route: Route): Mode | null {
     route === '/shop/store' ||
     route === '/shop/product' ||
     route === '/shop/search' ||
+    route === '/shop/categories' ||
+    route === '/shop/brands' ||
     route === '/cart' ||
     route === '/checkout'
   )
@@ -236,7 +252,9 @@ export function modeOf(route: Route): Mode | null {
     route === '/services' ||
     route === '/services/store' ||
     route === '/services/book' ||
-    route === '/services/search'
+    route === '/services/search' ||
+    route === '/services/categories' ||
+    route === '/services/venues'
   )
     return 'services';
   return null;
@@ -296,6 +314,8 @@ export function reducer(state: AppState, action: Action): AppState {
       };
     case 'wishlist':
       return { ...state, wishlist: action.productIds };
+    case 'savedVenues':
+      return { ...state, savedVenues: action.businessIds };
     case 'openOrder':
       return { ...state, route: '/orders/detail', orderId: action.orderId };
     case 'startBooking':
@@ -380,6 +400,7 @@ export function reducer(state: AppState, action: Action): AppState {
         cartToken: null,
         cartCount: 0,
         wishlist: null,
+        savedVenues: null,
         route: state.mode ? state.routeByMode[state.mode] : '/welcome',
       };
   }

@@ -24,6 +24,10 @@ export type Tab =
   | 'returns'
   | 'reviews'
   | 'dashboard'
+  | 'promotions'
+  | 'clients'
+  | 'settings'
+  | 'notifications'
   | 'team';
 
 /**
@@ -133,6 +137,30 @@ export async function BusinessNav({
       href: `/business/${business.id}/finance`,
       label: t(locale, 'business.nav.finance'),
       show: can('finance.view'),
+    },
+    {
+      key: 'promotions',
+      href: `/business/${business.id}/promotions`,
+      label: t(locale, 'business.nav.promotions'),
+      show: can('promotions.manage'),
+    },
+    {
+      key: 'clients',
+      href: `/business/${business.id}/clients`,
+      label: t(locale, 'business.nav.clients'),
+      show: can('clients.view'),
+    },
+    {
+      key: 'notifications',
+      href: `/business/${business.id}/notifications`,
+      label: t(locale, 'business.nav.alerts'),
+      show: true,
+    },
+    {
+      key: 'settings',
+      href: `/business/${business.id}/settings`,
+      label: t(locale, 'business.nav.settings'),
+      show: can('settings.manage'),
     },
     {
       key: 'team',

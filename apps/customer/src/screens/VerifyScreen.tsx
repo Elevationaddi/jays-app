@@ -46,7 +46,11 @@ export function VerifyScreen() {
   return (
     <Screen>
       <Title>{tr('auth.verify.title')}</Title>
-      <Body muted>{tr('auth.verify.sentTo', { destination: `⁦${challenge.destination}⁩` })}</Body>
+      {challenge.delivery === 'assisted' ? (
+        <Banner kind="info">{tr('auth.assisted.verify')}</Banner>
+      ) : (
+        <Body muted>{tr('auth.verify.sentTo', { destination: `⁦${challenge.destination}⁩` })}</Body>
+      )}
       {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
       <Field
         label={tr('auth.code')}
@@ -63,12 +67,16 @@ export function VerifyScreen() {
         busy={busy}
         disabled={code.length !== 6}
       />
-      <Button
-        variant="ghost"
-        label={wait > 0 ? tr('auth.verify.resendIn', { seconds: wait }) : tr('auth.verify.resend')}
-        disabled={wait > 0}
-        onPress={resend}
-      />
+      {challenge.delivery === 'assisted' ? null : (
+        <Button
+          variant="ghost"
+          label={
+            wait > 0 ? tr('auth.verify.resendIn', { seconds: wait }) : tr('auth.verify.resend')
+          }
+          disabled={wait > 0}
+          onPress={resend}
+        />
+      )}
     </Screen>
   );
 }

@@ -1,10 +1,10 @@
 import type { MessageKey } from '@jays/i18n';
-import { PLATFORM_ROLES } from '@jays/domain';
 import { ErrorAlert } from '../../../components/ErrorAlert';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
-import { changeAdminStatus, inviteAdmin } from './actions';
+import { InviteAdminForm } from '../../../components/OnceForms';
+import { changeAdminStatus } from './actions';
 
 type Search = Promise<Record<string, string | undefined>>;
 
@@ -103,41 +103,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Sea
           </table>
           <section className="card" style={{ marginTop: 24, maxWidth: 620 }}>
             <h2 style={{ margin: 0 }}>{tr('admin.security.invite')}</h2>
-            <form action={inviteAdmin}>
-              <div className="field">
-                <label htmlFor="email">{tr('auth.email')}</label>
-                <input id="email" name="email" type="email" dir="ltr" required />
-              </div>
-              <div className="field">
-                <label htmlFor="displayName">{tr('admin.security.displayName')}</label>
-                <input id="displayName" name="displayName" type="text" required maxLength={80} />
-              </div>
-              <fieldset>
-                <legend>{tr('admin.roles')}</legend>
-                <div className="chips">
-                  {PLATFORM_ROLES.map((r) => (
-                    <label key={r} className="check" style={{ marginInlineEnd: 16 }}>
-                      <input type="checkbox" name="roles" value={r} />
-                      <span>{tr(`role.${r}`)}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <div className="field">
-                <label htmlFor="reason">{tr('admin.security.reason')}</label>
-                <input
-                  id="reason"
-                  name="reason"
-                  type="text"
-                  required
-                  minLength={5}
-                  maxLength={1000}
-                />
-              </div>
-              <button className="btn" type="submit">
-                {tr('admin.security.invite')}
-              </button>
-            </form>
+            <InviteAdminForm locale={locale} />
           </section>
         </section>
       ) : null}
