@@ -4,7 +4,7 @@ Copy the prompt below into Claude Design (or give it to a designer) together wit
 
 ---
 
-You are designing the interface of a UAE beauty and lifestyle marketplace with three apps: a customer app (iOS, Android and web preview), a business portal (web) and an admin console (web). The product already works: 95 screens exist with real behaviour. Your job is the visual and interaction design, not new features. Everything you need is in the attached design handoff folder; read README.md first.
+You are designing the interface of a UAE beauty and lifestyle marketplace with three apps: a customer app (iOS, Android and web preview), a business portal (web) and an admin console (web). The product already works: 96 screens exist with real behaviour. Your job is the visual and interaction design, not new features. Everything you need is in the attached design handoff folder; read README.md first.
 
 **What the product is.** Customers either **Shop Products** from many independent stores in one basket, or **Book Services** at salons, spas or at home. Businesses run **products only, services only, or both**, and switch between **Manage Products** and **Manage Services**. The platform team approves businesses, products and services and handles finance, support and moderation. Arabic and English, AED including VAT, all seven emirates.
 
@@ -31,7 +31,7 @@ You are designing the interface of a UAE beauty and lifestyle marketplace with t
 **Deliverables, in this order.**
 
 1. Two or three visual directions shown on the same five screens: C-01 Welcome and mode gateway, C-05 Product detail, C-12 Book a service, B-04 Business gateway, A-06 Business review; each in English and Arabic.
-2. After the founder picks a direction: a component library (tokens, buttons, fields, chips, cards, badges, tables, tabs and switches, banners, empty and error states, dialogs) in both directions.
+2. After the founder picks a direction: a component library (tokens, buttons, fields, chips, cards, badges, tables, tabs and switches, banners, empty and error states, dialogs) in both directions, covering everything listed in 16-design-system-requirements.md.
 3. All P1 screens (listed in `06-screen-inventory.md`), then P2, then P3, with their states and layouts.
 4. Clickable prototypes of the journeys J01, J02, J03, J06, J07 and J08 (`05-journeys.md`).
 5. A short note per screen of anything that changes behaviour, so it can be checked against the code.

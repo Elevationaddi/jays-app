@@ -1,6 +1,6 @@
 # Design handoff
 
-Everything a designer (or Claude Design) needs to design the customer app, the business portal and the admin console, built from the code as it is on 28 November 2026. It describes what exists and what is missing. It does not propose a visual design.
+Everything a designer (or Claude Design) needs to design the customer app, the business portal and the admin console, built from the code as it is on 29 November 2026 (first issued 28 November). It describes what exists and what is missing. It does not propose a visual design.
 
 > **Branding is not final.** "JAYS", the plum colour, the logo placeholder, the app ID `ae.jays.customer`, the icon and the splash are working values (founder decision D1). Do not treat them as the brand. The founder approves the visual design before any redesign starts in code.
 
@@ -24,12 +24,35 @@ Everything a designer (or Claude Design) needs to design the customer app, the b
 | 13  | [Incomplete and partial screens](13-gaps.md)                                                                                 | What was fixed in the audit and what is still missing                                                                                                                                                                                                  |
 | 14  | [Claude Design master prompt](14-claude-design-prompt.md)                                                                    | The prompt to start the visual design                                                                                                                                                                                                                  |
 | 15  | [Implementation checklist](15-implementation-checklist.md)                                                                   | Steps to build the approved design without breaking behaviour                                                                                                                                                                                          |
+| 16  | [Design system requirements](16-design-system-requirements.md)                                                               | Tokens, components, states, language, accessibility and brand slots the approved design system must provide                                                                                                                                            |
+
+**Status of each screen.** Every screen is marked **Implemented**, **Incomplete** or **Redirect only** (inventory, CSV and each specification). Items that are in the requirements but have no screen are marked **Proposed** in [13-gaps.md](13-gaps.md) and need your confirmation.
+
+## The founder's 15 deliverables (brief of 29 November 2026)
+
+| #   | Deliverable                    | Where                                                                |
+| --- | ------------------------------ | -------------------------------------------------------------------- |
+| 1   | UX/UI specification (Markdown) | This folder: 01 to 16 and [screens/](screens/)                       |
+| 2   | Storyboard PDF with mind maps  | [storyboard/storyboard.pdf](storyboard/storyboard.pdf)               |
+| 3   | Screen inventory CSV           | [screen-inventory.csv](screen-inventory.csv)                         |
+| 4   | English screenshots            | [screenshots/en/](screenshots/en/)                                   |
+| 5   | Arabic screenshots             | [screenshots/ar/](screenshots/ar/)                                   |
+| 6   | Sitemap                        | [03-sitemap.md](03-sitemap.md)                                       |
+| 7   | Navigation diagrams            | [04-navigation.md](04-navigation.md) and the storyboard              |
+| 8   | Customer journeys              | [05-journeys.md](05-journeys.md#journeys-by-role): J01 to J05, J13   |
+| 9   | Business journeys              | [05-journeys.md](05-journeys.md#journeys-by-role): J06 to J09        |
+| 10  | Admin journeys                 | [05-journeys.md](05-journeys.md#journeys-by-role): J10 to J12        |
+| 11  | Component inventory            | [07-components.md](07-components.md)                                 |
+| 12  | Screen-to-API mapping          | [08-screen-api-map.md](08-screen-api-map.md)                         |
+| 13  | Design system requirements     | [16-design-system-requirements.md](16-design-system-requirements.md) |
+| 14  | Claude Design master prompt    | [14-claude-design-prompt.md](14-claude-design-prompt.md)             |
+| 15  | Implementation checklist       | [15-implementation-checklist.md](15-implementation-checklist.md)     |
 
 Other material in this folder:
 
 - [storyboard/storyboard.pdf](storyboard/storyboard.pdf): 15 visual flows and mind maps (architecture, gateway, shopping, booking, account, the three business types, admin, merchant onboarding, and the order, appointment, payment, refund and support lifecycles). The source is [storyboard/storyboard.html](storyboard/storyboard.html) (Mermaid diagrams).
-- [screen-inventory.csv](screen-inventory.csv): the inventory in a spreadsheet (95 rows, 37 columns).
-- [screenshots/en/](screenshots/en/) and [screenshots/ar/](screenshots/ar/): 186 screenshots of every screen in English and Arabic, with the fictional demo data. Portals at 1440 px wide (full page); the customer app on an iPhone 13 (390 × 844), plus a `-full` image where the screen scrolls.
+- [screen-inventory.csv](screen-inventory.csv): the inventory in a spreadsheet (96 rows, 39 columns, including status and what is missing).
+- [screenshots/en/](screenshots/en/) and [screenshots/ar/](screenshots/ar/): 232 screenshot files: every screen in English and Arabic, with the fictional demo data. Portals at 1440 px wide (full page); the customer app on an iPhone 13 (390 × 844), plus a `-full` image where the screen scrolls.
 - [data/](data/): the raw inventory (`screens.json`) and the audit results (`audit-portals.json`).
 
 ## How it was made (and how to refresh it)

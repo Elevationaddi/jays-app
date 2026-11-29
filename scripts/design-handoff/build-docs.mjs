@@ -20,7 +20,8 @@ const APPS = {
   business: { title: 'Business portal', file: 'business.md' },
   admin: { title: 'Admin console', file: 'admin.md' },
 };
-const STATUS_LABEL = { working: 'Working', partial: 'Partial', redirect: 'Redirect only' };
+// The founder's brief asks for implemented / incomplete / proposed (29 November 2026).
+const STATUS_LABEL = { working: 'Implemented', partial: 'Incomplete', redirect: 'Redirect only' };
 
 const esc = (s) =>
   String(s ?? '')
@@ -166,11 +167,11 @@ writeFileSync(
 
 ${screens.length} screens: every route in the three apps. The full machine-readable inventory (37 columns) is [screen-inventory.csv](screen-inventory.csv); the detailed specification of each screen is in [screens/](screens/).
 
-| App | Screens | Working | Partial | Redirect only |
+| App | Screens | Implemented | Incomplete | Redirect only |
 |---|---|---|---|---|
 ${['customer', 'business', 'admin'].map(counts).join('\n')}
 
-"Working" means the screen loads with the demo data in English and Arabic and its workflow runs end to end against the local stack (with mock payment, email and push providers). "Partial" screens work but miss part of the workflow; see [13-gaps.md](13-gaps.md).
+**Implemented** means the screen loads with the demo data in English and Arabic and its workflow runs end to end against the local stack (with mock or faked payment, email and push providers; no real provider has been used). **Incomplete** screens work but miss part of the workflow, or have only been tested with a faked provider; see [13-gaps.md](13-gaps.md). **Proposed** items are in the requirements but have no screen yet; they are listed at the end of [13-gaps.md](13-gaps.md) and need the founder's confirmation before they are designed or built.
 
 | ID | Screen | App | Route | Who | Priority | Status | Journeys |
 |---|---|---|---|---|---|---|---|
@@ -225,7 +226,7 @@ ${[...byEndpoint.entries()]
 const partial = screens.filter((s) => STATUS[s.id]?.status === 'partial');
 writeFileSync(
   join(DIR, '13-gaps.md'),
-  `# 13. Incomplete and partial screens
+  `# 13. Incomplete screens and proposed items
 
 How this was checked: every screen was opened with the fictional demo data in English and Arabic; portal screens were also audited automatically at 1440 px and 390 px (axe-core WCAG 2.1 AA, every internal link, sideways overflow, right-to-left and English text left on Arabic pages). A feature was not counted as complete because an endpoint or a screen file exists: each workflow was followed to its end.
 
@@ -237,8 +238,9 @@ How this was checked: every screen was opened with the fictional demo data in En
 - **Arabic pages:** raw codes were shown untranslated (payment status in admin bookings, admin account status, audit actor types).
 - **Customer orders list:** "1 items · 1 stores" now reads "1 item · 1 store", and a paid order shows where each store's part is (Processing, Shipped, Delivered) instead of only "Paid".
 - **Account removal:** business staff can leave a business (needed before deleting their account), and admins can be suspended and signed out everywhere (A-33).
+- **Card entry (29 November):** checkout (C-08) and booking (C-12) now take a card with Stripe's Payment Element in test mode, through the new card payment page (C-30) on phones. Tested with Stripe faked; not yet against a real Stripe test account.
 
-## Partial screens (${partial.length})
+## Incomplete screens (${partial.length})
 
 | Screen | What is missing |
 |---|---|
@@ -248,7 +250,7 @@ ${partial.map((s) => `| ${s.id} ${esc(s.name)} | ${STATUS[s.id].gaps.map(esc).jo
 
 ${list(GLOBAL_GAPS)}
 
-## In the requirements but not built
+## Proposed: in the requirements, no screen yet (needs founder confirmation)
 
 ${list(NOT_BUILT)}
 `,

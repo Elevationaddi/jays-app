@@ -33,7 +33,8 @@ This folder is a template for a **separate, private** GitHub repository, for exa
    - If the private key is lost, every backup is lost. If it leaks, make a new pair at once.
 4. In Supabase, create a read-only database role for backups (setup guide, backups section).
 5. In the backup repository, add under Settings > Secrets and variables > Actions:
-   - secret `BACKUP_DATABASE_URL`: the direct connection (port 5432) with the read-only role;
+   - secret `BACKUP_DATABASE_URL`: the Supabase **Session pooler** connection (port 5432) with the
+     read-only role, user `jays_backup.<project-ref>` (the direct connection is IPv6-only on Free);
    - secret `BACKUP_AGE_RECIPIENT`: the `age1...` public key;
    - variable `JAYS_SCRIPTS_COMMIT`: the jays-app commit to take the scripts from;
    - variable `PG_MAJOR`: Supabase's PostgreSQL major version (shown in its dashboard).

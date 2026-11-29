@@ -117,7 +117,7 @@ export const SCREENS = [
     component: 'CheckoutScreen',
     user: 'Customer',
     purpose:
-      'Address, delivery per seller, quote with VAT and fees, then payment. Only the local mock payment step exists; Stripe test card entry is not built yet.',
+      'Address, delivery per seller, quote with VAT and fees, then card payment (Stripe Payment Element on the web, the card payment page C-30 from a phone; the local mock payment step when Stripe is not configured).',
     journeys: ['J02'],
     priority: 'P1',
   },
@@ -354,6 +354,18 @@ export const SCREENS = [
     purpose: 'One-tap marketing unsubscribe from an email link.',
     journeys: ['J13'],
     priority: 'P3',
+  },
+  {
+    id: 'C-30',
+    app: C,
+    name: 'Card payment page',
+    route: '/pay',
+    component: 'PayScreen',
+    user: 'Customer (opened from checkout or booking)',
+    purpose:
+      'Web page where a card is entered with the Stripe Payment Element. Phones open it in the browser and return to the order or appointment; the payment secret is removed from the address bar (ADR-0040).',
+    journeys: ['J02', 'J03'],
+    priority: 'P1',
   },
 
   // ---------------------------------------------------------------- Business portal (Next.js)

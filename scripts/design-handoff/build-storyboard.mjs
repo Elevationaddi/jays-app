@@ -76,10 +76,10 @@ const D = [
   P -->|add| BK["C-07 Basket<br/>grouped by store"]
   BK --> CO["C-08 Checkout<br/>address, delivery per store,<br/>VAT and fees"]
   CO --> PL["Place order<br/>(idempotent; stock reserved)"]
-  PL --> PY{"Payment"}
+  PL --> CE["Card entry: Stripe Payment Element<br/>(web) or C-30 card page (phone)<br/>test mode only"]
+  CE --> PY{"Payment"}
   PY -->|provider confirms| OK["Paid: basket emptied<br/>C-18 Order detail"]
-  PY -->|declined or expired| NO["Failed: stock released,<br/>try again"]
-  PY -.->|not built yet| SP["Stripe card entry<br/>(Payment Sheet / Element)"]`,
+  PY -->|declined or expired| NO["Failed: stock released,<br/>try again"]`,
   },
   {
     title: '4. Booking flow',
@@ -96,7 +96,7 @@ const D = [
   L -->|home| HA["Address in a covered area<br/>travel fee, minimum amount"]
   BR --> RV["Review: policy and total"]
   HA --> RV
-  RV --> HD["Slot held"] --> PY{"Payment"}
+  RV --> HD["Slot held"] --> CE["Card entry<br/>(Payment Element or C-30)"] --> PY{"Payment"}
   PY -->|confirmed| CF["Booking confirmed<br/>C-20 Appointment"]
   PY -->|failed or hold expired| RL["Slot released"]`,
   },
@@ -425,7 +425,7 @@ function html(mermaidSrc) {
 <body>
 <section class="page">
   <h1>Storyboard: flows and mind maps</h1>
-  <p>Design handoff, 28 November 2026. Fifteen diagrams of how the marketplace works today, drawn from the code (statuses from the domain and contract packages, screen IDs from the screen inventory). Working name "JAYS"; nothing here is final branding. Screen IDs: C = customer app, B = business portal, A = admin console.</p>
+  <p>Design handoff, 29 November 2026. Fifteen diagrams of how the marketplace works today, drawn from the code (statuses from the domain and contract packages, screen IDs from the screen inventory). Working name "JAYS"; nothing here is final branding. Screen IDs: C = customer app, B = business portal, A = admin console.</p>
   <ol>
 ${D.map((d) => `    <li>${esc(d.title.replace(/^\d+\.\s*/, ''))}</li>`).join('\n')}
   </ol>

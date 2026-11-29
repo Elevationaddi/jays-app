@@ -90,7 +90,7 @@
     <section class="page">
       <h1>Storyboard: flows and mind maps</h1>
       <p>
-        Design handoff, 28 November 2026. Fifteen diagrams of how the marketplace works today, drawn
+        Design handoff, 29 November 2026. Fifteen diagrams of how the marketplace works today, drawn
         from the code (statuses from the domain and contract packages, screen IDs from the screen
         inventory). Working name "JAYS"; nothing here is final branding. Screen IDs: C = customer
         app, B = business portal, A = admin console.
@@ -200,10 +200,10 @@ flowchart TB
   P --&gt;|add| BK["C-07 Basket&lt;br/&gt;grouped by store"]
   BK --&gt; CO["C-08 Checkout&lt;br/&gt;address, delivery per store,&lt;br/&gt;VAT and fees"]
   CO --&gt; PL["Place order&lt;br/&gt;(idempotent; stock reserved)"]
-  PL --&gt; PY{"Payment"}
+  PL --&gt; CE["Card entry: Stripe Payment Element&lt;br/&gt;(web) or C-30 card page (phone)&lt;br/&gt;test mode only"]
+  CE --&gt; PY{"Payment"}
   PY --&gt;|provider confirms| OK["Paid: basket emptied&lt;br/&gt;C-18 Order detail"]
   PY --&gt;|declined or expired| NO["Failed: stock released,&lt;br/&gt;try again"]
-  PY -.-&gt;|not built yet| SP["Stripe card entry&lt;br/&gt;(Payment Sheet / Element)"]
   </pre>
       </div>
     </section>
@@ -227,7 +227,7 @@ flowchart TB
   L --&gt;|home| HA["Address in a covered area&lt;br/&gt;travel fee, minimum amount"]
   BR --&gt; RV["Review: policy and total"]
   HA --&gt; RV
-  RV --&gt; HD["Slot held"] --&gt; PY{"Payment"}
+  RV --&gt; HD["Slot held"] --&gt; CE["Card entry&lt;br/&gt;(Payment Element or C-30)"] --&gt; PY{"Payment"}
   PY --&gt;|confirmed| CF["Booking confirmed&lt;br/&gt;C-20 Appointment"]
   PY --&gt;|failed or hold expired| RL["Slot released"]
   </pre>
