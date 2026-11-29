@@ -2220,7 +2220,7 @@
       "route": "/checkout",
       "component": "CheckoutScreen",
       "user": "Customer",
-      "purpose": "Address, delivery per seller, quote with VAT and fees, then payment. Only the local mock payment step exists; Stripe test card entry is not built yet.",
+      "purpose": "Address, delivery per seller, quote with VAT and fees, then card payment (Stripe Payment Element on the web, the card payment page C-30 from a phone; the local mock payment step when Stripe is not configured).",
       "journeys": ["J02"],
       "priority": "P1",
       "journeyNames": ["J02 Discover and buy a product"],
@@ -2232,6 +2232,14 @@
       },
       "file": "apps/customer/src/screens/CheckoutScreen.tsx",
       "usedModules": [
+        {
+          "name": "CardPayment",
+          "file": "apps/customer/src/components/CardPayment.tsx"
+        },
+        {
+          "name": "useStripeKey",
+          "file": "apps/customer/src/components/CardPayment.tsx"
+        },
         {
           "name": "Chips",
           "file": "apps/customer/src/components/Picker.tsx"
@@ -2304,6 +2312,11 @@
           "name": "order",
           "method": "GET",
           "path": "/v1/orders/{id}"
+        },
+        {
+          "name": "paymentConfig",
+          "method": "GET",
+          "path": "/v1/payments/config"
         }
       ],
       "permissions": [],
@@ -2315,7 +2328,9 @@
         "Back",
         "Pay {amount}",
         "Simulate a declined payment",
-        "My orders"
+        "My orders",
+        "Pay {amount} by card",
+        "I have paid: check the status"
       ],
       "links": [],
       "fields": ["Area", "Street", "Building"],
@@ -2350,11 +2365,16 @@
         "Body",
         "Chips",
         "Totals",
+        "CardPayment",
+        "WebCardForm",
+        "BrowserCardPayment",
         "SafeAreaView"
       ],
       "classes": [],
-      "placeholders": [],
-      "i18nKeys": 32,
+      "placeholders": [
+        "The card form opens in your browser. Come back to the app when you have paid."
+      ],
+      "i18nKeys": 39,
       "i18nSample": [
         {
           "key": "cart.title",
@@ -2397,7 +2417,7 @@
           "ar": "المبنى"
         }
       ],
-      "lines": 565
+      "lines": 749
     },
     {
       "id": "C-09",
@@ -2921,6 +2941,14 @@
       "file": "apps/customer/src/screens/BookScreen.tsx",
       "usedModules": [
         {
+          "name": "CardPayment",
+          "file": "apps/customer/src/components/CardPayment.tsx"
+        },
+        {
+          "name": "useStripeKey",
+          "file": "apps/customer/src/components/CardPayment.tsx"
+        },
+        {
           "name": "Chips",
           "file": "apps/customer/src/components/Picker.tsx"
         },
@@ -3016,6 +3044,11 @@
           "name": "booking",
           "method": "GET",
           "path": "/v1/bookings/{id}"
+        },
+        {
+          "name": "paymentConfig",
+          "method": "GET",
+          "path": "/v1/payments/config"
         }
       ],
       "permissions": [],
@@ -3026,7 +3059,10 @@
         "Tell me if a time opens on this day",
         "Pay {amount}",
         "Simulate a failed payment",
-        "View appointment"
+        "View appointment",
+        "Pay {amount}",
+        "Pay {amount} by card",
+        "I have paid: check the status"
       ],
       "links": [],
       "fields": ["Area", "Street", "Building"],
@@ -3065,11 +3101,16 @@
         "MultiChips",
         "Chips",
         "Field",
+        "CardPayment",
+        "WebCardForm",
+        "BrowserCardPayment",
         "SafeAreaView"
       ],
       "classes": [],
-      "placeholders": [],
-      "i18nKeys": 57,
+      "placeholders": [
+        "The card form opens in your browser. Come back to the app when you have paid."
+      ],
+      "i18nKeys": 65,
       "i18nSample": [
         {
           "key": "waitlist.joined",
@@ -3112,7 +3153,7 @@
           "ar": "{duration} دقيقة · {price}"
         }
       ],
-      "lines": 897
+      "lines": 1079
     },
     {
       "id": "C-13",
@@ -5595,6 +5636,148 @@
         }
       ],
       "lines": 141
+    },
+    {
+      "id": "C-30",
+      "app": "customer",
+      "name": "Card payment page",
+      "route": "/pay",
+      "component": "PayScreen",
+      "user": "Customer (opened from checkout or booking)",
+      "purpose": "Web page where a card is entered with the Stripe Payment Element. Phones open it in the browser and return to the order or appointment; the payment secret is removed from the address bar (ADR-0040).",
+      "journeys": ["J02", "J03"],
+      "priority": "P1",
+      "journeyNames": [
+        "J02 Discover and buy a product",
+        "J03 Discover and book a service (venue or home)"
+      ],
+      "layout": "Phone first (Expo: iOS, Android, web). One column, bottom tab bar (Home, Cart or Appointments, My orders, Account) and the Shop Products / Book Services switch at the top. Web shows the same column centred; no tablet or desktop layout yet.",
+      "rtl": "Arabic follows the device language; the whole layout mirrors (I18nManager / direction rtl). Prices, order numbers and phone numbers stay left-to-right.",
+      "screenshots": {
+        "en": "screenshots/en/C-30-card-payment-page.png",
+        "ar": "screenshots/ar/C-30-card-payment-page.png"
+      },
+      "file": "apps/customer/src/screens/PayScreen.tsx",
+      "usedModules": [
+        {
+          "name": "CardPayment",
+          "file": "apps/customer/src/components/CardPayment.tsx"
+        },
+        {
+          "name": "Banner",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Body",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Button",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Screen",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Title",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "paymentReturnPath",
+          "file": "apps/customer/src/payment-link.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "paymentConfig",
+          "method": "GET",
+          "path": "/v1/payments/config"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Pay by card"],
+      "buttons": ["Pay {amount}", "Pay {amount} by card", "I have paid: check the status"],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 0,
+      "cards": 0,
+      "lists": 0,
+      "modals": [],
+      "validation": [],
+      "states": {
+        "loading": "Spinner with the \"Loading\" label while data loads",
+        "empty": null,
+        "error": "Error banner",
+        "success": "Payment sent. Your order or appointment is confirmed as soon as the bank confirms it, usually within a minute.",
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": [],
+      "components": [
+        "Screen",
+        "Title",
+        "Banner",
+        "Body",
+        "Button",
+        "CardPayment",
+        "WebCardForm",
+        "BrowserCardPayment",
+        "SafeAreaView",
+        "PaymentLink"
+      ],
+      "classes": [],
+      "placeholders": [
+        "The card form opens in your browser. Come back to the app when you have paid."
+      ],
+      "i18nKeys": 13,
+      "i18nSample": [
+        {
+          "key": "payment.title",
+          "en": "Pay by card",
+          "ar": "الدفع بالبطاقة"
+        },
+        {
+          "key": "payment.invalidLink",
+          "en": "This payment link is not valid. Go back to the app and try again.",
+          "ar": "رابط الدفع هذا غير صالح. عُد إلى التطبيق وحاول مرة أخرى."
+        },
+        {
+          "key": "payment.submitted",
+          "en": "Payment sent. Your order or appointment is confirmed as soon as the bank confirms it, usually within a minute.",
+          "ar": "تم إرسال الدفع. يتأكد طلبك أو موعدك فور تأكيد البنك، عادة خلال دقيقة."
+        },
+        {
+          "key": "payment.unavailable",
+          "en": "Card payments are not available right now.",
+          "ar": "الدفع بالبطاقة غير متاح الآن."
+        },
+        {
+          "key": "payment.cardLoadFailed",
+          "en": "The card form could not load. Check your connection and try again.",
+          "ar": "تعذّر تحميل نموذج البطاقة. تحقق من الاتصال وحاول مرة أخرى."
+        },
+        {
+          "key": "payment.declined",
+          "en": "The payment did not go through. Check the details or try another card.",
+          "ar": "لم تتم عملية الدفع. تحقق من البيانات أو جرّب بطاقة أخرى."
+        },
+        {
+          "key": "payment.testMode",
+          "en": "Test mode: no real money is taken. Use a Stripe test card such as 4242 4242 4242 4242, any future date and any CVC.",
+          "ar": "وضع تجريبي: لن تُخصم أي أموال حقيقية. استخدم بطاقة Stripe تجريبية مثل ⁦4242 4242 4242 4242⁩ مع أي تاريخ مستقبلي وأي رمز تحقق."
+        },
+        {
+          "key": "payment.cardFields",
+          "en": "Card details, entered securely with Stripe",
+          "ar": "بيانات البطاقة، تُدخل بأمان عبر Stripe"
+        }
+      ],
+      "lines": 314
     },
     {
       "id": "B-01",
@@ -14868,7 +15051,7 @@
           "ar": "فشلت"
         }
       ],
-      "lines": 360
+      "lines": 365
     },
     {
       "id": "A-28",

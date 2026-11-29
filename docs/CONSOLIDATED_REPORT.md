@@ -1,6 +1,6 @@
 # Consolidated report: development, screen audit and design handoff
 
-28 November 2026. Answers the founder's revised brief of the same day. Every "tested" below names how; mock tests and real-provider tests are kept apart, and nothing untested is reported as passed.
+28 November 2026, updated 29 November 2026 for the founder's decisions of that day (see the update at the end). Answers the founder's revised brief of 28 November. Every "tested" below names how; mock tests and real-provider tests are kept apart, and nothing untested is reported as passed.
 
 ## 1. Summary
 
@@ -94,3 +94,16 @@ No new cost this round. Running costs stay as in `docs/INFRASTRUCTURE_COSTS.md`:
 | **Production**      | **No**                       | Malware scanner host, legal and tax sign-off, data residency view, Stripe live approval, backups, approved visual design                   |
 | **App Store**       | **No**                       | Approved branding (name, icon, splash), Apple Developer account (fee, approval), iOS push SDK, real-device testing, store review           |
 | **Google Play**     | **No**                       | Approved branding, Play Console account (fee, approval), Firebase project file, real-device testing, store review                          |
+
+## 10. Update of 29 November 2026
+
+Answers the founder's "Founder Decisions and Final Preparation" message. Full details: [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md), phase 15.
+
+- **Stripe card entry is built** (test mode, ADR-0040): the Payment Element on web checkout and booking, and a card payment page that phones open in the browser. Tested only with Stripe faked; it needs your Stripe test keys to be checked for real. The "biggest remaining gap" in section 1 is now this verification.
+- **Malware scanner:** Render Free was assessed against local ClamAV measurements and **rejected** (512 MB of memory against about 1 GB needed; sleeps after 15 minutes; no disk). It was not deployed. **Production stays blocked**; nothing bypasses scanning. Remaining options need your decision: your own always-on hardware, or Oracle Always Free with your approval.
+- **Backups:** prepared for a separate private GitHub repository (encrypted on the runner before upload, keys kept by you, daily, 30-day retention, download-and-compare check, failure and staleness alerts, monthly offline copy and restore check). **Switched off** until you approve the final configuration. The restore drill passes in CI.
+- **Vercel compatibility:** CI now traces the API like Vercel does and runs Sharp and the health route from that bundle (48.7 MB of the 250 MB limit). No Vercel deployment has been made.
+- **Audit re-run:** 248 portal page views, 0 failed pages, 0 accessibility violations, 0 RTL or overflow problems.
+- **Design handoff updated:** 96 screens with implemented / incomplete / proposed status, the new card payment screen, journeys by role, design system requirements, refreshed storyboard and CSV. New ZIP in the project files.
+- **Setup guide:** GitHub (staging and the backup repository) and Render (not needed) added; accounts needed now: Vercel spending controls, Supabase Free staging project, Stripe test mode, GitHub staging environment. Resend, Firebase, domain and stores wait until after design.
+- **Cost added: AED 0.** Nothing registered, bought, deployed or launched.

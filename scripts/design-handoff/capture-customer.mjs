@@ -415,6 +415,41 @@ async function walk(browser, lang, results) {
     await page.goto(`${BASE}/unsubscribe?token=demo-invalid-token`, { waitUntil: 'networkidle' });
     await shot('C-29');
   });
+
+  // --- Card payment page (ADR-0040). Stripe.js and the payment config are faked, so no call
+  // reaches Stripe; the grey box stands in for Stripe's own card field, which Stripe draws.
+  await scenario('C-30', async () => {
+    if (page) await page.close();
+    page = await ctx.newPage();
+    const fake = `window.Stripe=function(){return{elements:function(){return{create:function(){var h={};return{
+      mount:function(n){var d=document.createElement('div');d.setAttribute('role','group');d.setAttribute('aria-label','Card field drawn by Stripe (placeholder)');
+        d.style.cssText='border:1px solid #ccc;border-radius:8px;padding:14px;color:#888;font:15px system-ui;direction:ltr;background:#fafafa';
+        d.textContent='Card field drawn by Stripe: 1234 1234 1234 1234 · MM / YY · CVC';n.appendChild(d);setTimeout(function(){h.ready&&h.ready({})},20)},
+      on:function(e,f){h[e]=f},destroy:function(){}}}}},confirmPayment:function(){return new Promise(function(){})}}};`;
+    await page.route('https://js.stripe.com/v3/', (r) =>
+      r.fulfill({ contentType: 'text/javascript', body: fake }),
+    );
+    await page.route('**/v1/payments/config', (r) =>
+      r.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          provider: 'stripe',
+          testMode: true,
+          publishableKey: 'pk_test_design0000',
+        }),
+      }),
+    );
+    const id = '6f1c2c8e-1d2a-4f7b-9a51-0b7a1e2f3c4d';
+    await page.goto(
+      `${BASE}/pay#cs=pi_1Design_secret_Preview&kind=order&id=${id}&amount=34650&lang=${lang}`,
+      {
+        waitUntil: 'networkidle',
+      },
+    );
+    await page.waitForSelector('[aria-label^="Card field drawn by Stripe"]', { timeout: 20000 });
+    await settle(500);
+    await shot('C-30');
+  });
   await ctx.close();
 }
 

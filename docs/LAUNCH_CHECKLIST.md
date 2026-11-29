@@ -14,7 +14,8 @@ Last updated: 28 November 2026. Related: [founder decisions](FOUNDER_DECISIONS.m
 - [ ] Stripe test mode keys and webhook added (founder)
 - [ ] Firebase project created and server key added (founder)
 - [x] Screen audit done and design handoff delivered (ADR-0039, docs/design-handoff)
-- [ ] Stripe card entry built on checkout and booking, checked with Stripe test keys (today: mock payment step only)
+- [x] Stripe card entry built on checkout and booking (ADR-0040; tested with Stripe faked only)
+- [ ] Card entry checked on staging with Stripe test keys: a successful card, a declined card and a 3-D Secure card, on the web and from an Android phone
 - [ ] Staging checks in setup guide section 10 pass, recorded with screenshots
 
 ## Pilot (Abu Dhabi, 30 days; needs founder approval to launch)
@@ -34,12 +35,13 @@ Last updated: 28 November 2026. Related: [founder decisions](FOUNDER_DECISIONS.m
 
 ## Production (blocked until each item has a sign-off)
 
-- [ ] **Malware scanning:** a real scanner is running. The ClamAV adapter is built; where it runs is a founder decision. Today this is a **blocker** (ADR-0032)
+- [ ] **Malware scanning:** a real scanner is running. The ClamAV adapter is built; where it runs is a founder decision. Today this is a **blocker** (ADR-0032). Render Free was assessed and rejected on 29 Nov 2026 (CLAMAV_HOSTING_REVIEW.md §3a)
 - [ ] **Data residency:** a lawyer confirms whether storing data in Mumbai is acceptable (no UAE region on Supabase)
 - [ ] **Legal:** a lawyer approves every document and the per-emirate checklist. No lawyer is appointed yet
 - [ ] **Tax:** a UAE tax adviser approves the VAT rules; JAYS's TRN status is confirmed. No adviser is appointed yet
 - [ ] **Payments:** Stripe approves the UAE Connect configuration; the founder approves the fee model and live activation
-- [ ] **Backups:** the founder approves where encrypted backups are kept
+- [x] **Backups:** destination approved (separate private GitHub repository plus an offline copy, 29 Nov 2026)
+- [ ] **Backups:** the founder approves the final configuration and switches them on (`BACKUPS_ENABLED=true`)
 - [ ] **Capacity:** the free tiers are enough for the expected volume, or the founder approves the paid upgrade
 - [ ] **App Store and Google Play:** accounts registered (official fees) and review passed
 - [ ] **Real devices:** iOS and Android testing actually performed and recorded

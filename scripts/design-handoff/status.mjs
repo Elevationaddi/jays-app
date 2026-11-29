@@ -17,8 +17,8 @@ export const STATUS = {
   'C-08': {
     status: 'partial',
     gaps: [
-      'Card entry with Stripe (Payment Sheet on phones, Payment Element on web) is not built. Only the local mock payment step ("Pay" / "Simulate a declined payment") exists, so a staging build with Stripe test keys cannot take a test card yet. Needs Stripe test keys from the founder to build and verify (FOUNDER_SETUP_GUIDE.md).',
-      'Apple Pay and Google Pay are not offered.',
+      "Card entry with Stripe is built (ADR-0040): the Payment Element on the web, and on phones the card payment page (C-30) opened in the browser. It has been tested only with Stripe faked locally; it has not run against a real Stripe test account yet (needs the founder's Stripe test keys, FOUNDER_SETUP_GUIDE.md).",
+      'Apple Pay and Google Pay are not offered. A native Payment Sheet on phones is not built (the browser page is used instead).',
     ],
   },
   'C-09': { status: 'working' },
@@ -26,7 +26,9 @@ export const STATUS = {
   'C-11': { status: 'working' },
   'C-12': {
     status: 'partial',
-    gaps: ['Same payment gap as checkout (C-08): mock payment step only.'],
+    gaps: [
+      'Same as checkout (C-08): Stripe card entry built, not yet run against a real Stripe test account.',
+    ],
   },
   'C-13': {
     status: 'partial',
@@ -67,6 +69,12 @@ export const STATUS = {
     gaps: ['Legal texts are drafts for private testing, not reviewed by a lawyer.'],
   },
   'C-29': { status: 'working' },
+  'C-30': {
+    status: 'partial',
+    gaps: [
+      'Built and checked in the browser with Stripe faked (smoke test). Not yet run against a real Stripe test account or opened from a real phone.',
+    ],
+  },
   'B-01': { status: 'working' },
   'B-02': { status: 'working' },
   'B-03': { status: 'working' },
@@ -201,7 +209,7 @@ export const NOT_BUILT = [
   'Customer: map view of venues and distance sorting. Venue search is a list.',
   'Customer: saved venues (the wishlist covers products only).',
   'Customer: promotion codes in the basket.',
-  'Customer: saved payment methods through the payment provider (depends on the Stripe card entry, C-08).',
+  'Customer: saved payment methods through the payment provider (card entry now exists, C-08 and C-30).',
   'Business: a Clients list for service businesses (own customers, booking history, consent flags).',
   'Business: seller-funded promotions (coupons with dates, limits and eligible items). The only promotion is the platform pilot commission waiver.',
   'Business: a Settings page (notification preferences, support contact). Team and legal documents exist elsewhere.',

@@ -113,7 +113,12 @@ export default async function NotificationsPage({ searchParams }: { searchParams
               {t.version}
               <span className="muted"> · {t.title}</span>
             </summary>
-            <form action={saveTemplate} className="stack" dir={t.locale === 'ar' ? 'rtl' : 'ltr'}>
+            <form
+              action={saveTemplate}
+              className="stack"
+              lang={t.locale}
+              dir={t.locale === 'ar' ? 'rtl' : 'ltr'}
+            >
               <input type="hidden" name="eventType" value={t.eventType} />
               <input type="hidden" name="locale" value={t.locale} />
               <div className="field">
