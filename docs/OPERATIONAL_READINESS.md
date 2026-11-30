@@ -1,0 +1,52 @@
+# Operational, legal and tax readiness
+
+Market readiness audit, 30 November 2026. Part of [MARKET_READINESS_AUDIT.md](MARKET_READINESS_AUDIT.md). This document separates **technical tasks** (development can do them) from **professional approvals** (a lawyer, accountant, tax adviser, regulator or the founder must decide). Nothing here is legal or tax advice.
+
+## 1. Professional approvals needed
+
+| Area                                         | What is needed                                                                                                                           | Who                          | State in the product                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------ |
+| UAE business licensing                       | A trade licence whose activity covers operating an online marketplace (and e-commerce intermediation) in the chosen emirate or free zone | Founder, licensing authority | Not recorded in the repository                                     |
+| Marketplace operating structure              | Confirm "disclosed intermediary, not merchant of record" (D3) is lawful and matches the payment provider's model                         | Lawyer, payment provider     | Built that way (ledger, invoices issued by merchants)              |
+| Merchant agreement                           | Approve the draft (commission, payouts, returns, liability, prohibited items, data processing)                                           | Lawyer                       | Draft, versioned, acceptance recorded                              |
+| Customer terms and conditions                | Approve the draft                                                                                                                        | Lawyer                       | Draft                                                              |
+| Privacy policy                               | Approve the draft under the UAE personal data protection law (Federal Decree-Law 45 of 2021) and any free-zone rules                     | Lawyer                       | Draft                                                              |
+| Consumer protection                          | Check returns, cancellation, refund and price display against UAE consumer-protection law and e-commerce rules                           | Lawyer                       | 14-day returns, 24-hour free cancellation (proposed)               |
+| Product authenticity and prohibited products | Approve the prohibited-items list and authenticity duties for beauty and fragrance products                                              | Lawyer                       | Category controls exist; list needs approval                       |
+| Regulated services                           | Confirm which beauty and wellness services need licences; medical and clinical are excluded (D10)                                        | Lawyer, regulators           | Excluded categories enforced by admin                              |
+| Home-service licensing                       | Per-emirate rules for providers working in customers' homes                                                                              | Lawyer                       | Admin approval with licence evidence (needs scanner for documents) |
+| Return, cancellation and refund policies     | Approve wording and periods                                                                                                              | Lawyer                       | Snapshotted per order and booking                                  |
+| Data protection                              | Data protection impact assessment; processor terms with Vercel and Render; retention periods                                             | Lawyer                       | Not done                                                           |
+| International data transfers                 | Storing data outside the UAE (Mumbai, US, EU or Singapore regions)                                                                       | Lawyer                       | Open (PB-08)                                                       |
+| VAT registration                             | Whether JAYS must register (commission income threshold) and its TRN                                                                     | Tax adviser                  | `platform_vat_registered` setting; TRN unknown                     |
+| VAT on merchant sales                        | Merchants charge VAT if registered; JAYS shows it                                                                                        | Tax adviser                  | Configurable per merchant; gated by `TAX_RULES_APPROVED=false`     |
+| VAT on platform commission                   | Commission invoices from JAYS to merchants                                                                                               | Tax adviser                  | Built, gated                                                       |
+| VAT on delivery and travel fees, discounts   | Treatment of separately itemised fees and of business-funded discounts                                                                   | Tax adviser                  | Proposed: VAT on discounted price; travel fee outside commission   |
+| Tax invoices and credit notes                | Format, numbering, language and who issues them                                                                                          | Tax adviser                  | Sequenced documents built, gated                                   |
+| Corporate tax                                | Registration and treatment of commission income                                                                                          | Tax adviser                  | Not in scope of code                                               |
+| Payment processing approval                  | Provider's platform review of the funds flow                                                                                             | Payment provider             | No provider chosen                                                 |
+| Merchant payout arrangements                 | Payouts by the provider to merchants' accounts; 7-day eligibility, weekly                                                                | Payment provider, lawyer     | Simulated                                                          |
+
+## 2. Operational readiness
+
+| Process                  | What exists                                                                          | What is missing                                                                                       | Type                   |
+| ------------------------ | ------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ---------------------- |
+| Business onboarding      | Registration, checklist, documents, admin review with reasons, home-service approval | Document upload in production (scanner); assisted verification codes; a written review procedure      | Technical + ops        |
+| Merchant training        | Pilot plan mentions a training guide                                                 | The guide itself; short how-to for products, services, calendar, fulfilment, payouts                  | Ops                    |
+| Customer support         | Tickets with priorities, categories, escalation, 24-hour target; admin console       | Staffed rota 9 AM-9 PM; macros; attachments blocked by scanner; support must also issue sign-up codes | Ops + technical        |
+| Merchant support         | Same ticket system                                                                   | Dedicated queue or category, response targets                                                         | Ops                    |
+| Refund handling          | Return approvals, refund requests, dual approval above a threshold                   | Real refunds (payment provider); written policy for exceptions                                        | Technical + ops        |
+| Dispute resolution       | Manual dispute records, payout holds                                                 | Provider dispute feed and evidence workflow; a customer-merchant dispute policy                       | Technical + legal      |
+| Fraud monitoring         | Rate limits, restrictions, audit log                                                 | Basic fraud signals (velocity, many refunds, new account high value) and a review queue               | Technical              |
+| Review moderation        | Verified-purchase reviews, reports, moderation with audit                            | Moderation guidelines                                                                                 | Ops                    |
+| Financial reconciliation | Daily reconciliation against the simulated provider, finance console                 | Real settlement reports and fees; month-end close procedure with an accountant                        | Technical + accountant |
+| Incident response        | Alert runbook                                                                        | Incident register, on-call roles, breach notification procedure, monitoring that actually runs        | Technical + legal      |
+| Marketplace reporting    | Admin dashboard, exports, VAT report (gated)                                         | Agreed management KPIs (pilot targets exist in PILOT_PLAN.md)                                         | Ops                    |
+
+## 3. Separation of work
+
+**Technical development (can be done without the founder):** alert cron and incident register, low-stock alerts, processing-fee ledger account, image delivery change, mobile build pipeline, error boundary and crash capture, fraud signals, Vercel Sandbox scanner spike (code only, no usage), email adapter preparation (SMTP), tests in CI for browsers.
+
+**Professional approvals (cannot be done by development):** every row of section 1.
+
+**Founder actions:** [FOUNDER_ACTIONS.md](FOUNDER_ACTIONS.md).
