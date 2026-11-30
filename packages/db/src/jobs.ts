@@ -22,6 +22,13 @@ export const JOB_SQL = {
   /** Booking reminders a day ahead, and expired waitlist offers (migration 0013, ADR-0026). */
   'booking-reminders':
     'SELECT queue_booking_reminders(now(), 24, 200) + expire_waitlist_entries(now()) AS n',
+  /** One in-app alert per variant each time its available stock falls to its low-stock level. */
+  'low-stock-alerts': 'SELECT queue_low_stock_alerts(now(), 200) AS n',
+  /**
+   * Operations signals (ADR-0045): risk flags for review (nothing is blocked automatically) and a
+   * platform health warning when notifications back up or fail, at most once an hour.
+   */
+  'risk-and-health': 'SELECT flag_risk_signals(now()) + check_platform_health(now()) AS n',
 } as const;
 
 export type SqlJobName = keyof typeof JOB_SQL;

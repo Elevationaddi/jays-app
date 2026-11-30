@@ -164,6 +164,8 @@ export const PLATFORM_CAPABILITIES = [
   'customers.view',
   'customers.manage',
   'promotions.manage',
+  // Phase 18 (ADR-0045): the security incident register.
+  'incidents.manage',
 ] as const;
 export type PlatformCapability = (typeof PLATFORM_CAPABILITIES)[number];
 
@@ -186,6 +188,7 @@ export const PLATFORM_GRANTS: Record<PlatformRole, readonly PlatformCapability[]
     'exports.run',
     'legal.manage',
     'customers.view',
+    'incidents.manage',
   ],
   catalog: [
     'businesses.view',
@@ -210,6 +213,7 @@ export const PLATFORM_GRANTS: Record<PlatformRole, readonly PlatformCapability[]
     'customers.view',
     'customers.manage',
     'promotions.manage',
+    'incidents.manage',
   ],
   finance: [
     'businesses.view',

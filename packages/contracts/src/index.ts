@@ -17,3 +17,4 @@ export * from './services.js';
 export * from './legal.js';
 export * from './pilot.js';
 export * from './marketplace.js';
+export * from './platform.js';

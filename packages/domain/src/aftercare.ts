@@ -226,6 +226,8 @@ export const ADMIN_ALERT_TYPES = [
   'ticket.escalated',
   'dispute.opened',
   'reconciliation.mismatch',
+  'risk.flagged',
+  'system.health_warning',
 ] as const;
 export type AdminAlertType = (typeof ADMIN_ALERT_TYPES)[number];
 
@@ -234,6 +236,8 @@ export const ADMIN_ALERT_CAPABILITY: Readonly<Record<AdminAlertType, PlatformCap
   'ticket.escalated': 'support.handle',
   'dispute.opened': 'finance.manage',
   'reconciliation.mismatch': 'finance.manage',
+  'risk.flagged': 'customers.manage',
+  'system.health_warning': 'operations.manage',
 };
 
 export function isAdminAlertType(value: string): value is AdminAlertType {

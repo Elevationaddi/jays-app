@@ -43,7 +43,10 @@ describe('cron routes (ADR-0033)', () => {
           'simulated-payment-webhooks',
         ],
       ],
-      ['five-minutes', ['booking-reminders', 'rate-limit-cleanup']],
+      [
+        'five-minutes',
+        ['booking-reminders', 'rate-limit-cleanup', 'low-stock-alerts', 'risk-and-health'],
+      ],
       ['hourly', ['mark-earnings-eligible', 'complete-account-deletions', 'finance']],
     ] as const) {
       const res = await h

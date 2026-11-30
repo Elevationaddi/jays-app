@@ -7,7 +7,9 @@ import {
   completeAccountDeletionsJob,
   expireBookingHoldsJob,
   expireUnpaidOrdersJob,
+  lowStockAlertsJob,
   markEarningsEligibleJob,
+  riskAndHealthJob,
 } from './jobs.js';
 import { Worker } from './worker.js';
 
@@ -21,6 +23,8 @@ const worker = new Worker(env, redis, log, [
   markEarningsEligibleJob(pool),
   completeAccountDeletionsJob(pool),
   bookingRemindersJob(pool),
+  lowStockAlertsJob(pool),
+  riskAndHealthJob(pool),
 ]);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

@@ -503,6 +503,98 @@ export class NotificationsService {
           },
         };
       }
+      case 'commission.notice': {
+        // Commission changes at any scope (ADR-0045): previous and new rate, date, scope, reason.
+        const id = str('noticeId');
+        if (!id) return null;
+        const n = await this.db
+          .selectFrom('commission_notices as n')
+          .leftJoin('categories as c', 'c.id', 'n.category_id')
+          .select([
+            'n.business_id',
+            'n.mode',
+            'n.scope',
+            'n.previous_bps',
+            'n.new_bps',
+            'n.effective_at',
+            'n.reason',
+            'c.name as category_name',
+          ])
+          .where('n.id', '=', id)
+          .executeTakeFirst();
+        if (!n) return null;
+        const recipients = await this.members(
+          n.business_id,
+          'finance.view',
+          `/business/${n.business_id}/finance`,
+        );
+        const locale = recipients[0]?.locale ?? 'en';
+        const category = n.category_name as Localized | null;
+        const scopeLabel =
+          n.scope === 'category' && category
+            ? locale === 'ar'
+              ? `فئة ${category.ar}`
+              : `the ${category.en} category`
+            : n.scope === 'business'
+              ? locale === 'ar'
+                ? 'نشاطك التجاري'
+                : 'your business'
+              : locale === 'ar'
+                ? 'جميع الأنشطة التجارية'
+                : 'all businesses';
+        const modeLabel = {
+          en: { shop: 'product', services: 'service' },
+          ar: { shop: 'المنتجات', services: 'الخدمات' },
+        };
+        return {
+          recipients,
+          params: {
+            when: dubaiTime(n.effective_at, locale),
+            mode: modeLabel[locale][n.mode],
+            scope: scopeLabel,
+            previous: n.previous_bps === null ? '—' : `${n.previous_bps / 100}%`,
+            rate: `${n.new_bps / 100}%`,
+            reason: n.reason,
+          },
+        };
+      }
+      case 'inventory.low_stock': {
+        // Low-stock alert (ADR-0045), to members who adjust stock, unless the business turned it off.
+        const variantId = str('variantId');
+        if (!variantId) return null;
+        const v = await this.db
+          .selectFrom('variants as v')
+          .innerJoin('products as p', 'p.id', 'v.product_id')
+          .leftJoin('business_settings as s', 's.business_id', 'v.business_id')
+          .select([
+            'v.business_id',
+            'v.product_id',
+            'v.name as variant_name',
+            'p.title as product_title',
+            'v.stock_on_hand',
+            'v.stock_reserved',
+            'v.low_stock_threshold',
+            's.notify_low_stock',
+          ])
+          .where('v.id', '=', variantId)
+          .executeTakeFirst();
+        if (!v || v.notify_low_stock === false) return null;
+        const recipients = await this.members(
+          v.business_id,
+          'inventory.adjust',
+          `/business/${v.business_id}/inventory`,
+        );
+        const locale = recipients[0]?.locale ?? 'en';
+        return {
+          recipients,
+          params: {
+            product: (v.product_title as Localized)[locale],
+            variant: (v.variant_name as Localized)[locale],
+            available: String(v.stock_on_hand - v.stock_reserved),
+            threshold: String(v.low_stock_threshold),
+          },
+        };
+      }
       case 'security.password_changed': {
         const userId = str('userId');
         if (!userId) return null;
@@ -748,6 +840,45 @@ export class NotificationsService {
             ar: `${n} سجل غير مطابق. راجع عملية المطابقة.`,
           },
           link: '/admin/finance/reconciliation',
+        };
+        break;
+      }
+      case 'risk.flagged': {
+        const id = str('flagId');
+        if (!id) return;
+        const kind = str('kind') ?? '';
+        const labels: Record<string, Localized> = {
+          payment_failures: { en: 'many failed payments', ar: 'محاولات دفع فاشلة كثيرة' },
+          refund_velocity: { en: 'frequent refund requests', ar: 'طلبات استرداد متكررة' },
+          review_burst: { en: 'many reviews in a day', ar: 'تقييمات كثيرة في يوم واحد' },
+          business_cancellations: {
+            en: 'many appointments cancelled by the business',
+            ar: 'مواعيد كثيرة ألغاها النشاط التجاري',
+          },
+        };
+        const label = labels[kind] ?? { en: kind, ar: kind };
+        text = {
+          title: { en: 'Risk signal to review', ar: 'مؤشر خطر للمراجعة' },
+          body: {
+            en: `A ${str('subjectType') ?? 'account'} shows ${label.en}. Nothing was blocked; review it.`,
+            ar: `يظهر على حساب ${label.ar}. لم يُحظر شيء؛ يرجى المراجعة.`,
+          },
+          link: '/admin/settings/risk',
+        };
+        break;
+      }
+      case 'system.health_warning': {
+        const lag = typeof p['outboxLagMinutes'] === 'number' ? p['outboxLagMinutes'] : 0;
+        const failed = typeof p['failedEvents'] === 'number' ? p['failedEvents'] : 0;
+        const attention =
+          typeof p['paymentsNeedingAttention'] === 'number' ? p['paymentsNeedingAttention'] : 0;
+        text = {
+          title: { en: 'Platform health warning', ar: 'تحذير بشأن سلامة المنصة' },
+          body: {
+            en: `Notifications delayed ${lag} min, ${failed} failed in the last hour, ${attention} payment(s) need attention.`,
+            ar: `تأخر الإشعارات ${lag} دقيقة، ${failed} فشلت خلال الساعة الماضية، ${attention} دفعة تحتاج إلى متابعة.`,
+          },
+          link: '/admin/settings',
         };
         break;
       }

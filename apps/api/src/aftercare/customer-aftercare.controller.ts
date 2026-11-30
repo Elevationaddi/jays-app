@@ -62,6 +62,7 @@ import { NotificationsService } from './notifications.service.js';
 import { ReturnsService } from './returns.service.js';
 import { ReviewsService } from './reviews.service.js';
 import { SupportService } from './support.service.js';
+import { RequireFeatures } from '../platform/feature-switch.guard.js';
 
 const idParam = (name: string) => ApiParam({ name, format: 'uuid' });
 type Cursor = { cursor?: string | undefined; limit: number };
@@ -161,6 +162,7 @@ export class CustomerAftercareController {
     return this.returns.listForUser(user.userId, q);
   }
 
+  @RequireFeatures('reviews')
   @Post('reviews')
   @ApiOperation({
     summary: 'Review a delivered item or a completed appointment (T10)',

@@ -44,6 +44,7 @@ import {
   RequireBusinessCapability,
 } from './business-access.guard.js';
 import { BusinessesService } from './businesses.service.js';
+import { RequireFeatures } from '../platform/feature-switch.guard.js';
 
 @ApiTags('businesses')
 @ApiBearerAuth()
@@ -51,6 +52,7 @@ import { BusinessesService } from './businesses.service.js';
 export class BusinessesController {
   constructor(@Inject(BusinessesService) private readonly businesses: BusinessesService) {}
 
+  @RequireFeatures('business_registration')
   @Post()
   @UseGuards(UserAuthGuard)
   @ApiOperation({
