@@ -81,13 +81,9 @@ describe('risk flags', () => {
       })
       .returning('id')
       .executeTakeFirstOrThrow();
-    const list = await h
-      .http()
-      .get('/v1/admin/risk-flags')
-      .set('Authorization', support)
-      .expect(403);
-    void list;
-    const reviewer = bearer(await adminLogin(h, await provisionAdmin(h, ['superadmin'])));
+    const analyst = bearer(await adminLogin(h, await provisionAdmin(h, ['analyst'])));
+    await h.http().get('/v1/admin/risk-flags').set('Authorization', analyst).expect(403);
+    const reviewer = support;
     const open = await h
       .http()
       .get('/v1/admin/risk-flags')
