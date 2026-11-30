@@ -1791,11 +1791,11 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'notify_email',
     'notify_sms',
     'notify_push',
-    'muted_notification_types',
     'deleted_at',
     'is_demo',
     'restricted_reason',
     'restricted_at',
+    'muted_notification_types',
   ],
   verification_challenges: [
     'id',
@@ -1918,9 +1918,9 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'invite_token_hash',
     'invite_expires_at',
     'invited_by',
-    'muted_alert_types',
     'created_at',
     'updated_at',
+    'muted_alert_types',
   ],
   admin_roles: ['id', 'admin_id', 'role', 'granted_by', 'created_at'],
   admin_sessions: [
