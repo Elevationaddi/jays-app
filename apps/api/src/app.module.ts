@@ -178,6 +178,11 @@ import { AdminSettingsService } from './platform/admin-settings.service.js';
 import { FeatureSwitchGuard } from './platform/feature-switch.guard.js';
 import { MaintenanceGate } from './platform/maintenance-gate.js';
 import {
+  AdminOperationsRegisterController,
+  ClientErrorsController,
+} from './platform/operations-register.controller.js';
+import { OperationsRegisterService } from './platform/operations-register.service.js';
+import {
   AdminSettingsController,
   PlatformStatusController,
 } from './platform/platform.controller.js';
@@ -274,6 +279,8 @@ export class AppModule {
         CronController,
         AdminSettingsController,
         PlatformStatusController,
+        AdminOperationsRegisterController,
+        ClientErrorsController,
         AdminPilotController,
         BusinessPromotionController,
         ReferenceController,
@@ -482,6 +489,7 @@ export class AppModule {
         AdminSettingsService,
         MaintenanceGate,
         FeatureSwitchGuard,
+        OperationsRegisterService,
         FulfillmentService,
         ReturnsService,
         ReviewsService,

@@ -19,6 +19,7 @@ const EXEMPT = [
   /^\/v1\/health(\/|$)/,
   /^\/v1\/metrics(\/|$)/,
   /^\/v1\/auth\/(refresh|logout)$/,
+  /^\/v1\/client-errors$/,
 ];
 
 export function isMaintenanceExempt(method: string, path: string): boolean {
