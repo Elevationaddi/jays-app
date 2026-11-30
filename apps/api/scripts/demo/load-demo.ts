@@ -1309,8 +1309,10 @@ log(`support tickets: ${counts.tickets}`);
     .set('Authorization', await adminAuth('operations'))
     .send({ status: 'active', reason: 'Demo campaign for staging (fictional)' })
     .expect(status(200));
-  // A first-purchase code limited to one product, to show eligibility rules (ADR-0043).
-  const firstShop = built.find((b) => b.def.shop);
+  // A first-purchase code limited to one product, to show eligibility rules (ADR-0043). It goes to
+  // the first hybrid business, which the design handoff screenshots use.
+  const firstShop =
+    built.find((b) => b.def.shop && b.def.services) ?? built.find((b) => b.def.shop);
   if (firstShop) {
     const product = await h.db
       .selectFrom('products')

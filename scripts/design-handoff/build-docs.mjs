@@ -8,7 +8,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SCREENS } from './screens.mjs';
-import { GLOBAL_GAPS, NOT_BUILT, STATUS } from './status.mjs';
+import { GLOBAL_GAPS, NOT_BUILT, STATUS, STATUS_LABEL, STATUS_ORDER } from './status.mjs';
 
 const DIR = 'docs/design-handoff';
 const data = JSON.parse(readFileSync(join(DIR, 'data/screens.json'), 'utf8'));
@@ -19,14 +19,6 @@ const APPS = {
   customer: { title: 'Customer app', file: 'customer.md' },
   business: { title: 'Business portal', file: 'business.md' },
   admin: { title: 'Admin console', file: 'admin.md' },
-};
-// The founder's brief asks for implemented / incomplete / proposed (29 November 2026).
-const STATUS_LABEL = {
-  implemented: 'Implemented',
-  simulated: 'Simulated',
-  incomplete: 'Incomplete',
-  blocker: 'Production blocker',
-  redirect: 'Redirect only',
 };
 
 const esc = (s) =>
@@ -75,7 +67,7 @@ function layout(s) {
 }
 
 function screenSection(s) {
-  const st = STATUS[s.id] ?? { status: 'implemented' };
+  const st = STATUS[s.id] ?? { status: 'tested' };
   const states = s.states ?? {};
   const stateLines = [
     ['Loading', states.loading],
@@ -103,7 +95,7 @@ function screenSection(s) {
 | **Route** | \`${s.route}\` |
 | **Source** | \`${s.file ?? '—'}\`${s.component ? ` (\`${s.component}\`)` : ''} |
 | **Priority** | ${s.priority} |
-| **Status** | ${STATUS_LABEL[st.status]}${st.gaps?.length ? ` (${esc(st.gaps.join(' '))})` : ''}${st.notes?.length ? `<br>${esc(st.notes.join(' '))}` : ''} |
+| **Status** | ${STATUS_LABEL[st.status]}${st.gate ? ` · production gate: ${esc(st.gate)}` : ''}${st.gaps?.length ? ` (${esc(st.gaps.join(' '))})` : ''}${st.notes?.length ? `<br>${esc(st.notes.join(' '))}` : ''} |
 | **Journeys** | ${esc(inline(s.journeyNames))} |
 
 **Purpose.** ${s.purpose}
@@ -164,8 +156,8 @@ ${mine.map(screenSection).join('\n---\n\n')}`;
 // Inventory summary.
 const counts = (app) => {
   const mine = screens.filter((s) => s.app === app);
-  const by = (k) => mine.filter((s) => (STATUS[s.id]?.status ?? 'implemented') === k).length;
-  return `| ${APPS[app].title} | ${mine.length} | ${by('implemented')} | ${by('simulated')} | ${by('incomplete')} | ${by('blocker')} | ${by('redirect')} |`;
+  const by = (k) => mine.filter((s) => (STATUS[s.id]?.status ?? 'tested') === k).length;
+  return `| ${APPS[app].title} | ${mine.length} | ${STATUS_ORDER.map(by).join(' | ')} |`;
 };
 writeFileSync(
   join(DIR, '06-screen-inventory.md'),
@@ -173,18 +165,29 @@ writeFileSync(
 
 ${screens.length} screens: every route in the three apps. The full machine-readable inventory (37 columns) is [screen-inventory.csv](screen-inventory.csv); the detailed specification of each screen is in [screens/](screens/).
 
-| App | Screens | Implemented | Simulated | Incomplete | Production blocker | Redirect only |
-|---|---|---|---|---|---|---|
+| App | Screens | ${STATUS_ORDER.map((k) => STATUS_LABEL[k]).join(' | ')} |
+|---|---|${STATUS_ORDER.map(() => '---').join('|')}|
 ${['customer', 'business', 'admin'].map(counts).join('\n')}
+| **Total** | **${screens.length}** | ${STATUS_ORDER.map((k) => `**${screens.filter((s) => (STATUS[s.id]?.status ?? 'tested') === k).length}**`).join(' | ')} |
 
-**Implemented**: the screen loads with the demo data in English and Arabic and its workflow runs end to end against the local stack. **Simulated**: it works end to end, but against the simulated payment system (no card data, no money moved), which production refuses. **Incomplete**: part of the workflow is missing. **Production blocker**: it works on staging, but cannot go live until a named blocker is resolved (malware scanner host, legal review, tax review). Details for every non-implemented screen are in [13-gaps.md](13-gaps.md). All platforms follow the five-platform rule (ADR-0041).
+Classification from the founder's brief of 30 November 2026:
 
-| ID | Screen | App | Route | Who | Priority | Status | Journeys |
-|---|---|---|---|---|---|---|---|
+- **Implemented and tested:** the screen loads with the demo data in English and Arabic and its workflow runs end to end against the local stack. Nothing is deployed, so no screen has been tested on hosted staging yet.
+- **Implemented but awaiting hosted testing:** its key behaviour depends on something only a hosted deployment or a real device shows (direct upload to Vercel Blob, device location).
+- **Simulated:** it works end to end against the simulated payment system (no card data, no money moved), which production refuses.
+- **Incomplete:** part of the workflow is missing.
+- **Intentionally redirected:** no interface of its own, by design. Each was reviewed on 30 November 2026.
+- **Blocked by approved platform limitations:** it works, but cannot go live because no approved platform can provide what it needs (a malware scanner host).
+- **Optional future functionality:** inactive optional code kept for a later approval.
+
+The **production gate** column names what production still needs for a screen (lawyer approval, tax adviser, payment provider, scanner host, email provider). Details are in [13-gaps.md](13-gaps.md). All platforms follow the five-platform rule (ADR-0041, ADR-0043).
+
+| ID | Screen | App | Route | Who | Priority | Status | Production gate | Journeys |
+|---|---|---|---|---|---|---|---|---|
 ${screens
   .map(
     (s) =>
-      `| [${s.id}](screens/${APPS[s.app].file}#${anchor(s)}) | ${esc(s.name)} | ${APPS[s.app].title} | \`${s.route}\` | ${esc(s.user)} | ${s.priority} | ${STATUS_LABEL[STATUS[s.id]?.status ?? 'implemented']} | ${(s.journeys ?? []).join(', ')} |`,
+      `| [${s.id}](screens/${APPS[s.app].file}#${anchor(s)}) | ${esc(s.name)} | ${APPS[s.app].title} | \`${s.route}\` | ${esc(s.user)} | ${s.priority} | ${STATUS_LABEL[STATUS[s.id]?.status ?? 'tested']} | ${esc(STATUS[s.id]?.gate ?? '–')} | ${(s.journeys ?? []).join(', ')} |`,
   )
   .join('\n')}
 `,
@@ -232,10 +235,13 @@ ${[...byEndpoint.entries()]
 const flagged = (k) => screens.filter((s) => STATUS[s.id]?.status === k);
 const table = (k) =>
   flagged(k).length
-    ? `| Screen | Why |
-|---|---|
+    ? `| Screen | Production gate | Why |
+|---|---|---|
 ${flagged(k)
-  .map((s) => `| ${s.id} ${esc(s.name)} | ${(STATUS[s.id].gaps ?? []).map(esc).join('<br>')} |`)
+  .map(
+    (s) =>
+      `| ${s.id} ${esc(s.name)} | ${esc(STATUS[s.id].gate ?? '–')} | ${[...(STATUS[s.id].gaps ?? []), ...(STATUS[s.id].notes ?? [])].map(esc).join('<br>')} |`,
+  )
   .join('\n')}`
     : 'None.';
 const notes = screens.filter((s) => STATUS[s.id]?.notes?.length);
@@ -245,36 +251,41 @@ writeFileSync(
 
 How this was checked: every screen was opened with the fictional demo data in English and Arabic; portal screens were also audited automatically at 1440 px and 390 px (axe-core WCAG 2.1 AA, every internal link, sideways overflow, right-to-left and English text left on Arabic pages). A feature was not counted as complete because an endpoint or a screen file exists: each workflow was followed to its end.
 
-Platforms: only Claude, ChatGPT, Vercel, GitHub and Render (ADR-0041). Files are in a private Vercel Blob store, notifications are in-app only, and payments are simulated.
+Platforms: only Claude (including Claude Code and Claude Design), ChatGPT, Vercel, GitHub and Render (ADR-0041, ADR-0043). Files are in a private Vercel Blob store, notifications are in-app only, and payments are simulated.
 
-## Resolved in this round (29 November 2026)
+## This round (30 November 2026)
 
-The 17 screens previously marked incomplete were reviewed one by one. Each is now implemented (with any limitation stated), simulated, or a named production blocker. Nothing is described as complete when it is not.
+The brief of 30 November 2026 was checked against the code first. Most of it was already built before the brief; only real gaps were built (ADR-0043). New screens: security and notifications (C-35); forgot password, promotion code history, waitlist and my account (B-38 to B-41); alerts and featured (A-39, A-40). The three redirect screens were reviewed and kept on purpose.
+
+## Notes per screen
 
 ${notes.map((s) => `- **${s.id} ${esc(s.name)}:** ${STATUS[s.id].notes.map(esc).join(' ')}`).join('\n')}
 
-New screens built in this round: category and brand directories, venues near me, saved venues (customer); promotions, clients, client detail, alerts and settings (business); customers, customer detail, campaigns and promotion moderation (admin).
+${STATUS_ORDER.filter((k) => k !== 'tested')
+  .map(
+    (k) =>
+      `## ${STATUS_LABEL[k]} (${flagged(k).length})\n\n${
+        k === 'redirect'
+          ? flagged(k)
+              .map(
+                (s) =>
+                  `- **${s.id} ${esc(s.name)}:** ${esc(s.purpose)} ${(STATUS[s.id].notes ?? []).map(esc).join(' ')}`,
+              )
+              .join('\n') || 'None.'
+          : table(k)
+      }`,
+  )
+  .join('\n\n')}
 
-## Simulated (${flagged('simulated').length})
+## Implemented and tested, with a production gate
 
-${table('simulated')}
-
-## Production blockers (${flagged('blocker').length})
-
-${table('blocker')}
-
-## Incomplete (${flagged('incomplete').length})
-
-${table('incomplete')}
-
-## Redirect-only screens (${flagged('redirect').length})
-
-Reviewed: each has no interface of its own on purpose.
-
-${flagged('redirect')
+| Screen | Gate | Why |
+|---|---|---|
+${screens
+  .filter((s) => (STATUS[s.id]?.status ?? 'tested') === 'tested' && STATUS[s.id]?.gate)
   .map(
     (s) =>
-      `- **${s.id} ${esc(s.name)}:** ${esc(s.purpose)}${STATUS[s.id].gaps ? ' ' + STATUS[s.id].gaps.map(esc).join(' ') : ''}`,
+      `| ${s.id} ${esc(s.name)} | ${esc(STATUS[s.id].gate)} | ${[...(STATUS[s.id].gaps ?? []), ...(STATUS[s.id].notes ?? [])].map(esc).join('<br>')} |`,
   )
   .join('\n')}
 
@@ -289,5 +300,5 @@ ${list(NOT_BUILT)}
 );
 
 console.log(
-  `wrote screens/*.md, 06, 08 and 13 for ${screens.length} screens (${flagged('incomplete').length} incomplete, ${flagged('simulated').length} simulated, ${flagged('blocker').length} blockers)`,
+  `wrote screens/*.md, 06, 08 and 13 for ${screens.length} screens (${STATUS_ORDER.map((k) => `${flagged(k).length} ${k}`).join(', ')})`,
 );

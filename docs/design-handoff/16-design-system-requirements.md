@@ -1,6 +1,6 @@
 # 16. Design system requirements
 
-What the founder's approved design system must provide so that all 109 screens can be built from it in both languages, on phones and on desktops. This lists **requirements**, not a visual direction: colours, type and shapes are the designer's choice, within the limits below. Today's working tokens are in [07-components.md](07-components.md); they are placeholders, not the brand.
+What the founder's approved design system must provide so that all 116 screens can be built from it in both languages, on phones and on desktops. This lists **requirements**, not a visual direction: colours, type and shapes are the designer's choice, within the limits below. Today's working tokens are in [07-components.md](07-components.md); they are placeholders, not the brand.
 
 Status words used below: **Implemented** (exists in code today), **Simulated** (works against the simulated payment system), **Incomplete** (exists but needs design work), **Production blocker** (works on staging, waits for a named blocker), **Proposed** (needed, not built).
 

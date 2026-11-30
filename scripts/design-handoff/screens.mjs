@@ -21,6 +21,8 @@ export const JOURNEYS = {
   J11: 'Admin finance: payments, refunds, payouts, disputes, reconciliation, tax',
   J12: 'Admin support, moderation, content, legal and operations',
   J13: 'Privacy, legal documents and consent',
+  J14: 'Hybrid business: one workspace, Manage Products and Manage Services',
+  J15: 'Account security and the notification centre',
 };
 
 const C = 'customer';
@@ -413,6 +415,18 @@ export const SCREENS = [
     purpose:
       'Salons and venues the customer saved (up to 200); unavailable ones stay listed, marked, until removed.',
     journeys: ['J03', 'J04'],
+    priority: 'P2',
+  },
+  {
+    id: 'C-35',
+    app: C,
+    name: 'Security and notifications',
+    route: '/account/security',
+    component: 'SecurityScreen',
+    user: 'Customer',
+    purpose:
+      'Change the password (signs out other devices), see signed-in devices and sign one out, and mute optional notices (reminders, review replies, back in stock, waitlist).',
+    journeys: ['J04', 'J15'],
     priority: 'P2',
   },
 
@@ -835,6 +849,55 @@ export const SCREENS = [
       'Which team alerts are sent, the default low-stock level for new variants, and the support email and phone.',
     journeys: ['J09'],
     priority: 'P3',
+  },
+  {
+    id: 'B-38',
+    app: B,
+    name: 'Forgot password',
+    route: '/forgot-password',
+    path: () => '/forgot-password',
+    guest: true,
+    user: 'Business user (signed out)',
+    purpose:
+      'Ask for a reset code, then set a new password. Codes are handed over by support (assisted delivery) because no email provider is authorized.',
+    journeys: ['J06', 'J15'],
+    priority: 'P2',
+  },
+  {
+    id: 'B-39',
+    app: B,
+    name: 'Promotion code history',
+    route: '/business/[businessId]/promotions/[promoId]',
+    path: (c) => `/business/${c.biz}/promotions/${c.promo}`,
+    user: 'Business owner or manager',
+    purpose:
+      'Every use of one code: customer (masked), order or booking, discount and whether the use counts, is reserved or was released.',
+    journeys: ['J09'],
+    priority: 'P3',
+  },
+  {
+    id: 'B-40',
+    app: B,
+    name: 'Waitlist',
+    route: '/business/[businessId]/waitlist',
+    path: (c) => `/business/${c.biz}/waitlist`,
+    user: 'Business team with schedule access',
+    purpose:
+      'Customers waiting for a time at each branch and service, by date and status (waiting, notified, booked, expired).',
+    journeys: ['J08'],
+    priority: 'P3',
+  },
+  {
+    id: 'B-41',
+    app: B,
+    name: 'My account',
+    route: '/business/[businessId]/account',
+    path: (c) => `/business/${c.biz}/account`,
+    user: 'Any business user',
+    purpose:
+      'Change the password (signs out other devices) and sign out other devices; mute optional notices.',
+    journeys: ['J15'],
+    priority: 'P2',
   },
 
   // ---------------------------------------------------------------- Admin console (Next.js)
@@ -1261,6 +1324,30 @@ export const SCREENS = [
     user: 'Operations',
     purpose:
       'Every business promotion code with its uses; pause one with a reason the business sees.',
+    journeys: ['J12'],
+    priority: 'P3',
+  },
+  {
+    id: 'A-39',
+    app: A,
+    name: 'Alerts',
+    route: '/admin/alerts',
+    path: () => '/admin/alerts',
+    user: 'Every admin (filtered by role)',
+    purpose:
+      'The admin notification centre: new business submissions, escalated tickets, disputes and reconciliation mismatches, with unread count, read state, history and per-admin preferences.',
+    journeys: ['J12', 'J15'],
+    priority: 'P2',
+  },
+  {
+    id: 'A-40',
+    app: A,
+    name: 'Featured',
+    route: '/admin/featured',
+    path: () => '/admin/featured',
+    user: 'Operations',
+    purpose:
+      'Choose featured products and businesses for the Shop and Services homes, with an order and an optional end date. Editorial, never paid placement.',
     journeys: ['J12'],
     priority: 'P3',
   },

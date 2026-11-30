@@ -40,6 +40,16 @@
     "issues": []
   },
   {
+    "id": "B-38",
+    "app": "business",
+    "path": "/forgot-password",
+    "lang": "en",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/forgot-password",
+    "issues": []
+  },
+  {
     "id": "B-04",
     "app": "business",
     "path": "/business/gateway",
@@ -62,291 +72,321 @@
   {
     "id": "B-06",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "issues": []
   },
   {
     "id": "B-08",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "issues": []
   },
   {
     "id": "B-09",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "issues": []
   },
   {
     "id": "B-10",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "issues": []
   },
   {
     "id": "B-11",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "issues": []
   },
   {
     "id": "B-12",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": []
   },
   {
     "id": "B-13",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "issues": []
   },
   {
     "id": "B-14",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "issues": []
   },
   {
     "id": "B-15",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "issues": []
   },
   {
     "id": "B-16",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "issues": []
   },
   {
     "id": "B-17",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
     "issues": []
   },
   {
     "id": "B-18",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "issues": []
   },
   {
     "id": "B-19",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "issues": []
   },
   {
     "id": "B-20",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "issues": []
   },
   {
     "id": "B-21",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "issues": []
   },
   {
     "id": "B-22",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "issues": []
   },
   {
     "id": "B-23",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "issues": []
   },
   {
     "id": "B-24",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "issues": []
   },
   {
     "id": "B-25",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "issues": []
   },
   {
     "id": "B-26",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "issues": []
   },
   {
     "id": "B-27",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "issues": []
   },
   {
     "id": "B-28",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "issues": []
   },
   {
     "id": "B-29",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "issues": []
   },
   {
     "id": "B-30",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "issues": []
   },
   {
     "id": "B-33",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "issues": []
   },
   {
     "id": "B-34",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "issues": []
   },
   {
     "id": "B-35",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "issues": []
   },
   {
     "id": "B-36",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "issues": []
   },
   {
     "id": "B-37",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
+    "issues": []
+  },
+  {
+    "id": "B-39",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "lang": "en",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "issues": []
+  },
+  {
+    "id": "B-40",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "lang": "en",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "issues": []
+  },
+  {
+    "id": "B-41",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
+    "lang": "en",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
     "issues": []
   },
   {
@@ -390,6 +430,16 @@
     "issues": []
   },
   {
+    "id": "B-38",
+    "app": "business",
+    "path": "/forgot-password",
+    "lang": "en",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/forgot-password",
+    "issues": []
+  },
+  {
     "id": "B-04",
     "app": "business",
     "path": "/business/gateway",
@@ -412,291 +462,321 @@
   {
     "id": "B-06",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "issues": []
   },
   {
     "id": "B-08",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "issues": []
   },
   {
     "id": "B-09",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "issues": []
   },
   {
     "id": "B-10",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "issues": []
   },
   {
     "id": "B-11",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "issues": []
   },
   {
     "id": "B-12",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": []
   },
   {
     "id": "B-13",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "issues": []
   },
   {
     "id": "B-14",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "issues": []
   },
   {
     "id": "B-15",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "issues": []
   },
   {
     "id": "B-16",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "issues": []
   },
   {
     "id": "B-17",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
     "issues": []
   },
   {
     "id": "B-18",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "issues": []
   },
   {
     "id": "B-19",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "issues": []
   },
   {
     "id": "B-20",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "issues": []
   },
   {
     "id": "B-21",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "issues": []
   },
   {
     "id": "B-22",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "issues": []
   },
   {
     "id": "B-23",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "issues": []
   },
   {
     "id": "B-24",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "issues": []
   },
   {
     "id": "B-25",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "issues": []
   },
   {
     "id": "B-26",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "issues": []
   },
   {
     "id": "B-27",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "issues": []
   },
   {
     "id": "B-28",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "issues": []
   },
   {
     "id": "B-29",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "issues": []
   },
   {
     "id": "B-30",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "issues": []
   },
   {
     "id": "B-33",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "issues": []
   },
   {
     "id": "B-34",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "issues": []
   },
   {
     "id": "B-35",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "issues": []
   },
   {
     "id": "B-36",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "issues": []
   },
   {
     "id": "B-37",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
+    "issues": []
+  },
+  {
+    "id": "B-39",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "lang": "en",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "issues": []
+  },
+  {
+    "id": "B-40",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "lang": "en",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "issues": []
+  },
+  {
+    "id": "B-41",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
+    "lang": "en",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
     "issues": []
   },
   {
@@ -737,6 +817,16 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/legal/merchant_agreement",
+    "issues": []
+  },
+  {
+    "id": "B-38",
+    "app": "business",
+    "path": "/forgot-password",
+    "lang": "ar",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/forgot-password",
     "issues": []
   },
   {
@@ -767,11 +857,11 @@
   {
     "id": "B-06",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -782,206 +872,211 @@
   {
     "id": "B-08",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "issues": []
   },
   {
     "id": "B-09",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "issues": []
   },
   {
     "id": "B-10",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "issues": []
   },
   {
     "id": "B-11",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "issues": []
   },
   {
     "id": "B-12",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": []
   },
   {
     "id": "B-13",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "issues": []
   },
   {
     "id": "B-14",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "issues": []
   },
   {
     "id": "B-15",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "issues": []
   },
   {
     "id": "B-16",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Sara Lim | Demo Villa 3, Fictional Street 12, Dubai Marina | DXB"
+        "detail": "Demo Villa 3, Fictional Street 12, Khalifa City | AUH"
       }
     ]
   },
   {
     "id": "B-17",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
-    "issues": []
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
+    "issues": [
+      {
+        "kind": "english-in-arabic",
+        "detail": "Wrong shade (demo)"
+      }
+    ]
   },
   {
     "id": "B-18",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Professional and relaxing. Clean venue. | Amira | Good, but the shade was slightly different from the photo. | Very good quality. Delivery took one day longer than shown. | Olivia | Started late and felt rushed this time. | Already ordered again. Highly recommended. | Ahmed"
+        "detail": "Olivia | Arrived quickly and exactly as described. Lovely packaging. | Nice result, I would book again. | Great value for the price."
       }
     ]
   },
   {
     "id": "B-19",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "issues": []
   },
   {
     "id": "B-20",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Amal (Senior stylist) | Jana Weber"
+        "detail": "Amal (Senior stylist)"
       }
     ]
   },
   {
     "id": "B-21",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "issues": []
   },
   {
     "id": "B-22",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "issues": []
   },
   {
     "id": "B-23",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "issues": []
   },
   {
     "id": "B-24",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "issues": []
   },
   {
     "id": "B-25",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "issues": []
   },
   {
     "id": "B-26",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -992,11 +1087,11 @@
   {
     "id": "B-27",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -1007,36 +1102,36 @@
   {
     "id": "B-28",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "issues": []
   },
   {
     "id": "B-29",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Oud & Orchid Salon and Shop (Demo) LLC | Sara Lim"
+        "detail": "Oud & Orchid Salon and Shop (Demo) LLC"
       }
     ]
   },
   {
     "id": "B-30",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -1047,66 +1142,96 @@
   {
     "id": "B-33",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "issues": []
   },
   {
     "id": "B-34",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Ahmed Saeed | regular | Amira Khalil | Jana Weber | Olivia Grant | Sara Lim"
+        "detail": "regular | Olivia Grant | Amira Khalil"
       }
     ]
   },
   {
     "id": "B-35",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Olivia Grant | Order | delivered | Women’s haircut | completed"
+        "detail": "Olivia Grant | Henna design (both hands) | confirmed | Hair treatment and blow-dry | completed"
       }
     ]
   },
   {
     "id": "B-36",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "New review | A customer left a review. You can reply from Reviews. | New booking 82F901BD | Booked and paid for 17 Nov 2026, 3:00 PM. | New booking 59722931 | Booked and paid for 24 Nov 2026, 11:00 AM. | New booking 31A2CAD6 | Booked and paid for 27 Nov 2026, 4:00 PM."
+        "detail": "New review | A customer left a review. You can reply from Reviews. | New booking 065134C7 | Booked and paid for 17 Nov 2026, 12:00 PM. | New booking 4FCC989E | Booked and paid for 19 Nov 2026, 5:00 PM. | New booking 6A8A0F80 | Booked and paid for 24 Nov 2026, 1:00 PM."
       }
     ]
   },
   {
     "id": "B-37",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
+    "issues": []
+  },
+  {
+    "id": "B-39",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "lang": "ar",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "issues": []
+  },
+  {
+    "id": "B-40",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "lang": "ar",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "issues": []
+  },
+  {
+    "id": "B-41",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
+    "lang": "ar",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
     "issues": []
   },
   {
@@ -1150,6 +1275,16 @@
     "issues": []
   },
   {
+    "id": "B-38",
+    "app": "business",
+    "path": "/forgot-password",
+    "lang": "ar",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/forgot-password",
+    "issues": []
+  },
+  {
     "id": "B-04",
     "app": "business",
     "path": "/business/gateway",
@@ -1172,11 +1307,11 @@
   {
     "id": "B-06",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/onboarding",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/onboarding",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -1187,206 +1322,211 @@
   {
     "id": "B-08",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/dashboard",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/dashboard",
     "issues": []
   },
   {
     "id": "B-09",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/storefront",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/storefront",
     "issues": []
   },
   {
     "id": "B-10",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products",
     "issues": []
   },
   {
     "id": "B-11",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/new",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/new",
     "issues": []
   },
   {
     "id": "B-12",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": []
   },
   {
     "id": "B-13",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/inventory",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/inventory",
     "issues": []
   },
   {
     "id": "B-14",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/delivery",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/delivery",
     "issues": []
   },
   {
     "id": "B-15",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders",
     "issues": []
   },
   {
     "id": "B-16",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/orders/29c87ed7-b1e1-4025-b1c6-2d33849c1265",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/orders/a3d7c393-a389-4781-8945-56fbdfa8e82e",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Sara Lim | Demo Villa 3, Fictional Street 12, Dubai Marina | DXB"
+        "detail": "Demo Villa 3, Fictional Street 12, Khalifa City | AUH"
       }
     ]
   },
   {
     "id": "B-17",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/returns",
-    "issues": []
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/returns",
+    "issues": [
+      {
+        "kind": "english-in-arabic",
+        "detail": "Wrong shade (demo)"
+      }
+    ]
   },
   {
     "id": "B-18",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/reviews",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/reviews",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Professional and relaxing. Clean venue. | Amira | Good, but the shade was slightly different from the photo. | Very good quality. Delivery took one day longer than shown. | Olivia | Started late and felt rushed this time. | Already ordered again. Highly recommended. | Ahmed"
+        "detail": "Olivia | Arrived quickly and exactly as described. Lovely packaging. | Nice result, I would book again. | Great value for the price."
       }
     ]
   },
   {
     "id": "B-19",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar",
     "issues": []
   },
   {
     "id": "B-20",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/calendar/e5c785dd-5f27-4a4f-9129-9bfd88cd2808",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/calendar/15d0da0c-4795-41e9-8b6d-7d638a7a83fa",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Amal (Senior stylist) | Jana Weber"
+        "detail": "Amal (Senior stylist)"
       }
     ]
   },
   {
     "id": "B-21",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services",
     "issues": []
   },
   {
     "id": "B-22",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/783ee3f0-5abe-47db-99ce-33f2c2e96ff7",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/8149dbc3-6bf4-4822-949c-0d583c113e54",
     "issues": []
   },
   {
     "id": "B-23",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/branches/5a43760f-f63a-4e25-a4cf-998fa74d2fbc",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/branches/e6e99577-cb80-4170-a84a-f9c5c2803f7a",
     "issues": []
   },
   {
     "id": "B-24",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/home",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/home",
     "issues": []
   },
   {
     "id": "B-25",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/services/portfolio",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/services/portfolio",
     "issues": []
   },
   {
     "id": "B-26",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -1397,11 +1537,11 @@
   {
     "id": "B-27",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/staff/7d957131-841d-4302-a09d-7fefb338371a",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/staff/4c598aef-5edb-4b06-a851-fe3fe3235c2d",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -1412,36 +1552,36 @@
   {
     "id": "B-28",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance",
     "issues": []
   },
   {
     "id": "B-29",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/finance/documents/6ec698ae-e971-4c19-910d-7c545e5ea822",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/finance/documents/986e7a5a-1430-4ad8-8cb8-1d4169a5a18e",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Oud & Orchid Salon and Shop (Demo) LLC | Sara Lim"
+        "detail": "Oud & Orchid Salon and Shop (Demo) LLC"
       }
     ]
   },
   {
     "id": "B-30",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/team",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/team",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -1452,66 +1592,96 @@
   {
     "id": "B-33",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/promotions",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions",
     "issues": []
   },
   {
     "id": "B-34",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Ahmed Saeed | regular | Amira Khalil | Jana Weber | Olivia Grant | Sara Lim"
+        "detail": "regular | Olivia Grant | Amira Khalil"
       }
     ]
   },
   {
     "id": "B-35",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/clients/062efc75-a422-40f3-9d9f-c3a71b3055e5",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/clients/41998a14-41e3-4681-bc64-8117c7d23be7",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Olivia Grant | Order | delivered | Women’s haircut | completed"
+        "detail": "Olivia Grant | Henna design (both hands) | confirmed | Hair treatment and blow-dry | completed"
       }
     ]
   },
   {
     "id": "B-36",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/notifications",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/notifications",
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "New review | A customer left a review. You can reply from Reviews. | New booking 82F901BD | Booked and paid for 17 Nov 2026, 3:00 PM. | New booking 59722931 | Booked and paid for 24 Nov 2026, 11:00 AM. | New booking 31A2CAD6 | Booked and paid for 27 Nov 2026, 4:00 PM."
+        "detail": "New review | A customer left a review. You can reply from Reviews. | New booking 065134C7 | Booked and paid for 17 Nov 2026, 12:00 PM. | New booking 4FCC989E | Booked and paid for 19 Nov 2026, 5:00 PM. | New booking 6A8A0F80 | Booked and paid for 24 Nov 2026, 1:00 PM."
       }
     ]
   },
   {
     "id": "B-37",
     "app": "business",
-    "path": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/business/485cb3db-f405-4e09-9fe9-9663e11c2bd5/settings",
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/settings",
+    "issues": []
+  },
+  {
+    "id": "B-39",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "lang": "ar",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/promotions/9d165480-95a4-40ea-a5af-5ea219603912",
+    "issues": []
+  },
+  {
+    "id": "B-40",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "lang": "ar",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/waitlist",
+    "issues": []
+  },
+  {
+    "id": "B-41",
+    "app": "business",
+    "path": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
+    "lang": "ar",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/business/da0dc743-cc03-4585-a0e7-3aed10a8fe4a/account",
     "issues": []
   },
   {
@@ -1557,11 +1727,11 @@
   {
     "id": "A-06",
     "app": "admin",
-    "path": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "path": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "landed": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "issues": []
   },
   {
@@ -1577,11 +1747,11 @@
   {
     "id": "A-08",
     "app": "admin",
-    "path": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": []
   },
   {
@@ -1607,11 +1777,11 @@
   {
     "id": "A-11",
     "app": "admin",
-    "path": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "path": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "landed": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "issues": []
   },
   {
@@ -1657,11 +1827,11 @@
   {
     "id": "A-16",
     "app": "admin",
-    "path": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "path": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "landed": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "issues": []
   },
   {
@@ -1727,11 +1897,11 @@
   {
     "id": "A-23",
     "app": "admin",
-    "path": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "path": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "landed": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "issues": []
   },
   {
@@ -1747,11 +1917,11 @@
   {
     "id": "A-25",
     "app": "admin",
-    "path": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "path": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "landed": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "issues": []
   },
   {
@@ -1797,11 +1967,11 @@
   {
     "id": "A-30",
     "app": "admin",
-    "path": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "path": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "landed": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "issues": []
   },
   {
@@ -1847,11 +2017,11 @@
   {
     "id": "A-36",
     "app": "admin",
-    "path": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "path": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "lang": "en",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "landed": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "issues": []
   },
   {
@@ -1872,6 +2042,26 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/admin/promotions",
+    "issues": []
+  },
+  {
+    "id": "A-39",
+    "app": "admin",
+    "path": "/admin/alerts",
+    "lang": "en",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/admin/alerts",
+    "issues": []
+  },
+  {
+    "id": "A-40",
+    "app": "admin",
+    "path": "/admin/featured",
+    "lang": "en",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/admin/featured",
     "issues": []
   },
   {
@@ -1917,11 +2107,11 @@
   {
     "id": "A-06",
     "app": "admin",
-    "path": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "path": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "landed": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "issues": []
   },
   {
@@ -1937,11 +2127,11 @@
   {
     "id": "A-08",
     "app": "admin",
-    "path": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": []
   },
   {
@@ -1967,11 +2157,11 @@
   {
     "id": "A-11",
     "app": "admin",
-    "path": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "path": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "landed": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "issues": []
   },
   {
@@ -2017,11 +2207,11 @@
   {
     "id": "A-16",
     "app": "admin",
-    "path": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "path": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "landed": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "issues": []
   },
   {
@@ -2087,11 +2277,11 @@
   {
     "id": "A-23",
     "app": "admin",
-    "path": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "path": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "landed": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "issues": []
   },
   {
@@ -2107,11 +2297,11 @@
   {
     "id": "A-25",
     "app": "admin",
-    "path": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "path": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "landed": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "issues": []
   },
   {
@@ -2157,11 +2347,11 @@
   {
     "id": "A-30",
     "app": "admin",
-    "path": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "path": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "landed": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "issues": []
   },
   {
@@ -2207,11 +2397,11 @@
   {
     "id": "A-36",
     "app": "admin",
-    "path": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "path": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "lang": "en",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "landed": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "issues": []
   },
   {
@@ -2232,6 +2422,26 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/promotions",
+    "issues": []
+  },
+  {
+    "id": "A-39",
+    "app": "admin",
+    "path": "/admin/alerts",
+    "lang": "en",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/admin/alerts",
+    "issues": []
+  },
+  {
+    "id": "A-40",
+    "app": "admin",
+    "path": "/admin/featured",
+    "lang": "en",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/admin/featured",
     "issues": []
   },
   {
@@ -2287,11 +2497,11 @@
   {
     "id": "A-06",
     "app": "admin",
-    "path": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "path": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "landed": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2317,11 +2527,11 @@
   {
     "id": "A-08",
     "app": "admin",
-    "path": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2362,11 +2572,11 @@
   {
     "id": "A-11",
     "app": "admin",
-    "path": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "path": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "landed": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2437,11 +2647,11 @@
   {
     "id": "A-16",
     "app": "admin",
-    "path": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "path": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "landed": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2542,11 +2752,11 @@
   {
     "id": "A-23",
     "app": "admin",
-    "path": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "path": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "landed": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2565,18 +2775,18 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Charged twice? (demo) | Change my email address (demo) | Amira Khalil | Where is my order? (demo) | Sara Lim | Can I change my stylist? (demo) | Olivia Grant"
+        "detail": "Demo superadmin admin | Charged twice? (demo) | Change my email address (demo) | Where is my order? (demo) | Can I change my stylist? (demo) | Sara Lim"
       }
     ]
   },
   {
     "id": "A-25",
     "app": "admin",
-    "path": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "path": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "landed": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2610,7 +2820,7 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Appointment at {business} canceled | Appointment at {business} confirmed | Reminder: {business} {when} | Appointment at {business} moved | {staff} is on the way | A time opened at {business} | Part of order {ref} was canceled"
+        "detail": "Demo superadmin admin | Appointment at {business} canceled | Appointment at {business} confirmed | Reminder: {business} {when} | Appointment at {business} moved | {staff} is on the way | A time opened at {business} | {business} is approved"
       }
     ]
   },
@@ -2647,11 +2857,11 @@
   {
     "id": "A-30",
     "app": "admin",
-    "path": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "path": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "landed": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2722,11 +2932,11 @@
   {
     "id": "A-36",
     "app": "admin",
-    "path": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "path": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "lang": "ar",
     "viewport": "desktop",
     "status": 200,
-    "landed": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "landed": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2757,6 +2967,36 @@
     "viewport": "desktop",
     "status": 200,
     "landed": "/admin/promotions",
+    "issues": [
+      {
+        "kind": "english-in-arabic",
+        "detail": "Demo superadmin admin"
+      }
+    ]
+  },
+  {
+    "id": "A-39",
+    "app": "admin",
+    "path": "/admin/alerts",
+    "lang": "ar",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/admin/alerts",
+    "issues": [
+      {
+        "kind": "english-in-arabic",
+        "detail": "Demo superadmin admin"
+      }
+    ]
+  },
+  {
+    "id": "A-40",
+    "app": "admin",
+    "path": "/admin/featured",
+    "lang": "ar",
+    "viewport": "desktop",
+    "status": 200,
+    "landed": "/admin/featured",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2817,11 +3057,11 @@
   {
     "id": "A-06",
     "app": "admin",
-    "path": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "path": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/businesses/b5239b21-4228-46ac-8ed6-4fc8d908f7a8",
+    "landed": "/admin/businesses/4ce65449-8f64-45e0-9dbb-2162954dc7ec",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2847,11 +3087,11 @@
   {
     "id": "A-08",
     "app": "admin",
-    "path": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "path": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/products/10320dfc-915f-4718-aebe-59360a17f9d0",
+    "landed": "/admin/products/6375ca56-99b7-4068-8014-1f24b0bf4a1e",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2892,11 +3132,11 @@
   {
     "id": "A-11",
     "app": "admin",
-    "path": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "path": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/home-services/0f7d93ef-7975-4089-9a93-7d63fb3a3494",
+    "landed": "/admin/home-services/8f3a7775-5b23-4d8d-98a7-e97ebc02a57f",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -2967,11 +3207,11 @@
   {
     "id": "A-16",
     "app": "admin",
-    "path": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "path": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/finance/payments/672ec58d-7394-4769-9ee4-a15564ed934f",
+    "landed": "/admin/finance/payments/927fbead-0488-4151-8f76-d273b4e7dd42",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -3072,11 +3312,11 @@
   {
     "id": "A-23",
     "app": "admin",
-    "path": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "path": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/finance/tax/62d8f9fb-8a07-45d5-b1bc-709ff3667dd7",
+    "landed": "/admin/finance/tax/12b012d0-7037-4f49-a7ee-3f4a2ea7e6d3",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -3095,18 +3335,18 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Charged twice? (demo) | Change my email address (demo) | Amira Khalil | Where is my order? (demo) | Sara Lim | Can I change my stylist? (demo) | Olivia Grant"
+        "detail": "Demo superadmin admin | Charged twice? (demo) | Change my email address (demo) | Where is my order? (demo) | Can I change my stylist? (demo) | Sara Lim"
       }
     ]
   },
   {
     "id": "A-25",
     "app": "admin",
-    "path": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "path": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/support/6bbf54e7-9697-460e-ba0c-fe585f8febe4",
+    "landed": "/admin/support/69d89a32-b2ee-4f87-9762-552575b58ecf",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -3140,7 +3380,7 @@
     "issues": [
       {
         "kind": "english-in-arabic",
-        "detail": "Demo superadmin admin | Appointment at {business} canceled | Appointment at {business} confirmed | Reminder: {business} {when} | Appointment at {business} moved | {staff} is on the way | A time opened at {business} | Part of order {ref} was canceled"
+        "detail": "Demo superadmin admin | Appointment at {business} canceled | Appointment at {business} confirmed | Reminder: {business} {when} | Appointment at {business} moved | {staff} is on the way | A time opened at {business} | {business} is approved"
       }
     ]
   },
@@ -3177,11 +3417,11 @@
   {
     "id": "A-30",
     "app": "admin",
-    "path": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "path": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/legal/9f78aaec-101a-465d-a4cc-efce68d4c643",
+    "landed": "/admin/legal/7726e661-7e52-4b6f-860f-67c15bd558e9",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -3252,11 +3492,11 @@
   {
     "id": "A-36",
     "app": "admin",
-    "path": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "path": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "lang": "ar",
     "viewport": "phone",
     "status": 200,
-    "landed": "/admin/customers/ae213b2b-b3f7-4ce6-833e-7adbae6ab77d",
+    "landed": "/admin/customers/745f8970-7954-4bea-9189-ff0c94b6fd7d",
     "issues": [
       {
         "kind": "english-in-arabic",
@@ -3287,6 +3527,36 @@
     "viewport": "phone",
     "status": 200,
     "landed": "/admin/promotions",
+    "issues": [
+      {
+        "kind": "english-in-arabic",
+        "detail": "Demo superadmin admin"
+      }
+    ]
+  },
+  {
+    "id": "A-39",
+    "app": "admin",
+    "path": "/admin/alerts",
+    "lang": "ar",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/admin/alerts",
+    "issues": [
+      {
+        "kind": "english-in-arabic",
+        "detail": "Demo superadmin admin"
+      }
+    ]
+  },
+  {
+    "id": "A-40",
+    "app": "admin",
+    "path": "/admin/featured",
+    "lang": "ar",
+    "viewport": "phone",
+    "status": 200,
+    "landed": "/admin/featured",
     "issues": [
       {
         "kind": "english-in-arabic",
