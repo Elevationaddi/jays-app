@@ -21,7 +21,9 @@ CREATE TABLE commission_notices (
   reason text NOT NULL CHECK (length(reason) BETWEEN 3 AND 500),
   created_at timestamptz NOT NULL DEFAULT now(),
   UNIQUE (fee_rule_id, business_id),
-  CHECK ((scope = 'category') = (category_id IS NOT NULL))
+  -- A business rule may target one category of that business (business + category precedence).
+  CHECK (scope <> 'category' OR category_id IS NOT NULL),
+  CHECK (scope <> 'platform' OR category_id IS NULL)
 );
 CREATE INDEX commission_notices_business_idx ON commission_notices (business_id, created_at DESC, id);
 CREATE TRIGGER commission_notices_append_only BEFORE UPDATE OR DELETE ON commission_notices
