@@ -1,6 +1,6 @@
 # ClamAV hosting review (founder question 2)
 
-Date: 28 November 2026, updated 29 November 2026 with a Render Free assessment and a test with the full official databases (§3, §3a). Reviews [ADR-0032](adr/0032-supabase-storage-and-malware-scanning.md) as the founder asked. Decision record: [ADR-0036](adr/0036-image-privacy-and-scanner-review.md).
+Date: 28 November 2026, updated 29 November 2026 with a Render Free assessment and a test with the full official databases (§3, §3a), and on 30 November 2026 for the widened list of providers that are not authorized (§5). Reviews [ADR-0032](adr/0032-supabase-storage-and-malware-scanning.md) as the founder asked. Decision record: [ADR-0036](adr/0036-image-privacy-and-scanner-review.md).
 
 **Finding:** no secure, reliable, no-cost production host for ClamAV is available with the current infrastructure. **The production blocker stays.**
 
@@ -91,8 +91,10 @@ Render's own documentation was read on 29 November 2026 ([free instances](https:
 
 ## 5. What the founder can decide
 
-- **Option A: existing hardware.** If the business has a suitable machine and someone to look after it, the team prepares the exact setup (§4). No new cost.
-- **Option B: Oracle Cloud Always Free.** Only if the founder accepts the terms: a card for verification, never upgrading, and the reclamation and capacity risks. Ideally it is paired with Option A as a fallback.
-- **Option C: keep the blocker.** No real merchant documents are accepted until a reliable scanner exists. This is the default while no choice is made.
+Status on 30 November 2026: **production blocker kept.** The brief of 30 November rules out Oracle Cloud, AWS, Google Cloud, Azure and every other platform outside the five, even on free tiers. Rows for those in §2 stay for the record only and are **not options**.
 
-Until then, the product works without document uploads on staging, and production cannot start.
+- **Option A: a paid Render instance** with at least 2 GB of memory and a persistent disk. Render is an approved platform, but this is a purchase, so it needs the founder's explicit authorization ("Do not purchase additional Render resources without my authorization"). Check the current price on Render's pricing page before deciding. The team would then prepare the setup in §4.
+- **Option B: keep the blocker.** No real merchant documents are accepted until a reliable scanner exists. This is the default while no choice is made.
+- **Not options:** Oracle Cloud Always Free (not authorized), other free cloud tiers (not authorized), Render Free (§3a), and owned hardware that has not been confirmed to exist. Checking file extensions is not a substitute for scanning and is not offered.
+
+Until then, the product works without document uploads on staging, and production cannot start. ClamAV itself was tested locally only; no hosted scanner test has been performed.

@@ -21,15 +21,34 @@ Plan: [implementation-plan.md](implementation-plan.md). Decisions: [adr/](adr/RE
 | 13 | Private staging preparation, image privacy, scanner and backup reviews | Built; **not deployed** (waits for Vercel plan and spending confirmation) |
 | 14 | Screen audit, fixes and design handoff | Merged (PR #28); design not started, waits for founder approval |
 | 15 | Founder decisions of 29 November: scanner and backup reviews, Vercel bundle check, Stripe card entry, design handoff update | Merged (PR #29) and PR #30; **nothing deployed** |
-| 16 | Five approved platforms and marketplace completion (promotions, campaigns, saved venues, location lists, category and brand pages, business clients, promotions and settings, admin customers) | Built; **nothing deployed** |
+| 16 | Five approved platforms and marketplace completion (promotions, campaigns, saved venues, location lists, category and brand pages, business clients, promotions and settings, admin customers) | Merged (PRs #31, #32); **nothing deployed** |
+| 17 | Brief of 30 November: notification centre and preferences, admin alerts, change password and devices, business password recovery, waitlist view, code history, featured curation, promotion eligibility | Built (PR #34); **nothing deployed** |
 
-**Mandatory constraint (29 November 2026): five approved platforms only** (Claude, ChatGPT, Vercel, GitHub, Render). Supabase, Stripe, Resend, Firebase and Oracle are inactive optional adapters. See [ADR-0041](adr/0041-five-approved-platforms.md), the [founder decision register](FOUNDER_DECISIONS.md), [infrastructure costs](INFRASTRUCTURE_COSTS.md), the [founder setup guide](FOUNDER_SETUP_GUIDE.md) and the [launch checklist](LAUNCH_CHECKLIST.md). (It replaces the 28 November rule of ADR-0024.)
+**Mandatory constraint (29 November 2026, widened 30 November): five approved platforms only** (Claude, including Claude Code and Claude Design; ChatGPT; Vercel; GitHub; Render). No other provider is authorized, including AWS, Google Cloud, Azure, Oracle, Cloudflare, Neon, Railway, Upstash, MongoDB Atlas, Redis cloud hosting, Sentry and Twilio. Supabase, Stripe, Resend and Firebase are inactive optional adapters. See [ADR-0041](adr/0041-five-approved-platforms.md), the [founder decision register](FOUNDER_DECISIONS.md), [infrastructure costs](INFRASTRUCTURE_COSTS.md), the [founder setup guide](FOUNDER_SETUP_GUIDE.md) and the [launch checklist](LAUNCH_CHECKLIST.md). (It replaces the 28 November rule of ADR-0024.)
 
 ### Revised decisions applied
 
 - **Travel fees:** no longer carry commission ([ADR-0025](adr/0025-travel-fees-home-cancellations-pilot-promotion.md)). The booking ledger line leaves the travel fee out of the commission base, and a test checks it.
 - **Home-visit cancellations:** built in 8.8 ([ADR-0027](adr/0027-booking-policies-and-component-amounts.md)); the rule is still proposed until a consumer-protection review.
 - **Pilot promotion:** built in phase 12 ([ADR-0034](adr/0034-pilot-promotion.md)).
+
+## Phase 17: Brief of 30 November 2026
+
+Decision: [ADR-0043](adr/0043-notification-centre-and-curation.md). The brief was checked against the repository first, and only real gaps were built. **Nothing is deployed, no account was created and nothing was bought.**
+
+| Area                                                                      | Completed development | Locally tested             | Staging-tested | Status                                                      |
+| ------------------------------------------------------------------------- | --------------------- | -------------------------- | -------------- | ----------------------------------------------------------- |
+| Notification preferences (customers and business users)                   | Yes                   | Integration test           | No             | Implemented                                                 |
+| Admin notification centre: unread count, read state, history, preferences | Yes                   | Integration test           | No             | Implemented                                                 |
+| Business review, commission and password-change notices (EN, AR)          | Yes                   | Integration test           | No             | Implemented                                                 |
+| Change password and device sign-out (customer C-35, business B-41)        | Yes                   | Integration test           | No             | Implemented                                                 |
+| Business password recovery (B-38)                                         | Yes                   | Existing reset tests       | No             | Implemented; codes by assisted delivery (no email provider) |
+| Business waitlist view (B-40) and code history (B-39)                     | Yes                   | Integration test           | No             | Implemented                                                 |
+| Featured products and businesses (admin A-40, customer homes)             | Yes                   | Integration test           | No             | Implemented; editorial rule proposed                        |
+| Promotion eligibility and first-purchase codes                            | Yes                   | Unit and integration tests | No             | Implemented (business-funded only)                          |
+| Admin alerts page (A-39)                                                  | Yes                   | Integration test (API)     | No             | Implemented                                                 |
+
+Tests on 30 November 2026: 374 unit and 248 integration tests pass; lint, format and typecheck are clean.
 
 ## Phase 16: Five approved platforms and marketplace completion
 

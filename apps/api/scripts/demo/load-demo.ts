@@ -1309,7 +1309,70 @@ log(`support tickets: ${counts.tickets}`);
     .set('Authorization', await adminAuth('operations'))
     .send({ status: 'active', reason: 'Demo campaign for staging (fictional)' })
     .expect(status(200));
+  // A first-purchase code limited to one product, to show eligibility rules (ADR-0043).
+  const firstShop = built.find((b) => b.def.shop);
+  if (firstShop) {
+    const product = await h.db
+      .selectFrom('products')
+      .select('id')
+      .where('business_id', '=', firstShop.businessId)
+      .orderBy('created_at')
+      .executeTakeFirst();
+    if (product) {
+      await h
+        .http()
+        .post(`/v1/businesses/${firstShop.businessId}/promo-codes`)
+        .set('Authorization', await auth(firstShop.owner))
+        .send({
+          code: 'DEMOWELCOME',
+          appliesTo: 'products',
+          discountType: 'percent',
+          discountValue: 15,
+          minSubtotalFils: 0,
+          startsAt: iso(-1),
+          endsAt: iso(30),
+          usageLimit: 100,
+          perCustomerLimit: 1,
+          eligibleProductIds: [product.id],
+          firstPurchaseOnly: true,
+        })
+        .expect(status(201));
+      promos += 1;
+    }
+  }
   counts.promoCodes = promos;
+
+  // Featured products and businesses for the customer homes, chosen by operations (ADR-0043).
+  const operationsAuth = await adminAuth('operations');
+  let featured = 0;
+  for (const mode of ['shop', 'services'] as const) {
+    const picks = built.filter((b) => (mode === 'shop' ? b.def.shop : b.def.services)).slice(0, 4);
+    for (const [position, b] of picks.entries()) {
+      await h
+        .http()
+        .post('/v1/admin/featured')
+        .set('Authorization', operationsAuth)
+        .send({ kind: 'business', mode, businessId: b.businessId, position })
+        .expect(status(201));
+      featured += 1;
+    }
+  }
+  const featuredProducts = await h.db
+    .selectFrom('products')
+    .select('id')
+    .where('status', '=', 'active')
+    .orderBy('created_at')
+    .limit(4)
+    .execute();
+  for (const [position, p] of featuredProducts.entries()) {
+    await h
+      .http()
+      .post('/v1/admin/featured')
+      .set('Authorization', operationsAuth)
+      .send({ kind: 'product', mode: 'shop', productId: p.id, position })
+      .expect(status(201));
+    featured += 1;
+  }
 
   // Saved venues for every demo customer, so the Saved venues screen has content for each.
   let saved = 0;
@@ -1349,7 +1412,7 @@ log(`support tickets: ${counts.tickets}`);
   }
   counts.clientNotes = notes;
   log(
-    `promotions: ${promos} codes, 1 active campaign, ${saved} saved venues, ${notes} client notes`,
+    `promotions: ${promos} codes, 1 active campaign, ${featured} featured items, ${saved} saved venues, ${notes} client notes`,
   );
 }
 
