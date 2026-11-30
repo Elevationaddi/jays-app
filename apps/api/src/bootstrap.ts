@@ -8,6 +8,7 @@ import { AppModule, type AppModuleOptions } from './app.module.js';
 import { ErrorEnvelopeFilter } from './common/error.filter.js';
 import { ErrorEnvelopeDto } from './health/health.dto.js';
 import { stagingGate } from './common/staging-gate.js';
+import { RequestTicker } from './cron/request-ticker.js';
 import { HttpMetrics } from './observability/http-metrics.js';
 
 export const API_PREFIX = 'v1';
@@ -24,6 +25,8 @@ export async function createApp(options: AppModuleOptions): Promise<INestApplica
   app.use(helmet());
   // Private staging (ADR-0035): header gate and noindex, before any route runs.
   app.use(stagingGate(options.env.STAGING_ACCESS_TOKEN));
+  // Hosts whose cron cannot run every minute (ADR-0044): run due schedules after requests.
+  if (options.env.REQUEST_TICKS === 'on') app.use(app.get(RequestTicker).middleware());
   // Client IPs feed the rate limiters; only trust X-Forwarded-For from configured proxies.
   app.getHttpAdapter().getInstance().set('trust proxy', options.env.TRUST_PROXY_HOPS);
   app.enableCors({

@@ -172,6 +172,8 @@ import { PilotService } from './finance/pilot.service.js';
 import { HttpMetrics } from './observability/http-metrics.js';
 import { MetricsController } from './observability/metrics.controller.js';
 import { CronController } from './cron/cron.controller.js';
+import { CronRunner } from './cron/cron-runner.js';
+import { RequestTicker } from './cron/request-ticker.js';
 import { MeService } from './me/me.service.js';
 import { ReferenceController } from './reference/reference.controller.js';
 
@@ -464,6 +466,8 @@ export class AppModule {
         PayoutAccountsService,
         ReconciliationService,
         FinanceScheduler,
+        CronRunner,
+        RequestTicker,
         FulfillmentService,
         ReturnsService,
         ReviewsService,

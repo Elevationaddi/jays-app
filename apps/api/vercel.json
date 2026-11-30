@@ -4,7 +4,7 @@
   "installCommand": "pnpm install --frozen-lockfile",
   "buildCommand": "pnpm --filter @jays/api build",
   "outputDirectory": "public",
-  "regions": ["bom1"],
+  "regions": ["sin1"],
   "functions": {
     "api/index.mjs": {
       "maxDuration": 60,
@@ -13,9 +13,5 @@
     }
   },
   "rewrites": [{ "source": "/(.*)", "destination": "/api" }],
-  "crons": [
-    { "path": "/v1/internal/cron/minute", "schedule": "* * * * *" },
-    { "path": "/v1/internal/cron/five-minutes", "schedule": "*/5 * * * *" },
-    { "path": "/v1/internal/cron/hourly", "schedule": "7 * * * *" }
-  ]
+  "crons": [{ "path": "/v1/internal/cron/hourly", "schedule": "7 3 * * *" }]
 }

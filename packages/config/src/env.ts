@@ -141,6 +141,11 @@ const apiShape = {
   REDIS_URL: redisUrl.optional(),
   RATE_LIMIT_STORE: z.enum(RATE_LIMIT_STORES).default('redis'),
   SCHEDULERS: z.enum(SCHEDULER_MODES).default('on'),
+  /**
+   * `on` runs the cron schedules after ordinary API requests (ADR-0044), for hosts whose cron
+   * cannot run every minute (Vercel Hobby allows one run a day). Needs SCHEDULERS=off.
+   */
+  REQUEST_TICKS: z.enum(['on', 'off']).default('off'),
   /** Connections per API instance. Keep small (3) on Vercel, behind Supabase's pooler. */
   DB_POOL_MAX: z.coerce.number().int().min(1).max(50).default(10),
   /** Bearer secret Vercel Cron sends to /v1/internal/cron/*. Unset disables those routes. */
@@ -405,6 +410,13 @@ function withProductionGuards<T extends z.ZodRawShape>(shape: T) {
         code: 'custom',
         path: ['CRON_SECRET'],
         message: 'is required when SCHEDULERS=off, or no background job would run',
+      });
+    }
+    if (record['REQUEST_TICKS'] === 'on' && record['SCHEDULERS'] !== 'off') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['REQUEST_TICKS'],
+        message: 'needs SCHEDULERS=off, or jobs would run twice',
       });
     }
     if (record['NOTIFY_PROVIDER'] === 'resend') {
