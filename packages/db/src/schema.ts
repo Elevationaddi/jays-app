@@ -1612,10 +1612,7 @@ export interface SecurityIncidentEventsTable {
 }
 
 export type RiskFlagKind =
-  | 'payment_failures'
-  | 'refund_velocity'
-  | 'review_burst'
-  | 'business_cancellations';
+  'payment_failures' | 'refund_velocity' | 'review_burst' | 'business_cancellations';
 
 export interface RiskFlagsTable {
   id: Id;

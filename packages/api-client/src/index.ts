@@ -1364,8 +1364,10 @@ export function createApiClient(options: ApiClientOptions) {
     adminIncidents: () => call('GET', '/admin/incidents', incidentSchema.array()),
     adminIncident: (id: string) =>
       call('GET', `/admin/incidents/${encodeURIComponent(id)}`, incidentSchema),
-    adminCreateIncident: (body: Partial<CreateIncidentRequest> & Pick<CreateIncidentRequest, 'title' | 'severity' | 'summary'>) =>
-      call('POST', '/admin/incidents', incidentSchema, body),
+    adminCreateIncident: (
+      body: Partial<CreateIncidentRequest> &
+        Pick<CreateIncidentRequest, 'title' | 'severity' | 'summary'>,
+    ) => call('POST', '/admin/incidents', incidentSchema, body),
     adminUpdateIncident: (id: string, body: UpdateIncidentRequest) =>
       call('PATCH', `/admin/incidents/${encodeURIComponent(id)}`, incidentSchema, body),
     adminRiskFlags: (status: 'open' | 'all' = 'open') =>
