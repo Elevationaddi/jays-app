@@ -727,6 +727,7 @@ export class BookingsService {
                 userId,
                 mode: 'services',
                 subtotalFils: service.price_fils,
+                serviceId: service.id,
                 lock: true,
               })
             : null;

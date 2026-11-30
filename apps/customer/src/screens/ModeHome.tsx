@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { LegalPendingBanner } from './LegalScreens';
-import { CampaignStrip } from './MarketplaceScreens';
+import { CampaignStrip, FeaturedStrip } from './MarketplaceScreens';
 import { ProductCard, gridStyle, toListItem } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
@@ -192,6 +192,7 @@ export function ModeHome() {
           </>
         )}
       </View>
+      <FeaturedStrip />
       <CampaignStrip />
       {load.state === 'loading' ? (
         <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />

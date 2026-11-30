@@ -1,4 +1,17 @@
 import {
+  adminAlertPageSchema,
+  adminAlertPreferencesSchema,
+  type adminAlertPreferencesInputSchema,
+  businessWaitlistSchema,
+  changePasswordResponseSchema,
+  type changePasswordRequestSchema,
+  featuredItemSchema,
+  featuredListSchema,
+  type featuredInputSchema,
+  notificationPreferencesSchema,
+  type notificationPreferencesInputSchema,
+  promoRedemptionListSchema,
+  userSessionListSchema,
   returnPolicySchema,
   adminLegalDocumentSchema,
   adminLegalListSchema,
@@ -1460,6 +1473,41 @@ export function createApiClient(options: ApiClientOptions) {
       ),
     adminExport: (kind: string, params: { from: string; to: string }) =>
       download(`/admin/exports/${encodeURIComponent(kind)}${query(params)}`),
+    // Phase 17 (ADR-0043): notification centre, account security, curation, waitlists.
+    notificationPreferences: () =>
+      call('GET', '/me/notification-preferences', notificationPreferencesSchema),
+    saveNotificationPreferences: (body: z.input<typeof notificationPreferencesInputSchema>) =>
+      call('PUT', '/me/notification-preferences', notificationPreferencesSchema, body),
+    changePassword: (body: z.input<typeof changePasswordRequestSchema>) =>
+      call('POST', '/me/password', changePasswordResponseSchema, body),
+    mySessions: () => call('GET', '/me/sessions', userSessionListSchema),
+    revokeMySession: (sessionId: string) =>
+      call('DELETE', `/me/sessions/${encodeURIComponent(sessionId)}`, none),
+    adminAlerts: (params: { cursor?: string; limit?: number; unread?: 'true' | 'false' } = {}) =>
+      call('GET', `/admin/alerts${query(params)}`, adminAlertPageSchema),
+    adminMarkAlertsRead: (ids?: string[]) =>
+      call('POST', '/admin/alerts/read', adminAlertPageSchema, ids ? { ids } : {}),
+    adminAlertPreferences: () =>
+      call('GET', '/admin/alerts/preferences', adminAlertPreferencesSchema),
+    adminSaveAlertPreferences: (body: z.input<typeof adminAlertPreferencesInputSchema>) =>
+      call('PUT', '/admin/alerts/preferences', adminAlertPreferencesSchema, body),
+    featured: (mode: 'shop' | 'services') =>
+      call('GET', `/featured${query({ mode })}`, featuredListSchema),
+    adminFeatured: () => call('GET', '/admin/featured', featuredListSchema),
+    adminAddFeatured: (body: z.input<typeof featuredInputSchema>) =>
+      call('POST', '/admin/featured', featuredItemSchema, body),
+    adminRemoveFeatured: (featuredId: string) =>
+      call('DELETE', `/admin/featured/${encodeURIComponent(featuredId)}`, none),
+    businessWaitlist: (
+      id: string,
+      params: { status?: 'active' | 'notified' | 'all'; branchId?: string } = {},
+    ) => call('GET', `${biz(id)}/waitlist${query(params)}`, businessWaitlistSchema),
+    businessPromoRedemptions: (id: string, promoId: string) =>
+      call(
+        'GET',
+        `${biz(id)}/promo-codes/${encodeURIComponent(promoId)}/redemptions`,
+        promoRedemptionListSchema,
+      ),
   };
 }
 

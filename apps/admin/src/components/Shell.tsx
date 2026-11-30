@@ -2,10 +2,14 @@ import type { AdminView } from '@jays/contracts';
 import { t, type Locale } from '@jays/i18n';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
+import { serverApi } from '../lib/api';
 import { TopBar } from './TopBar';
 
-/** Desktop admin layout: sidebar navigation and content. Only implemented modules are links. */
-export function Shell({
+/**
+ * Desktop admin layout: sidebar navigation and content. Only implemented modules are links. The
+ * Alerts link carries this admin's unread count (ADR-0043).
+ */
+export async function Shell({
   locale,
   admin,
   current,
@@ -32,14 +36,31 @@ export function Shell({
     | 'customers'
     | 'campaigns'
     | 'promotions'
+    | 'featured'
+    | 'alerts'
     | 'security';
   children: ReactNode;
 }) {
+  const unread = await (
+    await serverApi()
+  )
+    .adminAlerts({ limit: 1, unread: 'true' })
+    .then((p) => p.unread)
+    .catch(() => 0);
   const items = [
     {
       key: 'dashboard',
       href: '/admin/dashboard',
       label: t(locale, 'admin.nav.dashboard'),
+      show: true,
+    },
+    {
+      key: 'alerts',
+      href: '/admin/alerts',
+      label:
+        unread > 0
+          ? t(locale, 'admin.nav.alertsUnread', { n: unread })
+          : t(locale, 'admin.nav.alerts'),
       show: true,
     },
     {
@@ -94,6 +115,12 @@ export function Shell({
       key: 'promotions',
       href: '/admin/promotions',
       label: t(locale, 'admin.nav.promotions'),
+      show: admin.capabilities.includes('promotions.manage'),
+    },
+    {
+      key: 'featured',
+      href: '/admin/featured',
+      label: t(locale, 'admin.nav.featured'),
       show: admin.capabilities.includes('promotions.manage'),
     },
     {

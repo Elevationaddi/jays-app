@@ -88,3 +88,36 @@ export async function resend(formData: FormData) {
     `/verify?${new URLSearchParams({ c: challengeId, to, returnTo, resent: '1' }).toString()}`,
   );
 }
+
+/** Forgot password, step 1: ask for a code (ADR-0043). The answer never says if the account exists. */
+export async function requestReset(formData: FormData) {
+  const identifier = String(formData.get('identifier') ?? '').trim();
+  let destination: string;
+  try {
+    const c = await (await serverApi()).requestPasswordReset(identifier);
+    destination = `/forgot-password?${new URLSearchParams({ c: c.challengeId, to: c.destination, d: c.delivery }).toString()}`;
+  } catch (error) {
+    failure('/forgot-password', error, { identifier });
+  }
+  redirect(destination);
+}
+
+/** Forgot password, step 2: the code and a new password. Signs in and ends other sessions. */
+export async function confirmReset(formData: FormData) {
+  const c = String(formData.get('c') ?? '');
+  const to = String(formData.get('to') ?? '');
+  const d = String(formData.get('d') ?? '');
+  try {
+    const session = await (
+      await serverApi()
+    ).resetPassword(
+      c,
+      String(formData.get('code') ?? '').trim(),
+      String(formData.get('newPassword') ?? ''),
+    );
+    await storeTokens(session.tokens);
+  } catch (error) {
+    failure('/forgot-password', error, { c, to, d });
+  }
+  redirect('/business/gateway');
+}

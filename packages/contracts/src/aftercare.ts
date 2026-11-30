@@ -1,4 +1,4 @@
-import { FULFILLMENT_ACTIONS } from '@jays/domain';
+import { ADMIN_ALERT_TYPES, FULFILLMENT_ACTIONS, MUTABLE_NOTIFICATION_TYPES } from '@jays/domain';
 import { z } from 'zod';
 import { isoDateTime } from './identity.js';
 
@@ -361,6 +361,39 @@ export const markNotificationsReadSchema = z.strictObject({
   /** Omit to mark everything read. */
   ids: z.array(z.uuid()).max(100).optional(),
 });
+
+/** Optional in-app categories a person can mute (ADR-0043); the rest always arrive. */
+export const notificationPreferencesSchema = z.object({
+  muted: z.array(z.enum(MUTABLE_NOTIFICATION_TYPES)),
+});
+export const notificationPreferencesInputSchema = z.strictObject({
+  muted: z.array(z.enum(MUTABLE_NOTIFICATION_TYPES)).max(MUTABLE_NOTIFICATION_TYPES.length),
+});
+export type NotificationPreferencesInput = z.infer<typeof notificationPreferencesInputSchema>;
+
+/** Admin notification centre (ADR-0043). */
+export const adminAlertSchema = z.object({
+  id: z.uuid(),
+  eventType: z.enum(ADMIN_ALERT_TYPES),
+  title: z.object({ en: z.string(), ar: z.string() }),
+  body: z.object({ en: z.string(), ar: z.string() }),
+  link: z.string().nullable(),
+  readAt: isoDateTime.nullable(),
+  createdAt: isoDateTime,
+});
+export const adminAlertPageSchema = z.object({
+  items: z.array(adminAlertSchema),
+  nextCursor: z.string().nullable(),
+  unread: z.number().int(),
+});
+export type AdminAlertPage = z.infer<typeof adminAlertPageSchema>;
+export const adminAlertPreferencesSchema = z.object({
+  muted: z.array(z.enum(ADMIN_ALERT_TYPES)),
+});
+export const adminAlertPreferencesInputSchema = z.strictObject({
+  muted: z.array(z.enum(ADMIN_ALERT_TYPES)).max(ADMIN_ALERT_TYPES.length),
+});
+export type AdminAlertPreferencesInput = z.infer<typeof adminAlertPreferencesInputSchema>;
 
 export const notificationTemplateSchema = z.object({
   eventType: z.string(),

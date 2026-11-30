@@ -77,6 +77,11 @@ export function AccountScreen() {
           />
           <Button
             variant="secondary"
+            label={tr('account.security')}
+            onPress={() => dispatch({ type: 'navigate', route: '/account/security' })}
+          />
+          <Button
+            variant="secondary"
             label={tr('account.privacy')}
             onPress={() => dispatch({ type: 'navigate', route: '/privacy' })}
           />

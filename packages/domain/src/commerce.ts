@@ -1,4 +1,9 @@
-import { allocateDiscount, promoDiscountFils, type PromoRule } from './promotions.js';
+import {
+  allocateDiscount,
+  promoCoversProduct,
+  promoDiscountFils,
+  type PromoRule,
+} from './promotions.js';
 import {
   addFils,
   extractInclusiveTax,
@@ -309,9 +314,12 @@ export function priceOrder(
     }));
     const gross = addFils(...raw.map((r) => fils(r.lineTotal)));
     const rule = discounts?.get(businessId);
-    const discount = rule ? promoDiscountFils(rule, gross) : 0;
+    // ADR-0043: a code limited to some products discounts only those lines.
+    const eligible = raw.map((r) => (rule ? promoCoversProduct(rule, r.line.productId) : false));
+    const eligibleGross = raw.reduce((t, r, i) => (eligible[i] ? t + r.lineTotal : t), 0);
+    const discount = rule ? promoDiscountFils(rule, eligibleGross) : 0;
     const shares = allocateDiscount(
-      raw.map((r) => r.lineTotal),
+      raw.map((r, i) => (eligible[i] ? r.lineTotal : 0)),
       discount,
     );
     const priced: PricedLine[] = raw.map(({ line, lineTotal }, i) => {

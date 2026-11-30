@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ADMIN_ALERT_CAPABILITY,
+  ADMIN_ALERT_TYPES,
+  isAdminAlertType,
+  notificationPreferenceFor,
   escalatedPriority,
   itemReturnable,
   nonReturnableCategories,
@@ -138,5 +142,21 @@ describe('return policies (ADR-0029)', () => {
   it('never lets a business go below the platform window', () => {
     expect(RETURN_WINDOW_MIN_DAYS).toBe(RETURN_WINDOW_DAYS);
     expect(RETURN_WINDOW_MAX_DAYS).toBeGreaterThan(RETURN_WINDOW_MIN_DAYS);
+  });
+});
+
+describe('notification preferences (ADR-0043)', () => {
+  it('maps only optional events to a preference', () => {
+    expect(notificationPreferenceFor('booking.reminder')).toBe('reminders');
+    expect(notificationPreferenceFor('product.back_in_stock')).toBe('back_in_stock');
+    expect(notificationPreferenceFor('order.paid')).toBeNull();
+    expect(notificationPreferenceFor('security.password_changed')).toBeNull();
+    expect(notificationPreferenceFor('return.refunded')).toBeNull();
+  });
+
+  it('gives every admin alert a capability', () => {
+    for (const t of ADMIN_ALERT_TYPES) expect(ADMIN_ALERT_CAPABILITY[t]).toMatch(/\./);
+    expect(isAdminAlertType('dispute.opened')).toBe(true);
+    expect(isAdminAlertType('order.paid')).toBe(false);
   });
 });

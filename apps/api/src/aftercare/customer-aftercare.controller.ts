@@ -5,6 +5,7 @@ import {
   HttpStatus,
   Inject,
   Post,
+  Put,
   Req,
   UseGuards,
 } from '@nestjs/common';
@@ -15,6 +16,9 @@ import {
   myReviewSchema,
   notificationListQuerySchema,
   notificationPageSchema,
+  notificationPreferencesInputSchema,
+  notificationPreferencesSchema,
+  type NotificationPreferencesInput,
   orderSchema,
   pageSchema,
   returnListQuerySchema,
@@ -306,6 +310,30 @@ export class CustomerAftercareController {
     @ZodBody(markNotificationsReadSchema) body: z.infer<typeof markNotificationsReadSchema>,
   ) {
     return this.notifications.markRead(user.userId, body.ids);
+  }
+
+  @Get('me/notification-preferences')
+  @ApiOperation({ summary: 'Which optional in-app notifications I have muted' })
+  @ApiZodResponse(200, notificationPreferencesSchema, 'Preferences.')
+  @ApiErrors(401)
+  preferences(@CurrentUser() user: UserPrincipal) {
+    return this.notifications.preferences(user.userId);
+  }
+
+  @Put('me/notification-preferences')
+  @ApiOperation({
+    summary: 'Mute optional in-app notifications',
+    description:
+      'Only reminders, review replies, back-in-stock and waitlist notices can be muted. Orders, bookings, refunds, support and security notices always arrive.',
+  })
+  @ApiZodBody(notificationPreferencesInputSchema)
+  @ApiZodResponse(200, notificationPreferencesSchema, 'Preferences.')
+  @ApiErrors(400, 401)
+  setPreferences(
+    @CurrentUser() user: UserPrincipal,
+    @ZodBody(notificationPreferencesInputSchema) body: NotificationPreferencesInput,
+  ) {
+    return this.notifications.setPreferences(user.userId, body.muted);
   }
 }
 

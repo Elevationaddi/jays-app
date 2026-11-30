@@ -28,7 +28,9 @@ export type Tab =
   | 'clients'
   | 'settings'
   | 'notifications'
-  | 'team';
+  | 'team'
+  | 'waitlist'
+  | 'account';
 
 /**
  * Workspace navigation. A business that runs both products and services gets a clear
@@ -133,6 +135,12 @@ export async function BusinessNav({
       show: services && (can('services.manage') || can('bookings.schedule')),
     },
     {
+      key: 'waitlist',
+      href: `/business/${business.id}/waitlist`,
+      label: t(locale, 'business.nav.waitlist'),
+      show: services && can('bookings.schedule'),
+    },
+    {
       key: 'finance',
       href: `/business/${business.id}/finance`,
       label: t(locale, 'business.nav.finance'),
@@ -167,6 +175,12 @@ export async function BusinessNav({
       href: `/business/${business.id}/team`,
       label: t(locale, 'business.nav.team'),
       show: can('members.view'),
+    },
+    {
+      key: 'account',
+      href: `/business/${business.id}/account`,
+      label: t(locale, 'business.nav.account'),
+      show: true,
     },
   ];
   return (

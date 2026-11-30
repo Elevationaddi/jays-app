@@ -1,4 +1,5 @@
 import type { CampaignView, PromoCodeView } from '@jays/contracts';
+import Link from 'next/link';
 import type { Locale, MessageKey } from '@jays/i18n';
 import { Workspace, loadBusiness, money } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
@@ -45,10 +46,32 @@ export default async function PromotionsPage({
     );
   }
   const api = await serverApi();
-  const [list, campaigns] = await Promise.all([
+  const sells = business.modes.shop !== 'not_activated';
+  const books = business.modes.services !== 'not_activated';
+  const [list, campaigns, products, services, categories] = await Promise.all([
     api.businessPromos(businessId),
     api.businessOpenCampaigns(businessId).catch(() => ({ items: [] as CampaignView[] })),
+    sells
+      ? api
+          .merchantProducts(businessId, { limit: 100 })
+          .then((p) => p.items.filter((i) => i.status !== 'archived'))
+          .catch(() => [])
+      : Promise.resolve([]),
+    books ? api.services(businessId).catch(() => []) : Promise.resolve([]),
+    api.categories().catch(() => ({ items: [] })),
   ]);
+  // ADR-0043: a code can be limited to chosen products, services or categories.
+  const choices: Choices = {
+    products: products.map((p) => ({ id: p.id, label: p.title[locale] })),
+    services: services.map((s) => ({ id: s.id, label: s.title[locale] })),
+    categories: categories.items
+      .filter(
+        (c) =>
+          c.status === 'active' &&
+          ((c.mode === 'shop' && sells) || (c.mode === 'services' && books)),
+      )
+      .map((c) => ({ id: c.id, label: c.name[locale] })),
+  };
   const now = new Date();
   const inAMonth = new Date(now.getTime() + 30 * 86_400_000);
   const saved = query['saved'];
@@ -83,6 +106,7 @@ export default async function PromotionsPage({
                   tr={tr}
                   businessId={businessId}
                   campaigns={campaigns.items}
+                  choices={choices}
                 />
               ))}
             </tbody>
@@ -97,6 +121,8 @@ export default async function PromotionsPage({
             tr={tr}
             locale={locale}
             campaigns={campaigns.items}
+            choices={choices}
+            selected={{ products: [], services: [], categories: [], firstPurchaseOnly: false }}
             defaults={{
               code: '',
               appliesTo: 'both',
@@ -123,6 +149,14 @@ export default async function PromotionsPage({
 }
 
 type Tr = (key: MessageKey, params?: Record<string, string | number>) => string;
+type Choice = { id: string; label: string };
+type Choices = { products: Choice[]; services: Choice[]; categories: Choice[] };
+type Selected = {
+  products: string[];
+  services: string[];
+  categories: string[];
+  firstPurchaseOnly: boolean;
+};
 
 function PromoRow({
   p,
@@ -130,12 +164,14 @@ function PromoRow({
   tr,
   businessId,
   campaigns,
+  choices,
 }: {
   p: PromoCodeView;
   locale: Locale;
   tr: Tr;
   businessId: string;
   campaigns: CampaignView[];
+  choices: Choices;
 }) {
   const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-AE', {
     dateStyle: 'medium',
@@ -171,6 +207,11 @@ function PromoRow({
             {tr('promotions.minimum', { amount: money(p.minSubtotalFils, locale) })}
           </div>
         ) : null}
+        {p.eligibleProductIds.length + p.eligibleServiceIds.length + p.eligibleCategoryIds.length >
+        0 ? (
+          <div className="muted">{tr('promotions.limited')}</div>
+        ) : null}
+        {p.firstPurchaseOnly ? <div className="muted">{tr('promotions.firstPurchase')}</div> : null}
       </td>
       <td>
         {date.format(new Date(p.startsAt))} – {date.format(new Date(p.endsAt))}
@@ -180,6 +221,11 @@ function PromoRow({
         {p.reservedCount > 0 ? (
           <div className="muted">{tr('promotions.pending', { n: p.reservedCount })}</div>
         ) : null}
+        <div>
+          <Link href={`/business/${businessId}/promotions/${p.id}`}>
+            {tr('promotions.history')}
+          </Link>
+        </div>
       </td>
       <td>{money(p.discountGivenFils, locale)}</td>
       <td>
@@ -211,6 +257,13 @@ function PromoRow({
                   tr={tr}
                   locale={locale}
                   campaigns={campaigns}
+                  choices={choices}
+                  selected={{
+                    products: p.eligibleProductIds,
+                    services: p.eligibleServiceIds,
+                    categories: p.eligibleCategoryIds,
+                    firstPurchaseOnly: p.firstPurchaseOnly,
+                  }}
                   idPrefix={p.id}
                   defaults={{
                     code: p.code,
@@ -245,12 +298,16 @@ function PromoFields({
   tr,
   locale,
   campaigns,
+  choices,
+  selected,
   defaults,
   idPrefix = 'new',
 }: {
   tr: Tr;
   locale: Locale;
   campaigns: CampaignView[];
+  choices: Choices;
+  selected: Selected;
   idPrefix?: string;
   defaults: Record<
     | 'code'
@@ -386,6 +443,46 @@ function PromoFields({
           </select>
         </div>
       ) : null}
+      <fieldset className="field" style={{ gridColumn: '1 / -1' }}>
+        <legend>{tr('promotions.eligibility')}</legend>
+        <p className="hint">{tr('promotions.eligibilityHint')}</p>
+        <div className="grid2">
+          {(
+            [
+              ['products', 'eligibleProductIds', 'promotions.eligibleProducts'],
+              ['services', 'eligibleServiceIds', 'promotions.eligibleServices'],
+              ['categories', 'eligibleCategoryIds', 'promotions.eligibleCategories'],
+            ] as const
+          )
+            .filter(([kind]) => choices[kind].length > 0)
+            .map(([kind, name, label]) => (
+              <div className="field" key={kind}>
+                <label htmlFor={id(name)}>{tr(label)}</label>
+                <select
+                  id={id(name)}
+                  name={name}
+                  multiple
+                  size={Math.min(6, choices[kind].length)}
+                  defaultValue={selected[kind]}
+                >
+                  {choices[kind].map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+        </div>
+        <label className="check">
+          <input
+            type="checkbox"
+            name="firstPurchaseOnly"
+            defaultChecked={selected.firstPurchaseOnly}
+          />{' '}
+          {tr('promotions.firstPurchaseLabel')}
+        </label>
+      </fieldset>
     </div>
   );
 }

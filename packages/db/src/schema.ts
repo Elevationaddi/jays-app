@@ -53,6 +53,7 @@ export interface UsersTable {
   notify_email: Generated<boolean>;
   notify_sms: Generated<boolean>;
   notify_push: Generated<boolean>;
+  muted_notification_types: ColumnType<string[], string[] | undefined, string[]>;
   deleted_at: Timestamp | null;
   restricted_reason: string | null;
   restricted_at: Timestamp | null;
@@ -80,7 +81,13 @@ export interface VerificationChallengesTable {
 
 /** `account_deleted` is for user sessions only (migration 0008). */
 export type RevokeReason =
-  'logout' | 'refresh_reuse' | 'password_reset' | 'admin' | 'account_deleted';
+  | 'logout'
+  | 'refresh_reuse'
+  | 'password_reset'
+  | 'admin'
+  | 'account_deleted'
+  | 'password_change'
+  | 'user';
 
 interface SessionColumns {
   id: Id;
@@ -213,6 +220,7 @@ export interface AdminAccountsTable {
   invite_token_hash: string | null;
   invite_expires_at: Timestamp | null;
   invited_by: string | null;
+  muted_alert_types: ColumnType<string[], string[] | undefined, string[]>;
   created_at: CreatedAt;
   updated_at: UpdatedAt;
 }
@@ -1458,6 +1466,10 @@ export interface PromoCodesTable {
   created_by: string;
   created_at: CreatedAt;
   updated_at: UpdatedAt;
+  eligible_product_ids: ColumnType<string[], string[] | undefined, string[]>;
+  eligible_service_ids: ColumnType<string[], string[] | undefined, string[]>;
+  eligible_category_ids: ColumnType<string[], string[] | undefined, string[]>;
+  first_purchase_only: Generated<boolean>;
 }
 
 export interface PromoRedemptionsTable {
@@ -1490,6 +1502,38 @@ export interface BusinessSettingsTable {
   support_phone: string | null;
   updated_by: string;
   updated_at: UpdatedAt;
+}
+
+/** Admin notification centre (ADR-0043). */
+export interface AdminAlertsTable {
+  id: Id;
+  outbox_id: string;
+  event_type: string;
+  capability: string;
+  title: ColumnType<{ en: string; ar: string }, string, string>;
+  body: ColumnType<{ en: string; ar: string }, string, string>;
+  link: string | null;
+  created_at: CreatedAt;
+}
+
+export interface AdminAlertReadsTable {
+  admin_id: string;
+  alert_id: string;
+  read_at: CreatedAt;
+}
+
+/** Featured products and businesses on the customer homes (ADR-0043). */
+export interface FeaturedItemsTable {
+  id: Id;
+  kind: 'product' | 'business';
+  mode: 'shop' | 'services';
+  business_id: string;
+  product_id: string | null;
+  position: Generated<number>;
+  starts_at: ColumnType<Date, Date | string | undefined, Date | string>;
+  ends_at: Timestamp | null;
+  created_by: string;
+  created_at: CreatedAt;
 }
 
 /** The simulated payment provider's own books (ADR-0041). */
@@ -1697,6 +1741,9 @@ export interface Database {
   campaigns: CampaignsTable;
   promo_codes: PromoCodesTable;
   promo_redemptions: PromoRedemptionsTable;
+  admin_alerts: AdminAlertsTable;
+  admin_alert_reads: AdminAlertReadsTable;
+  featured_items: FeaturedItemsTable;
   business_client_notes: BusinessClientNotesTable;
   business_settings: BusinessSettingsTable;
   pilot_promotions: PilotPromotionsTable;
@@ -1744,6 +1791,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'notify_email',
     'notify_sms',
     'notify_push',
+    'muted_notification_types',
     'deleted_at',
     'is_demo',
     'restricted_reason',
@@ -1870,6 +1918,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'invite_token_hash',
     'invite_expires_at',
     'invited_by',
+    'muted_alert_types',
     'created_at',
     'updated_at',
   ],
@@ -2666,6 +2715,33 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'created_by',
     'created_at',
     'updated_at',
+    'eligible_product_ids',
+    'eligible_service_ids',
+    'eligible_category_ids',
+    'first_purchase_only',
+  ],
+  admin_alerts: [
+    'id',
+    'outbox_id',
+    'event_type',
+    'capability',
+    'title',
+    'body',
+    'link',
+    'created_at',
+  ],
+  admin_alert_reads: ['admin_id', 'alert_id', 'read_at'],
+  featured_items: [
+    'id',
+    'kind',
+    'mode',
+    'business_id',
+    'product_id',
+    'position',
+    'starts_at',
+    'ends_at',
+    'created_by',
+    'created_at',
   ],
   promo_redemptions: [
     'id',

@@ -260,7 +260,13 @@ export class AdminBusinessesService {
         .insertInto('outbox')
         .values({
           event_type: `business.${outcome.event}`,
-          payload: JSON.stringify({ businessId, action: body.action, ...outcome.diff }),
+          payload: JSON.stringify({
+            businessId,
+            action: body.action,
+            // Shown to the business team in its review outcome notice (ADR-0043).
+            reason: body.reason ?? null,
+            ...outcome.diff,
+          }),
           available_at: now,
         })
         .execute();

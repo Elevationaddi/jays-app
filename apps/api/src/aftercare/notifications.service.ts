@@ -9,9 +9,15 @@ import {
 import type { NotificationTemplateView } from '@jays/contracts';
 import type { Db } from '@jays/db';
 import {
+  ADMIN_ALERT_CAPABILITY,
+  ADMIN_ALERT_TYPES,
+  type AdminAlertType,
   type BusinessCapability,
+  type MutableNotificationType,
   hasBusinessCapability,
+  isAdminAlertType,
   NOTIFICATION_MAX_ATTEMPTS,
+  notificationPreferenceFor,
   renderTemplate,
   retryDelayMs,
   templatePlaceholders,
@@ -39,6 +45,8 @@ interface Recipient {
   /** True when the person has push on (D14); devices are looked up at send time. */
   push: boolean;
   link: string | null;
+  /** In-app categories the person switched off (ADR-0043). */
+  muted: readonly string[];
 }
 
 interface Prepared {
@@ -155,10 +163,14 @@ export class NotificationsService {
 
   private async deliver(outboxId: string, eventType: string, payload: Record<string, unknown>) {
     await this.deliverBusinessAlerts(outboxId, eventType, payload);
+    await this.deliverAdminAlert(outboxId, eventType, payload);
     const prepared = await this.prepare(eventType, payload);
     if (!prepared || prepared.recipients.length === 0) return;
     const templates = await this.latestTemplates(eventType);
+    const preference = notificationPreferenceFor(eventType);
     for (const r of prepared.recipients) {
+      // A muted optional category sends nothing on any channel (ADR-0043).
+      if (preference && r.muted.includes(preference)) continue;
       const t = templates.get(r.locale) ?? templates.get('en');
       if (!t) return; // No template for this event: nothing to say.
       const title = renderTemplate(t.title, prepared.params);
@@ -438,6 +450,64 @@ export class NotificationsService {
           },
         };
       }
+      case 'business.approved':
+      case 'business.rejected':
+      case 'business.suspended':
+      case 'business.reactivated': {
+        // Review outcomes reach every active member who can see the business (ADR-0043).
+        const businessId = str('businessId');
+        if (!businessId) return null;
+        const b = await this.db
+          .selectFrom('businesses as b')
+          .leftJoin('storefronts as sf', 'sf.business_id', 'b.id')
+          .select(['b.display_name', 'sf.live_name'])
+          .where('b.id', '=', businessId)
+          .executeTakeFirst();
+        if (!b) return null;
+        const recipients = await this.members(
+          businessId,
+          'business.view',
+          `/business/${businessId}/dashboard`,
+        );
+        const locale = recipients[0]?.locale ?? 'en';
+        return {
+          recipients,
+          params: {
+            business: ((b.live_name ?? b.display_name) as Localized)[locale],
+            reason: str('reason') ?? '—',
+          },
+        };
+      }
+      case 'commission.changed': {
+        const businessId = str('businessId');
+        const effectiveAt = str('effectiveAt');
+        const bps = typeof p['commissionBps'] === 'number' ? p['commissionBps'] : null;
+        if (!businessId || !effectiveAt || bps === null) return null;
+        const recipients = await this.members(
+          businessId,
+          'finance.view',
+          `/business/${businessId}/finance`,
+        );
+        const locale = recipients[0]?.locale ?? 'en';
+        const mode = str('mode') === 'services' ? 'services' : 'shop';
+        const modeLabel = {
+          en: { shop: 'product', services: 'service' },
+          ar: { shop: 'المنتجات', services: 'الخدمات' },
+        };
+        return {
+          recipients,
+          params: {
+            when: dubaiTime(new Date(effectiveAt), locale),
+            rate: `${bps / 100}%`,
+            mode: modeLabel[locale][mode],
+          },
+        };
+      }
+      case 'security.password_changed': {
+        const userId = str('userId');
+        if (!userId) return null;
+        return { recipients: await this.users([userId], null), params: {} };
+      }
       default:
         return null; // Internal events (payment.*, merchant_order.paid ...) notify no one.
     }
@@ -478,6 +548,7 @@ export class NotificationsService {
         'status',
         'notify_email',
         'notify_push',
+        'muted_notification_types',
       ])
       .where('id', 'in', ids)
       .execute();
@@ -490,6 +561,7 @@ export class NotificationsService {
         email: u.email_verified_at && u.notify_email ? u.email : null,
         push: u.notify_push,
         link,
+        muted: u.muted_notification_types,
       }));
   }
 
@@ -611,6 +683,90 @@ export class NotificationsService {
     }
   }
 
+  /**
+   * The admin notification centre (ADR-0043): one alert per event, visible to every admin whose
+   * role holds the capability. Read state and muting are per admin and applied when listing.
+   */
+  private async deliverAdminAlert(outboxId: string, eventType: string, p: Record<string, unknown>) {
+    if (!isAdminAlertType(eventType)) return;
+    const str = (k: string) => (typeof p[k] === 'string' ? (p[k] as string) : null);
+    let text: { title: Localized; body: Localized; link: string } | null = null;
+    switch (eventType) {
+      case 'business.submitted': {
+        const id = str('businessId');
+        const b = id
+          ? await this.db
+              .selectFrom('businesses')
+              .select('display_name')
+              .where('id', '=', id)
+              .executeTakeFirst()
+          : undefined;
+        if (!id || !b) return;
+        const name = b.display_name as Localized;
+        text = {
+          title: { en: 'Business ready for review', ar: 'نشاط تجاري جاهز للمراجعة' },
+          body: {
+            en: `${name.en} submitted its application.`,
+            ar: `أرسل ${name.ar} طلبه للمراجعة.`,
+          },
+          link: `/admin/businesses/${id}`,
+        };
+        break;
+      }
+      case 'ticket.escalated': {
+        const id = str('ticketId');
+        if (!id) return;
+        text = {
+          title: { en: `Ticket ${ref(id)} escalated`, ar: `تم تصعيد التذكرة ${ref(id)}` },
+          body: {
+            en: `Escalated to ${str('escalation') ?? 'a specialist'}. It needs an answer.`,
+            ar: 'تم تصعيد التذكرة وتحتاج إلى رد.',
+          },
+          link: `/admin/support/${id}`,
+        };
+        break;
+      }
+      case 'dispute.opened': {
+        const id = str('disputeId');
+        if (!id) return;
+        text = {
+          title: { en: `Dispute ${ref(id)} opened`, ar: `تم فتح النزاع ${ref(id)}` },
+          body: {
+            en: 'A simulated earning is on hold until the dispute is resolved.',
+            ar: 'تم تعليق أرباح محاكاة حتى يُحسم النزاع.',
+          },
+          link: '/admin/finance/disputes',
+        };
+        break;
+      }
+      case 'reconciliation.mismatch': {
+        const n = typeof p['mismatches'] === 'number' ? p['mismatches'] : 0;
+        text = {
+          title: { en: 'Reconciliation found differences', ar: 'وجدت المطابقة فروقات' },
+          body: {
+            en: `${n} record(s) did not match. Review the run.`,
+            ar: `${n} سجل غير مطابق. راجع عملية المطابقة.`,
+          },
+          link: '/admin/finance/reconciliation',
+        };
+        break;
+      }
+    }
+    if (!text) return;
+    await this.db
+      .insertInto('admin_alerts')
+      .values({
+        outbox_id: outboxId,
+        event_type: eventType,
+        capability: ADMIN_ALERT_CAPABILITY[eventType],
+        title: JSON.stringify(text.title),
+        body: JSON.stringify(text.body),
+        link: text.link,
+      })
+      .onConflict((oc) => oc.column('outbox_id').doNothing())
+      .execute();
+  }
+
   private async members(businessId: string, capability: BusinessCapability, link: string) {
     const rows = await this.db
       .selectFrom('memberships')
@@ -690,6 +846,134 @@ export class NotificationsService {
     if (ids) q = q.where('id', 'in', ids.length ? ids : [NIL]);
     await q.execute();
     return this.list(userId, { limit: 20 });
+  }
+
+  /** Which optional in-app categories the person has muted (ADR-0043). */
+  async preferences(userId: string) {
+    const u = await this.db
+      .selectFrom('users')
+      .select('muted_notification_types')
+      .where('id', '=', userId)
+      .executeTakeFirstOrThrow();
+    return { muted: u.muted_notification_types as MutableNotificationType[] };
+  }
+
+  async setPreferences(userId: string, muted: readonly MutableNotificationType[]) {
+    await this.db
+      .updateTable('users')
+      .set({ muted_notification_types: [...new Set(muted)].sort() })
+      .where('id', '=', userId)
+      .execute();
+    return this.preferences(userId);
+  }
+
+  // Admin notification centre (ADR-0043) -----------------------------------------------------------
+
+  /** Alerts this admin may see (by role) and has not muted, newest first, with read state. */
+  async adminAlerts(
+    adminId: string,
+    capabilities: readonly string[],
+    query: { cursor?: string | undefined; limit: number; unreadOnly?: boolean },
+  ) {
+    const me = await this.db
+      .selectFrom('admin_accounts')
+      .select('muted_alert_types')
+      .where('id', '=', adminId)
+      .executeTakeFirstOrThrow();
+    const visible = ADMIN_ALERT_TYPES.filter(
+      (t) => capabilities.includes(ADMIN_ALERT_CAPABILITY[t]) && !me.muted_alert_types.includes(t),
+    );
+    const types = visible.length ? [...visible] : ['none.none'];
+    const key = decodeCursor(query.cursor);
+    let q = this.db
+      .selectFrom('admin_alerts as a')
+      .leftJoin('admin_alert_reads as r', (j) =>
+        j.onRef('r.alert_id', '=', 'a.id').on('r.admin_id', '=', adminId),
+      )
+      .select([
+        'a.id',
+        'a.event_type',
+        'a.title',
+        'a.body',
+        'a.link',
+        'a.created_at',
+        'r.read_at',
+        cursorTs('a.created_at').as('cursor_ts'),
+      ])
+      .where('a.event_type', 'in', types);
+    if (query.unreadOnly) q = q.where('r.read_at', 'is', null);
+    if (key) q = q.where(afterCursor('a.created_at', 'a.id', key, 'desc'));
+    const [rows, unread] = await Promise.all([
+      q
+        .orderBy('a.created_at', 'desc')
+        .orderBy('a.id', 'desc')
+        .limit(query.limit + 1)
+        .execute(),
+      this.db
+        .selectFrom('admin_alerts as a')
+        .leftJoin('admin_alert_reads as r', (j) =>
+          j.onRef('r.alert_id', '=', 'a.id').on('r.admin_id', '=', adminId),
+        )
+        .select((eb) => eb.fn.countAll<string>().as('n'))
+        .where('a.event_type', 'in', types)
+        .where('r.read_at', 'is', null)
+        .executeTakeFirstOrThrow(),
+    ]);
+    return {
+      ...toPage(rows, query.limit, (a) => ({
+        id: a.id,
+        eventType: a.event_type as AdminAlertType,
+        title: a.title,
+        body: a.body,
+        link: a.link,
+        readAt: a.read_at?.toISOString() ?? null,
+        createdAt: a.created_at.toISOString(),
+      })),
+      unread: Number(unread.n),
+    };
+  }
+
+  /** Marks the given alerts (or every visible one) read for this admin. */
+  async markAdminAlertsRead(
+    adminId: string,
+    capabilities: readonly string[],
+    ids: string[] | undefined,
+  ) {
+    const visible = ADMIN_ALERT_TYPES.filter((t) =>
+      capabilities.includes(ADMIN_ALERT_CAPABILITY[t]),
+    );
+    if (visible.length > 0) {
+      let q = this.db
+        .selectFrom('admin_alerts')
+        .select((eb) => [eb.val(adminId).as('admin_id'), 'id as alert_id'])
+        .where('event_type', 'in', [...visible]);
+      if (ids) q = q.where('id', 'in', ids.length ? ids : [NIL]);
+      await this.db
+        .insertInto('admin_alert_reads')
+        .columns(['admin_id', 'alert_id'])
+        .expression(q)
+        .onConflict((oc) => oc.columns(['admin_id', 'alert_id']).doNothing())
+        .execute();
+    }
+    return this.adminAlerts(adminId, capabilities, { limit: 20 });
+  }
+
+  async adminAlertPreferences(adminId: string) {
+    const a = await this.db
+      .selectFrom('admin_accounts')
+      .select('muted_alert_types')
+      .where('id', '=', adminId)
+      .executeTakeFirstOrThrow();
+    return { muted: a.muted_alert_types as AdminAlertType[] };
+  }
+
+  async setAdminAlertPreferences(adminId: string, muted: readonly AdminAlertType[]) {
+    await this.db
+      .updateTable('admin_accounts')
+      .set({ muted_alert_types: [...new Set(muted)].sort() })
+      .where('id', '=', adminId)
+      .execute();
+    return this.adminAlertPreferences(adminId);
   }
 
   // Admin ------------------------------------------------------------------------------------------

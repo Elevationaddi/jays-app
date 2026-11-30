@@ -7,6 +7,7 @@ import { AppContext } from './context';
 import { deviceLocale } from './locale';
 import { expoPushSource, type PushPermission, stopPush, syncPush } from './push';
 import { AccountScreen } from './screens/AccountScreen';
+import { SecurityScreen } from './screens/SecurityScreen';
 import { AppointmentScreen, AppointmentsScreen } from './screens/AppointmentsScreen';
 import { AuthScreen } from './screens/AuthScreen';
 import { BookScreen } from './screens/BookScreen';
@@ -192,6 +193,8 @@ export function App() {
         return <ResetScreen />;
       case '/account':
         return <AccountScreen />;
+      case '/account/security':
+        return <SecurityScreen />;
       case '/shop/product':
         return <ProductScreen />;
       case '/shop/search':

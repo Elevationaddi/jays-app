@@ -1,7 +1,23 @@
-import { Controller, Get, Inject, Post, Req, Res, UseGuards } from '@nestjs/common';
+import {
+  Controller,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Inject,
+  Post,
+  Put,
+  Req,
+  Res,
+  UseGuards,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiProduces, ApiTags } from '@nestjs/swagger';
 import {
+  adminAlertPageSchema,
+  adminAlertPreferencesInputSchema,
+  adminAlertPreferencesSchema,
   adminDashboardSchema,
+  markNotificationsReadSchema,
+  type AdminAlertPreferencesInput,
   adminOrderListQuerySchema,
   adminOrderSchema,
   adminReviewListQuerySchema,
@@ -29,6 +45,7 @@ import {
   type ReviewModeration,
 } from '@jays/contracts';
 import type { Request, Response } from 'express';
+import { hasPlatformCapability, PLATFORM_CAPABILITIES } from '@jays/domain';
 import { z } from 'zod';
 import {
   AdminAuthGuard,
@@ -56,6 +73,13 @@ import { ReviewsService } from './reviews.service.js';
 import { SupportService } from './support.service.js';
 
 const idParam = (name: string) => ApiParam({ name, format: 'uuid' });
+
+/** Query for the admin notification centre (ADR-0043). */
+const adminAlertListQuerySchema = z.strictObject({
+  limit: z.coerce.number().int().min(1).max(100).default(20),
+  cursor: z.string().max(200).optional(),
+  unread: z.enum(['true', 'false']).optional(),
+});
 
 /**
  * Platform after-sales (docs/04-admin.md; ADR-0016): fulfillment monitoring (`orders.view`),
@@ -291,4 +315,61 @@ export class AdminAftercareController {
     if (!kind.success) throw new ApiError(404, 'NOT_FOUND', 'Not found.');
     return sendCsv(res, await this.exports.admin(admin.adminId, kind.data, q, requestMeta(req)));
   }
+
+  // Notification centre (ADR-0043): every admin sees the alerts their role can act on.
+
+  @Get('alerts')
+  @ApiOperation({
+    summary: 'My admin notification centre: alerts my role can act on, newest first',
+  })
+  @ApiZodQuery(adminAlertListQuerySchema)
+  @ApiZodResponse(200, adminAlertPageSchema, 'Alerts with the unread count.')
+  @ApiErrors(400, 401)
+  alerts(
+    @CurrentAdmin() admin: AdminPrincipal,
+    @ZodQuery(adminAlertListQuerySchema) q: z.infer<typeof adminAlertListQuerySchema>,
+  ) {
+    return this.notifications.adminAlerts(admin.adminId, capabilitiesOf(admin), {
+      limit: q.limit,
+      cursor: q.cursor,
+      unreadOnly: q.unread === 'true',
+    });
+  }
+
+  @Post('alerts/read')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Mark alerts read (all visible alerts when ids is omitted)' })
+  @ApiZodBody(markNotificationsReadSchema)
+  @ApiZodResponse(200, adminAlertPageSchema, 'Alerts.')
+  @ApiErrors(400, 401)
+  markAlertsRead(
+    @CurrentAdmin() admin: AdminPrincipal,
+    @ZodBody(markNotificationsReadSchema) body: z.infer<typeof markNotificationsReadSchema>,
+  ) {
+    return this.notifications.markAdminAlertsRead(admin.adminId, capabilitiesOf(admin), body.ids);
+  }
+
+  @Get('alerts/preferences')
+  @ApiOperation({ summary: 'Which alert types I have muted' })
+  @ApiZodResponse(200, adminAlertPreferencesSchema, 'Preferences.')
+  @ApiErrors(401)
+  alertPreferences(@CurrentAdmin() admin: AdminPrincipal) {
+    return this.notifications.adminAlertPreferences(admin.adminId);
+  }
+
+  @Put('alerts/preferences')
+  @ApiOperation({ summary: 'Mute alert types in my notification centre' })
+  @ApiZodBody(adminAlertPreferencesInputSchema)
+  @ApiZodResponse(200, adminAlertPreferencesSchema, 'Preferences.')
+  @ApiErrors(400, 401)
+  setAlertPreferences(
+    @CurrentAdmin() admin: AdminPrincipal,
+    @ZodBody(adminAlertPreferencesInputSchema) body: AdminAlertPreferencesInput,
+  ) {
+    return this.notifications.setAdminAlertPreferences(admin.adminId, body.muted);
+  }
+}
+
+function capabilitiesOf(admin: AdminPrincipal): string[] {
+  return PLATFORM_CAPABILITIES.filter((c) => hasPlatformCapability(admin.roles, c));
 }

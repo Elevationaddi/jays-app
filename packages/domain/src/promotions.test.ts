@@ -117,4 +117,31 @@ describe('priceOrder with a seller-funded promotion', () => {
     );
     expect(priced.groups[0]?.deliveryFils).toBe(1_500);
   });
+
+  it('discounts only the products a code names (ADR-0043)', () => {
+    const priced = priceOrder(
+      [line('a1', 'A', 10_000), line('a2', 'A', 5_000)],
+      new Map([['A', zone]]),
+      rates,
+      undefined,
+      undefined,
+      new Map([['A', { ...percent(20), eligibleProductIds: ['p-a2'] }]]),
+    );
+    const [a] = priced.groups;
+    // 20% of the eligible 5,000 only; the other line keeps its full price.
+    expect(a?.discountFils).toBe(1_000);
+    expect(a?.lines.map((l) => l.discountFils)).toEqual([0, 1_000]);
+  });
+
+  it('gives nothing when no line is eligible', () => {
+    const priced = priceOrder(
+      [line('a1', 'A', 10_000)],
+      new Map([['A', zone]]),
+      rates,
+      undefined,
+      undefined,
+      new Map([['A', { ...percent(20), eligibleProductIds: ['p-zz'] }]]),
+    );
+    expect(priced.groups[0]?.discountFils).toBe(0);
+  });
 });

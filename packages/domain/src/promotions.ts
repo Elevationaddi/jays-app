@@ -8,6 +8,11 @@ export interface PromoRule {
   discountValue: number;
   maxDiscountFils: number | null;
   minSubtotalFils: number;
+  /**
+   * ADR-0043: when set, only these products' lines are discounted (and count toward the
+   * minimum). Undefined or null means every product line of the business.
+   */
+  eligibleProductIds?: readonly string[] | null;
 }
 
 export type PromoRefusal =
@@ -18,7 +23,9 @@ export type PromoRefusal =
   | 'WRONG_MODE'
   | 'MIN_SUBTOTAL'
   | 'USAGE_LIMIT'
-  | 'CUSTOMER_LIMIT';
+  | 'CUSTOMER_LIMIT'
+  | 'NOT_ELIGIBLE'
+  | 'FIRST_PURCHASE_ONLY';
 
 /** Codes are case-insensitive for customers and stored upper case. */
 export function normalizePromoCode(input: string): string {
@@ -94,7 +101,14 @@ export const PROMO_REFUSAL_MESSAGES: Record<PromoRefusal, string> = {
   MIN_SUBTOTAL: 'Your order is below the minimum for this code.',
   USAGE_LIMIT: 'That code has been fully used.',
   CUSTOMER_LIMIT: 'You have already used this code.',
+  NOT_ELIGIBLE: 'That code does not apply to these items.',
+  FIRST_PURCHASE_ONLY: 'That code is only for your first purchase with this business.',
 };
+
+/** Whether a line can take the code's discount (ADR-0043). */
+export function promoCoversProduct(rule: PromoRule, productId: string): boolean {
+  return !rule.eligibleProductIds || rule.eligibleProductIds.includes(productId);
+}
 
 /** Great-circle distance in metres (haversine), for location-based discovery. */
 export function distanceMetres(

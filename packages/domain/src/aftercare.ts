@@ -1,3 +1,5 @@
+import type { PlatformCapability } from './access.js';
+
 /**
  * After the sale (docs/05-workflows.md; ADR-0016): suborder fulfillment, cancellations, returns,
  * reviews, support tickets and notification templates. Pure rules, no I/O.
@@ -191,4 +193,49 @@ export const NOTIFICATION_MAX_ATTEMPTS = 6;
 /** Exponential backoff for a failed delivery: 30 s, 1 min, 2 min ... capped at 1 hour. */
 export function retryDelayMs(attempts: number): number {
   return Math.min(30_000 * 2 ** Math.max(0, attempts - 1), 3_600_000);
+}
+
+/**
+ * Notification preferences (ADR-0043). Only optional in-app categories can be muted; orders,
+ * bookings, refunds, support replies, business decisions, commission changes and security
+ * notices always arrive, because the person needs them to act or to stay safe.
+ */
+export const MUTABLE_NOTIFICATION_TYPES = [
+  'reminders',
+  'review_replies',
+  'back_in_stock',
+  'waitlist',
+] as const;
+export type MutableNotificationType = (typeof MUTABLE_NOTIFICATION_TYPES)[number];
+
+const MUTABLE_BY_EVENT: Readonly<Record<string, MutableNotificationType>> = {
+  'booking.reminder': 'reminders',
+  'review.replied': 'review_replies',
+  'product.back_in_stock': 'back_in_stock',
+  'booking.waitlist_opened': 'waitlist',
+};
+
+/** The preference that controls an event, or null when the event cannot be muted. */
+export function notificationPreferenceFor(eventType: string): MutableNotificationType | null {
+  return MUTABLE_BY_EVENT[eventType] ?? null;
+}
+
+/** Events that raise an alert in the admin notification centre, and who may see each one. */
+export const ADMIN_ALERT_TYPES = [
+  'business.submitted',
+  'ticket.escalated',
+  'dispute.opened',
+  'reconciliation.mismatch',
+] as const;
+export type AdminAlertType = (typeof ADMIN_ALERT_TYPES)[number];
+
+export const ADMIN_ALERT_CAPABILITY: Readonly<Record<AdminAlertType, PlatformCapability>> = {
+  'business.submitted': 'businesses.review',
+  'ticket.escalated': 'support.handle',
+  'dispute.opened': 'finance.manage',
+  'reconciliation.mismatch': 'finance.manage',
+};
+
+export function isAdminAlertType(value: string): value is AdminAlertType {
+  return (ADMIN_ALERT_TYPES as readonly string[]).includes(value);
 }

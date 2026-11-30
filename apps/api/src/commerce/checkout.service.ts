@@ -293,6 +293,9 @@ export class CheckoutService {
             userId,
             mode: 'products',
             subtotalFils: gross.get(businessId) ?? 0,
+            productLines: lines
+              .filter((l) => l.businessId === businessId)
+              .map((l) => ({ productId: l.productId, amountFils: l.unitPriceFils * l.qty })),
           });
           discounts.set(businessId, applied.rule);
           promoOf.set(businessId, { id: applied.promoId, code: applied.code });
@@ -496,6 +499,9 @@ export class CheckoutService {
             userId,
             mode: 'products',
             subtotalFils: g.subtotalFils,
+            productLines: lines
+              .filter((l) => l.businessId === g.businessId)
+              .map((l) => ({ productId: l.productId, amountFils: l.unitPriceFils * l.qty })),
             lock: true,
           });
           if (applied.promoId !== g.promo.id) throw new PromoRefusedError('NOT_FOUND');

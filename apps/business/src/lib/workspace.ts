@@ -29,7 +29,7 @@ export const WORKSPACE_MODE_COOKIE = 'workspace_mode';
 /** Tabs that belong to one mode. Every other tab (dashboard, storefront, finance…) is shared. */
 export const MODE_TABS: Record<WorkspaceMode, readonly string[]> = {
   shop: ['products', 'inventory', 'delivery', 'orders', 'returns'],
-  services: ['calendar', 'services', 'staff'],
+  services: ['calendar', 'services', 'staff', 'waitlist'],
 };
 
 type ModeStatus = string;
