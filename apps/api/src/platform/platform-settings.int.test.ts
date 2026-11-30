@@ -2,6 +2,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import {
   adminLogin,
   bearer,
+  PASSWORD,
   type Harness,
   provisionAdmin,
   signUp,
@@ -63,7 +64,7 @@ describe('admin settings (ADR-0045)', () => {
     const res = await h
       .http()
       .post('/v1/auth/register')
-      .send({ email: uniqueEmail(), password: 'Fictional-Passw0rd', acceptTerms: true });
+      .send({ email: uniqueEmail(), password: PASSWORD, acceptTerms: true });
     expect(res.status).toBe(503);
     expect(res.body.error.code).toBe('FEATURE_PAUSED');
     const status = await h.http().get('/v1/platform/status').expect(200);
