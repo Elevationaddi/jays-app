@@ -25,13 +25,20 @@ Rules:
 
 | Piece              | Service                                 | Plan                         |
 | ------------------ | --------------------------------------- | ---------------------------- |
-| 4 staging projects | Vercel (existing account)               | Existing Pro                 |
-| Files              | Vercel Blob, **private** store          | Existing Pro credit          |
+| 4 staging projects | Vercel (existing account)               | Existing Hobby (ADR-0044)    |
+| Files              | Vercel Blob, **private** store, Dubai   | Hobby allowance              |
 | Database           | Render Free PostgreSQL `jays-staging`   | Free (expires after 30 days) |
 | Notifications      | In-app inbox and business Alerts        | Built in                     |
 | Payments           | Simulated payment system                | Built in                     |
-| Migrations, demo   | GitHub Actions (manual workflows)       | Free minutes                 |
+| Migrations, demo   | Vercel Sandbox, or GitHub Actions       | Hobby allowance / free       |
 | Malware scanning   | Mock scanner (document uploads are off) | –                            |
+
+> **As deployed on 30 November 2026 (ADR-0044):** the Vercel account is on the Hobby plan, which
+> has no paid overages and allows one cron run a day. The API therefore sets `REQUEST_TICKS=on`
+> (schedules run after ordinary requests) and `vercel.json` keeps one daily cron. Functions run in
+> Singapore (`sin1`) next to the Render database. The three apps require Vercel Authentication on
+> every deployment. Migrations and demo data were run from a Vercel Sandbox because GitHub
+> environments could not be configured with the connected access.
 
 ## 0. Before the first deployment (founder)
 
@@ -67,6 +74,7 @@ Add every value under **Settings → Environment Variables**, environment **Prod
 | `APP_ENV`                                                                     | `staging`                                                                                          |
 | `DATABASE_URL`                                                                | Render **External Database URL** with `?sslmode=require` added at the end                          |
 | `RATE_LIMIT_STORE` / `SCHEDULERS` / `DB_POOL_MAX` / `TRUST_PROXY_HOPS`        | `postgres` / `off` / `3` / `1`                                                                     |
+| `REQUEST_TICKS`                                                               | `on` on the Hobby plan (ADR-0044); `off` on Pro with the three frequent crons in `vercel.json`     |
 | `CRON_SECRET`                                                                 | generated                                                                                          |
 | `STAGING_ACCESS_TOKEN`                                                        | generated (also given to the three other projects)                                                 |
 | `SIGNUP_MODE` / `SIGNUP_ALLOWLIST`                                            | `allowlist` / the testers' emails, comma separated, plus `@demo.jays.example`                      |

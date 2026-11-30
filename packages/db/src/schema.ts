@@ -1098,6 +1098,12 @@ export interface PayoutRunsTable {
   created_at: CreatedAt;
 }
 
+/** When each request-driven schedule last ran (ADR-0044). */
+export interface CronTicksTable {
+  schedule: 'minute' | 'five-minutes' | 'hourly';
+  last_run_at: Date;
+}
+
 export type LedgerKind =
   | 'capture'
   | 'late_capture'
@@ -1753,6 +1759,7 @@ export interface Database {
   document_sequences: DocumentSequencesTable;
   tax_documents: TaxDocumentsTable;
   payout_runs: PayoutRunsTable;
+  cron_ticks: CronTicksTable;
   home_service_profiles: HomeServiceProfilesTable;
   home_service_areas: HomeServiceAreasTable;
   wishlist_items: WishlistItemsTable;
@@ -2945,6 +2952,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'finished_at',
     'created_at',
   ],
+  cron_ticks: ['schedule', 'last_run_at'],
 };
 
 export type User = Selectable<UsersTable>;

@@ -295,6 +295,20 @@ describe('apiEnvSchema on Vercel (ADR-0033)', () => {
       CRON_SECRET: 'fictional-cron-secret-0000000000000000',
     });
     expect(env.SCHEDULERS).toBe('off');
+    expect(env.REQUEST_TICKS).toBe('off');
+  });
+
+  it('runs request ticks only with the in-process timers off (ADR-0044)', () => {
+    expect(issuesOf(() => parseEnv(apiEnvSchema, { ...local, REQUEST_TICKS: 'on' }))).toEqual([
+      'REQUEST_TICKS',
+    ]);
+    const env = parseEnv(apiEnvSchema, {
+      ...local,
+      SCHEDULERS: 'off',
+      REQUEST_TICKS: 'on',
+      CRON_SECRET: 'fictional-cron-secret-0000000000000000',
+    });
+    expect(env.REQUEST_TICKS).toBe('on');
   });
 });
 
