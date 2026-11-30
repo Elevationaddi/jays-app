@@ -162,8 +162,7 @@ export class ServiceDiscoveryService {
     ];
     const titleHit = like
       ? sql`CASE WHEN s.title->>'en' ILIKE ${like} OR s.title->>'ar' ILIKE ${like} THEN 0 ELSE 1 END`
-      : // A typed constant: a bare `0` in ORDER BY is read as a column position and fails.
-        sql`0::int`;
+      : sql`0`;
     const ratingAvg = sql`coalesce(rv.sum::numeric / nullif(rv.n, 0), 0)`;
     const order = {
       relevance: sql`${titleHit}, coalesce(pop.n, 0) DESC, ${ratingAvg} DESC, s.id`,
