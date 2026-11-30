@@ -1156,6 +1156,66 @@
     "adminExport": {
       "method": "GET",
       "path": "/v1/admin/exports/{kind}"
+    },
+    "notificationPreferences": {
+      "method": "GET",
+      "path": "/v1/me/notification-preferences"
+    },
+    "saveNotificationPreferences": {
+      "method": "PUT",
+      "path": "/v1/me/notification-preferences"
+    },
+    "changePassword": {
+      "method": "POST",
+      "path": "/v1/me/password"
+    },
+    "mySessions": {
+      "method": "GET",
+      "path": "/v1/me/sessions"
+    },
+    "revokeMySession": {
+      "method": "DELETE",
+      "path": "/v1/me/sessions/{sessionId}"
+    },
+    "adminAlerts": {
+      "method": "GET",
+      "path": "/v1/admin/alerts"
+    },
+    "adminMarkAlertsRead": {
+      "method": "POST",
+      "path": "/v1/admin/alerts/read"
+    },
+    "adminAlertPreferences": {
+      "method": "GET",
+      "path": "/v1/admin/alerts/preferences"
+    },
+    "adminSaveAlertPreferences": {
+      "method": "PUT",
+      "path": "/v1/admin/alerts/preferences"
+    },
+    "featured": {
+      "method": "GET",
+      "path": "/v1/featured${query({ mode })}"
+    },
+    "adminFeatured": {
+      "method": "GET",
+      "path": "/v1/admin/featured"
+    },
+    "adminAddFeatured": {
+      "method": "POST",
+      "path": "/v1/admin/featured"
+    },
+    "adminRemoveFeatured": {
+      "method": "DELETE",
+      "path": "/v1/admin/featured/{featuredId}"
+    },
+    "businessWaitlist": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/waitlist"
+    },
+    "businessPromoRedemptions": {
+      "method": "GET",
+      "path": "/v1/businesses/{businessId}/promo-codes/{promoId}/redemptions"
     }
   },
   "journeys": {
@@ -1171,7 +1231,9 @@
     "J10": "Admin approvals: businesses, products, services, home services",
     "J11": "Admin finance: payments, refunds, payouts, disputes, reconciliation, tax",
     "J12": "Admin support, moderation, content, legal and operations",
-    "J13": "Privacy, legal documents and consent"
+    "J13": "Privacy, legal documents and consent",
+    "J14": "Hybrid business: one workspace, Manage Products and Manage Services",
+    "J15": "Account security and the notification centre"
   },
   "screens": [
     {
@@ -1335,6 +1397,10 @@
           "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
         },
         {
+          "name": "FeaturedStrip",
+          "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
+        },
+        {
           "name": "ProductCard",
           "file": "apps/customer/src/components/ProductCard.tsx"
         },
@@ -1400,6 +1466,11 @@
           "name": "campaigns",
           "method": "GET",
           "path": "/v1/campaigns"
+        },
+        {
+          "name": "featured",
+          "method": "GET",
+          "path": "/v1/featured${query({ mode })}"
         }
       ],
       "permissions": [],
@@ -1423,8 +1494,8 @@
       "selects": 0,
       "forms": 0,
       "tables": 0,
-      "cards": 5,
-      "lists": 9,
+      "cards": 6,
+      "lists": 10,
       "modals": [],
       "validation": ["maxLength=100"],
       "states": {
@@ -1448,17 +1519,19 @@
         "Title",
         "Field",
         "Button",
+        "FeaturedStrip",
         "CampaignStrip",
         "Banner",
         "ProductCard",
         "PublicCampaignList",
+        "FeaturedList",
         "RatingLine",
         "Heart",
         "SafeAreaView"
       ],
       "classes": [],
       "placeholders": ["Product or brand", "Service or venue", "Shows products in this category"],
-      "i18nKeys": 38,
+      "i18nKeys": 39,
       "i18nSample": [
         {
           "key": "gateway.greeting",
@@ -1501,7 +1574,7 @@
           "ar": "خدمة أو مكان"
         }
       ],
-      "lines": 791
+      "lines": 846
     },
     {
       "id": "C-03",
@@ -2604,6 +2677,10 @@
           "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
         },
         {
+          "name": "FeaturedStrip",
+          "file": "apps/customer/src/screens/MarketplaceScreens.tsx"
+        },
+        {
           "name": "ProductCard",
           "file": "apps/customer/src/components/ProductCard.tsx"
         },
@@ -2669,6 +2746,11 @@
           "name": "campaigns",
           "method": "GET",
           "path": "/v1/campaigns"
+        },
+        {
+          "name": "featured",
+          "method": "GET",
+          "path": "/v1/featured${query({ mode })}"
         }
       ],
       "permissions": [],
@@ -2692,8 +2774,8 @@
       "selects": 0,
       "forms": 0,
       "tables": 0,
-      "cards": 5,
-      "lists": 9,
+      "cards": 6,
+      "lists": 10,
       "modals": [],
       "validation": ["maxLength=100"],
       "states": {
@@ -2717,17 +2799,19 @@
         "Title",
         "Field",
         "Button",
+        "FeaturedStrip",
         "CampaignStrip",
         "Banner",
         "ProductCard",
         "PublicCampaignList",
+        "FeaturedList",
         "RatingLine",
         "Heart",
         "SafeAreaView"
       ],
       "classes": [],
       "placeholders": ["Product or brand", "Service or venue", "Shows products in this category"],
-      "i18nKeys": 38,
+      "i18nKeys": 39,
       "i18nSample": [
         {
           "key": "gateway.greeting",
@@ -2770,7 +2854,7 @@
           "ar": "خدمة أو مكان"
         }
       ],
-      "lines": 791
+      "lines": 846
     },
     {
       "id": "C-10",
@@ -3857,6 +3941,7 @@
       "buttons": [
         "Sign in",
         "Help and support",
+        "Security and notifications",
         "Privacy and notifications",
         "Legal documents",
         "العربية",
@@ -3885,7 +3970,7 @@
       "components": ["Screen", "Tabs", "ModeSwitch", "Title", "Body", "Button", "SafeAreaView"],
       "classes": [],
       "placeholders": [],
-      "i18nKeys": 21,
+      "i18nKeys": 22,
       "i18nSample": [
         {
           "key": "account.title",
@@ -3928,7 +4013,7 @@
           "ar": "المراكز المحفوظة"
         }
       ],
-      "lines": 282
+      "lines": 287
     },
     {
       "id": "C-17",
@@ -6553,6 +6638,176 @@
       "lines": 241
     },
     {
+      "id": "C-35",
+      "app": "customer",
+      "name": "Security and notifications",
+      "route": "/account/security",
+      "component": "SecurityScreen",
+      "user": "Customer",
+      "purpose": "Change the password (signs out other devices), see signed-in devices and sign one out, and mute optional notices (reminders, review replies, back in stock, waitlist).",
+      "journeys": ["J04", "J15"],
+      "priority": "P2",
+      "journeyNames": [
+        "J04 Customer account, orders, appointments and after-sales",
+        "J15 Account security and the notification centre"
+      ],
+      "layout": "Phone first (Expo: iOS, Android, web). One column, bottom tab bar (Home, Cart or Appointments, My orders, Account) and the Shop Products / Book Services switch at the top. Web shows the same column centred; no tablet or desktop layout yet.",
+      "rtl": "Arabic follows the device language; the whole layout mirrors (I18nManager / direction rtl). Prices, order numbers and phone numbers stay left-to-right.",
+      "screenshots": {
+        "en": "screenshots/en/C-35-security-and-notifications.png",
+        "ar": "screenshots/ar/C-35-security-and-notifications.png"
+      },
+      "file": "apps/customer/src/screens/SecurityScreen.tsx",
+      "usedModules": [
+        {
+          "name": "Tabs",
+          "file": "apps/customer/src/components/Tabs.tsx"
+        },
+        {
+          "name": "Banner",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Body",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Button",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Checkbox",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Field",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Screen",
+          "file": "apps/customer/src/components/ui.tsx"
+        },
+        {
+          "name": "Title",
+          "file": "apps/customer/src/components/ui.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "mySessions",
+          "method": "GET",
+          "path": "/v1/me/sessions"
+        },
+        {
+          "name": "notificationPreferences",
+          "method": "GET",
+          "path": "/v1/me/notification-preferences"
+        },
+        {
+          "name": "changePassword",
+          "method": "POST",
+          "path": "/v1/me/password"
+        },
+        {
+          "name": "revokeMySession",
+          "method": "DELETE",
+          "path": "/v1/me/sessions/{sessionId}"
+        },
+        {
+          "name": "saveNotificationPreferences",
+          "method": "PUT",
+          "path": "/v1/me/notification-preferences"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Security and notifications"],
+      "buttons": ["Change password", "Sign out"],
+      "links": [],
+      "fields": ["Current password", "New password"],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 0,
+      "cards": 0,
+      "lists": 2,
+      "modals": [],
+      "validation": [],
+      "states": {
+        "loading": "Spinner with the \"Loading\" label while data loads",
+        "empty": null,
+        "error": "Error banner",
+        "success": "Notification choices saved.",
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": ["filters"],
+      "components": [
+        "UserSession",
+        "MutableNotificationType",
+        "ReturnType",
+        "Screen",
+        "Tabs",
+        "Button",
+        "Title",
+        "Banner",
+        "Field",
+        "Body",
+        "Checkbox",
+        "SafeAreaView"
+      ],
+      "classes": [],
+      "placeholders": [
+        "At least 10 characters. Your other devices will be signed out.",
+        "Sign out any device you do not recognise, then change your password.",
+        "Notifications appear in your inbox in the app. Orders, bookings, refunds, support replies and security notices always arrive."
+      ],
+      "i18nKeys": 25,
+      "i18nSample": [
+        {
+          "key": "account.title",
+          "en": "Account",
+          "ar": "الحساب"
+        },
+        {
+          "key": "account.security",
+          "en": "Security and notifications",
+          "ar": "الأمان والإشعارات"
+        },
+        {
+          "key": "account.password",
+          "en": "Password",
+          "ar": "كلمة المرور"
+        },
+        {
+          "key": "account.currentPassword",
+          "en": "Current password",
+          "ar": "كلمة المرور الحالية"
+        },
+        {
+          "key": "auth.newPassword",
+          "en": "New password",
+          "ar": "كلمة المرور الجديدة"
+        },
+        {
+          "key": "account.passwordHint",
+          "en": "At least 10 characters. Your other devices will be signed out.",
+          "ar": "10 أحرف على الأقل. سيتم تسجيل خروج أجهزتك الأخرى."
+        },
+        {
+          "key": "account.changePassword",
+          "en": "Change password",
+          "ar": "تغيير كلمة المرور"
+        },
+        {
+          "key": "account.passwordChanged",
+          "en": "Password changed. Devices signed out: {n}.",
+          "ar": "تم تغيير كلمة المرور. عدد الأجهزة التي سُجّل خروجها: {n}."
+        }
+      ],
+      "lines": 339
+    },
+    {
       "id": "B-01",
       "app": "business",
       "name": "Sign in",
@@ -6594,7 +6849,7 @@
       "permissions": [],
       "headings": ["Sign in"],
       "buttons": ["Sign in"],
-      "links": ["New here? Create an account"],
+      "links": ["Forgot password?", "New here? Create an account"],
       "fields": ["identifier", "password"],
       "fieldTypes": ["hidden", "text", "password"],
       "selects": 0,
@@ -6631,7 +6886,7 @@
         "secondary"
       ],
       "placeholders": [],
-      "i18nKeys": 6,
+      "i18nKeys": 7,
       "i18nSample": [
         {
           "key": "auth.signIn.title",
@@ -6659,12 +6914,17 @@
           "ar": "تسجيل الدخول"
         },
         {
+          "key": "auth.forgot",
+          "en": "Forgot password?",
+          "ar": "نسيت كلمة المرور؟"
+        },
+        {
           "key": "auth.noAccount",
           "en": "New here? Create an account",
           "ar": "جديد هنا؟ أنشئ حساباً"
         }
       ],
-      "lines": 135
+      "lines": 138
     },
     {
       "id": "B-02",
@@ -6917,7 +7177,7 @@
           "ar": "أرسل رمزاً جديداً"
         }
       ],
-      "lines": 150
+      "lines": 151
     },
     {
       "id": "B-04",
@@ -7119,7 +7379,7 @@
           "ar": "اختر مساحة العمل"
         }
       ],
-      "lines": 512
+      "lines": 524
     },
     {
       "id": "B-05",
@@ -7531,7 +7791,7 @@
           "ar": "تم الحفظ."
         }
       ],
-      "lines": 850
+      "lines": 862
     },
     {
       "id": "B-07",
@@ -7927,7 +8187,7 @@
           "ar": "غير منشورة بعد. تُنشر عند اعتماد نشاطك التجاري."
         }
       ],
-      "lines": 564
+      "lines": 576
     },
     {
       "id": "B-10",
@@ -11605,7 +11865,7 @@
           "ar": "يجب أن يكون لديه حساب ببريد إلكتروني أو رقم جوال موثّق. سيرى الدعوة عند تسجيل الدخول."
         }
       ],
-      "lines": 368
+      "lines": 380
     },
     {
       "id": "B-31",
@@ -11801,6 +12061,21 @@
           "path": "/v1/businesses/{businessId}/promo-codes/campaigns"
         },
         {
+          "name": "merchantProducts",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/products"
+        },
+        {
+          "name": "services",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/services"
+        },
+        {
+          "name": "categories",
+          "method": "GET",
+          "path": "/v1/categories${query({ mode })}"
+        },
+        {
           "name": "business",
           "method": "GET",
           "path": "/v1/businesses/{id}"
@@ -11822,9 +12097,9 @@
         }
       ],
       "permissions": ["promotions.manage"],
-      "headings": ["New promotion code", "Promotions"],
+      "headings": ["New promotion code", "Who and what the code covers", "Promotions"],
       "buttons": ["Create code", "Save"],
-      "links": [],
+      "links": ["Use history"],
       "fields": [
         "code",
         "appliesTo",
@@ -11836,14 +12111,15 @@
         "endsAt",
         "usageLimit",
         "perCustomerLimit",
-        "campaignId"
+        "campaignId",
+        "firstPurchaseOnly"
       ],
-      "fieldTypes": ["hidden", "datetime-local", "number"],
-      "selects": 3,
+      "fieldTypes": ["hidden", "datetime-local", "number", "checkbox"],
+      "selects": 4,
       "forms": 3,
       "tables": 1,
       "cards": 1,
-      "lists": 3,
+      "lists": 8,
       "modals": ["expandable panel (details)"],
       "validation": [
         "required",
@@ -11884,13 +12160,15 @@
         "grid2",
         "field",
         "hint",
+        "check",
         "page"
       ],
       "placeholders": [
         "3 to 24 letters, digits or dashes. Customers type it at checkout or when booking.",
-        "A percentage up to 90, or an amount in AED."
+        "A percentage up to 90, or an amount in AED.",
+        "Leave the lists empty to cover everything. Select several with Ctrl or Cmd."
       ],
-      "i18nKeys": 38,
+      "i18nKeys": 44,
       "i18nSample": [
         {
           "key": "promotions.title",
@@ -11933,7 +12211,7 @@
           "ar": "الصلاحية"
         }
       ],
-      "lines": 494
+      "lines": 591
     },
     {
       "id": "B-34",
@@ -12327,7 +12605,7 @@
           "ar": "فتح"
         }
       ],
-      "lines": 124
+      "lines": 125
     },
     {
       "id": "B-37",
@@ -12469,6 +12747,523 @@
         }
       ],
       "lines": 185
+    },
+    {
+      "id": "B-38",
+      "app": "business",
+      "name": "Forgot password",
+      "route": "/forgot-password",
+      "guest": true,
+      "user": "Business user (signed out)",
+      "purpose": "Ask for a reset code, then set a new password. Codes are handed over by support (assisted delivery) because no email provider is authorized.",
+      "journeys": ["J06", "J15"],
+      "priority": "P2",
+      "journeyNames": [
+        "J06 Business sign-up, gateway and onboarding",
+        "J15 Account security and the notification centre"
+      ],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-38-forgot-password.png",
+        "ar": "screenshots/ar/B-38-forgot-password.png"
+      },
+      "file": "apps/business/src/app/forgot-password/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/business/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "TopBar",
+          "file": "apps/business/src/components/TopBar.tsx"
+        },
+        {
+          "name": "confirmReset",
+          "file": "apps/business/src/app/sign-in/actions.ts"
+        },
+        {
+          "name": "requestReset",
+          "file": "apps/business/src/app/sign-in/actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "resetPassword",
+          "method": "POST",
+          "path": "/v1/auth/password/reset"
+        },
+        {
+          "name": "requestPasswordReset",
+          "method": "POST",
+          "path": "/v1/auth/password/reset-request"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Reset your password"],
+      "buttons": ["Send reset code", "Set new password"],
+      "links": ["Back"],
+      "fields": ["identifier", "code", "newPassword"],
+      "fieldTypes": ["text", "hidden", "password"],
+      "selects": 0,
+      "forms": 4,
+      "tables": 0,
+      "cards": 0,
+      "lists": 0,
+      "modals": [],
+      "validation": [
+        "required",
+        "pattern=[0-9]6}",
+        "maxLength=6",
+        "minLength=10",
+        "API errors shown as translated messages"
+      ],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": null,
+        "error": "Error banner from the ?error= code after a failed action",
+        "success": "We sent a 6-digit code to {destination}. It expires in 10 minutes.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": ["date range"],
+      "components": ["Record", "TopBar", "ErrorAlert"],
+      "classes": [
+        "page",
+        "narrow",
+        "field",
+        "btn",
+        "block",
+        "muted",
+        "hint",
+        "alert",
+        "error",
+        "topbar",
+        "brand",
+        "topbar-name",
+        "ghost",
+        "secondary"
+      ],
+      "placeholders": ["At least 10 characters"],
+      "i18nKeys": 10,
+      "i18nSample": [
+        {
+          "key": "auth.reset.title",
+          "en": "Reset your password",
+          "ar": "إعادة تعيين كلمة المرور"
+        },
+        {
+          "key": "auth.identifier",
+          "en": "Email or mobile number",
+          "ar": "البريد الإلكتروني أو رقم الجوال"
+        },
+        {
+          "key": "auth.reset.send",
+          "en": "Send reset code",
+          "ar": "أرسل رمز إعادة التعيين"
+        },
+        {
+          "key": "auth.assisted.reset",
+          "en": "We do not send reset codes by email yet. Contact support; after checking it is you, they will give you a code to enter here.",
+          "ar": "لا نرسل رموز إعادة التعيين عبر البريد الإلكتروني بعد. تواصل مع الدعم؛ وبعد التحقق من هويتك سيزوّدونك برمز لإدخاله هنا."
+        },
+        {
+          "key": "auth.verify.sentTo",
+          "en": "We sent a 6-digit code to {destination}. It expires in 10 minutes.",
+          "ar": "أرسلنا رمزاً من 6 أرقام إلى {destination}. تنتهي صلاحيته خلال 10 دقائق."
+        },
+        {
+          "key": "auth.code",
+          "en": "6-digit code",
+          "ar": "رمز من 6 أرقام"
+        },
+        {
+          "key": "auth.newPassword",
+          "en": "New password",
+          "ar": "كلمة المرور الجديدة"
+        },
+        {
+          "key": "auth.password.hint",
+          "en": "At least 10 characters",
+          "ar": "10 أحرف على الأقل"
+        }
+      ],
+      "lines": 183
+    },
+    {
+      "id": "B-39",
+      "app": "business",
+      "name": "Promotion code history",
+      "route": "/business/[businessId]/promotions/[promoId]",
+      "user": "Business owner or manager",
+      "purpose": "Every use of one code: customer (masked), order or booking, discount and whether the use counts, is reserved or was released.",
+      "journeys": ["J09"],
+      "priority": "P3",
+      "journeyNames": ["J09 Business finance, reviews and team"],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-39-promotion-code-history.png",
+        "ar": "screenshots/ar/B-39-promotion-code-history.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/promotions/[promoId]/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "money",
+          "file": "apps/business/src/components/Workspace.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "businessPromos",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/promo-codes"
+        },
+        {
+          "name": "businessPromoRedemptions",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/promo-codes/{promoId}/redemptions"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        }
+      ],
+      "permissions": ["promotions.manage"],
+      "headings": ["Promotion code history"],
+      "buttons": [],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 1,
+      "cards": 0,
+      "lists": 1,
+      "modals": [],
+      "validation": ["API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "Nobody has used this code yet.",
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": [],
+      "components": ["Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": ["alert", "info", "muted", "table-wrap", "page"],
+      "placeholders": [],
+      "i18nKeys": 13,
+      "i18nSample": [
+        {
+          "key": "promotions.historyTitle",
+          "en": "Promotion code history",
+          "ar": "سجل رمز الخصم"
+        },
+        {
+          "key": "business.team.noAccess",
+          "en": "Your role does not include team management.",
+          "ar": "دورك لا يشمل إدارة الفريق."
+        },
+        {
+          "key": "promotions.historyIntro",
+          "en": "Every use of this code. A use counts once paid or confirmed, is pending while unpaid, and is released if the order or hold fails, expires or is cancelled.",
+          "ar": "كل استخدام لهذا الرمز. يُحتسب الاستخدام بعد الدفع أو التأكيد، ويبقى معلقًا قبل الدفع، ويُلغى إذا فشل الطلب أو الحجز المؤقت أو انتهت صلاحيته أو أُلغي."
+        },
+        {
+          "key": "promotions.title",
+          "en": "Promotions",
+          "ar": "العروض"
+        },
+        {
+          "key": "promotions.historySummary",
+          "en": "{used} used, {pending} pending, {given} given",
+          "ar": "{used} مستخدم، {pending} معلق، {given} خصم ممنوح"
+        },
+        {
+          "key": "promotions.historyEmpty",
+          "en": "Nobody has used this code yet.",
+          "ar": "لم يستخدم أحد هذا الرمز بعد."
+        },
+        {
+          "key": "promotions.historyWhen",
+          "en": "When",
+          "ar": "الوقت"
+        },
+        {
+          "key": "promotions.historyCustomer",
+          "en": "Customer",
+          "ar": "العميل"
+        }
+      ],
+      "lines": 171
+    },
+    {
+      "id": "B-40",
+      "app": "business",
+      "name": "Waitlist",
+      "route": "/business/[businessId]/waitlist",
+      "user": "Business team with schedule access",
+      "purpose": "Customers waiting for a time at each branch and service, by date and status (waiting, notified, booked, expired).",
+      "journeys": ["J08"],
+      "priority": "P3",
+      "journeyNames": ["J08 Manage Services: branches, staff, services, calendar, home visits"],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-40-waitlist.png",
+        "ar": "screenshots/ar/B-40-waitlist.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/waitlist/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        }
+      ],
+      "api": [
+        {
+          "name": "businessWaitlist",
+          "method": "GET",
+          "path": "/v1/businesses/{businessId}/waitlist"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        }
+      ],
+      "permissions": ["bookings.schedule"],
+      "headings": ["Waiting list"],
+      "buttons": [],
+      "links": [],
+      "fields": [],
+      "fieldTypes": [],
+      "selects": 0,
+      "forms": 0,
+      "tables": 1,
+      "cards": 0,
+      "lists": 2,
+      "modals": [],
+      "validation": ["API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "Nobody is waiting.",
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": [],
+      "components": ["Record", "Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": ["alert", "info", "switcher", "muted", "table-wrap", "page"],
+      "placeholders": [],
+      "i18nKeys": 11,
+      "i18nSample": [
+        {
+          "key": "waitlist.title",
+          "en": "Waiting list",
+          "ar": "قائمة الانتظار"
+        },
+        {
+          "key": "business.team.noAccess",
+          "en": "Your role does not include team management.",
+          "ar": "دورك لا يشمل إدارة الفريق."
+        },
+        {
+          "key": "waitlist.intro",
+          "en": "Customers waiting for a time at your business, soonest first. Joining reserves nothing: when a matching time opens, everyone waiting is told once and the first to book gets it.",
+          "ar": "العملاء الذين ينتظرون موعدًا لديك، الأقرب أولًا. الانضمام لا يحجز شيئًا: عند توفر موعد مناسب يُبلَّغ الجميع مرة واحدة، ومن يحجز أولًا يحصل عليه."
+        },
+        {
+          "key": "waitlist.filter",
+          "en": "Show",
+          "ar": "عرض"
+        },
+        {
+          "key": "waitlist.status.",
+          "en": null,
+          "ar": null
+        },
+        {
+          "key": "waitlist.empty",
+          "en": "Nobody is waiting.",
+          "ar": "لا أحد بالانتظار."
+        },
+        {
+          "key": "waitlist.date",
+          "en": "Date",
+          "ar": "التاريخ"
+        },
+        {
+          "key": "waitlist.window",
+          "en": "Time window",
+          "ar": "الفترة"
+        }
+      ],
+      "lines": 152
+    },
+    {
+      "id": "B-41",
+      "app": "business",
+      "name": "My account",
+      "route": "/business/[businessId]/account",
+      "user": "Any business user",
+      "purpose": "Change the password (signs out other devices) and sign out other devices; mute optional notices.",
+      "journeys": ["J15"],
+      "priority": "P2",
+      "journeyNames": ["J15 Account security and the notification centre"],
+      "layout": "Desktop and laptop first (Next.js). Top bar, business name, tab navigation across the workspace, one main column of cards, lists and tables. Phone and tablet: the same stacked layout; the tab row wraps and some tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/B-41-my-account.png",
+        "ar": "screenshots/ar/B-41-my-account.png"
+      },
+      "file": "apps/business/src/app/business/[businessId]/account/page.tsx",
+      "usedModules": [
+        {
+          "name": "Workspace",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "loadBusiness",
+          "file": "apps/business/src/components/Workspace.tsx"
+        },
+        {
+          "name": "changeMyPassword",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        },
+        {
+          "name": "signOutDevice",
+          "file": "apps/business/src/app/business/[businessId]/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "mySessions",
+          "method": "GET",
+          "path": "/v1/me/sessions"
+        },
+        {
+          "name": "business",
+          "method": "GET",
+          "path": "/v1/businesses/{id}"
+        },
+        {
+          "name": "changePassword",
+          "method": "POST",
+          "path": "/v1/me/password"
+        },
+        {
+          "name": "revokeMySession",
+          "method": "DELETE",
+          "path": "/v1/me/sessions/{sessionId}"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Password", "Signed-in devices"],
+      "buttons": ["Change password", "Sign out"],
+      "links": [],
+      "fields": ["currentPassword", "newPassword"],
+      "fieldTypes": ["hidden", "password"],
+      "selects": 0,
+      "forms": 2,
+      "tables": 0,
+      "cards": 2,
+      "lists": 1,
+      "modals": [],
+      "validation": ["required", "minLength=10", "API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": null,
+        "error": "Not-found page when the record does not exist or belongs to another business; Error banner from the ?error= code after a failed action",
+        "success": null,
+        "disabled": null,
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": [],
+      "components": ["Record", "Workspace", "TopBar", "BusinessNav", "ErrorAlert", "BusinessView"],
+      "classes": [
+        "card",
+        "field",
+        "hint",
+        "btn",
+        "muted",
+        "stack",
+        "meta",
+        "badge",
+        "active",
+        "secondary",
+        "page",
+        "alert",
+        "info"
+      ],
+      "placeholders": [
+        "At least 10 characters. Your other devices will be signed out.",
+        "Sign out any device you do not recognise, then change your password."
+      ],
+      "i18nKeys": 15,
+      "i18nSample": [
+        {
+          "key": "account.passwordChanged",
+          "en": "Password changed. Devices signed out: {n}.",
+          "ar": "تم تغيير كلمة المرور. عدد الأجهزة التي سُجّل خروجها: {n}."
+        },
+        {
+          "key": "account.deviceSignedOut",
+          "en": "That device was signed out.",
+          "ar": "تم تسجيل خروج ذلك الجهاز."
+        },
+        {
+          "key": "account.title",
+          "en": "Account",
+          "ar": "الحساب"
+        },
+        {
+          "key": "account.intro",
+          "en": "Your own password and signed-in devices. Alerts for the whole team are set in Settings.",
+          "ar": "كلمة المرور الخاصة بك والأجهزة المسجّل دخولك عليها. تنبيهات الفريق تُضبط من الإعدادات."
+        },
+        {
+          "key": "account.password",
+          "en": "Password",
+          "ar": "كلمة المرور"
+        },
+        {
+          "key": "account.currentPassword",
+          "en": "Current password",
+          "ar": "كلمة المرور الحالية"
+        },
+        {
+          "key": "auth.newPassword",
+          "en": "New password",
+          "ar": "كلمة المرور الجديدة"
+        },
+        {
+          "key": "account.passwordHint",
+          "en": "At least 10 characters. Your other devices will be signed out.",
+          "ar": "10 أحرف على الأقل. سيتم تسجيل خروج أجهزتك الأخرى."
+        }
+      ],
+      "lines": 217
     },
     {
       "id": "A-01",
@@ -12850,6 +13645,11 @@
           "name": "adminUsage",
           "method": "GET",
           "path": "/v1/admin/operations/usage"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": ["orders.view", "operations.manage", "exports.run"],
@@ -12944,7 +13744,7 @@
           "ar": "تتوفر مؤشرات السوق (إجمالي المبيعات حسب الوضع، التجار، الطلبات، الحجوزات) في المرحلة السادسة. لا توجد هنا أي أرقام تقديرية أو محاكاة."
         }
       ],
-      "lines": 368
+      "lines": 391
     },
     {
       "id": "A-05",
@@ -12978,6 +13778,11 @@
           "name": "adminBusinesses",
           "method": "GET",
           "path": "/v1/admin/businesses"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -13067,7 +13872,7 @@
           "ar": "الأنماط"
         }
       ],
-      "lines": 313
+      "lines": 336
     },
     {
       "id": "A-06",
@@ -13105,6 +13910,11 @@
           "name": "adminBusiness",
           "method": "GET",
           "path": "/v1/admin/businesses/{id}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminBusinessAction",
@@ -13228,7 +14038,7 @@
           "ar": "الملف القانوني"
         }
       ],
-      "lines": 578
+      "lines": 601
     },
     {
       "id": "A-07",
@@ -13262,6 +14072,11 @@
           "name": "adminProducts",
           "method": "GET",
           "path": "/v1/admin/products"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -13350,7 +14165,7 @@
           "ar": "المتجر"
         }
       ],
-      "lines": 300
+      "lines": 323
     },
     {
       "id": "A-08",
@@ -13388,6 +14203,11 @@
           "name": "adminProduct",
           "method": "GET",
           "path": "/v1/admin/products/{id}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminProductAction",
@@ -13501,7 +14321,7 @@
           "ar": null
         }
       ],
-      "lines": 422
+      "lines": 445
     },
     {
       "id": "A-09",
@@ -13539,6 +14359,11 @@
           "name": "adminServices",
           "method": "GET",
           "path": "/v1/admin/services"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminServiceAction",
@@ -13638,7 +14463,7 @@
           "ar": "لا توجد خدمات."
         }
       ],
-      "lines": 352
+      "lines": 375
     },
     {
       "id": "A-10",
@@ -13672,6 +14497,11 @@
           "name": "adminHomeServices",
           "method": "GET",
           "path": "/v1/admin/home-services"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -13759,7 +14589,7 @@
           "ar": "رقم الرخصة"
         }
       ],
-      "lines": 295
+      "lines": 318
     },
     {
       "id": "A-11",
@@ -13802,6 +14632,11 @@
           "name": "emirates",
           "method": "GET",
           "path": "/v1/emirates"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminDecideHomeServices",
@@ -13904,7 +14739,7 @@
           "ar": "السبب: {reason}"
         }
       ],
-      "lines": 376
+      "lines": 399
     },
     {
       "id": "A-12",
@@ -13938,6 +14773,11 @@
           "name": "adminBookings",
           "method": "GET",
           "path": "/v1/admin/bookings"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -14026,7 +14866,7 @@
           "ar": "التاريخ"
         }
       ],
-      "lines": 311
+      "lines": 334
     },
     {
       "id": "A-13",
@@ -14056,6 +14896,11 @@
           "name": "adminOrders",
           "method": "GET",
           "path": "/v1/admin/orders"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -14145,7 +14990,7 @@
           "ar": "لا توجد طلبات هنا."
         }
       ],
-      "lines": 301
+      "lines": 324
     },
     {
       "id": "A-14",
@@ -14218,6 +15063,11 @@
           "name": "adminCategories",
           "method": "GET",
           "path": "/v1/admin/categories${query({ mode })}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminCreateFeeRule",
@@ -14349,7 +15199,7 @@
           "ar": "آخر مطابقة"
         }
       ],
-      "lines": 618
+      "lines": 641
     },
     {
       "id": "A-15",
@@ -14413,6 +15263,11 @@
           "name": "adminPayments",
           "method": "GET",
           "path": "/v1/admin/finance/payments"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": ["finance.view"],
@@ -14510,7 +15365,7 @@
           "ar": "مقابل"
         }
       ],
-      "lines": 397
+      "lines": 420
     },
     {
       "id": "A-16",
@@ -14578,6 +15433,11 @@
           "name": "adminPayment",
           "method": "GET",
           "path": "/v1/admin/finance/payments/{id}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminCreateRefundRequest",
@@ -14694,7 +15554,7 @@
           "ar": "المسترد"
         }
       ],
-      "lines": 438
+      "lines": 461
     },
     {
       "id": "A-17",
@@ -14766,6 +15626,11 @@
           "name": "adminRefundRequests",
           "method": "GET",
           "path": "/v1/admin/finance/refund-requests"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminDecideRefundRequest",
@@ -14871,7 +15736,7 @@
           "ar": "المبلغ"
         }
       ],
-      "lines": 456
+      "lines": 479
     },
     {
       "id": "A-18",
@@ -14956,6 +15821,11 @@
           "name": "adminPayoutHolds",
           "method": "GET",
           "path": "/v1/admin/finance/holds"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminPlacePayoutHold",
@@ -15083,7 +15953,7 @@
           "ar": "لا يوجد نشاط دفعاته معلّقة."
         }
       ],
-      "lines": 546
+      "lines": 569
     },
     {
       "id": "A-19",
@@ -15155,6 +16025,11 @@
           "name": "adminDisputes",
           "method": "GET",
           "path": "/v1/admin/finance/disputes"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminResolveDispute",
@@ -15268,7 +16143,7 @@
           "ar": "المبلغ"
         }
       ],
-      "lines": 440
+      "lines": 463
     },
     {
       "id": "A-20",
@@ -15344,6 +16219,11 @@
           "name": "adminReconciliationRuns",
           "method": "GET",
           "path": "/v1/admin/finance/reconciliation-runs"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminResolveReconciliationItem",
@@ -15464,7 +16344,7 @@
           "ar": "النظام"
         }
       ],
-      "lines": 465
+      "lines": 488
     },
     {
       "id": "A-21",
@@ -15536,6 +16416,11 @@
           "name": "adminEarnings",
           "method": "GET",
           "path": "/v1/admin/finance/earnings"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminOpenDispute",
@@ -15649,7 +16534,7 @@
           "ar": "مقابل"
         }
       ],
-      "lines": 465
+      "lines": 488
     },
     {
       "id": "A-22",
@@ -15722,6 +16607,11 @@
           "name": "adminTaxDocuments",
           "method": "GET",
           "path": "/v1/admin/finance/documents"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminSetBusinessTax",
@@ -15844,7 +16734,7 @@
           "ar": "عرض"
         }
       ],
-      "lines": 496
+      "lines": 519
     },
     {
       "id": "A-23",
@@ -15888,6 +16778,11 @@
           "name": "adminTaxDocument",
           "method": "GET",
           "path": "/v1/admin/finance/documents/{id}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": ["finance.view"],
@@ -15978,7 +16873,7 @@
           "ar": "الكمية"
         }
       ],
-      "lines": 300
+      "lines": 323
     },
     {
       "id": "A-24",
@@ -16008,6 +16903,11 @@
           "name": "adminTickets",
           "method": "GET",
           "path": "/v1/admin/support/tickets"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -16096,7 +16996,7 @@
           "ar": "النوع"
         }
       ],
-      "lines": 286
+      "lines": 309
     },
     {
       "id": "A-25",
@@ -16150,6 +17050,11 @@
           "name": "adminTicket",
           "method": "GET",
           "path": "/v1/admin/support/tickets/{id}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminTicketAction",
@@ -16269,7 +17174,7 @@
           "ar": "ملاحظة داخلية"
         }
       ],
-      "lines": 472
+      "lines": 495
     },
     {
       "id": "A-26",
@@ -16307,6 +17212,11 @@
           "name": "adminReviews",
           "method": "GET",
           "path": "/v1/admin/reviews"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminModerateReview",
@@ -16413,7 +17323,7 @@
           "ar": "{n} من 5 نجوم"
         }
       ],
-      "lines": 344
+      "lines": 367
     },
     {
       "id": "A-27",
@@ -16465,6 +17375,11 @@
           "name": "adminFailedNotifications",
           "method": "GET",
           "path": "/v1/admin/notifications/failed"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminRetryNotification",
@@ -16576,7 +17491,7 @@
           "ar": "فشلت"
         }
       ],
-      "lines": 386
+      "lines": 409
     },
     {
       "id": "A-28",
@@ -16639,6 +17554,11 @@
           "name": "adminBrands",
           "method": "GET",
           "path": "/v1/admin/brands"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "createBrand",
@@ -16765,7 +17685,7 @@
           "ar": "الاسم (بالعربية)"
         }
       ],
-      "lines": 549
+      "lines": 572
     },
     {
       "id": "A-29",
@@ -16803,6 +17723,11 @@
           "name": "adminLegal",
           "method": "GET",
           "path": "/v1/admin/legal"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminLegalDocument",
@@ -16899,7 +17824,7 @@
           "ar": "المسودة"
         }
       ],
-      "lines": 322
+      "lines": 345
     },
     {
       "id": "A-30",
@@ -16941,6 +17866,11 @@
           "name": "adminLegalDocument",
           "method": "GET",
           "path": "/v1/admin/legal/{id}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminPublishLegal",
@@ -17048,7 +17978,7 @@
           "ar": "تعديل المسودة"
         }
       ],
-      "lines": 366
+      "lines": 389
     },
     {
       "id": "A-31",
@@ -17086,6 +18016,11 @@
           "name": "adminEmirates",
           "method": "GET",
           "path": "/v1/admin/operations/emirates"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminSetEmirate",
@@ -17180,7 +18115,7 @@
           "ar": "العملاء"
         }
       ],
-      "lines": 285
+      "lines": 308
     },
     {
       "id": "A-32",
@@ -17222,6 +18157,11 @@
           "name": "adminPilot",
           "method": "GET",
           "path": "/v1/admin/pilot"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "cancelPilotPromotion",
@@ -17331,7 +18271,7 @@
           "ar": "عمولة 0% لمدة 30 يوماً، ثم العمولة المعتادة"
         }
       ],
-      "lines": 398
+      "lines": 421
     },
     {
       "id": "A-33",
@@ -17378,6 +18318,11 @@
           "name": "auditLogs",
           "method": "GET",
           "path": "/v1/admin/audit-logs"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "changeAdminStatus",
@@ -17479,7 +18424,7 @@
           "ar": "المصادقة الثنائية"
         }
       ],
-      "lines": 401
+      "lines": 424
     },
     {
       "id": "A-34",
@@ -17560,6 +18505,11 @@
           "name": "adminCustomers",
           "method": "GET",
           "path": "/v1/admin/customers"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         }
       ],
       "permissions": [],
@@ -17650,7 +18600,7 @@
           "ar": "لا يوجد عملاء مطابقون."
         }
       ],
-      "lines": 313
+      "lines": 336
     },
     {
       "id": "A-36",
@@ -17695,6 +18645,11 @@
           "name": "adminCustomer",
           "method": "GET",
           "path": "/v1/admin/customers/{userId}"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminRestrictCustomer",
@@ -17796,7 +18751,7 @@
           "ar": "الهاتف"
         }
       ],
-      "lines": 428
+      "lines": 451
     },
     {
       "id": "A-37",
@@ -17842,6 +18797,11 @@
           "name": "adminCampaigns",
           "method": "GET",
           "path": "/v1/admin/campaigns"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminCreateCampaign",
@@ -17970,7 +18930,7 @@
           "ar": null
         }
       ],
-      "lines": 510
+      "lines": 533
     },
     {
       "id": "A-38",
@@ -18012,6 +18972,11 @@
           "name": "adminPromoCodes",
           "method": "GET",
           "path": "/v1/admin/promo-codes"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
         },
         {
           "name": "adminPausePromo",
@@ -18115,7 +19080,322 @@
           "ar": "الكل"
         }
       ],
-      "lines": 350
+      "lines": 375
+    },
+    {
+      "id": "A-39",
+      "app": "admin",
+      "name": "Alerts",
+      "route": "/admin/alerts",
+      "user": "Every admin (filtered by role)",
+      "purpose": "The admin notification centre: new business submissions, escalated tickets, disputes and reconciliation mismatches, with unread count, read state, history and per-admin preferences.",
+      "journeys": ["J12", "J15"],
+      "priority": "P2",
+      "journeyNames": [
+        "J12 Admin support, moderation, content, legal and operations",
+        "J15 Account security and the notification centre"
+      ],
+      "layout": "Desktop first (Next.js). Top bar and a navigation list, then a wide main column with filters, tables and detail panels. Not designed for phones; tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/A-39-alerts.png",
+        "ar": "screenshots/ar/A-39-alerts.png"
+      },
+      "file": "apps/admin/src/app/admin/alerts/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/admin/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "Shell",
+          "file": "apps/admin/src/components/Shell.tsx"
+        },
+        {
+          "name": "markAdminAlertsRead",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        },
+        {
+          "name": "saveAlertPreferences",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
+        },
+        {
+          "name": "adminAlertPreferences",
+          "method": "GET",
+          "path": "/v1/admin/alerts/preferences"
+        },
+        {
+          "name": "adminMarkAlertsRead",
+          "method": "POST",
+          "path": "/v1/admin/alerts/read"
+        },
+        {
+          "name": "adminSaveAlertPreferences",
+          "method": "PUT",
+          "path": "/v1/admin/alerts/preferences"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Notification centre", "Which alerts I see"],
+      "buttons": ["Mark all read", "Mark read", "Save"],
+      "links": ["All", "Unread", "Open"],
+      "fields": ["show"],
+      "fieldTypes": ["hidden", "checkbox"],
+      "selects": 0,
+      "forms": 3,
+      "tables": 0,
+      "cards": 2,
+      "lists": 7,
+      "modals": [],
+      "validation": ["API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "No alerts.",
+        "error": "Error banner from the ?error= code after a failed action",
+        "success": "Alert choices saved.",
+        "disabled": null,
+        "confirm": null,
+        "noAccess": null
+      },
+      "search": [],
+      "components": ["Record", "Shell", "ErrorAlert", "TopBar"],
+      "classes": [
+        "muted",
+        "alert",
+        "info",
+        "row",
+        "btn",
+        "secondary",
+        "list",
+        "card",
+        "meta",
+        "badge",
+        "active",
+        "ghost",
+        "check",
+        "error",
+        "admin-layout",
+        "admin-nav",
+        "block",
+        "page",
+        "admin-main"
+      ],
+      "placeholders": [
+        "Untick an alert type to stop seeing it here. Other admins are not affected."
+      ],
+      "i18nKeys": 16,
+      "i18nSample": [
+        {
+          "key": "admin.alerts.title",
+          "en": "Notification centre",
+          "ar": "مركز التنبيهات"
+        },
+        {
+          "key": "admin.alerts.intro",
+          "en": "Alerts your role can act on, newest first. In-app only.",
+          "ar": "التنبيهات التي يمكن لدورك التعامل معها، الأحدث أولًا. داخل التطبيق فقط."
+        },
+        {
+          "key": "admin.alerts.saved",
+          "en": "Alert choices saved.",
+          "ar": "تم حفظ اختيارات التنبيهات."
+        },
+        {
+          "key": "admin.alerts.unread",
+          "en": "{n} unread",
+          "ar": "{n} غير مقروء"
+        },
+        {
+          "key": "admin.alerts.all",
+          "en": "All",
+          "ar": "الكل"
+        },
+        {
+          "key": "admin.alerts.unreadOnly",
+          "en": "Unread",
+          "ar": "غير المقروء"
+        },
+        {
+          "key": "admin.alerts.markAll",
+          "en": "Mark all read",
+          "ar": "تعليم الكل كمقروء"
+        },
+        {
+          "key": "admin.alerts.empty",
+          "en": "No alerts.",
+          "ar": "لا توجد تنبيهات."
+        }
+      ],
+      "lines": 359
+    },
+    {
+      "id": "A-40",
+      "app": "admin",
+      "name": "Featured",
+      "route": "/admin/featured",
+      "user": "Operations",
+      "purpose": "Choose featured products and businesses for the Shop and Services homes, with an order and an optional end date. Editorial, never paid placement.",
+      "journeys": ["J12"],
+      "priority": "P3",
+      "journeyNames": ["J12 Admin support, moderation, content, legal and operations"],
+      "layout": "Desktop first (Next.js). Top bar and a navigation list, then a wide main column with filters, tables and detail panels. Not designed for phones; tables scroll sideways.",
+      "rtl": "Arabic is chosen with the language link (cookie \"lang\"); <html dir=\"rtl\"> mirrors the page. IDs, SKUs, amounts and emails are wrapped as left-to-right (class \"ltr\").",
+      "screenshots": {
+        "en": "screenshots/en/A-40-featured.png",
+        "ar": "screenshots/ar/A-40-featured.png"
+      },
+      "file": "apps/admin/src/app/admin/featured/page.tsx",
+      "usedModules": [
+        {
+          "name": "ErrorAlert",
+          "file": "apps/admin/src/components/ErrorAlert.tsx"
+        },
+        {
+          "name": "Shell",
+          "file": "apps/admin/src/components/Shell.tsx"
+        },
+        {
+          "name": "addFeatured",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        },
+        {
+          "name": "removeFeatured",
+          "file": "apps/admin/src/app/admin/marketplace-actions.ts"
+        }
+      ],
+      "api": [
+        {
+          "name": "adminFeatured",
+          "method": "GET",
+          "path": "/v1/admin/featured"
+        },
+        {
+          "name": "products",
+          "method": "GET",
+          "path": "/v1/products"
+        },
+        {
+          "name": "venues",
+          "method": "GET",
+          "path": "/v1/venues"
+        },
+        {
+          "name": "stores",
+          "method": "GET",
+          "path": "/v1/stores"
+        },
+        {
+          "name": "adminAlerts",
+          "method": "GET",
+          "path": "/v1/admin/alerts"
+        },
+        {
+          "name": "adminAddFeatured",
+          "method": "POST",
+          "path": "/v1/admin/featured"
+        },
+        {
+          "name": "adminRemoveFeatured",
+          "method": "DELETE",
+          "path": "/v1/admin/featured/{featuredId}"
+        }
+      ],
+      "permissions": [],
+      "headings": ["Featured products and businesses", "Feature a product", "Feature a business"],
+      "buttons": ["Remove", "Add to Featured"],
+      "links": [],
+      "fields": ["productId", "businessChoice", "position", "endsAt"],
+      "fieldTypes": ["hidden", "number", "datetime-local"],
+      "selects": 2,
+      "forms": 3,
+      "tables": 1,
+      "cards": 2,
+      "lists": 6,
+      "modals": [],
+      "validation": ["required", "min=0", "max=999", "API errors shown as translated messages"],
+      "states": {
+        "loading": "Server-rendered: the page arrives with its data (no client loading state); slow responses show the browser progress only",
+        "empty": "Nothing is featured yet.",
+        "error": "Error banner from the ?error= code after a failed action",
+        "success": "Featured list updated.",
+        "disabled": "Some controls are disabled until their conditions are met (see code)",
+        "confirm": null,
+        "noAccess": "Shows a \"no access\" notice when the member lacks the permission"
+      },
+      "search": [],
+      "components": ["Record", "Shell", "ErrorAlert", "PositionAndDates", "ReturnType", "TopBar"],
+      "classes": [
+        "alert",
+        "error",
+        "muted",
+        "info",
+        "table-wrap",
+        "btn",
+        "secondary",
+        "grid2",
+        "card",
+        "field",
+        "hint",
+        "admin-layout",
+        "admin-nav",
+        "list",
+        "ghost",
+        "block",
+        "page",
+        "admin-main"
+      ],
+      "placeholders": ["Lower numbers show first."],
+      "i18nKeys": 23,
+      "i18nSample": [
+        {
+          "key": "admin.forbidden",
+          "en": "Your admin role does not allow this page.",
+          "ar": "دورك الإداري لا يسمح بهذه الصفحة."
+        },
+        {
+          "key": "admin.featured.title",
+          "en": "Featured products and businesses",
+          "ar": "المنتجات والأنشطة المختارة"
+        },
+        {
+          "key": "admin.featured.intro",
+          "en": "What the Featured row shows on the Shop and Book homes, in position order. Editorial, never paid placement. An item stops showing by itself when it is no longer on sale. Every change is audited.",
+          "ar": "ما يظهر في صف المختارات على صفحتي التسوق والحجز، حسب الترتيب. اختيار تحريري وليس إعلانًا مدفوعًا. يختفي العنصر تلقائيًا عند توقف بيعه. كل تغيير مسجَّل في سجل التدقيق."
+        },
+        {
+          "key": "admin.featured.saved",
+          "en": "Featured list updated.",
+          "ar": "تم تحديث قائمة المختارات."
+        },
+        {
+          "key": "admin.featured.empty",
+          "en": "Nothing is featured yet.",
+          "ar": "لا توجد مختارات بعد."
+        },
+        {
+          "key": "admin.featured.home",
+          "en": "Home",
+          "ar": "الصفحة"
+        },
+        {
+          "key": "admin.featured.item",
+          "en": "Item",
+          "ar": "العنصر"
+        },
+        {
+          "key": "admin.featured.position",
+          "en": "Position",
+          "ar": "الترتيب"
+        }
+      ],
+      "lines": 438
     }
   ]
 }

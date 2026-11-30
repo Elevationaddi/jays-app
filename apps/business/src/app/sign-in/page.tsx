@@ -47,6 +47,9 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
           </button>
         </form>
         <p>
+          <Link href="/forgot-password">{tr('auth.forgot')}</Link>
+        </p>
+        <p>
           <Link href="/register">{tr('auth.noAccount')}</Link>
         </p>
       </main>

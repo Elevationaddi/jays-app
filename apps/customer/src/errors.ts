@@ -67,6 +67,8 @@ export function errorKey(error: unknown): { key: MessageKey; seconds: number } {
     ACCOUNT_RESTRICTED: 'auth.error.restricted',
     PROMO_INVALID: 'promo.reason.NOT_FOUND',
     SAVED_VENUES_FULL: 'error.savedVenuesFull',
+    WRONG_PASSWORD: 'error.passwordIncorrect',
+    SAME_PASSWORD: 'error.samePassword',
   };
   return { key: map[error.code] ?? 'common.error', seconds };
 }
@@ -79,7 +81,9 @@ export type PromoReason =
   | 'WRONG_MODE'
   | 'MIN_SUBTOTAL'
   | 'USAGE_LIMIT'
-  | 'CUSTOMER_LIMIT';
+  | 'CUSTOMER_LIMIT'
+  | 'NOT_ELIGIBLE'
+  | 'FIRST_PURCHASE_ONLY';
 const PROMO_REASONS: readonly PromoReason[] = [
   'NOT_FOUND',
   'NOT_STARTED',
@@ -89,6 +93,8 @@ const PROMO_REASONS: readonly PromoReason[] = [
   'MIN_SUBTOTAL',
   'USAGE_LIMIT',
   'CUSTOMER_LIMIT',
+  'NOT_ELIGIBLE',
+  'FIRST_PURCHASE_ONLY',
 ];
 
 /** Why the server refused a promotion code, or null when the error is about something else. */

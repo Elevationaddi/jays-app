@@ -15,7 +15,7 @@ const MERMAID_VERSION = '11.17.2';
 const D = [
   {
     title: '1. Platform architecture',
-    note: 'Three apps, one API, five approved platforms only (Claude, ChatGPT, Vercel, GitHub, Render; ADR-0041). Vercel hosting and private Blob storage, PostgreSQL (Render Free for staging; no production database yet), in-app notifications, simulated payments. No email, SMS, push or maps provider.',
+    note: 'Three apps, one API, five approved platforms only (Claude, including Claude Code and Claude Design; ChatGPT; Vercel; GitHub; Render; ADR-0041, ADR-0043). Vercel hosting and private Blob storage, PostgreSQL (Render Free for staging; no production database yet), in-app notifications, simulated payments. No email, SMS, push or maps provider.',
     src: `flowchart LR
   subgraph People
     CU["Customer"]
@@ -34,11 +34,13 @@ const D = [
   end
   subgraph Built["Built in, no provider"]
     PSP["Simulated payments<br/>signed webhooks, no card data"]
-    EM["In-app inbox and business Alerts<br/>codes issued by support"]
+    EM["In-app notification centre<br/>customer inbox, business and admin Alerts,<br/>preferences; codes issued by support"]
     PU["Near me: distance in SQL<br/>no maps account"]
     SC["ClamAV malware scanner<br/>no approved host: uploads blocked in production"]
   end
-  GH["GitHub: CI, staging workflows,<br/>encrypted backups (switched off)"]
+  GH["GitHub: CI, staging workflows"]
+  BK["Separate private GitHub repository<br/>encrypted backups, BACKUPS_ENABLED off"]
+  CD["Claude Design<br/>visual design from this handoff"]
   CU --> CA --> API
   BU --> BP --> API
   AD --> AC --> API
@@ -48,7 +50,9 @@ const D = [
   API --> EM
   API --> PU
   API -.-> SC
-  GH -.-> DB`,
+  GH -.-> DB
+  DB -. "daily, encrypted, when approved" .-> BK
+  CD -.-> BP`,
   },
   {
     title: '2. Customer gateway',
@@ -134,6 +138,10 @@ const D = [
         C-23 Conversation
       C-25 Notifications
         In-app only
+      C-35 Security and notifications
+        Change password
+        Devices
+        Mute optional notices
     Privacy and legal
       C-26 Consents, export, deletion
       C-27 Legal documents
@@ -172,8 +180,12 @@ const D = [
       Finance
       Team
       B-33 Promotions
+        B-39 Code history
       B-36 Alerts
-      B-37 Settings`,
+      B-37 Settings
+      B-41 My account
+    Waiting
+      B-40 Waitlist`,
   },
   {
     title: '7. Service business (Manage Services)',
@@ -216,8 +228,12 @@ const D = [
       Finance
       Team
       B-33 Promotions
+        B-39 Code history
       B-36 Alerts
-      B-37 Settings`,
+      B-37 Settings
+      B-41 My account
+    Waiting
+      B-40 Waitlist`,
   },
   {
     title: '8. Hybrid business',
@@ -236,6 +252,8 @@ const D = [
     R["Reviews"]
     F["Finance"]
     T["Team"]
+    P["Promotions, clients"]
+    AL["Alerts, settings, my account"]
   end
   MP --- SH
   MS --- SH`,
@@ -276,6 +294,9 @@ const D = [
     Promotions
       A-37 Campaigns
       A-38 Promotion codes
+      A-40 Featured
+    Alerts
+      A-39 Unread, history, preferences
     Platform
       A-29 Legal documents
       A-31 Operations

@@ -47,6 +47,12 @@ const promoBody = {
   usageLimit: z.number().int().positive().nullable().default(null),
   perCustomerLimit: z.number().int().min(1).max(100).default(1),
   campaignId: z.uuid().nullable().default(null),
+  // ADR-0043: limit the code to some of the business's products, services or categories (empty
+  // means all), or to a customer's first purchase with the business.
+  eligibleProductIds: z.array(z.uuid()).max(100).default([]),
+  eligibleServiceIds: z.array(z.uuid()).max(100).default([]),
+  eligibleCategoryIds: z.array(z.uuid()).max(20).default([]),
+  firstPurchaseOnly: z.boolean().default(false),
 };
 
 export const promoCodeInputSchema = z
@@ -81,6 +87,10 @@ export const promoCodeSchema = z.object({
   status: promoStatusSchema,
   campaignId: z.uuid().nullable(),
   adminPausedReason: z.string().nullable(),
+  eligibleProductIds: z.array(z.uuid()),
+  eligibleServiceIds: z.array(z.uuid()),
+  eligibleCategoryIds: z.array(z.uuid()),
+  firstPurchaseOnly: z.boolean(),
   /** Uses that were paid or confirmed. */
   usedCount: z.number().int(),
   /** Uses held by unpaid orders or booking holds. */
@@ -90,6 +100,19 @@ export const promoCodeSchema = z.object({
 });
 export type PromoCodeView = z.infer<typeof promoCodeSchema>;
 export const promoCodeListSchema = z.object({ items: z.array(promoCodeSchema) });
+
+/** One use of a code, for the business's redemption history (ADR-0043). Masked customer. */
+export const promoRedemptionSchema = z.object({
+  id: z.uuid(),
+  customer: z.string(),
+  kind: z.enum(['order', 'booking']),
+  referenceId: z.uuid(),
+  discountFils: z.number().int(),
+  /** paid or confirmed; reserved while unpaid; released when the order or hold failed. */
+  status: z.enum(['used', 'reserved', 'released']),
+  createdAt: isoDateTime,
+});
+export const promoRedemptionListSchema = z.object({ items: z.array(promoRedemptionSchema) });
 
 export const promoCheckQuerySchema = z.object({
   code: z.string().trim().min(1).max(40),
@@ -111,6 +134,8 @@ export const promoCheckSchema = z.object({
       'MIN_SUBTOTAL',
       'USAGE_LIMIT',
       'CUSTOMER_LIMIT',
+      'NOT_ELIGIBLE',
+      'FIRST_PURCHASE_ONLY',
     ])
     .nullable(),
   message: z.string().nullable(),
@@ -382,3 +407,68 @@ export type AdminCustomerPage = z.infer<typeof adminCustomerPageSchema>;
 export type AdminCustomer = z.infer<typeof adminCustomerSchema>;
 export type AdminCustomerDetail = z.infer<typeof adminCustomerDetailSchema>;
 export type AssistedCode = z.infer<typeof assistedCodeSchema>;
+
+// Business waitlist (ADR-0043) -----------------------------------------------------------------
+
+export const businessWaitlistQuerySchema = z.object({
+  status: z.enum(['active', 'notified', 'all']).default('active'),
+  branchId: z.uuid().optional(),
+});
+export const businessWaitlistEntrySchema = z.object({
+  id: z.uuid(),
+  /** Display name or masked contact; never the raw email or phone. */
+  customer: z.string(),
+  serviceId: z.uuid(),
+  serviceTitle: localizedTextSchema,
+  branchId: z.uuid(),
+  branchName: localizedTextSchema,
+  staffName: z.string().nullable(),
+  date: z.string(),
+  windowStart: z.string(),
+  windowEnd: z.string(),
+  status: z.enum(['active', 'notified', 'canceled', 'expired']),
+  notifiedAt: isoDateTime.nullable(),
+  createdAt: isoDateTime,
+});
+export const businessWaitlistSchema = z.object({ items: z.array(businessWaitlistEntrySchema) });
+
+// Featured products and businesses (ADR-0043) --------------------------------------------------
+
+export const featuredKindSchema = z.enum(['product', 'business']);
+export const featuredInputSchema = z
+  .strictObject({
+    kind: featuredKindSchema,
+    mode: z.enum(['shop', 'services']),
+    businessId: z.uuid().optional(),
+    productId: z.uuid().optional(),
+    position: z.number().int().min(0).max(999).default(0),
+    startsAt: isoDateTime.optional(),
+    endsAt: isoDateTime.nullable().default(null),
+  })
+  .refine((v) => (v.kind === 'product' ? !!v.productId : !!v.businessId), {
+    path: ['productId'],
+    message: 'choose a product or a business',
+  })
+  .refine((v) => v.kind !== 'product' || v.mode === 'shop', {
+    path: ['mode'],
+    message: 'products are featured in Shop',
+  });
+export type FeaturedInput = z.infer<typeof featuredInputSchema>;
+export const featuredItemSchema = z.object({
+  id: z.uuid(),
+  kind: featuredKindSchema,
+  mode: z.enum(['shop', 'services']),
+  businessId: z.uuid(),
+  businessName: localizedTextSchema,
+  productId: z.uuid().nullable(),
+  productTitle: localizedTextSchema.nullable(),
+  imageMediaId: z.uuid().nullable(),
+  position: z.number().int(),
+  startsAt: isoDateTime,
+  endsAt: isoDateTime.nullable(),
+  /** Live means in its dates and the business or product is still on sale. */
+  live: z.boolean(),
+});
+export const featuredListSchema = z.object({ items: z.array(featuredItemSchema) });
+export const publicFeaturedQuerySchema = z.object({ mode: z.enum(['shop', 'services']) });
+export type FeaturedList = z.infer<typeof featuredListSchema>;

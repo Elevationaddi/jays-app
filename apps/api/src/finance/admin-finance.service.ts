@@ -317,6 +317,22 @@ export class AdminFinanceService {
         },
         requestId: meta.requestId,
       });
+      // A business-specific rate is announced to that business's finance team (ADR-0043).
+      if (input.businessId) {
+        await trx
+          .insertInto('outbox')
+          .values({
+            event_type: 'commission.changed',
+            payload: JSON.stringify({
+              businessId: input.businessId,
+              mode: input.mode,
+              commissionBps: input.commissionBps,
+              effectiveAt: at.toISOString(),
+            }),
+            available_at: this.clock.now(),
+          })
+          .execute();
+      }
     });
     return this.feeRules();
   }

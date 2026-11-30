@@ -469,6 +469,134 @@ export class AuthService {
   }
 
   // ------------------------------------------------------------------------------------------
+  // Account security for a signed-in user (ADR-0043)
+
+  /**
+   * Changes the password after checking the current one. Every other session is ended; the one
+   * making the change stays signed in. An in-app security notice is sent.
+   */
+  async changePassword(
+    userId: string,
+    sessionId: string,
+    currentPassword: string,
+    newPassword: string,
+    meta: RequestMeta,
+  ): Promise<{ signedOutOtherSessions: number }> {
+    await enforce(this.limiter, [
+      [LIMITS.loginPerIdentifier, `change:${userId}`],
+      [LIMITS.loginPerIp, meta.ip],
+    ]);
+    const user = await this.db
+      .selectFrom('users')
+      .select(['id', 'password_hash', 'status'])
+      .where('id', '=', userId)
+      .executeTakeFirst();
+    if (!user || user.status !== 'active') {
+      throw new ApiError(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', 'Sign in again.');
+    }
+    const ok = await verifyPassword(user.password_hash, currentPassword);
+    if (!ok) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'WRONG_PASSWORD',
+        'Your current password is not correct.',
+        { currentPassword: ['is not correct'] },
+      );
+    }
+    if (currentPassword === newPassword) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'SAME_PASSWORD',
+        'Choose a password you have not used just now.',
+        { newPassword: ['must differ from the current password'] },
+      );
+    }
+    const passwordHash = await hashPassword(newPassword);
+    const now = this.clock.now();
+    return this.db.transaction().execute(async (trx) => {
+      await trx
+        .updateTable('users')
+        .set({ password_hash: passwordHash })
+        .where('id', '=', userId)
+        .execute();
+      const ended = await trx
+        .updateTable('sessions')
+        .set({ revoked_at: now, revoke_reason: 'password_change' })
+        .where('user_id', '=', userId)
+        .where('id', '!=', sessionId)
+        .where('revoked_at', 'is', null)
+        .executeTakeFirst();
+      await trx
+        .insertInto('outbox')
+        .values({
+          event_type: 'security.password_changed',
+          payload: JSON.stringify({ userId }),
+          available_at: now,
+        })
+        .execute();
+      await writeAudit(trx, {
+        actorType: 'user',
+        actorId: userId,
+        action: 'user.password_changed',
+        targetType: 'user',
+        targetId: userId,
+        diff: { signedOutOtherSessions: Number(ended.numUpdatedRows) },
+        requestId: meta.requestId,
+      });
+      return { signedOutOtherSessions: Number(ended.numUpdatedRows) };
+    });
+  }
+
+  /** The person's signed-in devices: active sessions only, newest use first. */
+  async listSessions(userId: string, currentSessionId: string) {
+    const now = this.clock.now();
+    const rows = await this.db
+      .selectFrom('sessions')
+      .select(['id', 'user_agent', 'created_at', 'last_used_at'])
+      .where('user_id', '=', userId)
+      .where('revoked_at', 'is', null)
+      .where('expires_at', '>', now)
+      .where('absolute_expires_at', '>', now)
+      .orderBy('last_used_at', 'desc')
+      .limit(50)
+      .execute();
+    return {
+      items: rows.map((r) => ({
+        id: r.id,
+        userAgent: r.user_agent,
+        createdAt: r.created_at.toISOString(),
+        lastUsedAt: r.last_used_at.toISOString(),
+        current: r.id === currentSessionId,
+      })),
+    };
+  }
+
+  /** Ends one of the person's own sessions (signs that device out at its next request). */
+  async revokeSession(userId: string, sessionId: string, meta: RequestMeta) {
+    const now = this.clock.now();
+    await this.db.transaction().execute(async (trx) => {
+      const ended = await trx
+        .updateTable('sessions')
+        .set({ revoked_at: now, revoke_reason: 'user' })
+        .where('id', '=', sessionId)
+        .where('user_id', '=', userId)
+        .where('revoked_at', 'is', null)
+        .executeTakeFirst();
+      if (Number(ended.numUpdatedRows) === 0) {
+        throw new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'That session was not found.');
+      }
+      await writeAudit(trx, {
+        actorType: 'user',
+        actorId: userId,
+        action: 'user.session_revoked',
+        targetType: 'session',
+        targetId: sessionId,
+        requestId: meta.requestId,
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------------------------------
 
   private async startSession(userId: string, meta: RequestMeta): Promise<Session> {
     const user = await this.db

@@ -54,8 +54,19 @@ function promoBody(f: FormData) {
     usageLimit: optionalInt(f, 'usageLimit'),
     perCustomerLimit: optionalInt(f, 'perCustomerLimit') ?? 1,
     campaignId: UUID.test(campaignId) ? campaignId : null,
+    // ADR-0043: optional limits to chosen products, services or categories, or first purchase.
+    eligibleProductIds: ids(f, 'eligibleProductIds'),
+    eligibleServiceIds: ids(f, 'eligibleServiceIds'),
+    eligibleCategoryIds: ids(f, 'eligibleCategoryIds'),
+    firstPurchaseOnly: f.get('firstPurchaseOnly') === 'on',
   };
 }
+
+const ids = (f: FormData, name: string) =>
+  f
+    .getAll(name)
+    .map((v) => String(v))
+    .filter((v) => UUID.test(v));
 
 export async function createPromo(f: FormData) {
   const id = uuid(f, 'businessId');
@@ -145,4 +156,35 @@ export async function markAlertsRead(f: FormData) {
     fail(path, error);
   }
   redirect(path);
+}
+
+/** My account (ADR-0043): change my own password; other devices are signed out. */
+export async function changeMyPassword(f: FormData) {
+  const id = uuid(f, 'businessId');
+  const path = `/business/${id}/account`;
+  let n = 0;
+  try {
+    const r = await (
+      await serverApi()
+    ).changePassword({
+      currentPassword: String(f.get('currentPassword') ?? ''),
+      newPassword: String(f.get('newPassword') ?? ''),
+    });
+    n = r.signedOutOtherSessions;
+  } catch (error) {
+    fail(path, error);
+  }
+  redirect(`${path}?changed=${n || 'yes'}`);
+}
+
+export async function signOutDevice(f: FormData) {
+  const id = uuid(f, 'businessId');
+  const sessionId = uuid(f, 'sessionId');
+  const path = `/business/${id}/account`;
+  try {
+    await (await serverApi()).revokeMySession(sessionId);
+  } catch (error) {
+    fail(path, error);
+  }
+  redirect(`${path}?signedOut=1`);
 }

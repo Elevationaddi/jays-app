@@ -82,6 +82,10 @@ export async function context(account) {
         `SELECT o.user_id AS id FROM merchant_orders mo JOIN orders o ON o.id = mo.order_id WHERE mo.business_id = $1 AND mo.status <> 'pending_payment' LIMIT 1`,
         [biz],
       )),
+    promo: await one(
+      `SELECT id FROM promo_codes WHERE business_id = $1 ORDER BY created_at LIMIT 1`,
+      [biz],
+    ),
     customer: await one(
       `SELECT u.id FROM users u WHERE u.email LIKE 'customer%@demo.jays.example' ORDER BY u.created_at LIMIT 1`,
     ),

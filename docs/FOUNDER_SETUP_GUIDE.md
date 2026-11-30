@@ -1,6 +1,19 @@
 # Founder setup guide
 
-Click-by-click steps to prepare private staging using **only the accounts you already have**: Vercel, GitHub and Render. No new platform, account, subscription or card is needed ([ADR-0041](adr/0041-five-approved-platforms.md)).
+Click-by-click steps to prepare private staging using **only the accounts you already have**: Vercel, GitHub and Render. No new platform, account, subscription or card is needed ([ADR-0041](adr/0041-five-approved-platforms.md)). Revised 30 November 2026.
+
+## What you can do now, and what is blocked
+
+| You can do now (no deployment, no cost)                                  | Blocked until a decision                                                                          |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------- |
+| Step 1: confirm the Vercel plan                                          | **Deploying staging** (Part B): needs your final staging authorization                            |
+| Step 2: turn on Vercel Spend Management                                  | **Production database:** Render Free expires after 30 days and has no backups; none is authorized |
+| Step 3: create the Render Free staging database                          | **Malware scanner host** for merchant documents (CLAMAV_HOSTING_REVIEW §5)                        |
+| Steps 4 and 5: the GitHub staging environment and its secrets            | **Real payments:** needs a regulated payment provider, which is outside the five platforms        |
+| Step 6: create the private backup repository (backups stay switched off) | **Email or phone push** for sign-up codes and notices: in-app only until a provider is authorized |
+| Read the design handoff and choose a visual direction                    | **Legal and tax sign-off**, pilot launch, app stores and a domain                                 |
+
+**You do not need to connect GitHub to Render.** JAYS runs nothing on Render except the free database. GitHub reaches it only through the `STAGING_DATABASE_URL` secret, so there is no Render service, deploy hook or GitHub app to install.
 
 **Before you start**
 
@@ -18,7 +31,7 @@ Click-by-click steps to prepare private staging using **only the accounts you al
 | Render  | The staging PostgreSQL database (fictional data only)                                           | Free         | AED 0                                                           |
 | GitHub  | Code, CI, staging migration and demo-data workflows, the private backup repository              | Free         | AED 0                                                           |
 
-Not needed and **not to be created**: Supabase, Stripe, Resend, Firebase, Oracle, any maps, email, SMS or monitoring service, a domain, or App Store and Google Play accounts.
+Not needed and **not to be created**, even on free plans: Supabase, Stripe, Resend, Firebase, Oracle Cloud, AWS, Google Cloud, Microsoft Azure, Twilio, Cloudflare, MongoDB Atlas, Neon, Railway, Upstash, Redis cloud hosting, Sentry, any maps, email, SMS, analytics, sign-in or monitoring service, a domain, or App Store and Google Play accounts.
 
 ---
 
@@ -162,7 +175,7 @@ Render deletes a free database 30 days after creation (plus 14 days of grace). B
 - **Vercel:** do not add seats, raise the spend amount, or buy add-ons (Password Protection, extra regions) without asking.
 - **Render:** stay on Free. Never add a card or choose a paid database or web service.
 - **GitHub:** no paid plan, Actions spending limit or extra storage.
-- **No other platform:** do not sign up for Supabase, Stripe, Resend, Firebase, Oracle or anything else, even if a screen suggests it.
+- **No other platform:** do not sign up for Supabase, Stripe, Resend, Firebase, Oracle, AWS, Google Cloud, Azure, Cloudflare, Neon, Railway, Upstash, Sentry or anything else, even if a screen suggests it.
 
 ## Decisions only you can make later
 

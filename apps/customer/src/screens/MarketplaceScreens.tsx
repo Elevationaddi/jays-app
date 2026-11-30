@@ -1,4 +1,5 @@
 import type {
+  FeaturedList,
   BrandView,
   CategoryView,
   PublicCampaignList,
@@ -521,6 +522,60 @@ export function CampaignStrip() {
           ))}
         </View>
       ))}
+    </View>
+  );
+}
+
+/**
+ * Featured row on the Shop and Book homes (ADR-0043): products and businesses chosen by JAYS
+ * operations. Editorial, not paid placement; an item disappears by itself when it is no longer
+ * on sale.
+ */
+export function FeaturedStrip() {
+  const { state, api, dispatch, tr } = useApp();
+  const mode = state.mode === 'services' ? 'services' : 'shop';
+  const [items, setItems] = useState<FeaturedList['items']>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .featured(mode)
+      .then((d) => !cancelled && setItems(d.items))
+      .catch(() => !cancelled && setItems([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [api, mode]);
+
+  if (items.length === 0) return null;
+  return (
+    <View style={{ gap: spacing[1] }}>
+      <Text style={styles.campaignTitle} accessibilityRole="header">
+        {tr('home.featured')}
+      </Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] }}>
+        {items.slice(0, 12).map((f) => (
+          <Pressable
+            key={f.id}
+            accessibilityRole="button"
+            onPress={() =>
+              f.kind === 'product' && f.productId
+                ? dispatch({ type: 'openProduct', productId: f.productId })
+                : dispatch({ type: 'openStore', mode, storeId: f.businessId })
+            }
+            style={[styles.card, styles.offer]}
+          >
+            <Text style={styles.chipText}>
+              {f.kind === 'product' && f.productTitle
+                ? f.productTitle[state.locale]
+                : f.businessName[state.locale]}
+            </Text>
+            {f.kind === 'product' ? (
+              <Text style={styles.code}>{f.businessName[state.locale]}</Text>
+            ) : null}
+          </Pressable>
+        ))}
+      </View>
     </View>
   );
 }

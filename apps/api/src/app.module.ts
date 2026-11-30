@@ -90,6 +90,9 @@ import { LocalObjectStorage } from './storage/local-storage.js';
 import { ClamavScanner } from './storage/clamav-scanner.js';
 import {
   AdminCustomersController,
+  AdminFeaturedController,
+  BusinessWaitlistController,
+  FeaturedController,
   AdminPromotionsController,
   BusinessMarketplaceController,
   PromoCheckController,
@@ -101,6 +104,7 @@ import { ClientsService } from './marketplace/clients.service.js';
 import { PromotionsService } from './marketplace/promotions.service.js';
 import { BusinessSettingsService } from './marketplace/settings.service.js';
 import { VenuesService } from './marketplace/venues.service.js';
+import { CurationService } from './marketplace/curation.service.js';
 import { PostgresSimulatedStore } from './payments/simulated-store.js';
 import { SupabaseObjectStorage } from './storage/supabase-storage.js';
 import { VercelBlobObjectStorage } from './storage/vercel-blob-storage.js';
@@ -119,6 +123,7 @@ import {
 } from './storage/storage.js';
 import { AdminAuthController, AdminController } from './admin/admin.controller.js';
 import { AdminService } from './admin/admin.service.js';
+import { AccountSecurityController } from './auth/account-security.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import {
   ACCESS_TOKENS,
@@ -261,6 +266,7 @@ export class AppModule {
         BusinessPromotionController,
         ReferenceController,
         AuthController,
+        AccountSecurityController,
         MeController,
         PrivacyController,
         UnsubscribeController,
@@ -304,6 +310,9 @@ export class AppModule {
         PromoCheckController,
         BusinessMarketplaceController,
         AdminCustomersController,
+        AdminFeaturedController,
+        BusinessWaitlistController,
+        FeaturedController,
         AdminPromotionsController,
         // The mock provider's hosted payment step. Production cannot run the mock (ADR-0006).
         ...(env.PSP_PROVIDER === 'mock' ? [MockPspController] : []),
@@ -364,6 +373,7 @@ export class AppModule {
         ClientsService,
         BusinessSettingsService,
         AdminCustomersService,
+        CurationService,
         {
           provide: RATE_LIMITER,
           useFactory: (infra: Infrastructure) =>

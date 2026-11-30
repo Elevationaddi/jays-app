@@ -20,12 +20,12 @@ Copy these files into repository root. Start Claude Code in that directory and i
 - [Architecture decision records](docs/adr/README.md)
 - [Founder decision register](docs/FOUNDER_DECISIONS.md): includes the mandatory five-platform rule and **no paid subscriptions beyond Vercel, ChatGPT and Claude**
 - [Infrastructure costs](docs/INFRASTRUCTURE_COSTS.md), the [founder setup guide](docs/FOUNDER_SETUP_GUIDE.md) and the [launch checklist](docs/LAUNCH_CHECKLIST.md)
-- **Mandatory: five approved platforms only** (Claude, ChatGPT, Vercel, GitHub, Render; [ADR-0041](docs/adr/0041-five-approved-platforms.md)). Hosting and private file storage on Vercel, PostgreSQL on local Docker and Render Free for private staging, in-app notifications and simulated payments. Supabase, Stripe, Resend and Firebase remain only as inactive optional adapters. No production database, scanner host or payment provider is authorized yet, so production stays blocked
+- **Mandatory: five approved platforms only** (Claude, including Claude Code and Claude Design; ChatGPT; Vercel; GitHub; Render; [ADR-0041](docs/adr/0041-five-approved-platforms.md)). No other provider is used or required, including AWS, Google Cloud, Azure, Oracle, Cloudflare, Neon, Railway, Upstash, MongoDB Atlas, Redis cloud hosting, Sentry and Twilio. Hosting and private file storage on Vercel, PostgreSQL on local Docker and Render Free for private staging, in-app notifications and simulated payments. Supabase, Stripe, Resend and Firebase remain only as inactive optional adapters. No production database, scanner host or payment provider is authorized yet, so production stays blocked
 - Full combined specification and storyboard: [`reference/`](reference/)
 
 ## Local development
 
-Phases 1 and 2 are in place: sign-up and sign-in for customers and business users, business teams with permission-scoped staff, invite-only admins with an authenticator app, the bilingual Shop Products / Book Services gateway, and merchant onboarding. Businesses submit their legal details, documents and a bilingual storefront; compliance admins approve or request changes with a written reason; customers see only approved stores. Products, bookings and payments start in later phases (see [status](docs/IMPLEMENTATION_STATUS.md)).
+Phases 0 to 17 are built (see [status](docs/IMPLEMENTATION_STATUS.md) and the [consolidated report](docs/CONSOLIDATED_REPORT.md)). Phases 1 and 2 started it: sign-up and sign-in for customers and business users, business teams with permission-scoped staff, invite-only admins with an authenticator app, the bilingual Shop Products / Book Services gateway, and merchant onboarding. Businesses submit their legal details, documents and a bilingual storefront; compliance admins approve or request changes with a written reason; customers see only approved stores.
 
 Requirements: Node.js 22 (`.nvmrc`), pnpm 10 (`corepack enable`), Docker.
 

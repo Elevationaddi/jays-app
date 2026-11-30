@@ -21,6 +21,12 @@ import {
   adminPromoPauseRequestSchema,
   assistedCodeRequestSchema,
   assistedCodeSchema,
+  businessWaitlistQuerySchema,
+  businessWaitlistSchema,
+  featuredInputSchema,
+  featuredItemSchema,
+  featuredListSchema,
+  publicFeaturedQuerySchema,
   businessSettingsInputSchema,
   businessSettingsSchema,
   campaignInputSchema,
@@ -38,6 +44,7 @@ import {
   promoCodeListSchema,
   promoCodeSchema,
   promoCodeStatusRequestSchema,
+  promoRedemptionListSchema,
   publicCampaignListSchema,
   publicCampaignQuerySchema,
   savedVenueListSchema,
@@ -72,6 +79,7 @@ import {
 import { AdminCustomersService } from './admin-customers.service.js';
 import { ClientsService } from './clients.service.js';
 import { PromotionsService } from './promotions.service.js';
+import { CurationService } from './curation.service.js';
 import { BusinessSettingsService } from './settings.service.js';
 import { VenuesService } from './venues.service.js';
 
@@ -260,6 +268,17 @@ export class BusinessMarketplaceController {
       body.status,
       requestMeta(req),
     );
+  }
+
+  @Get('promo-codes/:promoId/redemptions')
+  @RequireBusinessCapability('promotions.manage')
+  @businessParam
+  @ApiParam({ name: 'promoId', format: 'uuid' })
+  @ApiOperation({ summary: 'Redemption history of one code (customers masked)' })
+  @ApiZodResponse(200, promoRedemptionListSchema, 'Uses, newest first.')
+  @ApiErrors(401, 403, 404)
+  redemptions(@CurrentBusiness() ctx: BusinessContext, @UuidParam('promoId') promoId: string) {
+    return this.promotions.redemptions(ctx.businessId, promoId);
   }
 
   @Get('clients')
@@ -503,5 +522,95 @@ export class AdminPromotionsController {
     @ZodBody(adminPromoPauseRequestSchema) body: z.infer<typeof adminPromoPauseRequestSchema>,
   ) {
     return this.promotions.adminPause(admin.adminId, promoId, body, requestMeta(req));
+  }
+}
+
+// Curation and waitlists (ADR-0043) ------------------------------------------------------------
+
+@ApiTags('catalog')
+@Controller('featured')
+export class FeaturedController {
+  constructor(@Inject(CurationService) private readonly curation: CurationService) {}
+
+  @Get()
+  @ApiOperation({
+    summary: 'Featured products and businesses for a customer home',
+    description: 'Chosen by operations; editorial, not paid placement. Only items still on sale.',
+  })
+  @ApiZodQuery(publicFeaturedQuerySchema)
+  @ApiZodResponse(200, featuredListSchema, 'Featured items in order.')
+  @ApiErrors(400)
+  list(@ZodQuery(publicFeaturedQuerySchema) query: z.infer<typeof publicFeaturedQuerySchema>) {
+    return this.curation.publicFeatured(query.mode);
+  }
+}
+
+@ApiTags('admin-promotions')
+@ApiBearerAuth()
+@UseGuards(AdminAuthGuard)
+@Controller('admin/featured')
+export class AdminFeaturedController {
+  constructor(@Inject(CurationService) private readonly curation: CurationService) {}
+
+  @Get()
+  @RequirePlatformCapability('promotions.manage')
+  @ApiOperation({ summary: 'Everything featured, live or not' })
+  @ApiZodResponse(200, featuredListSchema, 'Featured items.')
+  @ApiErrors(401, 403)
+  list() {
+    return this.curation.adminFeatured();
+  }
+
+  @Post()
+  @RequirePlatformCapability('promotions.manage')
+  @ApiOperation({ summary: 'Feature a product or a business on a customer home (audited)' })
+  @ApiZodBody(featuredInputSchema)
+  @ApiZodResponse(201, featuredItemSchema, 'The featured item.')
+  @ApiErrors(400, 401, 403, 404, 409, 422)
+  add(
+    @Req() req: Request,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @ZodBody(featuredInputSchema) body: z.infer<typeof featuredInputSchema>,
+  ) {
+    return this.curation.feature(admin.adminId, body, requestMeta(req));
+  }
+
+  @Delete(':featuredId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @RequirePlatformCapability('promotions.manage')
+  @ApiParam({ name: 'featuredId', format: 'uuid' })
+  @ApiOperation({ summary: 'Stop featuring an item (audited)' })
+  @ApiErrors(401, 403, 404)
+  async remove(
+    @Req() req: Request,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @UuidParam('featuredId') id: string,
+  ) {
+    await this.curation.unfeature(admin.adminId, id, requestMeta(req));
+  }
+}
+
+@ApiTags('business-schedule')
+@ApiBearerAuth()
+@UseGuards(UserAuthGuard, BusinessAccessGuard)
+@Controller('businesses/:businessId/waitlist')
+export class BusinessWaitlistController {
+  constructor(@Inject(CurationService) private readonly curation: CurationService) {}
+
+  @Get()
+  @RequireBusinessCapability('bookings.schedule')
+  @businessParam
+  @ApiOperation({
+    summary: 'Customers waiting for a time at this business (contacts masked)',
+    description: 'Today and later. Joining a waitlist reserves nothing; the first to book wins.',
+  })
+  @ApiZodQuery(businessWaitlistQuerySchema)
+  @ApiZodResponse(200, businessWaitlistSchema, 'Entries, soonest first.')
+  @ApiErrors(400, 401, 403, 404)
+  list(
+    @CurrentBusiness() ctx: BusinessContext,
+    @ZodQuery(businessWaitlistQuerySchema) query: z.infer<typeof businessWaitlistQuerySchema>,
+  ) {
+    return this.curation.businessWaitlist(ctx.businessId, query);
   }
 }

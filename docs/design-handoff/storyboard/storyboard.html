@@ -120,10 +120,10 @@
     <section class="page">
       <h2>1. Platform architecture</h2>
       <p>
-        Three apps, one API, five approved platforms only (Claude, ChatGPT, Vercel, GitHub, Render;
-        ADR-0041). Vercel hosting and private Blob storage, PostgreSQL (Render Free for staging; no
-        production database yet), in-app notifications, simulated payments. No email, SMS, push or
-        maps provider.
+        Three apps, one API, five approved platforms only (Claude, including Claude Code and Claude
+        Design; ChatGPT; Vercel; GitHub; Render; ADR-0041, ADR-0043). Vercel hosting and private
+        Blob storage, PostgreSQL (Render Free for staging; no production database yet), in-app
+        notifications, simulated payments. No email, SMS, push or maps provider.
       </p>
       <div class="diagram">
         <pre class="mermaid">
@@ -145,11 +145,13 @@ flowchart LR
   end
   subgraph Built["Built in, no provider"]
     PSP["Simulated payments&lt;br/&gt;signed webhooks, no card data"]
-    EM["In-app inbox and business Alerts&lt;br/&gt;codes issued by support"]
+    EM["In-app notification centre&lt;br/&gt;customer inbox, business and admin Alerts,&lt;br/&gt;preferences; codes issued by support"]
     PU["Near me: distance in SQL&lt;br/&gt;no maps account"]
     SC["ClamAV malware scanner&lt;br/&gt;no approved host: uploads blocked in production"]
   end
-  GH["GitHub: CI, staging workflows,&lt;br/&gt;encrypted backups (switched off)"]
+  GH["GitHub: CI, staging workflows"]
+  BK["Separate private GitHub repository&lt;br/&gt;encrypted backups, BACKUPS_ENABLED off"]
+  CD["Claude Design&lt;br/&gt;visual design from this handoff"]
   CU --&gt; CA --&gt; API
   BU --&gt; BP --&gt; API
   AD --&gt; AC --&gt; API
@@ -160,6 +162,8 @@ flowchart LR
   API --&gt; PU
   API -.-&gt; SC
   GH -.-&gt; DB
+  DB -. "daily, encrypted, when approved" .-&gt; BK
+  CD -.-&gt; BP
   </pre>
       </div>
     </section>
@@ -270,6 +274,10 @@ mindmap
         C-23 Conversation
       C-25 Notifications
         In-app only
+      C-35 Security and notifications
+        Change password
+        Devices
+        Mute optional notices
     Privacy and legal
       C-26 Consents, export, deletion
       C-27 Legal documents
@@ -315,8 +323,12 @@ mindmap
       Finance
       Team
       B-33 Promotions
+        B-39 Code history
       B-36 Alerts
       B-37 Settings
+      B-41 My account
+    Waiting
+      B-40 Waitlist
   </pre>
       </div>
     </section>
@@ -366,8 +378,12 @@ mindmap
       Finance
       Team
       B-33 Promotions
+        B-39 Code history
       B-36 Alerts
       B-37 Settings
+      B-41 My account
+    Waiting
+      B-40 Waitlist
   </pre>
       </div>
     </section>
@@ -393,6 +409,8 @@ flowchart TB
     R["Reviews"]
     F["Finance"]
     T["Team"]
+    P["Promotions, clients"]
+    AL["Alerts, settings, my account"]
   end
   MP --- SH
   MS --- SH
@@ -440,6 +458,9 @@ mindmap
     Promotions
       A-37 Campaigns
       A-38 Promotion codes
+      A-40 Featured
+    Alerts
+      A-39 Unread, history, preferences
     Platform
       A-29 Legal documents
       A-31 Operations

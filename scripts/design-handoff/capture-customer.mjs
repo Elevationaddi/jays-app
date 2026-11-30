@@ -388,6 +388,11 @@ async function walk(browser, lang, results) {
     await btn(t('venues.savedTitle'), true).click();
     await shot('C-34');
   });
+  await scenario('C-35', async () => {
+    await start({ signedIn: true });
+    await openAccountItem(new RegExp(`^${escape(t('account.security'))}`));
+    await shot('C-35');
+  });
 
   // --- Signed out: reset password, register and verify --------------------------------------
   await scenario('C-15', async () => {

@@ -1,7 +1,7 @@
 'use server';
 
 import { ApiClientError } from '@jays/api-client';
-import { PLATFORM_ROLES } from '@jays/domain';
+import { ADMIN_ALERT_TYPES, PLATFORM_ROLES } from '@jays/domain';
 import { redirect } from 'next/navigation';
 import { serverApi } from '../../lib/api';
 
@@ -148,4 +148,66 @@ export async function pausePromo(f: FormData) {
     fail(back, error);
   }
   redirect(`${back}${back.includes('?') ? '&' : '?'}saved=1`);
+}
+
+// Notification centre and featured items (ADR-0043) --------------------------------------------
+
+export async function markAdminAlertsRead(f: FormData) {
+  const one = str(f, 'id');
+  try {
+    await (await serverApi()).adminMarkAlertsRead(UUID.test(one) ? [one] : undefined);
+  } catch (error) {
+    fail('/admin/alerts', error);
+  }
+  redirect('/admin/alerts');
+}
+
+export async function saveAlertPreferences(f: FormData) {
+  const shown = new Set(f.getAll('show').map(String));
+  const visible = new Set(f.getAll('visible').map(String));
+  const keep = new Set(f.getAll('keepMuted').map(String));
+  // Muted: types this admin can see but unticked, plus earlier choices for types they cannot see.
+  const muted = ADMIN_ALERT_TYPES.filter((t) => (visible.has(t) && !shown.has(t)) || keep.has(t));
+  try {
+    await (await serverApi()).adminSaveAlertPreferences({ muted });
+  } catch (error) {
+    fail('/admin/alerts', error);
+  }
+  redirect('/admin/alerts?saved=1');
+}
+
+export async function addFeatured(f: FormData) {
+  const kind = str(f, 'kind') === 'product' ? ('product' as const) : ('business' as const);
+  const choice = str(f, 'businessChoice');
+  const [choiceMode, choiceId] = choice.split(':');
+  const mode =
+    kind === 'product' ? ('shop' as const) : choiceMode === 'services' ? 'services' : 'shop';
+  const position = Number(str(f, 'position') || '0');
+  const endsAt = uaeInstant(str(f, 'endsAt'));
+  try {
+    await (
+      await serverApi()
+    ).adminAddFeatured({
+      kind,
+      mode,
+      ...(kind === 'product'
+        ? { productId: id(f, 'productId', '/admin/featured') }
+        : { businessId: UUID.test(choiceId ?? '') ? choiceId : '' }),
+      position: Number.isInteger(position) ? position : 0,
+      endsAt: endsAt || null,
+    });
+  } catch (error) {
+    fail('/admin/featured', error);
+  }
+  redirect('/admin/featured?saved=1');
+}
+
+export async function removeFeatured(f: FormData) {
+  const featuredId = id(f, 'featuredId', '/admin/featured');
+  try {
+    await (await serverApi()).adminRemoveFeatured(featuredId);
+  } catch (error) {
+    fail('/admin/featured', error);
+  }
+  redirect('/admin/featured?saved=1');
 }

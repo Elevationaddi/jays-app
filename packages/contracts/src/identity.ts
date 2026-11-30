@@ -179,3 +179,23 @@ export const localizedTextSchema = z.object({ en: z.string(), ar: z.string() });
 export const emirateSchema = z.object({ code: emirateCodeSchema, name: localizedTextSchema });
 export type Emirate = z.infer<typeof emirateSchema>;
 export const emirateListSchema = z.object({ items: z.array(emirateSchema) });
+
+// Account security for a signed-in user (ADR-0043) ----------------------------------------------
+
+export const changePasswordRequestSchema = z.strictObject({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: passwordSchema,
+});
+export type ChangePasswordRequest = z.infer<typeof changePasswordRequestSchema>;
+export const changePasswordResponseSchema = z.object({
+  signedOutOtherSessions: z.number().int(),
+});
+export const userSessionSchema = z.object({
+  id: z.uuid(),
+  userAgent: z.string().nullable(),
+  createdAt: isoDateTime,
+  lastUsedAt: isoDateTime,
+  current: z.boolean(),
+});
+export const userSessionListSchema = z.object({ items: z.array(userSessionSchema) });
+export type UserSession = z.infer<typeof userSessionSchema>;

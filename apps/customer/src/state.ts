@@ -30,6 +30,7 @@ export type Route =
   | '/auth/verify'
   | '/auth/reset'
   | '/account'
+  | '/account/security'
   | '/support'
   | '/support/new'
   | '/support/detail'

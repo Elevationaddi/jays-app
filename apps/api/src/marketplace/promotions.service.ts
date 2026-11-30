@@ -10,6 +10,7 @@ import {
   type PromoRule,
 } from '@jays/domain';
 import { sql, type Transaction } from 'kysely';
+import { maskContact } from '../auth/crypto.js';
 import { writeAudit } from '../common/audit.js';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { ApiError } from '../common/error.filter.js';
@@ -19,6 +20,7 @@ import { DB } from '../common/tokens.js';
 type Conn = Db | Transaction<Database>;
 type Mode = 'products' | 'services';
 
+const NIL_ID = '00000000-0000-0000-0000-000000000000';
 const notFound = () => new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found.');
 
 /** A code that passed every check, ready to price with. */
@@ -80,6 +82,10 @@ const PROMO_COLUMNS = [
   'campaign_id',
   'admin_paused_reason',
   'created_at',
+  'eligible_product_ids',
+  'eligible_service_ids',
+  'eligible_category_ids',
+  'first_purchase_only',
 ] as const;
 
 type PromoRow = {
@@ -99,6 +105,10 @@ type PromoRow = {
   campaign_id: string | null;
   admin_paused_reason: string | null;
   created_at: Date;
+  eligible_product_ids: string[];
+  eligible_service_ids: string[];
+  eligible_category_ids: string[];
+  first_purchase_only: boolean;
 };
 
 const ruleOf = (row: PromoRow): PromoRule => ({
@@ -160,6 +170,10 @@ export class PromotionsService {
       status: row.status,
       campaignId: row.campaign_id,
       adminPausedReason: row.admin_paused_reason,
+      eligibleProductIds: row.eligible_product_ids,
+      eligibleServiceIds: row.eligible_service_ids,
+      eligibleCategoryIds: row.eligible_category_ids,
+      firstPurchaseOnly: row.first_purchase_only,
       usedCount: s?.used ?? 0,
       reservedCount: s?.reserved ?? 0,
       discountGivenFils: s?.given ?? 0,
@@ -213,9 +227,61 @@ export class PromotionsService {
     }
   }
 
+  /** The products and services a code names must be the business's own (ADR-0043). */
+  private async checkEligibility(conn: Conn, businessId: string, input: PromoCodeInput) {
+    const unique = (ids: string[]) => [...new Set(ids)];
+    const productIds = unique(input.eligibleProductIds);
+    const serviceIds = unique(input.eligibleServiceIds);
+    const categoryIds = unique(input.eligibleCategoryIds);
+    const problems: Record<string, string[]> = {};
+    if (productIds.length) {
+      const found = await conn
+        .selectFrom('products')
+        .select('id')
+        .where('id', 'in', productIds)
+        .where('business_id', '=', businessId)
+        .execute();
+      if (found.length !== productIds.length) problems['eligibleProductIds'] = ['not yours'];
+    }
+    if (serviceIds.length) {
+      const found = await conn
+        .selectFrom('services')
+        .select('id')
+        .where('id', 'in', serviceIds)
+        .where('business_id', '=', businessId)
+        .execute();
+      if (found.length !== serviceIds.length) problems['eligibleServiceIds'] = ['not yours'];
+    }
+    if (categoryIds.length) {
+      const found = await conn
+        .selectFrom('categories')
+        .select('id')
+        .where('id', 'in', categoryIds)
+        .where('status', '=', 'active')
+        .execute();
+      if (found.length !== categoryIds.length) problems['eligibleCategoryIds'] = ['unknown'];
+    }
+    if (
+      (productIds.length && input.appliesTo === 'services') ||
+      (serviceIds.length && input.appliesTo === 'products')
+    ) {
+      problems['appliesTo'] = ['does not match the chosen items'];
+    }
+    if (Object.keys(problems).length) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'PROMO_ELIGIBILITY',
+        'Choose products, services and categories that belong to this code.',
+        problems,
+      );
+    }
+    return { productIds, serviceIds, categoryIds };
+  }
+
   async create(businessId: string, userId: string, input: PromoCodeInput, meta: RequestMeta) {
     return this.db.transaction().execute(async (trx) => {
       await this.checkCampaign(trx, input.campaignId, input.appliesTo);
+      const eligible = await this.checkEligibility(trx, businessId, input);
       const taken = await trx
         .selectFrom('promo_codes')
         .select('id')
@@ -245,6 +311,10 @@ export class PromotionsService {
           usage_limit: input.usageLimit,
           per_customer_limit: input.perCustomerLimit,
           campaign_id: input.campaignId,
+          eligible_product_ids: eligible.productIds,
+          eligible_service_ids: eligible.serviceIds,
+          eligible_category_ids: eligible.categoryIds,
+          first_purchase_only: input.firstPurchaseOnly,
           created_by: userId,
         })
         .returning(PROMO_COLUMNS)
@@ -297,6 +367,7 @@ export class PromotionsService {
         }
       }
       await this.checkCampaign(trx, input.campaignId, input.appliesTo);
+      const eligible = await this.checkEligibility(trx, businessId, input);
       const updated = await trx
         .updateTable('promo_codes')
         .set({
@@ -311,6 +382,10 @@ export class PromotionsService {
           usage_limit: input.usageLimit,
           per_customer_limit: input.perCustomerLimit,
           campaign_id: input.campaignId,
+          eligible_product_ids: eligible.productIds,
+          eligible_service_ids: eligible.serviceIds,
+          eligible_category_ids: eligible.categoryIds,
+          first_purchase_only: input.firstPurchaseOnly,
         })
         .where('id', '=', promoId)
         .returning(PROMO_COLUMNS)
@@ -390,6 +465,70 @@ export class PromotionsService {
     });
   }
 
+  /**
+   * Redemption history of one code (ADR-0043): who used it (masked), on which order or booking,
+   * the discount and whether the use counts. Only the business's own code.
+   */
+  async redemptions(businessId: string, promoId: string) {
+    const code = await this.db
+      .selectFrom('promo_codes')
+      .select('id')
+      .where('id', '=', promoId)
+      .where('business_id', '=', businessId)
+      .executeTakeFirst();
+    if (!code) throw notFound();
+    const rows = await this.db
+      .selectFrom('promo_redemptions as r')
+      .innerJoin('users as u', 'u.id', 'r.user_id')
+      .leftJoin('merchant_orders as mo', 'mo.id', 'r.merchant_order_id')
+      .leftJoin('orders as o', 'o.id', 'mo.order_id')
+      .leftJoin('bookings as b', 'b.id', 'r.booking_id')
+      .select([
+        'r.id',
+        'r.merchant_order_id',
+        'r.booking_id',
+        'r.discount_fils',
+        'r.created_at',
+        'u.display_name',
+        'u.email',
+        'u.phone',
+        'o.status as order_status',
+        'mo.status as suborder_status',
+        'b.status as booking_status',
+      ])
+      .where('r.promo_code_id', '=', promoId)
+      .orderBy('r.created_at', 'desc')
+      .limit(200)
+      .execute();
+    const USED_ORDER = ['paid', 'partially_refunded', 'refunded'];
+    const USED_BOOKING = ['confirmed', 'checked_in', 'completed', 'no_show'];
+    return {
+      items: rows.map((r) => {
+        const isOrder = r.merchant_order_id !== null;
+        const released = isOrder
+          ? ['failed', 'expired'].includes(r.order_status ?? '') || r.suborder_status === 'canceled'
+          : ['expired', 'canceled'].includes(r.booking_status ?? '');
+        const used = isOrder
+          ? USED_ORDER.includes(r.order_status ?? '')
+          : USED_BOOKING.includes(r.booking_status ?? '');
+        const contact = r.email ?? r.phone;
+        return {
+          id: r.id,
+          customer: r.display_name ?? (contact ? maskContact(contact) : 'Customer'),
+          kind: isOrder ? ('order' as const) : ('booking' as const),
+          referenceId: (r.merchant_order_id ?? r.booking_id) as string,
+          discountFils: r.discount_fils,
+          status: released
+            ? ('released' as const)
+            : used
+              ? ('used' as const)
+              : ('reserved' as const),
+          createdAt: r.created_at.toISOString(),
+        };
+      }),
+    };
+  }
+
   // -------------------------------------------------------------------------------------------
   // Customer: checking and applying a code
 
@@ -405,6 +544,10 @@ export class PromotionsService {
       userId: string | null;
       mode: Mode;
       subtotalFils?: number;
+      /** Product lines of this business in the cart, to apply product or category limits. */
+      productLines?: readonly { productId: string; amountFils: number }[];
+      /** The service being booked, to apply service or category limits. */
+      serviceId?: string;
       lock?: boolean;
     },
   ): Promise<AppliedPromo> {
@@ -432,8 +575,72 @@ export class PromotionsService {
       now,
     );
     if (refusal) throw new PromoRefusedError(refusal);
-    if (input.subtotalFils !== undefined && input.subtotalFils < row.min_subtotal_fils) {
+    // ADR-0043: a code limited to some products, services or categories.
+    let eligibleProductIds: string[] | null = null;
+    let subtotal = input.subtotalFils;
+    const limited =
+      row.eligible_category_ids.length > 0 ||
+      (input.mode === 'products'
+        ? row.eligible_product_ids.length > 0
+        : row.eligible_service_ids.length > 0);
+    if (limited && input.mode === 'products' && input.productLines) {
+      const ids = [...new Set(input.productLines.map((l) => l.productId))];
+      const byCategory = row.eligible_category_ids.length
+        ? await conn
+            .selectFrom('products')
+            .select('id')
+            .where('id', 'in', ids.length ? ids : [NIL_ID])
+            .where(
+              sql<string>`coalesce(live_category_id, category_id)`,
+              'in',
+              row.eligible_category_ids,
+            )
+            .execute()
+        : [];
+      const ok = new Set([
+        ...ids.filter((id) => row.eligible_product_ids.includes(id)),
+        ...byCategory.map((p) => p.id),
+      ]);
+      eligibleProductIds = [...ok];
+      if (eligibleProductIds.length === 0) throw new PromoRefusedError('NOT_ELIGIBLE');
+      subtotal = input.productLines
+        .filter((l) => ok.has(l.productId))
+        .reduce((t, l) => t + l.amountFils, 0);
+    }
+    if (limited && input.mode === 'services' && input.serviceId) {
+      const service = await conn
+        .selectFrom('services')
+        .select(['id', 'category_id'])
+        .where('id', '=', input.serviceId)
+        .executeTakeFirst();
+      const ok =
+        !!service &&
+        (row.eligible_service_ids.includes(service.id) ||
+          row.eligible_category_ids.includes(service.category_id));
+      if (!ok) throw new PromoRefusedError('NOT_ELIGIBLE');
+    }
+    if (subtotal !== undefined && subtotal < row.min_subtotal_fils) {
       throw new PromoRefusedError('MIN_SUBTOTAL');
+    }
+    if (row.first_purchase_only && input.userId) {
+      const earlier = await conn
+        .selectFrom('merchant_orders as mo')
+        .innerJoin('orders as o', 'o.id', 'mo.order_id')
+        .select('mo.id')
+        .where('mo.business_id', '=', row.business_id)
+        .where('o.user_id', '=', input.userId)
+        .where('o.status', 'in', ['paid', 'partially_refunded', 'refunded'])
+        .union(
+          conn
+            .selectFrom('bookings')
+            .select('id')
+            .where('business_id', '=', row.business_id)
+            .where('user_id', '=', input.userId)
+            .where('status', 'in', ['confirmed', 'checked_in', 'completed', 'no_show']),
+        )
+        .limit(1)
+        .executeTakeFirst();
+      if (earlier) throw new PromoRefusedError('FIRST_PURCHASE_ONLY');
     }
     if (row.usage_limit !== null || input.userId) {
       const counts = await liveRedemptions(conn)
@@ -450,7 +657,12 @@ export class PromotionsService {
         throw new PromoRefusedError('CUSTOMER_LIMIT');
       }
     }
-    return { promoId: row.id, businessId: row.business_id, code: row.code, rule: ruleOf(row) };
+    return {
+      promoId: row.id,
+      businessId: row.business_id,
+      code: row.code,
+      rule: { ...ruleOf(row), eligibleProductIds },
+    };
   }
 
   /** GET /promo-codes/check: whether a code works, with the reason when it does not. */

@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 
 import { dirname, join, relative, resolve } from 'node:path';
 import { catalogs } from '../../packages/i18n/dist/index.js';
 import { JOURNEYS, SCREENS } from './screens.mjs';
-import { STATUS } from './status.mjs';
+import { STATUS, STATUS_LABEL } from './status.mjs';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const OUT = join(ROOT, 'docs/design-handoff');
@@ -384,17 +384,8 @@ const columns = [
   ['Journeys', (s) => s.journeyNames],
   ['Design priority', (s) => s.priority],
   ['Redirect only', (s) => (s.redirect ? 'yes' : 'no')],
-  [
-    'Status',
-    (s) =>
-      ({
-        implemented: 'Implemented',
-        simulated: 'Simulated',
-        incomplete: 'Incomplete',
-        blocker: 'Production blocker',
-        redirect: 'Redirect only',
-      })[STATUS[s.id]?.status ?? 'implemented'],
-  ],
+  ['Status', (s) => STATUS_LABEL[STATUS[s.id]?.status ?? 'tested']],
+  ['Production gate', (s) => STATUS[s.id]?.gate ?? 'None'],
   ['Status details', (s) => [...(STATUS[s.id]?.gaps ?? []), ...(STATUS[s.id]?.notes ?? [])]],
   ['Sections and headings', (s) => s.headings],
   ['Buttons and actions', (s) => s.buttons],
