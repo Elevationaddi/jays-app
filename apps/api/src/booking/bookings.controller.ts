@@ -40,6 +40,7 @@ import {
   ZodQuery,
 } from '../common/zod.js';
 import { BookingsService } from './bookings.service.js';
+import { RequireFeatures } from '../platform/feature-switch.guard.js';
 
 const bookingParam = ApiParam({ name: 'bookingId', format: 'uuid' });
 
@@ -75,6 +76,11 @@ export class BookingsController {
     return this.bookings.availability(query);
   }
 
+  @RequireFeatures(
+    'new_bookings',
+    { key: 'home_services', when: (b) => b['location'] === 'home' },
+    { key: 'promo_codes', when: (b) => Boolean(b['promoCode']) },
+  )
   @Post('bookings/hold')
   @UseGuards(UserAuthGuard)
   @ApiBearerAuth()

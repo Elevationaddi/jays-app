@@ -19,6 +19,7 @@ import type { Request } from 'express';
 import { requestMeta } from '../common/request-context.js';
 import { ApiErrors, ApiZodBody, ApiZodResponse, ZodBody } from '../common/zod.js';
 import { AuthService } from './auth.service.js';
+import { RequireFeatures } from '../platform/feature-switch.guard.js';
 
 export const loginResultSchema = z.discriminatedUnion('status', [
   sessionSchema.extend({ status: z.literal('authenticated') }),
@@ -30,6 +31,7 @@ export const loginResultSchema = z.discriminatedUnion('status', [
 export class AuthController {
   constructor(@Inject(AuthService) private readonly auth: AuthService) {}
 
+  @RequireFeatures('user_registration')
   @Post('register')
   @HttpCode(HttpStatus.ACCEPTED)
   @ApiOperation({

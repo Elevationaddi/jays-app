@@ -428,6 +428,7 @@ export interface VariantsTable {
   created_at: CreatedAt;
   updated_at: UpdatedAt;
   compare_at_fils: number | null;
+  low_stock_alerted_at: Timestamp | null;
 }
 
 export type StockReason =
@@ -1447,6 +1448,8 @@ export interface CampaignsTable {
   created_by: string;
   created_at: CreatedAt;
   updated_at: UpdatedAt;
+  /** Always null until platform-funded campaign budgets are approved (ADR-0045). */
+  budget_fils: number | null;
 }
 
 export type PromoAppliesTo = 'products' | 'services' | 'both';
@@ -1476,6 +1479,8 @@ export interface PromoCodesTable {
   eligible_service_ids: ColumnType<string[], string[] | undefined, string[]>;
   eligible_category_ids: ColumnType<string[], string[] | undefined, string[]>;
   first_purchase_only: Generated<boolean>;
+  /** Always 'business' until platform-funded discounts are approved (ADR-0045). */
+  funded_by: Generated<'business' | 'platform'>;
 }
 
 export interface PromoRedemptionsTable {
@@ -1508,6 +1513,7 @@ export interface BusinessSettingsTable {
   support_phone: string | null;
   updated_by: string;
   updated_at: UpdatedAt;
+  notify_low_stock: Generated<boolean>;
 }
 
 /** Admin notification centre (ADR-0043). */
@@ -1539,6 +1545,97 @@ export interface FeaturedItemsTable {
   starts_at: ColumnType<Date, Date | string | undefined, Date | string>;
   ends_at: Timestamp | null;
   created_by: string;
+  created_at: CreatedAt;
+}
+
+/** Commission change notices for every rule scope (ADR-0045). Append-only. */
+export interface CommissionNoticesTable {
+  id: Id;
+  fee_rule_id: string;
+  business_id: string;
+  mode: 'shop' | 'services';
+  scope: 'platform' | 'category' | 'business';
+  category_id: string | null;
+  previous_bps: number | null;
+  new_bps: number;
+  effective_at: Timestamp;
+  reason: string;
+  created_at: CreatedAt;
+}
+
+export type PlatformSettingKey =
+  | 'maintenance_mode'
+  | 'user_registration'
+  | 'business_registration'
+  | 'new_orders'
+  | 'new_bookings'
+  | 'home_services'
+  | 'promo_codes'
+  | 'reviews';
+
+/** Maintenance mode and feature switches (ADR-0045). A missing row means the default. */
+export interface PlatformSettingsTable {
+  key: PlatformSettingKey;
+  enabled: boolean;
+  message: Localized | null;
+  reason: string;
+  updated_by: string;
+  updated_at: ColumnType<Date, Date | string | undefined, Date | string>;
+}
+
+export type IncidentSeverity = 'low' | 'medium' | 'high' | 'critical';
+export type IncidentStatus = 'open' | 'contained' | 'resolved';
+
+export interface SecurityIncidentsTable {
+  id: Id;
+  title: string;
+  severity: IncidentSeverity;
+  status: Generated<IncidentStatus>;
+  summary: string;
+  personal_data_involved: Generated<boolean>;
+  detected_at: Timestamp;
+  contained_at: Timestamp | null;
+  resolved_at: Timestamp | null;
+  owner_id: string | null;
+  created_by: string;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface SecurityIncidentEventsTable {
+  id: Id;
+  incident_id: string;
+  kind: 'created' | 'note' | 'status' | 'owner';
+  note: string;
+  created_by: string;
+  created_at: CreatedAt;
+}
+
+export type RiskFlagKind =
+  'payment_failures' | 'refund_velocity' | 'review_burst' | 'business_cancellations';
+
+export interface RiskFlagsTable {
+  id: Id;
+  kind: RiskFlagKind;
+  subject_type: 'user' | 'business';
+  subject_id: string;
+  details: ColumnType<Record<string, unknown>, string, string>;
+  status: Generated<'open' | 'dismissed' | 'actioned'>;
+  review_note: string | null;
+  reviewed_by: string | null;
+  reviewed_at: Timestamp | null;
+  created_at: CreatedAt;
+}
+
+export interface ClientErrorReportsTable {
+  id: Id;
+  app: 'customer' | 'business' | 'admin';
+  platform: 'ios' | 'android' | 'web';
+  app_version: string;
+  message: string;
+  stack: string | null;
+  route: string | null;
+  user_id: string | null;
   created_at: CreatedAt;
 }
 
@@ -1750,6 +1847,12 @@ export interface Database {
   admin_alerts: AdminAlertsTable;
   admin_alert_reads: AdminAlertReadsTable;
   featured_items: FeaturedItemsTable;
+  commission_notices: CommissionNoticesTable;
+  platform_settings: PlatformSettingsTable;
+  security_incidents: SecurityIncidentsTable;
+  security_incident_events: SecurityIncidentEventsTable;
+  risk_flags: RiskFlagsTable;
+  client_error_reports: ClientErrorReportsTable;
   business_client_notes: BusinessClientNotesTable;
   business_settings: BusinessSettingsTable;
   pilot_promotions: PilotPromotionsTable;
@@ -2089,6 +2192,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'updated_at',
 
     'compare_at_fils',
+    'low_stock_alerted_at',
   ],
   stock_movements: [
     'id',
@@ -2702,6 +2806,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'created_by',
     'created_at',
     'updated_at',
+    'budget_fils',
   ],
   promo_codes: [
     'id',
@@ -2726,6 +2831,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'eligible_service_ids',
     'eligible_category_ids',
     'first_purchase_only',
+    'funded_by',
   ],
   admin_alerts: [
     'id',
@@ -2750,6 +2856,59 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'created_by',
     'created_at',
   ],
+  commission_notices: [
+    'id',
+    'fee_rule_id',
+    'business_id',
+    'mode',
+    'scope',
+    'category_id',
+    'previous_bps',
+    'new_bps',
+    'effective_at',
+    'reason',
+    'created_at',
+  ],
+  platform_settings: ['key', 'enabled', 'message', 'reason', 'updated_by', 'updated_at'],
+  security_incidents: [
+    'id',
+    'title',
+    'severity',
+    'status',
+    'summary',
+    'personal_data_involved',
+    'detected_at',
+    'contained_at',
+    'resolved_at',
+    'owner_id',
+    'created_by',
+    'created_at',
+    'updated_at',
+  ],
+  security_incident_events: ['id', 'incident_id', 'kind', 'note', 'created_by', 'created_at'],
+  risk_flags: [
+    'id',
+    'kind',
+    'subject_type',
+    'subject_id',
+    'details',
+    'status',
+    'review_note',
+    'reviewed_by',
+    'reviewed_at',
+    'created_at',
+  ],
+  client_error_reports: [
+    'id',
+    'app',
+    'platform',
+    'app_version',
+    'message',
+    'stack',
+    'route',
+    'user_id',
+    'created_at',
+  ],
   promo_redemptions: [
     'id',
     'promo_code_id',
@@ -2771,6 +2930,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'support_phone',
     'updated_by',
     'updated_at',
+    'notify_low_stock',
   ],
   simulated_psp_events: [
     'id',

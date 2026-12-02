@@ -1,4 +1,18 @@
 import {
+  adminSettingsOverviewSchema,
+  clientErrorReportSchema,
+  commissionNoticeSchema,
+  type ClientErrorReportRequest,
+  type CreateIncidentRequest,
+  incidentSchema,
+  platformSettingHistorySchema,
+  platformSettingSchema,
+  platformStatusSchema,
+  type PlatformSettingKeyName,
+  type ReviewRiskFlagRequest,
+  riskFlagSchema,
+  type UpdateIncidentRequest,
+  type updatePlatformSettingRequestSchema,
   adminAlertPageSchema,
   adminAlertPreferencesSchema,
   type adminAlertPreferencesInputSchema,
@@ -1024,6 +1038,11 @@ export function createApiClient(options: ApiClientOptions) {
       call('PATCH', `/admin/brands/${encodeURIComponent(id)}`, brandSchema, body),
     // Business finance (finance.view)
     financeSummary: (id: string) => call('GET', `${biz(id)}/finance/summary`, financeSummarySchema),
+    commissionNotices: (id: string) =>
+      call('GET', `${biz(id)}/finance/commission-notices`, commissionNoticeSchema.array()),
+    platformStatus: () => call('GET', '/platform/status', platformStatusSchema),
+    reportClientError: (body: ClientErrorReportRequest) =>
+      call('POST', '/client-errors', z.unknown(), body),
     payoutAccount: (id: string) =>
       call('GET', `${biz(id)}/finance/payout-account`, payoutAccountSchema),
     pilotPromotion: (id: string) =>
@@ -1329,6 +1348,33 @@ export function createApiClient(options: ApiClientOptions) {
     adminEmirates: () => call('GET', '/admin/operations/emirates', adminEmirateListSchema),
     adminUsage: () => call('GET', '/admin/operations/usage', platformUsageSchema),
     adminPilot: () => call('GET', '/admin/pilot', pilotDashboardSchema),
+    adminSettings: () => call('GET', '/admin/settings', adminSettingsOverviewSchema),
+    adminSettingsHistory: () =>
+      call('GET', '/admin/settings/history', platformSettingHistorySchema),
+    adminSetSwitch: (
+      key: PlatformSettingKeyName,
+      body: z.input<typeof updatePlatformSettingRequestSchema>,
+    ) =>
+      call(
+        'PUT',
+        `/admin/settings/switches/${encodeURIComponent(key)}`,
+        platformSettingSchema.array(),
+        body,
+      ),
+    adminIncidents: () => call('GET', '/admin/incidents', incidentSchema.array()),
+    adminIncident: (id: string) =>
+      call('GET', `/admin/incidents/${encodeURIComponent(id)}`, incidentSchema),
+    adminCreateIncident: (
+      body: Partial<CreateIncidentRequest> &
+        Pick<CreateIncidentRequest, 'title' | 'severity' | 'summary'>,
+    ) => call('POST', '/admin/incidents', incidentSchema, body),
+    adminUpdateIncident: (id: string, body: UpdateIncidentRequest) =>
+      call('PATCH', `/admin/incidents/${encodeURIComponent(id)}`, incidentSchema, body),
+    adminRiskFlags: (status: 'open' | 'all' = 'open') =>
+      call('GET', `/admin/risk-flags?status=${status}`, riskFlagSchema.array()),
+    adminReviewRiskFlag: (id: string, body: ReviewRiskFlagRequest) =>
+      call('POST', `/admin/risk-flags/${encodeURIComponent(id)}/review`, riskFlagSchema, body),
+    adminClientErrors: () => call('GET', '/admin/client-errors', clientErrorReportSchema.array()),
     createPilotPromotion: (body: CreatePilotPromotionRequest) =>
       call('POST', '/admin/pilot/promotions', adminPilotPromotionSchema, body),
     cancelPilotPromotion: (id: string, reason: string) =>

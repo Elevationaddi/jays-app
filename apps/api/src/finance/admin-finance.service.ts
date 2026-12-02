@@ -1,3 +1,4 @@
+import { createCommissionNotices } from './commission-notices.js';
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type {
   AdminEarningListQuery,
@@ -317,22 +318,21 @@ export class AdminFinanceService {
         },
         requestId: meta.requestId,
       });
-      // A business-specific rate is announced to that business's finance team (ADR-0043).
-      if (input.businessId) {
-        await trx
-          .insertInto('outbox')
-          .values({
-            event_type: 'commission.changed',
-            payload: JSON.stringify({
-              businessId: input.businessId,
-              mode: input.mode,
-              commissionBps: input.commissionBps,
-              effectiveAt: at.toISOString(),
-            }),
-            available_at: this.clock.now(),
-          })
-          .execute();
-      }
+      // Every business whose rate changes is told: previous and new rate, date, scope and reason
+      // (ADR-0045). Past and existing transactions keep their captured rate.
+      await createCommissionNotices(
+        trx,
+        {
+          id: row.id,
+          mode: input.mode,
+          businessId: input.businessId ?? null,
+          categoryId: input.categoryId ?? null,
+          commissionBps: input.commissionBps,
+          effectiveAt: at,
+          reason: input.reason,
+        },
+        this.clock.now(),
+      );
     });
     return this.feeRules();
   }

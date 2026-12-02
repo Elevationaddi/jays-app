@@ -26,6 +26,12 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'auth.error.rateLimited';
     case 'VALIDATION_FAILED':
       return 'auth.error.validation';
+    case 'CONFIRMATION_REQUIRED':
+      return 'admin.settings.confirmMissing';
+    case 'INCIDENT_RESOLVED':
+      return 'admin.incidents.resolvedError';
+    case 'ALREADY_REVIEWED':
+      return 'admin.risk.alreadyReviewed';
     case 'NETWORK_ERROR':
       return 'common.offline';
     case 'IN_REVIEW':

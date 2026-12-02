@@ -7,7 +7,7 @@ import { translator } from '../../../../lib/i18n';
 import { startPayoutOnboarding } from '../finance-actions';
 
 type Search = Promise<Record<string, string | undefined>>;
-const VIEWS = ['earnings', 'payouts', 'ledger', 'documents'] as const;
+const VIEWS = ['earnings', 'payouts', 'ledger', 'documents', 'commission'] as const;
 
 /**
  * Read-only finance view (docs/03-business.md, /business/finance): what the business is owed,
@@ -40,17 +40,19 @@ export default async function FinancePage({
   const page = { limit: 50, ...(query['cursor'] ? { cursor: query['cursor'] } : {}) };
   // Back from the provider's onboarding: read the account's status from the provider again.
   const returning = query['payoutAccount'] === 'return';
-  const [summary, account, earnings, payouts, ledger, documents, pilot] = await Promise.all([
-    api.financeSummary(businessId),
-    (returning ? api.refreshPayoutAccount(businessId) : api.payoutAccount(businessId)).catch(
-      () => null,
-    ),
-    view === 'earnings' ? api.financeEarnings(businessId, page) : null,
-    view === 'payouts' ? api.financePayouts(businessId, page) : null,
-    view === 'ledger' ? api.financeLedger(businessId, page) : null,
-    view === 'documents' ? api.businessDocuments(businessId, page) : null,
-    api.pilotPromotion(businessId).catch(() => null),
-  ]);
+  const [summary, account, earnings, payouts, ledger, documents, pilot, notices] =
+    await Promise.all([
+      api.financeSummary(businessId),
+      (returning ? api.refreshPayoutAccount(businessId) : api.payoutAccount(businessId)).catch(
+        () => null,
+      ),
+      view === 'earnings' ? api.financeEarnings(businessId, page) : null,
+      view === 'payouts' ? api.financePayouts(businessId, page) : null,
+      view === 'ledger' ? api.financeLedger(businessId, page) : null,
+      view === 'documents' ? api.businessDocuments(businessId, page) : null,
+      api.pilotPromotion(businessId).catch(() => null),
+      view === 'commission' ? api.commissionNotices(businessId) : null,
+    ]);
   const date = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-AE', {
     dateStyle: 'medium',
     timeZone: 'Asia/Dubai',
@@ -162,6 +164,44 @@ export default async function FinancePage({
           </Link>
         ))}
       </nav>
+
+      {notices ? (
+        <section>
+          <h2>{tr('finance.notices.title')}</h2>
+          <p className="muted">{tr('finance.notices.intro')}</p>
+          {notices.length === 0 ? (
+            <p className="muted">{tr('finance.notices.none')}</p>
+          ) : (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>{tr('finance.notices.effective')}</th>
+                    <th>{tr('finance.for')}</th>
+                    <th>{tr('finance.notices.previous')}</th>
+                    <th>{tr('finance.notices.new')}</th>
+                    <th>{tr('finance.notices.reason')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {notices.map((n) => (
+                    <tr key={n.id}>
+                      <td>{when(n.effectiveAt)}</td>
+                      <td>
+                        {tr(`finance.notices.scope.${n.scope}`)}
+                        {n.category ? ` · ${n.category.name[locale]}` : ''}
+                      </td>
+                      <td>{n.previousBps === null ? '—' : `${n.previousBps / 100}%`}</td>
+                      <td>{`${n.newBps / 100}%`}</td>
+                      <td>{n.reason}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
 
       {earnings ? (
         earnings.items.length === 0 ? (

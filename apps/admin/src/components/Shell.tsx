@@ -38,6 +38,7 @@ export async function Shell({
     | 'promotions'
     | 'featured'
     | 'alerts'
+    | 'settings'
     | 'security';
   children: ReactNode;
 }) {
@@ -170,6 +171,15 @@ export async function Shell({
       href: '/admin/legal',
       label: t(locale, 'admin.nav.legal'),
       show: admin.capabilities.includes('legal.manage'),
+    },
+    {
+      key: 'settings',
+      href: '/admin/settings',
+      label: t(locale, 'admin.nav.settings'),
+      show:
+        admin.capabilities.includes('operations.manage') ||
+        admin.capabilities.includes('incidents.manage') ||
+        admin.capabilities.includes('customers.manage'),
     },
     {
       key: 'security',

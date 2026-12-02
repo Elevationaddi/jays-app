@@ -95,3 +95,27 @@ export function bookingRemindersJob(db: SqlRunner, intervalMs = 300_000): Job {
     },
   };
 }
+
+/** Low-stock alerts (ADR-0044): one in-app alert per crossing, cleared when stock recovers. */
+export function lowStockAlertsJob(db: SqlRunner, intervalMs = 300_000): Job {
+  return {
+    name: 'low-stock-alerts',
+    intervalMs,
+    async run() {
+      const { rows } = await db.query<{ n: number }>(JOB_SQL['low-stock-alerts']);
+      return Number(rows[0]?.n ?? 0);
+    },
+  };
+}
+
+/** Risk flags and platform health warnings for operations (ADR-0044). */
+export function riskAndHealthJob(db: SqlRunner, intervalMs = 900_000): Job {
+  return {
+    name: 'risk-and-health',
+    intervalMs,
+    async run() {
+      const { rows } = await db.query<{ n: number }>(JOB_SQL['risk-and-health']);
+      return Number(rows[0]?.n ?? 0);
+    },
+  };
+}

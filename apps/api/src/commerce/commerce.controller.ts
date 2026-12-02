@@ -47,6 +47,7 @@ import {
 import { CartService } from './cart.service.js';
 import { CheckoutService } from './checkout.service.js';
 import { OrdersService } from './orders.service.js';
+import { RequireFeatures } from '../platform/feature-switch.guard.js';
 
 const cartTokenHeader = ApiHeader({
   name: 'X-Cart-Token',
@@ -142,6 +143,7 @@ export class CommerceController {
     return this.cart.merge(user.userId, body.cartToken);
   }
 
+  @RequireFeatures('new_orders', { key: 'promo_codes', when: (b) => Boolean(b['promoCode']) })
   @Post('checkout/quote')
   @UseGuards(UserAuthGuard)
   @ApiBearerAuth()
@@ -160,6 +162,7 @@ export class CommerceController {
     return this.checkout.quote(user.userId, body.addressId, body.deliveryMethods, body.promoCode);
   }
 
+  @RequireFeatures('new_orders')
   @Post('orders')
   @UseGuards(UserAuthGuard)
   @ApiBearerAuth()

@@ -221,13 +221,64 @@ describe('business and admin notices', () => {
     const event = await h.db
       .selectFrom('outbox')
       .select('id')
-      .where('event_type', '=', 'commission.changed')
+      .where('event_type', '=', 'commission.notice')
       .where('payload', '@>', JSON.stringify({ businessId: shop.businessId }) as never)
       .executeTakeFirstOrThrow();
     await h.app.get(NotificationsService).dispatch(5, [event.id]);
-    const [note] = await notesOf(shop.owner.user.id, 'commission.changed');
+    const [note] = await notesOf(shop.owner.user.id, 'commission.notice');
     expect(note?.body).toContain('12%');
     expect(note?.link).toBe(`/business/${shop.businessId}/finance`);
+    const notices = await h
+      .http()
+      .get(`/v1/businesses/${shop.businessId}/finance/commission-notices`)
+      .set('Authorization', bearer(shop.owner))
+      .expect(200);
+    expect(notices.body[0]).toMatchObject({
+      scope: 'business',
+      newBps: 1_200,
+      reason: 'Fictional rate change',
+    });
+  });
+
+  it('notifies every affected business of a platform-wide change, once, without touching others', async () => {
+    const shop = await approvedShop(h);
+    const finance = await as('finance');
+    // A rate no earlier run used, so the change is real (a same-rate rule sends no notice).
+    const rate = 1_000 + Math.floor(Math.random() * 1_000);
+    const reason = `Fictional platform change ${crypto.randomUUID()}`;
+    // The business's own rule decides its rate: a platform change does not reach it.
+    const own = await approvedShop(h);
+    await h
+      .http()
+      .post('/v1/admin/finance/fee-rules')
+      .set('Authorization', finance)
+      .send({
+        mode: 'shop',
+        businessId: own.businessId,
+        commissionBps: 500,
+        reason: 'Fictional own rate',
+      })
+      .expect(201);
+    await h
+      .http()
+      .post('/v1/admin/finance/fee-rules')
+      .set('Authorization', finance)
+      .send({ mode: 'shop', commissionBps: rate, reason })
+      .expect(201);
+    const rows = await h.db
+      .selectFrom('commission_notices')
+      .select(['business_id', 'scope', 'previous_bps', 'new_bps', 'reason'])
+      .where('reason', '=', reason)
+      .execute();
+    const mine = rows.find((r) => r.business_id === shop.businessId);
+    expect(mine).toMatchObject({
+      scope: 'platform',
+      new_bps: rate,
+      reason,
+    });
+    expect(rows.some((r) => r.business_id === own.businessId)).toBe(false);
+    // One notice per business and rule (unique in the database).
+    expect(new Set(rows.map((r) => r.business_id)).size).toBe(rows.length);
   });
 
   it('shows admins only the alerts their role can act on, with read state and muting', async () => {

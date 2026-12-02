@@ -24,8 +24,16 @@ export const CRON_SCHEDULES = {
     'expire-booking-holds',
     'simulated-payment-webhooks',
   ],
-  /** Every 5 minutes: booking reminders and old rate-limit windows. */
-  'five-minutes': ['booking-reminders', 'rate-limit-cleanup'],
+  /**
+   * Every 5 minutes: booking reminders, old rate-limit windows, low-stock alerts, risk flags and
+   * the platform health check (ADR-0045).
+   */
+  'five-minutes': [
+    'booking-reminders',
+    'rate-limit-cleanup',
+    'low-stock-alerts',
+    'risk-and-health',
+  ],
   /**
    * Hourly: payout eligibility, account deletions, daily reconciliation, weekly payouts and the
    * pilot "commission changes soon" notices.

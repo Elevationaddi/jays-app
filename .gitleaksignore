@@ -8,3 +8,5 @@
 1f8f78e3edcd255fd7088e98f39cbd3283ff48b2:apps/api/src/auth/auth.int.test.ts:generic-api-key:259
 # Fictional CI-only metrics token in an earlier commit of the image smoke test (now generated per run).
 7965c51beeb194c4d447bc75f8d9316880a6fabb:.github/workflows/ci.yml:curl-auth-header:132
+# A fictional test password in a work-in-progress commit of PR #36, replaced by the PASSWORD helper in the next commit.
+954a168e3147c75655e93351925eddd6ec4924f0:apps/api/src/platform/platform-settings.int.test.ts:generic-api-key:66

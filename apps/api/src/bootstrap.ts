@@ -9,6 +9,7 @@ import { ErrorEnvelopeFilter } from './common/error.filter.js';
 import { ErrorEnvelopeDto } from './health/health.dto.js';
 import { stagingGate } from './common/staging-gate.js';
 import { RequestTicker } from './cron/request-ticker.js';
+import { MaintenanceGate } from './platform/maintenance-gate.js';
 import { HttpMetrics } from './observability/http-metrics.js';
 
 export const API_PREFIX = 'v1';
@@ -34,6 +35,9 @@ export async function createApp(options: AppModuleOptions): Promise<INestApplica
     credentials: true,
     exposedHeaders: ['x-request-id'],
   });
+  // Emergency maintenance mode (ADR-0045): changes refused, browsing, admin and webhooks continue.
+  // After CORS, so browsers can read the 503 and show its message.
+  app.use(app.get(MaintenanceGate).middleware());
   app.setGlobalPrefix(API_PREFIX);
   app.useGlobalFilters(new ErrorEnvelopeFilter());
   app.enableShutdownHooks();

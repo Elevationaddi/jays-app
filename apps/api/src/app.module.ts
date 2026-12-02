@@ -174,6 +174,19 @@ import { MetricsController } from './observability/metrics.controller.js';
 import { CronController } from './cron/cron.controller.js';
 import { CronRunner } from './cron/cron-runner.js';
 import { RequestTicker } from './cron/request-ticker.js';
+import { AdminSettingsService } from './platform/admin-settings.service.js';
+import { FeatureSwitchGuard } from './platform/feature-switch.guard.js';
+import { MaintenanceGate } from './platform/maintenance-gate.js';
+import {
+  AdminOperationsRegisterController,
+  ClientErrorsController,
+} from './platform/operations-register.controller.js';
+import { OperationsRegisterService } from './platform/operations-register.service.js';
+import {
+  AdminSettingsController,
+  PlatformStatusController,
+} from './platform/platform.controller.js';
+import { PlatformSettingsService } from './platform/platform-settings.service.js';
 import { MeService } from './me/me.service.js';
 import { ReferenceController } from './reference/reference.controller.js';
 
@@ -264,6 +277,10 @@ export class AppModule {
         HealthController,
         MetricsController,
         CronController,
+        AdminSettingsController,
+        PlatformStatusController,
+        AdminOperationsRegisterController,
+        ClientErrorsController,
         AdminPilotController,
         BusinessPromotionController,
         ReferenceController,
@@ -468,6 +485,11 @@ export class AppModule {
         FinanceScheduler,
         CronRunner,
         RequestTicker,
+        PlatformSettingsService,
+        AdminSettingsService,
+        MaintenanceGate,
+        FeatureSwitchGuard,
+        OperationsRegisterService,
         FulfillmentService,
         ReturnsService,
         ReviewsService,

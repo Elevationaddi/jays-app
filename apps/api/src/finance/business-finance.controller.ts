@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
+  commissionNoticeSchema,
   earningListQuerySchema,
   earningSchema,
   financeSummarySchema,
@@ -24,7 +25,9 @@ import {
   type LedgerListQuery,
   type PayoutListQuery,
 } from '@jays/contracts';
+import type { Db } from '@jays/db';
 import type { Request } from 'express';
+import { z } from 'zod';
 import { CurrentUser, UserAuthGuard, type UserPrincipal } from '../auth/guards.js';
 import {
   BusinessAccessGuard,
@@ -33,6 +36,7 @@ import {
   RequireBusinessCapability,
 } from '../businesses/business-access.guard.js';
 import { requestMeta } from '../common/request-context.js';
+import { DB } from '../common/tokens.js';
 import { ApiErrors, ApiZodQuery, ApiZodResponse, ZodQuery } from '../common/zod.js';
 import { FinanceService } from './finance.service.js';
 import { PayoutAccountsService } from './payout-accounts.js';
@@ -53,7 +57,52 @@ export class BusinessFinanceController {
     @Inject(FinanceService) private readonly finance: FinanceService,
     @Inject(PayoutsService) private readonly payouts: PayoutsService,
     @Inject(PayoutAccountsService) private readonly accounts: PayoutAccountsService,
+    @Inject(DB) private readonly db: Db,
   ) {}
+
+  @Get('commission-notices')
+  @RequireBusinessCapability('finance.view')
+  @businessParam
+  @ApiOperation({
+    summary: 'Commission changes that affect this business: previous and new rate, date, reason',
+    description:
+      'Platform, category and business rules (ADR-0045). A change applies from its effective date; earnings already captured keep their rate.',
+  })
+  @ApiZodResponse(200, z.array(commissionNoticeSchema), 'Notices, newest first.')
+  @ApiErrors(401, 403, 404)
+  async commissionNotices(@CurrentBusiness() ctx: BusinessContext) {
+    const rows = await this.db
+      .selectFrom('commission_notices as n')
+      .leftJoin('categories as c', 'c.id', 'n.category_id')
+      .select([
+        'n.id',
+        'n.mode',
+        'n.scope',
+        'n.category_id',
+        'c.name as category_name',
+        'n.previous_bps',
+        'n.new_bps',
+        'n.effective_at',
+        'n.reason',
+        'n.created_at',
+      ])
+      .where('n.business_id', '=', ctx.businessId)
+      .orderBy('n.created_at', 'desc')
+      .limit(200)
+      .execute();
+    return rows.map((r) => ({
+      id: r.id,
+      mode: r.mode,
+      scope: r.scope,
+      category:
+        r.category_id && r.category_name ? { id: r.category_id, name: r.category_name } : null,
+      previousBps: r.previous_bps,
+      newBps: r.new_bps,
+      effectiveAt: r.effective_at.toISOString(),
+      reason: r.reason,
+      createdAt: r.created_at.toISOString(),
+    }));
+  }
 
   @Get('payout-account')
   @RequireBusinessCapability('finance.view')
