@@ -15,6 +15,9 @@ const SEQUENTIAL = [
   'src/finance/processing-fees.int.test.ts',
   // Owns the global cron_ticks rows that cron.int.test.ts also writes (ADR-0044, ADR-0048).
   'src/cron/request-ticker.int.test.ts',
+  // Runs every job against the real clock (now()), so it would expire other files' unpaid orders
+  // and holds, which use the test clock, while they run in parallel.
+  'src/cron/cron.int.test.ts',
 ];
 
 export default defineConfig({

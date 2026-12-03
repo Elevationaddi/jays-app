@@ -23,6 +23,7 @@ Plan: [implementation-plan.md](implementation-plan.md). Decisions: [adr/](adr/RE
 | 15 | Founder decisions of 29 November: scanner and backup reviews, Vercel bundle check, Stripe card entry, design handoff update | Merged (PR #29) and PR #30; **nothing deployed** |
 | 16 | Five approved platforms and marketplace completion (promotions, campaigns, saved venues, location lists, category and brand pages, business clients, promotions and settings, admin customers) | Merged (PRs #31, #32); **nothing deployed** |
 | 17 | Brief of 30 November: notification centre and preferences, admin alerts, change password and devices, business password recovery, waitlist view, code history, featured curation, promotion eligibility | Built (PR #34); **nothing deployed** |
+| 18 | Brief of 3 December: processing-fee ledger (A7), business two-step sign-in, invitation links, cacheable images, job health and uptime check, crash handling, browser tests and real ClamAV in CI, Android build workflow, inactive SMTP adapter, race and security scripts, A2/A3/A6 investigations | Merged (PRs #38, #40); staging blocked on the Render workspace |
 
 **Mandatory constraint (29 November 2026, widened 30 November): five approved platforms only** (Claude, including Claude Code and Claude Design; ChatGPT; Vercel; GitHub; Render). No other provider is authorized, including AWS, Google Cloud, Azure, Oracle, Cloudflare, Neon, Railway, Upstash, MongoDB Atlas, Redis cloud hosting, Sentry and Twilio. Supabase, Stripe, Resend and Firebase are inactive optional adapters. See [ADR-0041](adr/0041-five-approved-platforms.md), the [founder decision register](FOUNDER_DECISIONS.md), [infrastructure costs](INFRASTRUCTURE_COSTS.md), the [founder setup guide](FOUNDER_SETUP_GUIDE.md) and the [launch checklist](LAUNCH_CHECKLIST.md). (It replaces the 28 November rule of ADR-0024.)
 
@@ -31,6 +32,24 @@ Plan: [implementation-plan.md](implementation-plan.md). Decisions: [adr/](adr/RE
 - **Travel fees:** no longer carry commission ([ADR-0025](adr/0025-travel-fees-home-cancellations-pilot-promotion.md)). The booking ledger line leaves the travel fee out of the commission base, and a test checks it.
 - **Home-visit cancellations:** built in 8.8 ([ADR-0027](adr/0027-booking-policies-and-component-amounts.md)); the rule is still proposed until a consumer-protection review.
 - **Pilot promotion:** built in phase 12 ([ADR-0034](adr/0034-pilot-promotion.md)).
+
+## Phase 18: Brief of 3 December 2026
+
+Decisions: [ADR-0046](adr/0046-fees-two-step-sign-in-invitations.md), [ADR-0048](adr/0048-delivery-monitoring-email-adapter-scanning-spike.md), [production database and Web Push](PRODUCTION_DATABASE_AND_WEB_PUSH.md). Low-stock alerts, risk flags, the incident register, central settings, password change, active sessions, business password recovery, the waitlist and featured items already existed (phases 16 and 17) and were not rebuilt; the audit's feature matrix predates PR #34.
+
+| Area                                                      | Locally                       | CI                                        | Hosted staging        |
+| --------------------------------------------------------- | ----------------------------- | ----------------------------------------- | --------------------- |
+| Processing-fee ledger, both bearers                       | Integration test              | Passed                                    | Not run (no database) |
+| Business two-step sign-in, invitation links               | Integration and browser tests | Passed                                    | Not run               |
+| Cacheable image URLs, documents never cached              | Unit and integration tests    | Passed                                    | Not run               |
+| Job health endpoint, uptime workflow (off)                | Integration test              | Passed                                    | Not run               |
+| Crash recovery and reports                                | Unit tests                    | Passed                                    | Not run               |
+| Browser smoke (9 checks) and real ClamAV EICAR            | Passed                        | Passed                                    | Not run               |
+| Checkout race (T04), booking race (T07) on full demo data | Passed                        | Not in CI                                 | Not run               |
+| Security probe                                            | 10/10 with demo accounts      | 9/9, T03 skipped (no demo accounts in CI) | Not run               |
+| Restore drill on demo data                                | Passed (2 s)                  | Passed                                    | Not applicable        |
+| Inactive SMTP adapter (TLS required)                      | Unit tests                    | Passed                                    | Not applicable        |
+| Android debug build workflow                              | Not run                       | Not run (manual)                          | Not applicable        |
 
 ## Phase 17: Brief of 30 November 2026
 

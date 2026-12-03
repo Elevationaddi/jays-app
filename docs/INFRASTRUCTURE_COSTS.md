@@ -4,6 +4,8 @@ Every external dependency JAYS uses or may need, what it costs, its limits, and 
 
 **Mandatory rule (29 November 2026, widened 30 November; [ADR-0041](adr/0041-five-approved-platforms.md), [ADR-0043](adr/0043-notification-centre-and-curation.md)):** only Claude (including Claude Code and Claude Design), ChatGPT, Vercel, GitHub and Render. Not authorized, even on free tiers: Supabase, Stripe, Resend, Firebase, Oracle Cloud, AWS, Google Cloud, Azure, Twilio, Cloudflare, MongoDB Atlas, Neon, Railway, Upstash, Redis cloud hosting, Sentry, and external analytics, authentication, storage, mapping or notification platforms. Claude, ChatGPT and Vercel are the only paid subscriptions; GitHub and Render stay on their free plans. **Extra subscription cost: AED 0.**
 
+**Correction (3 December 2026).** The Vercel team that hosts staging is on the **Hobby** plan, not Pro as the tables below assume. Hobby is fine for private staging but Vercel limits it to non-commercial use, so a public launch needs Vercel Pro ($20 a month per deploying seat). The minimum production database is about $22 a month on Render ([details](PRODUCTION_DATABASE_AND_WEB_PUSH.md)). Neither is authorized yet.
+
 **How the figures were checked.**
 
 - **Prices and limits** were read from the providers' official pages on **28 and 29 November 2026**, and each line names its source. Providers change prices: check the source again before approving anything.
