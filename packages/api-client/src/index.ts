@@ -26,6 +26,8 @@ import {
   type notificationPreferencesInputSchema,
   promoRedemptionListSchema,
   userSessionListSchema,
+  twoFactorStatusSchema,
+  twoFactorSetupSchema,
   returnPolicySchema,
   adminLegalDocumentSchema,
   adminLegalListSchema,
@@ -201,6 +203,11 @@ import {
   errorEnvelopeSchema,
   meSchema,
   memberSchema,
+  invitationSchema,
+  createdInvitationSchema,
+  invitationPreviewSchema,
+  acceptedInvitationSchema,
+  type createInvitationRequestSchema,
   mfaEnrollmentSchema,
   myMembershipSchema,
   pageSchema,
@@ -464,8 +471,13 @@ export function createApiClient(options: ApiClientOptions) {
       call('POST', '/auth/verify', sessionSchema, { challengeId, code }),
     resend: (challengeId: string) =>
       call('POST', '/auth/verify/resend', challengeSchema, { challengeId }),
-    login: (identifier: string, password: string) =>
-      call('POST', '/auth/login', loginResultSchema, { identifier, password }),
+    /** `totpCode` only when two-step sign-in is on (ADR-0046; TWO_FACTOR_REQUIRED asks for it). */
+    login: (identifier: string, password: string, totpCode?: string) =>
+      call('POST', '/auth/login', loginResultSchema, {
+        identifier,
+        password,
+        ...(totpCode ? { totpCode } : {}),
+      }),
     refresh: (refreshToken: string) =>
       call('POST', '/auth/refresh', tokenPairSchema, { refreshToken }),
     logout: (refreshToken: string) => call('POST', '/auth/logout', none, { refreshToken }),
@@ -530,6 +542,30 @@ export function createApiClient(options: ApiClientOptions) {
       ),
     inviteMember: (id: string, body: z.input<typeof inviteMemberRequestSchema>) =>
       call('POST', `/businesses/${encodeURIComponent(id)}/members`, memberSchema, body),
+    /** Invitation links for people without an account (ADR-0046). The link is shown once. */
+    createInvitation: (id: string, body: z.input<typeof createInvitationRequestSchema>) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(id)}/invitations`,
+        createdInvitationSchema,
+        body,
+      ),
+    invitations: (id: string) =>
+      call(
+        'GET',
+        `/businesses/${encodeURIComponent(id)}/invitations`,
+        z.object({ items: z.array(invitationSchema) }),
+      ),
+    revokeInvitation: (id: string, invitationId: string) =>
+      call(
+        'DELETE',
+        `/businesses/${encodeURIComponent(id)}/invitations/${encodeURIComponent(invitationId)}`,
+        none,
+      ),
+    previewInvitation: (token: string) =>
+      call('POST', '/invitations/preview', invitationPreviewSchema, { token }),
+    acceptInvitation: (token: string) =>
+      call('POST', '/invitations/accept', acceptedInvitationSchema, { token }),
     updateMember: (id: string, memberId: string, permissions: string[]) =>
       call(
         'PATCH',
@@ -1529,6 +1565,19 @@ export function createApiClient(options: ApiClientOptions) {
     mySessions: () => call('GET', '/me/sessions', userSessionListSchema),
     revokeMySession: (sessionId: string) =>
       call('DELETE', `/me/sessions/${encodeURIComponent(sessionId)}`, none),
+    myTwoFactor: () => call('GET', '/me/two-factor', twoFactorStatusSchema),
+    setupMyTwoFactor: () => call('POST', '/me/two-factor/setup', twoFactorSetupSchema),
+    enableMyTwoFactor: (code: string) =>
+      call('POST', '/me/two-factor/enable', twoFactorStatusSchema, { code }),
+    disableMyTwoFactor: (password: string, code: string) =>
+      call('POST', '/me/two-factor/disable', twoFactorStatusSchema, { password, code }),
+    adminResetTwoFactor: (userId: string, reason: string) =>
+      call(
+        'POST',
+        `/admin/customers/${encodeURIComponent(userId)}/two-factor/reset`,
+        adminCustomerDetailSchema,
+        { reason },
+      ),
     adminAlerts: (params: { cursor?: string; limit?: number; unread?: 'true' | 'false' } = {}) =>
       call('GET', `/admin/alerts${query(params)}`, adminAlertPageSchema),
     adminMarkAlertsRead: (ids?: string[]) =>

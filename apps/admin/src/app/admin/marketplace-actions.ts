@@ -41,6 +41,18 @@ export async function restrictCustomer(f: FormData) {
   redirect(`${path}?saved=1`);
 }
 
+/** Turns off a person's two-step sign-in after their identity was checked (ADR-0046). */
+export async function resetCustomerTwoFactor(f: FormData) {
+  const userId = id(f, 'userId', '/admin/customers');
+  const path = `/admin/customers/${userId}`;
+  try {
+    await (await serverApi()).adminResetTwoFactor(userId, str(f, 'reason'));
+  } catch (error) {
+    fail(path, error);
+  }
+  redirect(`${path}?saved=1`);
+}
+
 /** The result a client form shows once: never put in a URL, cookie or log. */
 export type OnceState =
   | { status: 'idle' }

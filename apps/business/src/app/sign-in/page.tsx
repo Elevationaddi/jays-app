@@ -42,6 +42,22 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
               required
             />
           </div>
+          {params['error'] === 'TWO_FACTOR_REQUIRED' ||
+          params['error'] === 'INVALID_TWO_FACTOR_CODE' ? (
+            <div className="field">
+              <label htmlFor="totpCode">{tr('auth.twoFactor.code')}</label>
+              <input
+                id="totpCode"
+                name="totpCode"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                dir="ltr"
+                required
+              />
+            </div>
+          ) : null}
           <button className="btn block" type="submit">
             {tr('common.signIn')}
           </button>

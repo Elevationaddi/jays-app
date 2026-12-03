@@ -60,6 +60,44 @@ export const inviteMemberRequestSchema = z.strictObject({
     .refine((p) => new Set(p).size === p.length, 'permissions must be unique'),
 });
 
+// Invitation links for people without an account (ADR-0046) -------------------------------------
+
+export const createInvitationRequestSchema = z.strictObject({
+  /** The email or phone the invitee must sign in with; the link works for no one else. */
+  identifier: z.union([emailSchema, phoneSchema]),
+  permissions: z
+    .array(businessPermissionSchema)
+    .min(1)
+    .refine((p) => new Set(p).size === p.length, 'permissions must be unique'),
+});
+export const invitationSchema = z.object({
+  id: z.uuid(),
+  /** Masked, like member contacts. */
+  contact: z.string(),
+  permissions: z.array(businessPermissionSchema),
+  status: z.enum(['pending', 'accepted', 'revoked', 'expired']),
+  expiresAt: isoDateTime,
+  createdAt: isoDateTime,
+  acceptedAt: isoDateTime.nullable(),
+});
+export type Invitation = z.infer<typeof invitationSchema>;
+export const createdInvitationSchema = invitationSchema.extend({
+  /** Shown once; only its hash is stored. The token sits after # so it never reaches server logs. */
+  link: z.string(),
+});
+export const invitationTokenRequestSchema = z.strictObject({
+  token: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/),
+});
+export const invitationPreviewSchema = z.object({
+  businessId: z.uuid(),
+  businessName: z.object({ en: z.string(), ar: z.string() }),
+  permissions: z.array(businessPermissionSchema),
+  expiresAt: isoDateTime,
+  /** False when the signed-in account's verified contact is not the one invited. */
+  contactMatches: z.boolean(),
+});
+export const acceptedInvitationSchema = z.object({ businessId: z.uuid() });
+
 export const updateMemberRequestSchema = z.strictObject({
   permissions: z
     .array(businessPermissionSchema)

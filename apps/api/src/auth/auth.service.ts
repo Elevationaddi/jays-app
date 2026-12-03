@@ -1,6 +1,7 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
 import type { Challenge, RegisterRequest, Session } from '@jays/contracts';
-import type { ChallengePurpose, ContactChannel, Db, User } from '@jays/db';
+import type { ChallengePurpose, ContactChannel, Database, Db, User } from '@jays/db';
+import type { Transaction } from 'kysely';
 import type { Locale } from '@jays/i18n';
 import { API_ENV, type ApiEnv } from '../config.js';
 import { writeAudit } from '../common/audit.js';
@@ -9,7 +10,7 @@ import { ApiError } from '../common/error.filter.js';
 import { enforce, RATE_LIMITER, type RateLimiter } from '../common/rate-limit.js';
 import type { RequestMeta } from '../common/request-context.js';
 import { DB, NOTIFIER } from '../common/tokens.js';
-import { USER_SESSIONS } from './auth.module-tokens.js';
+import { SECRET_BOX, USER_SESSIONS } from './auth.module-tokens.js';
 import {
   constantTimeEqual,
   generateOtp,
@@ -19,7 +20,10 @@ import {
   sha256,
   verifyAgainstDummy,
   verifyPassword,
+  type SecretBox,
 } from './crypto.js';
+import { generateTotpSecret, otpauthUri, verifyTotp } from './totp.js';
+import { BRAND } from '@jays/i18n';
 import type { MessageTemplate, Notifier } from './notifier.js';
 import {
   LIMITS,
@@ -78,6 +82,7 @@ export class AuthService {
     @Inject(USER_SESSIONS) private readonly sessions: SessionStore,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(LegalService) private readonly legal: LegalService,
+    @Inject(SECRET_BOX) private readonly box: SecretBox,
   ) {}
 
   /**
@@ -310,7 +315,12 @@ export class AuthService {
     return this.challengeView(result.updated);
   }
 
-  async login(identifier: string, password: string, meta: RequestMeta): Promise<LoginResult> {
+  async login(
+    identifier: string,
+    password: string,
+    meta: RequestMeta,
+    totpCode?: string,
+  ): Promise<LoginResult> {
     const { value } = normalizeIdentifier(identifier);
     await enforce(this.limiter, [
       [LIMITS.loginPerIdentifier, sha256(value)],
@@ -356,7 +366,200 @@ export class AuthService {
       });
       return { status: 'verification_required', challenge };
     }
+    if (user.mfa_enabled_at) await this.checkSignInCode(user.id, totpCode);
     return { status: 'authenticated', ...(await this.startSession(user.id, meta)) };
+  }
+
+  /**
+   * Two-step sign-in (ADR-0046): asked for only after the password matched, so it reveals
+   * nothing to someone without it. A code works once (its time step is remembered).
+   */
+  private async checkSignInCode(userId: string, code: string | undefined) {
+    if (!code) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'TWO_FACTOR_REQUIRED',
+        'Enter the 6-digit code from your authenticator app.',
+      );
+    }
+    const accepted = await this.db.transaction().execute(async (trx) => {
+      const row = await trx
+        .selectFrom('users')
+        .select(['mfa_secret_enc', 'mfa_last_step'])
+        .where('id', '=', userId)
+        .forUpdate()
+        .executeTakeFirstOrThrow();
+      if (!row.mfa_secret_enc) return true;
+      const step = verifyTotp(
+        this.box.open(row.mfa_secret_enc),
+        code,
+        this.clock.now(),
+        row.mfa_last_step === null ? null : Number(row.mfa_last_step),
+      );
+      if (step === null) return false;
+      await trx
+        .updateTable('users')
+        .set({ mfa_last_step: step })
+        .where('id', '=', userId)
+        .execute();
+      return true;
+    });
+    if (!accepted) {
+      throw new ApiError(
+        HttpStatus.UNAUTHORIZED,
+        'INVALID_TWO_FACTOR_CODE',
+        'That code is not correct or was already used. Try the next one.',
+      );
+    }
+  }
+
+  async twoFactorStatus(userId: string) {
+    const row = await this.db
+      .selectFrom('users')
+      .select('mfa_enabled_at')
+      .where('id', '=', userId)
+      .executeTakeFirstOrThrow();
+    return {
+      enabled: row.mfa_enabled_at !== null,
+      enabledAt: row.mfa_enabled_at?.toISOString() ?? null,
+    };
+  }
+
+  /** Starts two-step sign-in: a new secret that is used only once the first code matches. */
+  async setupTwoFactor(userId: string) {
+    const user = await this.db
+      .selectFrom('users')
+      .select(['email', 'phone', 'mfa_enabled_at'])
+      .where('id', '=', userId)
+      .executeTakeFirstOrThrow();
+    if (user.mfa_enabled_at) {
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        'TWO_FACTOR_ALREADY_ENABLED',
+        'Two-step sign-in is already on.',
+      );
+    }
+    const secret = generateTotpSecret();
+    await this.db
+      .updateTable('users')
+      .set({ mfa_pending_secret_enc: this.box.seal(secret) })
+      .where('id', '=', userId)
+      .execute();
+    const account = user.email ?? user.phone ?? userId;
+    return { secret, otpauthUri: otpauthUri(BRAND.name.en, account, secret) };
+  }
+
+  async enableTwoFactor(userId: string, code: string, meta: RequestMeta) {
+    await enforce(this.limiter, [[LIMITS.loginPerIdentifier, `2fa:${userId}`]]);
+    const now = this.clock.now();
+    const enabled = await this.db.transaction().execute(async (trx) => {
+      const row = await trx
+        .selectFrom('users')
+        .select(['mfa_pending_secret_enc', 'mfa_enabled_at'])
+        .where('id', '=', userId)
+        .forUpdate()
+        .executeTakeFirstOrThrow();
+      if (row.mfa_enabled_at) {
+        throw new ApiError(
+          HttpStatus.CONFLICT,
+          'TWO_FACTOR_ALREADY_ENABLED',
+          'Two-step sign-in is already on.',
+        );
+      }
+      if (!row.mfa_pending_secret_enc) {
+        throw new ApiError(
+          HttpStatus.CONFLICT,
+          'TWO_FACTOR_NOT_STARTED',
+          'Start the set-up again to get a new key.',
+        );
+      }
+      const step = verifyTotp(this.box.open(row.mfa_pending_secret_enc), code, now, null);
+      if (step === null) return false;
+      await trx
+        .updateTable('users')
+        .set({
+          mfa_secret_enc: row.mfa_pending_secret_enc,
+          mfa_pending_secret_enc: null,
+          mfa_enabled_at: now,
+          mfa_last_step: step,
+        })
+        .where('id', '=', userId)
+        .execute();
+      await this.twoFactorChanged(trx, userId, 'on', now, meta);
+      return true;
+    });
+    if (!enabled) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'INVALID_TWO_FACTOR_CODE',
+        'That code is not correct. Check the time on your phone and try again.',
+        { code: ['is not correct'] },
+      );
+    }
+    return this.twoFactorStatus(userId);
+  }
+
+  /** Turning it off needs both the password and a current code. */
+  async disableTwoFactor(userId: string, password: string, code: string, meta: RequestMeta) {
+    await enforce(this.limiter, [
+      [LIMITS.loginPerIdentifier, `2fa:${userId}`],
+      [LIMITS.loginPerIp, meta.ip],
+    ]);
+    const user = await this.db
+      .selectFrom('users')
+      .select(['password_hash', 'mfa_enabled_at'])
+      .where('id', '=', userId)
+      .executeTakeFirstOrThrow();
+    if (!user.mfa_enabled_at) return this.twoFactorStatus(userId);
+    if (!(await verifyPassword(user.password_hash, password))) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'WRONG_PASSWORD',
+        'Your current password is not correct.',
+        { password: ['is not correct'] },
+      );
+    }
+    await this.checkSignInCode(userId, code);
+    const now = this.clock.now();
+    await this.db.transaction().execute(async (trx) => {
+      await trx
+        .updateTable('users')
+        .set({
+          mfa_secret_enc: null,
+          mfa_pending_secret_enc: null,
+          mfa_enabled_at: null,
+          mfa_last_step: null,
+        })
+        .where('id', '=', userId)
+        .execute();
+      await this.twoFactorChanged(trx, userId, 'off', now, meta);
+    });
+    return this.twoFactorStatus(userId);
+  }
+
+  private async twoFactorChanged(
+    trx: Transaction<Database>,
+    userId: string,
+    state: 'on' | 'off',
+    now: Date,
+    meta: RequestMeta,
+  ) {
+    await trx
+      .insertInto('outbox')
+      .values({
+        event_type: 'security.two_factor_changed',
+        payload: JSON.stringify({ userId, state }),
+        available_at: now,
+      })
+      .execute();
+    await writeAudit(trx, {
+      actorType: 'user',
+      actorId: userId,
+      action: state === 'on' ? 'user.two_factor_enabled' : 'user.two_factor_disabled',
+      targetType: 'user',
+      targetId: userId,
+      requestId: meta.requestId,
+    });
   }
 
   async refresh(refreshToken: string, meta: RequestMeta) {

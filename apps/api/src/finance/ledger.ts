@@ -1,4 +1,5 @@
 import {
+  allocateFee,
   bookingPriceParts,
   allocateRefund,
   commissionFor,
@@ -9,6 +10,8 @@ import {
   type FinanceSettingKey,
   type LedgerLine,
   postings,
+  processingFeeFor,
+  type FeeBearer,
   settingAt,
   promotionApplies,
 } from '@jays/domain';
@@ -179,6 +182,8 @@ async function recordEarning(
     /** Travel or delivery charge (VAT included): no commission, none returned on its refund. */
     nonCommissionableFils?: number;
     lines: CommissionLine[];
+    /** This earning's share of the payment's processing fee and who bears it (A7). */
+    processingFee: { fils: number; bearer: FeeBearer };
     source: { merchantOrderId: string } | { bookingId: string };
     documents: {
       customerUserId: string | null;
@@ -234,6 +239,8 @@ async function recordEarning(
       commission_vat_fils: vat,
       commission_detail: JSON.stringify(detail),
       pilot_promotion_id: promotion?.id ?? null,
+      processing_fee_fils: input.processingFee.fils,
+      processing_fee_bearer: input.processingFee.bearer,
     })
     .onConflict((oc) => oc.doNothing())
     .returning('id')
@@ -250,6 +257,23 @@ async function recordEarning(
     },
     postings.capture(input.businessId, input.grossFils, commission, vat),
   );
+  if (input.processingFee.fils > 0) {
+    await post(
+      trx,
+      {
+        kind: 'processing_fee',
+        sourceType: 'merchant_earning',
+        sourceId: earning.id,
+        businessId: input.businessId,
+        occurredAt: now,
+      },
+      postings.processingFee(
+        input.businessId,
+        input.processingFee.fils,
+        input.processingFee.bearer,
+      ),
+    );
+  }
   await issueCaptureDocuments(trx, {
     earningId: earning.id,
     businessId: input.businessId,
@@ -264,6 +288,26 @@ async function recordEarning(
     reference: input.documents.reference,
     at: now,
   });
+}
+
+/**
+ * The processing fee schedule in force (A7) and each earning's share of one payment's fee. The
+ * simulated provider charges exactly this; a real provider's settlement report is reconciled
+ * against it.
+ */
+export async function processingFees(trx: Trx, grosses: readonly number[], now: Date) {
+  const [bps, fixed, bearerSetting] = await Promise.all([
+    setting(trx, 'processing_fee_bps', now),
+    setting(trx, 'processing_fee_fixed_fils', now),
+    setting(trx, 'processing_fee_bearer', now),
+  ]);
+  const bearer: FeeBearer = bearerSetting === 1 ? 'merchant' : 'platform';
+  const total = processingFeeFor(
+    grosses.reduce((t, g) => t + g, 0),
+    bps,
+    fixed,
+  );
+  return allocateFee(total, grosses).map((fils) => ({ fils, bearer }));
 }
 
 function blendedBps(commission: number, base: number) {
@@ -286,7 +330,12 @@ export async function recordOrderCapture(trx: Trx, orderId: string, paymentId: s
     .where('order_id', '=', orderId)
     .orderBy('id')
     .execute();
-  for (const mo of suborders) {
+  const fees = await processingFees(
+    trx,
+    suborders.map((mo) => mo.total_fils),
+    now,
+  );
+  for (const [index, mo] of suborders.entries()) {
     const items = await trx
       .selectFrom('order_items as i')
       .innerJoin('products as p', 'p.id', 'i.product_id')
@@ -341,6 +390,7 @@ export async function recordOrderCapture(trx: Trx, orderId: string, paymentId: s
         paymentId,
         grossFils: mo.total_fils,
         nonCommissionableFils: mo.delivery_fils,
+        processingFee: fees[index]!,
         lines: items.map((i) => ({
           ref: i.id,
           categoryId: i.live_category_id,
@@ -434,6 +484,7 @@ export async function recordBookingCapture(
       paymentId,
       grossFils: booking.priceFils,
       nonCommissionableFils: travel,
+      processingFee: (await processingFees(trx, [booking.priceFils], now))[0]!,
       lines: [
         {
           ref: booking.id,

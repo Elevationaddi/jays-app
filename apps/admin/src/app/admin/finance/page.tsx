@@ -24,7 +24,14 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
   const settingValue = (key: string, value: number) => {
     if (key === 'payout_dispute_window_days') return tr('admin.finance.days', { n: value });
     if (key === 'platform_vat_registered') return tr(value === 1 ? 'common.yes' : 'common.no');
-    if (key === 'commission_vat_bps') return `${(value / 100).toFixed(2)}%`;
+    if (key === 'commission_vat_bps' || key === 'processing_fee_bps') {
+      return `${(value / 100).toFixed(2)}%`;
+    }
+    if (key === 'processing_fee_bearer') {
+      return tr(
+        value === 1 ? 'admin.finance.feeBearer.merchant' : 'admin.finance.feeBearer.platform',
+      );
+    }
     if (key === 'payout_weekday') return tr(`admin.finance.weekday.${value}` as MessageKey);
     return money(value, locale);
   };
@@ -63,6 +70,8 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
     ['admin.finance.balance.commission', o.balances.platformCommissionFils],
     ['admin.finance.balance.outputVat', o.balances.platformOutputVatFils],
     ['admin.finance.balance.unallocated', o.balances.unallocatedReceiptsFils],
+    ['admin.finance.balance.processingFees', o.balances.processingFeesFils],
+    ['admin.finance.balance.merchantFees', o.processingFees.merchantBorneFils],
   ];
   return (
     <Shell locale={locale} admin={admin} current="finance">

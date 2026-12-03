@@ -325,6 +325,8 @@ export const adminCustomerPageSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 export const adminCustomerDetailSchema = adminCustomerSchema.extend({
+  /** Two-step sign-in is on (ADR-0046); support can reset it for a lost phone. */
+  twoFactorEnabled: z.boolean(),
   restrictedReason: z.string().nullable(),
   restrictedAt: isoDateTime.nullable(),
   deletedAt: isoDateTime.nullable(),
@@ -344,6 +346,7 @@ export const adminCustomerRestrictRequestSchema = z.strictObject({
   restricted: z.boolean(),
   reason: reasonSchema,
 });
+export const resetTwoFactorRequestSchema = z.strictObject({ reason: reasonSchema });
 export const assistedCodeRequestSchema = z.strictObject({
   purpose: z.enum(['verify_contact', 'password_reset']),
   reason: reasonSchema,

@@ -31,7 +31,7 @@ export const actorOf = (names: Map<string, string>, id: string | null | undefine
   id ? { id, name: names.get(id) ?? '' } : null;
 
 /** Net still owed on earnings, as SQL. */
-export const netSql = sql<string>`coalesce(sum(e.gross_fils - e.commission_fils - (e.refunded_fils - e.commission_refunded_fils) - (e.commission_vat_fils - e.commission_vat_refunded_fils)), 0)`;
+export const netSql = sql<string>`coalesce(sum(e.gross_fils - e.commission_fils - (e.refunded_fils - e.commission_refunded_fils) - (e.commission_vat_fils - e.commission_vat_refunded_fils) - e.merchant_fee_fils), 0)`;
 
 export const EARNING_COLUMNS = [
   'e.id',
@@ -47,6 +47,9 @@ export const EARNING_COLUMNS = [
   'e.commission_refunded_fils',
   'e.commission_vat_fils',
   'e.commission_vat_refunded_fils',
+  'e.processing_fee_fils',
+  'e.processing_fee_bearer',
+  'e.merchant_fee_fils',
   'e.status',
   'e.eligible_at',
   'e.payout_id',
@@ -79,6 +82,9 @@ export interface EarningRow {
   commission_refunded_fils: number;
   commission_vat_fils: number;
   commission_vat_refunded_fils: number;
+  processing_fee_fils: number;
+  processing_fee_bearer: 'platform' | 'merchant';
+  merchant_fee_fils: number;
   status: 'pending' | 'eligible' | 'in_payout' | 'paid_out';
   eligible_at: Date | null;
   payout_id: string | null;
@@ -100,6 +106,8 @@ export function earningView(r: EarningRow): EarningView {
     commissionFils: r.commission_fils,
     commissionVatFils: r.commission_vat_fils - r.commission_vat_refunded_fils,
     refundedFils: r.refunded_fils,
+    processingFeeFils: r.processing_fee_fils,
+    processingFeeBearer: r.processing_fee_bearer,
     netFils: netOf({
       grossFils: r.gross_fils,
       commissionFils: r.commission_fils,
@@ -107,6 +115,7 @@ export function earningView(r: EarningRow): EarningView {
       commissionRefundedFils: r.commission_refunded_fils,
       commissionVatFils: r.commission_vat_fils,
       commissionVatRefundedFils: r.commission_vat_refunded_fils,
+      merchantFeeFils: r.merchant_fee_fils,
     }),
     status: r.status,
     eligibleAt: iso(r.eligible_at),

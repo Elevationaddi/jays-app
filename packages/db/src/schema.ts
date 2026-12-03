@@ -57,6 +57,11 @@ export interface UsersTable {
   deleted_at: Timestamp | null;
   restricted_reason: string | null;
   restricted_at: Timestamp | null;
+  /** Optional two-factor sign-in (ADR-0046): sealed TOTP secrets and the last used step. */
+  mfa_secret_enc: string | null;
+  mfa_pending_secret_enc: string | null;
+  mfa_enabled_at: Timestamp | null;
+  mfa_last_step: ColumnType<string | null, number | null | undefined, number | null>;
 }
 
 export type ChallengePurpose = 'verify_contact' | 'password_reset';
@@ -952,7 +957,10 @@ export type FinanceSettingKey =
   | 'payout_minimum_fils'
   | 'platform_vat_registered'
   | 'commission_vat_bps'
-  | 'payout_weekday';
+  | 'payout_weekday'
+  | 'processing_fee_bps'
+  | 'processing_fee_fixed_fils'
+  | 'processing_fee_bearer';
 
 export interface FinanceSettingsTable {
   id: Id;
@@ -1001,6 +1009,22 @@ export interface PilotPromotionsTable {
   notified_1d_at: Timestamp | null;
 }
 
+/** Invitation links bound to a contact (ADR-0046). Only the token's hash is stored. */
+export interface BusinessInvitationsTable {
+  id: Id;
+  business_id: string;
+  token_hash: string;
+  contact_kind: 'email' | 'phone';
+  contact: string;
+  permissions: ColumnType<string[], string[], string[]>;
+  invited_by: string;
+  expires_at: Timestamp;
+  accepted_by: string | null;
+  accepted_at: Timestamp | null;
+  revoked_at: Timestamp | null;
+  created_at: CreatedAt;
+}
+
 export interface MerchantEarningsTable {
   id: Id;
   business_id: string;
@@ -1028,6 +1052,11 @@ export interface MerchantEarningsTable {
   non_commissionable_fils: Generated<number>;
   non_commissionable_refunded_fils: Generated<number>;
   pilot_promotion_id: string | null;
+  /** Processing fee share copied at capture (A7, ADR-0046). */
+  processing_fee_fils: Generated<number>;
+  processing_fee_bearer: Generated<'platform' | 'merchant'>;
+  /** Generated: the fee when the merchant bears it, else 0. Never written. */
+  merchant_fee_fils: ColumnType<number, never, never>;
 }
 
 /** How one line's commission was worked out, copied onto the earning at capture. */
@@ -1113,7 +1142,8 @@ export type LedgerKind =
   | 'chargeback'
   | 'payout_initiated'
   | 'payout_paid'
-  | 'payout_failed';
+  | 'payout_failed'
+  | 'processing_fee';
 export type LedgerSourceType = 'merchant_earning' | 'payment' | 'refund' | 'dispute' | 'payout';
 export type LedgerAccount =
   | 'psp_clearing'
@@ -1121,7 +1151,8 @@ export type LedgerAccount =
   | 'payouts_in_transit'
   | 'platform_commission'
   | 'platform_output_vat'
-  | 'unallocated_receipts';
+  | 'unallocated_receipts'
+  | 'processing_fees';
 
 export interface LedgerTransactionsTable {
   id: Id;
@@ -1818,6 +1849,7 @@ export interface Database {
   payouts: PayoutsTable;
   merchant_earnings: MerchantEarningsTable;
   ledger_transactions: LedgerTransactionsTable;
+  business_invitations: BusinessInvitationsTable;
   ledger_entries: LedgerEntriesTable;
   refund_requests: RefundRequestsTable;
   disputes: DisputesTable;
@@ -1906,6 +1938,10 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'restricted_reason',
     'restricted_at',
     'muted_notification_types',
+    'mfa_secret_enc',
+    'mfa_pending_secret_enc',
+    'mfa_enabled_at',
+    'mfa_last_step',
   ],
   verification_challenges: [
     'id',
@@ -2551,6 +2587,9 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'non_commissionable_fils',
     'non_commissionable_refunded_fils',
     'pilot_promotion_id',
+    'processing_fee_fils',
+    'processing_fee_bearer',
+    'merchant_fee_fils',
   ],
   pilot_promotions: [
     'id',
@@ -2565,6 +2604,20 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'cancel_reason',
     'notified_7d_at',
     'notified_1d_at',
+  ],
+  business_invitations: [
+    'id',
+    'business_id',
+    'token_hash',
+    'contact_kind',
+    'contact',
+    'permissions',
+    'invited_by',
+    'expires_at',
+    'accepted_by',
+    'accepted_at',
+    'revoked_at',
+    'created_at',
   ],
   ledger_transactions: [
     'id',

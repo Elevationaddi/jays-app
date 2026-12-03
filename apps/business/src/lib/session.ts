@@ -34,3 +34,9 @@ export async function clearTokens(): Promise<void> {
   jar.delete(ACCESS_COOKIE);
   jar.delete(REFRESH_COOKIE);
 }
+
+/** Whether this request carries a session (signed-in pages still check with the API). */
+export async function hasSession(): Promise<boolean> {
+  const jar = await cookies();
+  return Boolean(jar.get(ACCESS_COOKIE)?.value);
+}

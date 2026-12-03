@@ -85,17 +85,18 @@ export async function createFinanceSetting(f: FormData) {
   const key = str(f, 'key');
   const raw = str(f, 'value');
   const effectiveAt = instantOf(str(f, 'effectiveAt'));
-  // Days, yes/no (1/0) and weekday (1 = Monday) are whole numbers; the VAT rate is a percentage;
-  // the rest are AED amounts.
+  // Days, yes/no (1/0), weekday (1 = Monday) and the fee bearer (0 JAYS, 1 merchant) are whole
+  // numbers; the VAT and processing fee rates are percentages; the rest are AED amounts.
   const value = [
     'payout_dispute_window_days',
     'platform_vat_registered',
     'payout_weekday',
+    'processing_fee_bearer',
   ].includes(key)
     ? /^\d{1,3}$/.test(raw)
       ? Number(raw)
       : null
-    : key === 'commission_vat_bps'
+    : key === 'commission_vat_bps' || key === 'processing_fee_bps'
       ? bpsOf(raw)
       : filsOf(raw);
   if (
@@ -106,6 +107,9 @@ export async function createFinanceSetting(f: FormData) {
       'platform_vat_registered',
       'commission_vat_bps',
       'payout_weekday',
+      'processing_fee_bps',
+      'processing_fee_fixed_fils',
+      'processing_fee_bearer',
     ].includes(key) ||
     value === null ||
     effectiveAt === null

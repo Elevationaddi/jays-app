@@ -11,6 +11,8 @@ const SEQUENTIAL = [
   'src/finance/reconciliation.int.test.ts',
   'src/finance/weekly-payouts.int.test.ts',
   'src/legal/legal.int.test.ts',
+  // Sets the platform-wide processing fee schedule (A7).
+  'src/finance/processing-fees.int.test.ts',
 ];
 
 export default defineConfig({

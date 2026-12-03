@@ -7,6 +7,8 @@ import { TopBar } from '../../../../components/TopBar';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
 import { inviteMember, removeMember } from '../../actions';
+import { cancelInviteLink } from '../../../invitation-actions';
+import { InviteLinkForm } from '../../../../components/InviteLinkForm';
 
 type Search = Promise<Record<string, string | undefined>>;
 
@@ -31,6 +33,9 @@ export default async function TeamPage({
   const canView = business.myCapabilities.includes('members.view');
   const canManage = business.myCapabilities.includes('members.manage');
   const members = canView ? (await api.members(businessId, { limit: 100 })).items : [];
+  const links = canView
+    ? (await api.invitations(businessId)).items.filter((i) => i.status === 'pending')
+    : [];
   const grantable = business.myPermissions.includes('owner')
     ? BUSINESS_PERMISSIONS
     : MANAGER_GRANTABLE;
@@ -105,6 +110,32 @@ export default async function TeamPage({
                 {tr('business.team.invite')}
               </button>
             </form>
+          </section>
+        ) : null}
+        {canManage ? (
+          <section className="card" style={{ marginTop: 32, maxWidth: 560 }}>
+            <h2 style={{ margin: 0 }}>{tr('business.team.link.title')}</h2>
+            <p className="muted" style={{ margin: 0 }}>
+              {tr('business.team.link.hint')}
+            </p>
+            <InviteLinkForm locale={locale} businessId={businessId} grantable={grantable} />
+            {links.length > 0 ? (
+              <ul className="list">
+                {links.map((l) => (
+                  <li key={l.id} className="row">
+                    <div className="grow ltr">{l.contact}</div>
+                    <span>{l.permissions.map((p) => tr(`permission.${p}`)).join(sep)}</span>
+                    <form action={cancelInviteLink}>
+                      <input type="hidden" name="businessId" value={businessId} />
+                      <input type="hidden" name="invitationId" value={l.id} />
+                      <button className="btn ghost" type="submit">
+                        {tr('business.team.cancelInvite')}
+                      </button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
           </section>
         ) : null}
       </main>

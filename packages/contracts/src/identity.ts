@@ -65,6 +65,11 @@ export const loginRequestSchema = z.strictObject({
   /** Email address or international phone number. */
   identifier: z.string().trim().min(3).max(254),
   password: z.string().min(1).max(128),
+  /** Authenticator code, needed only when two-step sign-in is on (ADR-0046). */
+  totpCode: z
+    .string()
+    .regex(/^\d{6}$/)
+    .optional(),
 });
 
 export const refreshRequestSchema = z.strictObject({ refreshToken: z.string().min(20).max(512) });
@@ -198,4 +203,24 @@ export const userSessionSchema = z.object({
   current: z.boolean(),
 });
 export const userSessionListSchema = z.object({ items: z.array(userSessionSchema) });
+
+// Optional two-step sign-in for customers and business users (ADR-0046) --------------------------
+
+const totpCode = z.string().regex(/^\d{6}$/);
+export const twoFactorStatusSchema = z.object({
+  enabled: z.boolean(),
+  enabledAt: isoDateTime.nullable(),
+});
+export type TwoFactorStatus = z.infer<typeof twoFactorStatusSchema>;
+export const twoFactorSetupSchema = z.object({
+  /** Base32 secret to type into an authenticator app, shown once. */
+  secret: z.string(),
+  otpauthUri: z.string(),
+});
+export type TwoFactorSetup = z.infer<typeof twoFactorSetupSchema>;
+export const enableTwoFactorRequestSchema = z.strictObject({ code: totpCode });
+export const disableTwoFactorRequestSchema = z.strictObject({
+  password: z.string().min(1).max(128),
+  code: totpCode,
+});
 export type UserSession = z.infer<typeof userSessionSchema>;

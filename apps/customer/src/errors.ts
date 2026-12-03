@@ -7,6 +7,8 @@ export function errorKey(error: unknown): { key: MessageKey; seconds: number } {
   if (error.isNetworkError) return { key: 'common.offline', seconds };
   const map: Record<string, MessageKey> = {
     INVALID_CREDENTIALS: 'auth.error.invalidCredentials',
+    TWO_FACTOR_REQUIRED: 'error.twoFactorRequired',
+    INVALID_TWO_FACTOR_CODE: 'error.twoFactorInvalid',
     OTP_INVALID: 'auth.error.otpInvalid',
     OTP_EXPIRED: 'auth.error.otpExpired',
     OTP_ATTEMPTS_EXCEEDED: 'auth.error.otpLocked',
