@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { tokenCss } from '@jays/ui';
 import { describe, expect, it } from 'vitest';
 
-// tokens.css is generated from packages/ui (node scripts/design/sync-tokens.mjs, ADR-0046).
+// tokens.css is generated from packages/ui (node scripts/design/sync-tokens.mjs, ADR-0047).
 describe('tokens.css', () => {
   it('matches packages/ui tokens', () => {
     const file = readFileSync(join(import.meta.dirname, '../app/tokens.css'), 'utf8');

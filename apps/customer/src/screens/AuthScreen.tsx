@@ -1,3 +1,4 @@
+import { ApiClientError } from '@jays/api-client';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { Banner, Body, Button, Checkbox, Field, Screen, Title } from '../components/ui';
@@ -16,13 +17,16 @@ export function AuthScreen() {
   const [marketing, setMarketing] = useState({ email: false, sms: false, push: false });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ReturnType<typeof errorKey> | null>(null);
+  // Two-step sign-in (ADR-0046): the code field appears once the API asks for it.
+  const [needsCode, setNeedsCode] = useState(false);
+  const [code, setCode] = useState('');
 
   async function submit() {
     setBusy(true);
     setError(null);
     try {
       if (mode === 'signin') {
-        const result = await api.login(contact, password);
+        const result = await api.login(contact, password, needsCode ? code.trim() : undefined);
         if (result.status === 'verification_required')
           dispatch({ type: 'challenge', challenge: result.challenge });
         else {
@@ -40,6 +44,7 @@ export function AuthScreen() {
         dispatch({ type: 'challenge', challenge });
       }
     } catch (e) {
+      if (e instanceof ApiClientError && e.code === 'TWO_FACTOR_REQUIRED') setNeedsCode(true);
       setError(errorKey(e));
     } finally {
       setBusy(false);
@@ -86,6 +91,17 @@ export function AuthScreen() {
         secureTextEntry
         autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
       />
+      {mode === 'signin' && needsCode ? (
+        <Field
+          label={tr('auth.twoFactor.code')}
+          value={code}
+          onChangeText={setCode}
+          keyboardType="number-pad"
+          autoComplete="one-time-code"
+          maxLength={6}
+          ltr
+        />
+      ) : null}
       {mode === 'register' ? (
         <View style={{ gap: 4 }}>
           <Checkbox label={tr('auth.terms')} value={terms} onChange={setTerms} />

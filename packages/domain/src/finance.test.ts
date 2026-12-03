@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  allocateFee,
   allocateRefund,
   balanced,
   canApproveRefund,
@@ -13,6 +14,7 @@ import {
   paymentStatusAfterRefunds,
   payoutAmount,
   postings,
+  processingFeeFor,
   settingAt,
   type FeeRule,
 } from './finance.js';
@@ -325,5 +327,45 @@ describe('commission by category and VAT on commission (D2, D4)', () => {
     expect(d).toBe(c);
     const [rd, rc] = sum(postings.reversal('b1', first));
     expect(rd).toBe(rc);
+  });
+});
+
+describe('processing fees (A7)', () => {
+  it('charges basis points rounded half-up plus a fixed part, capped at the amount', () => {
+    expect(processingFeeFor(10_000, 290, 100)).toBe(390);
+    expect(processingFeeFor(10_050, 290, 0)).toBe(291); // 291.45 -> 291
+    expect(processingFeeFor(50, 290, 100)).toBe(50);
+    expect(processingFeeFor(0, 290, 100)).toBe(0);
+  });
+
+  it('splits one payment fee across businesses and always adds up', () => {
+    expect(allocateFee(390, [6_000, 4_000])).toEqual([234, 156]);
+    const shares = allocateFee(101, [3_333, 3_333, 3_334]);
+    expect(shares.reduce((t, s) => t + s, 0)).toBe(101);
+    expect(allocateFee(0, [1, 2])).toEqual([0, 0]);
+  });
+
+  it('posts the fee to the merchant or to the platform, balanced either way', () => {
+    const b = '00000000-0000-4000-8000-000000000001';
+    expect(postings.processingFee(b, 390, 'merchant')).toEqual([
+      { account: 'merchant_payable', businessId: b, debitFils: 390, creditFils: 0 },
+      { account: 'psp_clearing', businessId: null, debitFils: 0, creditFils: 390 },
+    ]);
+    expect(postings.processingFee(b, 390, 'platform')[0]).toMatchObject({
+      account: 'processing_fees',
+      businessId: null,
+      debitFils: 390,
+    });
+  });
+
+  it('reduces the merchant net only when the merchant bears the fee', () => {
+    const e = {
+      grossFils: 10_000,
+      commissionFils: 1_000,
+      refundedFils: 0,
+      commissionRefundedFils: 0,
+    };
+    expect(netOf(e)).toBe(9_000);
+    expect(netOf({ ...e, merchantFeeFils: 390 })).toBe(8_610);
   });
 });

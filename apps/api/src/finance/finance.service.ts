@@ -48,6 +48,7 @@ export class FinanceService {
           'commission',
         ),
         sql<string>`coalesce(sum(e.refunded_fils), 0)`.as('refunded'),
+        sql<string>`coalesce(sum(e.merchant_fee_fils), 0)`.as('fees'),
       ])
       .where('e.business_id', '=', businessId)
       .groupBy('e.status')
@@ -80,6 +81,7 @@ export class FinanceService {
       paidOutFils: Number(paid.total),
       commissionFils: byStatus.reduce((t, r) => t + Number(r.commission), 0),
       refundedFils: byStatus.reduce((t, r) => t + Number(r.refunded), 0),
+      processingFeesFils: byStatus.reduce((t, r) => t + Number(r.fees), 0),
       onHold: !!hold,
       // The hold reason is internal to the platform; the business sees that payouts are held.
       holdReason: null,

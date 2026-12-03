@@ -1,5 +1,5 @@
 /**
- * Branding in one place (founder decision D1, ADR-0018, ADR-0046). "JOIE" is the name of the
+ * Branding in one place (founder decision D1, ADR-0018, ADR-0047). "JOIE" is the name of the
  * approved visual design (3 December 2026), replacing the working name "JAYS". It is still
  * provisional: the Arabic transliteration "جوي" awaits the founder's confirmation, and nothing
  * (app ID, domain, store listing, trademark) is registered. Change it here and every surface

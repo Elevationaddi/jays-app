@@ -8,6 +8,18 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return null;
     case 'INVALID_CREDENTIALS':
       return 'auth.error.invalidCredentials';
+    case 'INVITATION_INVALID':
+      return 'error.invitationInvalid';
+    case 'INVITATION_OTHER_CONTACT':
+      return 'error.invitationOtherContact';
+    case 'TWO_FACTOR_REQUIRED':
+      return 'error.twoFactorRequired';
+    case 'INVALID_TWO_FACTOR_CODE':
+      return 'error.twoFactorInvalid';
+    case 'TWO_FACTOR_NOT_STARTED':
+      return 'error.twoFactorNotStarted';
+    case 'WRONG_PASSWORD':
+      return 'error.passwordIncorrect';
     case 'OTP_INVALID':
       return 'auth.error.otpInvalid';
     case 'OTP_EXPIRED':

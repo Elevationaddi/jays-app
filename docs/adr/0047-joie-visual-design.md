@@ -1,4 +1,4 @@
-# ADR-0046: JOIE visual design: brand rename, tokens, bundled fonts and restyled apps
+# ADR-0047: JOIE visual design: brand rename, tokens, bundled fonts and restyled apps
 
 Status: Accepted. The design is approved; the name and the Arabic transliteration stay provisional (D1).
 

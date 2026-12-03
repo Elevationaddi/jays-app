@@ -1,5 +1,5 @@
 /*
- * JOIE portal styles (ADR-0046): the approved visual design for the business portal and the admin
+ * JOIE portal styles (ADR-0047): the approved visual design for the business portal and the admin
  * console. Loaded after each portal's tokens.css and globals.css. globals.css keeps the layout
  * rules; this file restyles the shared building blocks with the design tokens. Class names are
  * unchanged, so every page keeps its markup and behaviour.

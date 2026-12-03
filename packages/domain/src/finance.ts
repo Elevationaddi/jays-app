@@ -35,6 +35,8 @@ export const LEDGER_ACCOUNTS = [
   'platform_commission',
   'platform_output_vat',
   'unallocated_receipts',
+  /** What the payment provider kept as its processing fee when the platform bears it (A7). */
+  'processing_fees',
 ] as const;
 export type LedgerAccount = (typeof LEDGER_ACCOUNTS)[number];
 
@@ -51,6 +53,11 @@ export const FINANCE_SETTING_KEYS = [
   'platform_vat_registered',
   'commission_vat_bps',
   'payout_weekday',
+  /** Payment processing fee schedule (founder decision A7, 3 December 2026). */
+  'processing_fee_bps',
+  'processing_fee_fixed_fils',
+  /** Who bears the processing fee: 0 = JAYS, 1 = the merchant. Final allocation pending approval. */
+  'processing_fee_bearer',
 ] as const;
 export type FinanceSettingKey = (typeof FINANCE_SETTING_KEYS)[number];
 
@@ -69,6 +76,10 @@ export const FINANCE_SETTING_DEFAULTS: Record<FinanceSettingKey, number> = {
   commission_vat_bps: 500,
   // D6: weekly payouts, ISO weekday (1 = Monday).
   payout_weekday: 1,
+  // A7: no fee until a schedule is configured; the simulated provider charges what is set here.
+  processing_fee_bps: 0,
+  processing_fee_fixed_fils: 0,
+  processing_fee_bearer: 0,
 };
 
 export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; max: number }> = {
@@ -78,6 +89,9 @@ export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; ma
   platform_vat_registered: { min: 0, max: 1 },
   commission_vat_bps: { min: 0, max: 10_000 },
   payout_weekday: { min: 1, max: 7 },
+  processing_fee_bps: { min: 0, max: 1_000 },
+  processing_fee_fixed_fils: { min: 0, max: 1_000 },
+  processing_fee_bearer: { min: 0, max: 1 },
 };
 
 export interface EffectiveRow {
@@ -170,12 +184,55 @@ export interface Earning {
    */
   nonCommissionableFils?: number;
   nonCommissionableRefundedFils?: number;
+  /** The processing fee the merchant bears on this earning (A7); never returned on a refund. */
+  merchantFeeFils?: number;
 }
 
-/** What the merchant is owed from one earning after refunds. Can be zero, never negative. */
+/**
+ * What the merchant is owed from one earning after refunds and any processing fee they bear.
+ * Negative only when a merchant-borne fee outlives a full refund; payouts net it off.
+ */
 export function netOf(e: Earning): number {
   const vat = (e.commissionVatFils ?? 0) - (e.commissionVatRefundedFils ?? 0);
-  return e.grossFils - e.commissionFils - (e.refundedFils - e.commissionRefundedFils) - vat;
+  return (
+    e.grossFils -
+    e.commissionFils -
+    (e.refundedFils - e.commissionRefundedFils) -
+    vat -
+    (e.merchantFeeFils ?? 0)
+  );
+}
+
+export type FeeBearer = 'platform' | 'merchant';
+
+/**
+ * A payment's processing fee (A7): `bps` of the amount, rounded half-up, plus a fixed part,
+ * never more than the amount itself.
+ */
+export function processingFeeFor(amountFils: number, bps: number, fixedFils: number): number {
+  if (amountFils <= 0) return 0;
+  return Math.min(amountFils, applyBasisPoints(fils(amountFils), bps, 'half_up') + fixedFils);
+}
+
+/**
+ * Splits one payment's fee across its earnings in proportion to their gross (largest remainder),
+ * so a multi-business order's shares always add up to the fee the provider charged.
+ */
+export function allocateFee(feeFils: number, grosses: readonly number[]): number[] {
+  const total = grosses.reduce((t, g) => t + g, 0);
+  if (feeFils <= 0 || total <= 0) return grosses.map(() => 0);
+  const exact = grosses.map((g) => (BigInt(feeFils) * BigInt(g)) / BigInt(total));
+  const shares = exact.map(Number);
+  let left = feeFils - shares.reduce((t, s) => t + s, 0);
+  const order = grosses
+    .map((g, i) => ({ i, rem: (BigInt(feeFils) * BigInt(g)) % BigInt(total) }))
+    .sort((a, b) => (a.rem === b.rem ? a.i - b.i : a.rem > b.rem ? -1 : 1));
+  for (const { i } of order) {
+    if (left <= 0) break;
+    shares[i]! += 1;
+    left -= 1;
+  }
+  return shares;
 }
 
 /** `part` of `total` in proportion to `amount / gross`, rounded half-up, capped at `left`. */
@@ -341,6 +398,17 @@ export const postings = {
       dr('platform_commission', null, split.commissionFils),
       dr('platform_output_vat', null, split.vatFils ?? 0),
       cr('psp_clearing', null, split.merchantFils + split.commissionFils + (split.vatFils ?? 0)),
+    ]),
+  /**
+   * The provider keeps its processing fee out of the captured money (A7): the merchant's payable
+   * or the platform's fee expense carries it, depending on who bears it.
+   */
+  processingFee: (businessId: string, feeFils: number, bearer: FeeBearer) =>
+    balanced([
+      bearer === 'merchant'
+        ? dr('merchant_payable', businessId, feeFils)
+        : dr('processing_fees', null, feeFils),
+      cr('psp_clearing', null, feeFils),
     ]),
   payoutInitiated: (businessId: string, amountFils: number) =>
     balanced([

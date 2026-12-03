@@ -71,6 +71,16 @@ export default async function FinancePage({
     ['finance.inTransit', summary.inTransitFils, 'finance.inTransitHint'],
     ['finance.paidOut', summary.paidOutFils, 'finance.paidOutHint'],
     ['finance.commission', summary.commissionFils, 'finance.commissionHint'],
+    // Shown only when the business bears processing fees (A7).
+    ...(summary.processingFeesFils > 0
+      ? [
+          ['finance.processingFees', summary.processingFeesFils, 'finance.processingFeesHint'] as [
+            MessageKey,
+            number,
+            MessageKey,
+          ],
+        ]
+      : []),
   ];
   return (
     <Workspace
@@ -251,6 +261,13 @@ export default async function FinancePage({
                         <div className="muted">
                           {tr('finance.commissionVat', {
                             amount: money(e.commissionVatFils, locale),
+                          })}
+                        </div>
+                      ) : null}
+                      {e.processingFeeBearer === 'merchant' && e.processingFeeFils > 0 ? (
+                        <div className="muted">
+                          {tr('finance.processingFeeAmount', {
+                            amount: money(e.processingFeeFils, locale),
                           })}
                         </div>
                       ) : null}

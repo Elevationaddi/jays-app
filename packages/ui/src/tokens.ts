@@ -1,5 +1,5 @@
 /**
- * JOIE design tokens: the approved visual design of 3 December 2026 (ADR-0046), copied 1:1 from
+ * JOIE design tokens: the approved visual design of 3 December 2026 (ADR-0047), copied 1:1 from
  * the design handoff's tokens.json. Every value is still provisional until the final brand and
  * trademark review (founder decision D1). Change a value here, then run
  * `node scripts/design/sync-tokens.mjs` so the portals' CSS variables follow.

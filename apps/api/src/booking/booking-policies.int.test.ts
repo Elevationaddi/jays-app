@@ -245,7 +245,7 @@ describe('no-show refunds and per-component amounts (D7, ADR-0027)', () => {
       travelFeeFils: 0,
       vatFils: 500,
       refundedFils: 2_625,
-      processingFeeFils: null,
+      processingFeeFils: 0, // JAYS bears the fee by default (A7)
       commissionFils: e.commission_fils - e.commission_refunded_fils,
     });
     expect(view.amounts!.merchantNetFils).toBe(

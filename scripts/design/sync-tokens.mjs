@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Copies the design tokens and the bundled fonts from packages/ui into the apps (ADR-0046).
+// Copies the design tokens and the bundled fonts from packages/ui into the apps (ADR-0047).
 // Run after changing packages/ui/src/tokens.ts or packages/ui/fonts:
 //   pnpm --filter @jays/ui build && node scripts/design/sync-tokens.mjs
 // A unit test in packages/ui fails when a generated tokens.css is out of date.

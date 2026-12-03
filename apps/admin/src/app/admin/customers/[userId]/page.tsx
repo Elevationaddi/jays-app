@@ -6,7 +6,7 @@ import { AssistedCodeForm } from '../../../../components/OnceForms';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
-import { restrictCustomer } from '../../marketplace-actions';
+import { resetCustomerTwoFactor, restrictCustomer } from '../../marketplace-actions';
 
 type Search = Promise<Record<string, string | undefined>>;
 
@@ -93,6 +93,12 @@ export default async function CustomerPage({
               <dd>{tr('admin.customers.deletionRequested')}</dd>
             </>
           ) : null}
+          <dt>{tr('admin.customers.twoFactor')}</dt>
+          <dd>
+            {c.twoFactorEnabled
+              ? tr('admin.customers.twoFactorOn')
+              : tr('admin.customers.twoFactorOff')}
+          </dd>
           {c.restrictedReason ? (
             <>
               <dt>{tr('admin.customers.restrictedBecause')}</dt>
@@ -131,6 +137,22 @@ export default async function CustomerPage({
               {c.status === 'restricted'
                 ? tr('admin.customers.reinstate')
                 : tr('admin.customers.restrict')}
+            </button>
+          </form>
+        </section>
+      ) : null}
+      {canManage && c.twoFactorEnabled ? (
+        <section className="card" aria-labelledby="two-factor">
+          <h2 id="two-factor">{tr('admin.customers.twoFactorReset')}</h2>
+          <p className="muted">{tr('admin.customers.twoFactorResetHelp')}</p>
+          <form action={resetCustomerTwoFactor}>
+            <input type="hidden" name="userId" value={c.id} />
+            <div className="field">
+              <label htmlFor="tf-reason">{tr('admin.security.reason')}</label>
+              <input id="tf-reason" name="reason" required minLength={5} maxLength={1000} />
+            </div>
+            <button className="btn danger" type="submit">
+              {tr('admin.customers.twoFactorReset')}
             </button>
           </form>
         </section>

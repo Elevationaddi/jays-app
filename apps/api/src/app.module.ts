@@ -147,6 +147,8 @@ import {
 import { SessionStore } from './auth/sessions.js';
 import { BusinessAccessGuard } from './businesses/business-access.guard.js';
 import { BusinessesController } from './businesses/businesses.controller.js';
+import { InvitationsController } from './businesses/invitations.controller.js';
+import { InvitationsService } from './businesses/invitations.service.js';
 import { BusinessesService } from './businesses/businesses.service.js';
 import { CLOCK, type Clock, systemClock } from './common/clock.js';
 import { loggerParams } from './common/logging.js';
@@ -291,6 +293,7 @@ export class AppModule {
         UnsubscribeController,
         AdminOperationsController,
         BusinessesController,
+        InvitationsController,
         AdminAuthController,
         AdminController,
         OnboardingController,
@@ -456,6 +459,7 @@ export class AppModule {
         UsageService,
         PilotService,
         BusinessesService,
+        InvitationsService,
         AdminService,
         OnboardingService,
         AdminBusinessesService,
