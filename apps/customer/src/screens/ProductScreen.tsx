@@ -1,5 +1,5 @@
 import type { PublicProduct, PublicProductListItem, ReviewSummary } from '@jays/contracts';
-import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
+import { colors, gutter, minTouchTarget, radius, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -7,9 +7,10 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
+  useWindowDimensions,
   View,
 } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { Heart } from '../components/Heart';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { gridStyle, ProductCard, RatingLine } from '../components/ProductCard';
@@ -28,6 +29,8 @@ export function ProductScreen() {
   const [product, setProduct] = useState<PublicProduct | 'loading' | 'error'>('loading');
   const [variantId, setVariantId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
+  const imageWidth = Math.min(windowWidth - gutter.phone * 2, 560);
   const [notice, setNotice] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
   const [related, setRelated] = useState<PublicProductListItem[]>([]);
   const [reviews, setReviews] = useState<ReviewSummary | null>(null);
@@ -151,7 +154,12 @@ export function ProductScreen() {
             showsHorizontalScrollIndicator={false}
           >
             {product.images.map((uri) => (
-              <Image key={uri} source={{ uri }} style={styles.image} alt="" />
+              <Image
+                key={uri}
+                source={{ uri }}
+                style={[styles.image, { width: imageWidth, height: imageWidth * 1.25 }]}
+                alt=""
+              />
             ))}
           </ScrollView>
           <View style={styles.headRow}>
@@ -310,13 +318,14 @@ export function ProductScreen() {
 }
 
 const styles = StyleSheet.create({
-  image: { width: 280, height: 280, borderRadius: radius.lg, backgroundColor: colors.border },
-  price: { fontSize: 22, fontWeight: '700', color: colors.text },
+  // Full content width at 4:5, as in the approved product detail design.
+  image: { borderRadius: radius.xs, backgroundColor: colors.surfaceSunken },
+  price: { fontSize: 22, fontWeight: '600', color: colors.text },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing[1], flexWrap: 'wrap' },
   was: { fontSize: 16, color: colors.textMuted, textDecorationLine: 'line-through' },
-  save: { fontSize: 14, fontWeight: '700', color: colors.danger },
+  save: { fontSize: 14, fontWeight: '600', color: colors.danger },
   headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[1] },
-  brand: { color: colors.textMuted, fontSize: 13, fontWeight: '700', textTransform: 'uppercase' },
+  brand: { color: colors.textMuted, fontSize: 13, fontWeight: '600', textTransform: 'uppercase' },
   review: {
     gap: 4,
     paddingVertical: spacing[1],
@@ -324,13 +333,20 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   stars: { color: colors.accent, fontSize: 16 },
-  section: { marginTop: spacing[2], fontSize: 18, fontWeight: '700', color: colors.text },
+  section: {
+    marginTop: spacing[2],
+    fontFamily: DISPLAY,
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '500',
+    color: colors.text,
+  },
   variants: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
   variant: {
     minHeight: minTouchTarget,
     paddingHorizontal: 16,
     justifyContent: 'center',
-    borderRadius: radius.md,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,

@@ -1,5 +1,6 @@
 import type { PublicVenue } from '@jays/contracts';
-import { View, Text } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { useApp } from '../context';
 import { money } from '../format';
 import { Button } from './ui';

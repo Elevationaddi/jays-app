@@ -1,6 +1,7 @@
 import type { TaxDocumentSummary } from '@jays/contracts';
 import { useEffect, useState } from 'react';
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
+import { Text } from './Text';
 import { cardStyles as s } from './Picker';
 import { Button } from './ui';
 import { useApp } from '../context';

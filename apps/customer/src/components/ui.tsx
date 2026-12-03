@@ -1,4 +1,15 @@
-import { colors, minTouchTarget, radius, spacing, typography } from '@jays/ui';
+import {
+  colors,
+  gutter,
+  minTouchTarget,
+  radius,
+  space,
+  toneColors,
+  toneOf,
+  touchTarget,
+  typeScale,
+  typography,
+} from '@jays/ui';
 import type { ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -6,11 +17,10 @@ import {
   SafeAreaView,
   ScrollView,
   StyleSheet,
-  Text,
-  TextInput,
   type TextInputProps,
   View,
 } from 'react-native';
+import { DISPLAY, Text, TextInput } from './Text';
 import { IS_STAGING } from '../api';
 import { useApp } from '../context';
 
@@ -31,9 +41,10 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
   );
 }
 
-export function Title({ children }: { children: ReactNode }) {
+/** Screen title; `display` sets it in the serif display face (welcome and editorial titles). */
+export function Title({ children, display }: { children: ReactNode; display?: boolean }) {
   return (
-    <Text accessibilityRole="header" style={styles.title}>
+    <Text accessibilityRole="header" style={[styles.title, display && styles.displayTitle]}>
       {children}
     </Text>
   );
@@ -69,14 +80,21 @@ export function Button({
         styles.button,
         variant === 'secondary' && styles.buttonSecondary,
         variant === 'ghost' && styles.buttonGhost,
-        (disabled || busy) && { opacity: 0.5 },
+        (disabled || busy) && styles.buttonDisabled,
         pressed && { opacity: 0.85 },
       ]}
     >
       {busy ? (
         <ActivityIndicator color={variant === 'primary' ? colors.onAccent : colors.accent} />
       ) : (
-        <Text style={[styles.buttonText, variant !== 'primary' && { color: colors.accent }]}>
+        <Text
+          style={[
+            styles.buttonText,
+            variant === 'secondary' && { color: colors.text },
+            variant === 'ghost' && { color: colors.accent },
+            (disabled || busy) && { color: colors.disabledText },
+          ]}
+        >
           {label}
         </Text>
       )}
@@ -97,7 +115,7 @@ export function Field({
       <TextInput
         accessibilityLabel={label}
         accessibilityHint={hint}
-        placeholderTextColor={colors.textMuted}
+        placeholderTextColor={colors.textTertiary}
         style={[
           styles.input,
           {
@@ -126,8 +144,25 @@ export function Banner({
       accessibilityRole="alert"
       style={[styles.banner, kind === 'error' ? styles.bannerError : styles.bannerInfo]}
     >
-      <Text style={[styles.body, kind === 'error' && { color: colors.danger }]}>{children}</Text>
+      <Text
+        style={[
+          styles.body,
+          { fontSize: 14, color: kind === 'error' ? colors.danger : colors.warning },
+        ]}
+      >
+        {children}
+      </Text>
       {action}
+    </View>
+  );
+}
+
+/** A status pill. The colour follows the status tone; the label always says the status in words. */
+export function StatusBadge({ status, label }: { status: string; label: string }) {
+  const { fg, bg } = toneColors[toneOf(status)];
+  return (
+    <View style={[styles.badge, { backgroundColor: bg }]}>
+      <Text style={[styles.badgeText, { color: fg }]}>{label}</Text>
     </View>
   );
 }
@@ -149,7 +184,7 @@ export function Checkbox({
       style={styles.check}
     >
       <View style={[styles.box, value && styles.boxOn]}>
-        {value ? <Text style={{ color: colors.onAccent, fontWeight: '700' }}>✓</Text> : null}
+        {value ? <Text style={{ color: colors.onAccent, fontWeight: '600' }}>✓</Text> : null}
       </View>
       <Text style={[styles.body, { flex: 1 }]}>{label}</Text>
     </Pressable>
@@ -159,55 +194,84 @@ export function Checkbox({
 export const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surface },
   stagingNotice: {
-    backgroundColor: '#FBF1E4',
-    color: colors.text,
-    fontSize: 13,
-    paddingHorizontal: spacing[2],
+    backgroundColor: colors.surfaceWarm,
+    color: colors.warning,
+    fontSize: 12,
+    fontWeight: '500',
+    paddingHorizontal: gutter.phone,
     paddingVertical: 6,
     textAlign: 'center',
   },
-  content: { padding: spacing[3], paddingBottom: spacing[6], gap: spacing[2] },
-  title: { color: colors.text, fontSize: 28, fontWeight: '700' },
-  body: { color: colors.text, fontSize: typography.minBodySize, lineHeight: 24 },
+  content: {
+    paddingHorizontal: gutter.phone,
+    paddingTop: space[4],
+    paddingBottom: space[7],
+    gap: space[4],
+  },
+  title: {
+    color: colors.text,
+    fontSize: typeScale.title.size,
+    lineHeight: typeScale.title.size * typeScale.title.lineHeight,
+    fontWeight: '600',
+  },
+  displayTitle: {
+    fontFamily: DISPLAY,
+    fontSize: 34,
+    lineHeight: 37,
+    fontWeight: '500',
+  },
+  body: {
+    color: colors.text,
+    fontSize: typography.minBodySize,
+    lineHeight: typeScale.body.size * typeScale.body.lineHeight,
+  },
   muted: { color: colors.textMuted },
   button: {
-    minHeight: minTouchTarget,
-    borderRadius: radius.sm,
+    minHeight: touchTarget.button,
+    borderRadius: radius.xs,
     backgroundColor: colors.accent,
     borderWidth: 1,
     borderColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: spacing[3],
+    paddingHorizontal: space[5],
   },
-  buttonSecondary: { backgroundColor: 'transparent' },
-  buttonGhost: { backgroundColor: 'transparent', borderColor: 'transparent' },
-  buttonText: { color: colors.onAccent, fontSize: typography.minBodySize, fontWeight: '600' },
+  buttonSecondary: { backgroundColor: colors.surfaceRaised, borderColor: colors.ink },
+  buttonGhost: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0 },
+  buttonDisabled: { backgroundColor: colors.disabledBg, borderColor: colors.disabledBg },
+  buttonText: { color: colors.onAccent, fontSize: typeScale.button.size, fontWeight: '600' },
+  badge: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.full,
+    paddingHorizontal: space[3],
+    paddingVertical: space[1],
+  },
+  badgeText: { fontSize: typeScale.caption.size, fontWeight: '500' },
   field: { gap: 6 },
-  label: { color: colors.text, fontSize: typography.minBodySize, fontWeight: '600' },
+  label: { color: colors.text, fontSize: 14, fontWeight: '500' },
   input: {
-    minHeight: minTouchTarget,
+    minHeight: touchTarget.button,
     borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.sm,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
     backgroundColor: colors.surfaceRaised,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     fontSize: typography.minBodySize,
     color: colors.text,
   },
-  banner: { borderRadius: radius.sm, padding: spacing[2], borderWidth: 1, gap: spacing[1] },
-  bannerError: { backgroundColor: '#FBEAEA', borderColor: '#E6B8B8' },
-  bannerInfo: { backgroundColor: '#FBF1E4', borderColor: '#ECD6B8' },
+  banner: { borderRadius: radius.xs, paddingHorizontal: 16, paddingVertical: 14, gap: space[2] },
+  bannerError: { backgroundColor: colors.dangerBg },
+  bannerInfo: { backgroundColor: colors.surfaceWarm },
   check: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', minHeight: minTouchTarget },
   box: {
-    width: 24,
-    height: 24,
-    borderRadius: 4,
-    borderWidth: 2,
-    borderColor: colors.accent,
+    width: 20,
+    height: 20,
+    borderRadius: radius.xs,
+    borderWidth: 1,
+    borderColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 2,
   },
-  boxOn: { backgroundColor: colors.accent },
+  boxOn: { backgroundColor: colors.ink },
 });

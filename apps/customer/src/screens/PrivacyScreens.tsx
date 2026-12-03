@@ -1,7 +1,8 @@
 import type { ConsentRecord, Privacy, UnsubscribeResult } from '@jays/contracts';
 import { colors } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Share, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Share, View } from 'react-native';
+import { Text } from '../components/Text';
 import { cardStyles as s } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Checkbox, Field, Screen, Title } from '../components/ui';

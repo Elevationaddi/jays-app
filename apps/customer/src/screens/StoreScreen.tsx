@@ -1,7 +1,8 @@
 import type { PublicProductListItem, PublicStore, PublicVenue } from '@jays/contracts';
 import { colors, radius, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { ProductCard, gridStyle } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
@@ -116,9 +117,9 @@ export function StoreScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.surfaceRaised },
+  hero: { borderRadius: radius.xs, overflow: 'hidden', backgroundColor: colors.surfaceRaised },
   banner: { width: '100%', aspectRatio: 4 },
-  placeholder: { backgroundColor: '#F3ECF1' },
+  placeholder: { backgroundColor: colors.surfaceSunken },
   head: { paddingHorizontal: spacing[2], marginTop: -36, paddingBottom: spacing[2] },
   logo: {
     width: 72,
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
   },
   note: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[3],

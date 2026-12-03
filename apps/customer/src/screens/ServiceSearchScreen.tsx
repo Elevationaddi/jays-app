@@ -1,7 +1,8 @@
 import type { PublicServiceListItem, ServiceSort } from '@jays/contracts';
 import { colors, radius, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { Chips } from '../components/Picker';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { RatingLine } from '../components/ProductCard';
@@ -287,18 +288,25 @@ function ServiceCard({ service: s }: { service: PublicServiceListItem }) {
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing[1], fontSize: 18, fontWeight: '700', color: colors.text },
+  section: {
+    marginTop: spacing[1],
+    fontFamily: DISPLAY,
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '500',
+    color: colors.text,
+  },
   card: {
     flexDirection: 'row',
     gap: spacing[1],
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],
   },
-  image: { width: 72, height: 72, borderRadius: radius.md },
-  title: { color: colors.text, fontSize: 16, fontWeight: '700' },
+  image: { width: 72, height: 72, borderRadius: radius.xs },
+  title: { color: colors.text, fontSize: 16, fontWeight: '600' },
   text: { color: colors.text, fontSize: 15 },
   muted: { color: colors.textMuted, fontSize: 14 },
 });

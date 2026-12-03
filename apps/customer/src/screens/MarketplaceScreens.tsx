@@ -8,7 +8,8 @@ import type {
 } from '@jays/contracts';
 import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { Chips } from '../components/Picker';
 import { RatingLine } from '../components/ProductCard';
@@ -583,7 +584,7 @@ export function FeaturedStrip() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],
@@ -596,10 +597,10 @@ const styles = StyleSheet.create({
     gap: spacing[1],
     minHeight: minTouchTarget,
   },
-  cardTitle: { color: colors.text, fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  cardTitle: { color: colors.text, fontSize: 17, fontWeight: '600', flexShrink: 1 },
   chevron: { color: colors.textMuted, fontSize: 22 },
   muted: { color: colors.textMuted, fontSize: 14 },
-  letter: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: spacing[1] },
+  letter: { color: colors.text, fontSize: 18, fontWeight: '600', marginTop: spacing[1] },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
   chip: {
     minHeight: minTouchTarget,
@@ -612,7 +613,7 @@ const styles = StyleSheet.create({
   },
   chipText: { color: colors.text, fontSize: 15 },
   campaign: { borderColor: colors.accent },
-  campaignTitle: { color: colors.accent, fontSize: 18, fontWeight: '700' },
+  campaignTitle: { color: colors.accent, fontSize: 18, fontWeight: '600' },
   offer: { minHeight: minTouchTarget, justifyContent: 'center', gap: 2 },
   code: { color: colors.textMuted, fontSize: 14, writingDirection: 'ltr' },
 });

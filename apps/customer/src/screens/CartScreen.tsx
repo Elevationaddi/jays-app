@@ -1,7 +1,8 @@
 import type { CartView } from '@jays/contracts';
 import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Screen, Title } from '../components/ui';
@@ -183,7 +184,7 @@ function Stepper({
 const styles = StyleSheet.create({
   empty: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[3],
@@ -192,15 +193,15 @@ const styles = StyleSheet.create({
   },
   group: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],
     gap: spacing[2],
   },
-  store: { fontSize: 16, fontWeight: '700', color: colors.text },
+  store: { fontSize: 16, fontWeight: '600', color: colors.text },
   line: { flexDirection: 'row', gap: spacing[2] },
-  thumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.border },
+  thumb: { width: 72, height: 72, borderRadius: radius.xs, backgroundColor: colors.border },
   title: { color: colors.text, fontSize: 15, fontWeight: '600' },
   muted: { color: colors.textMuted, fontSize: 14 },
   issue: { color: colors.danger, fontSize: 14 },
@@ -209,12 +210,12 @@ const styles = StyleSheet.create({
   stepper: {
     width: minTouchTarget,
     height: minTouchTarget,
-    borderRadius: radius.md,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  stepperText: { fontSize: 20, color: colors.accent, fontWeight: '700' },
+  stepperText: { fontSize: 20, color: colors.accent, fontWeight: '600' },
   total: { flexDirection: 'row', justifyContent: 'space-between' },
 });

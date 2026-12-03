@@ -3,7 +3,9 @@ import type { Mode } from '@jays/domain';
 import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
 import * as Location from 'expo-location';
 import { useCallback, useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { CalendarDays, ShoppingBag } from 'lucide-react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { Banner, Body, Button, Screen, Title } from '../components/ui';
 import { useApp } from '../context';
 import { FALLBACK_EMIRATES, nearestEmirate } from '../location';
@@ -64,10 +66,12 @@ export function WelcomeScreen() {
       onPress={() => dispatch({ type: 'chooseMode', mode })}
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.9 }]}
     >
-      <View style={styles.icon}>
-        <Text style={{ fontSize: 28 }} accessibilityElementsHidden importantForAccessibility="no">
-          {mode === 'shop' ? '🛍' : '📅'}
-        </Text>
+      <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no">
+        {mode === 'shop' ? (
+          <ShoppingBag size={24} color={colors.accent} strokeWidth={1.5} />
+        ) : (
+          <CalendarDays size={24} color={colors.accent} strokeWidth={1.5} />
+        )}
       </View>
       <Text style={styles.cardTitle}>{tr(mode === 'shop' ? 'mode.shop' : 'mode.services')}</Text>
       <Body muted>
@@ -89,7 +93,7 @@ export function WelcomeScreen() {
           }
         />
       </View>
-      <Title>{tr('welcome.title')}</Title>
+      <Title display>{tr('welcome.title')}</Title>
       <Body muted>{tr('welcome.subtitle')}</Body>
 
       <Text style={styles.section}>{tr('welcome.emirate')}</Text>
@@ -159,25 +163,31 @@ export function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  brand: { color: colors.accent, fontSize: 20, fontWeight: '700' },
-  section: { marginTop: spacing[2], fontSize: 16, fontWeight: '700', color: colors.text },
+  brand: {
+    color: colors.accent,
+    fontFamily: DISPLAY,
+    fontSize: 24,
+    fontWeight: '600',
+    letterSpacing: 0.96,
+  },
+  section: { marginTop: spacing[2], fontSize: 16, fontWeight: '600', color: colors.text },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
   chip: {
     minHeight: minTouchTarget,
     paddingHorizontal: 14,
-    borderRadius: 999,
+    borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.borderStrong,
     backgroundColor: colors.surfaceRaised,
     justifyContent: 'center',
   },
-  chipOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   chipText: { fontSize: 16, color: colors.text },
   cards: { flexDirection: 'row', gap: spacing[2], marginTop: spacing[2] },
   card: {
     flex: 1,
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],
@@ -187,10 +197,10 @@ const styles = StyleSheet.create({
   icon: {
     width: 52,
     height: 52,
-    borderRadius: 14,
-    backgroundColor: '#F3ECF1',
+    borderRadius: radius.xs,
+    backgroundColor: colors.primaryTint,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cardTitle: { fontSize: 20, fontWeight: '700', color: colors.text },
+  cardTitle: { fontSize: 17, fontWeight: '600', color: colors.text },
 });

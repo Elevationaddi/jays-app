@@ -2,12 +2,13 @@ import type { Availability, Booking, WaitlistEntry } from '@jays/contracts';
 import { addDays, localDateOf } from '@jays/domain';
 import { colors } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { ReviewForm } from '../components/AfterSales';
 import { Chips, cardStyles as s } from '../components/Picker';
 import { Invoices } from '../components/Invoices';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { Banner, Body, Button, Screen, StatusBadge, Title } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import { money, shortDate, timeIn } from '../format';
@@ -132,7 +133,7 @@ export function AppointmentsScreen() {
           >
             <View style={s.row}>
               <Text style={[s.text, { flex: 1 }]}>{b.service.title[state.locale]}</Text>
-              <Text style={s.muted}>{tr(`bookingStatus.${b.status}`)}</Text>
+              <StatusBadge status={b.status} label={tr(`bookingStatus.${b.status}`)} />
             </View>
             <Text style={s.muted}>
               {when(b, state.locale, tr)} · {tr('booking.with', { name: b.staff.displayName })}
@@ -304,7 +305,7 @@ export function AppointmentScreen() {
       <View style={s.card}>
         <View style={s.row}>
           <Text style={[s.text, { flex: 1 }]}>{when(b, state.locale, tr)}</Text>
-          <Text style={s.muted}>{tr(`bookingStatus.${b.status}`)}</Text>
+          <StatusBadge status={b.status} label={tr(`bookingStatus.${b.status}`)} />
         </View>
         <Text style={s.muted}>
           {tr('booking.with', { name: b.staff.displayName })} ·{' '}
