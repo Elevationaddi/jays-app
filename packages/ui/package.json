@@ -10,7 +10,8 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    }
+    },
+    "./portal.css": "./styles/portal.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",
