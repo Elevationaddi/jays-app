@@ -3,11 +3,35 @@ import { t, type Locale } from '@jays/i18n';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { serverApi } from '../lib/api';
-import { TopBar } from './TopBar';
+import { setLanguage, signOut } from './actions';
+import { DrawerShell } from './DrawerShell';
+
+/** Menu groups of the approved design (ADR-0047). Every key belongs to exactly one group. */
+const GROUPS = [
+  ['overview', ['dashboard', 'alerts']],
+  [
+    'marketplace',
+    [
+      'businesses',
+      'homeServices',
+      'products',
+      'services',
+      'content',
+      'featured',
+      'campaigns',
+      'promotions',
+    ],
+  ],
+  ['operations', ['bookings', 'orders', 'customers', 'operations']],
+  ['finance', ['finance', 'pilot']],
+  ['support', ['support', 'reviews', 'notifications']],
+  ['settings', ['settings', 'legal', 'security']],
+] as const;
 
 /**
- * Desktop admin layout: sidebar navigation and content. Only implemented modules are links. The
- * Alerts link carries this admin's unread count (ADR-0043).
+ * Admin layout: grouped light side menu, a toolbar and the content; below 1280 px the menu becomes
+ * a drawer. Only implemented modules are links and each is shown only for the admin's role
+ * (capabilities). The Alerts link carries this admin's unread count (ADR-0043).
  */
 export async function Shell({
   locale,
@@ -58,10 +82,9 @@ export async function Shell({
     {
       key: 'alerts',
       href: '/admin/alerts',
-      label:
-        unread > 0
-          ? t(locale, 'admin.nav.alertsUnread', { n: unread })
-          : t(locale, 'admin.nav.alerts'),
+      label: t(locale, 'admin.nav.alerts'),
+      count: unread > 0 ? unread : undefined,
+      accessibleLabel: unread > 0 ? t(locale, 'admin.nav.alertsUnread', { n: unread }) : undefined,
       show: true,
     },
     {
@@ -188,31 +211,80 @@ export async function Shell({
       show:
         admin.capabilities.includes('admins.manage') || admin.capabilities.includes('audit.view'),
     },
-  ] as const;
+  ];
+  const visible = items.filter((i) => i.show);
   return (
-    <>
-      <TopBar locale={locale} returnTo={`/admin/${current}`} signedIn name={admin.displayName} />
-      <div className="admin-layout">
-        <nav aria-label="Admin" className="admin-nav">
-          <ul className="list" style={{ gap: 4 }}>
-            {items
-              .filter((i) => i.show)
-              .map((i) => (
-                <li key={i.key}>
-                  <Link
-                    className="btn ghost block"
-                    style={{ justifyContent: 'flex-start' }}
-                    href={i.href}
-                    aria-current={current === i.key ? 'page' : undefined}
-                  >
-                    {i.label}
-                  </Link>
-                </li>
-              ))}
-          </ul>
-        </nav>
-        <main className="page admin-main">{children}</main>
-      </div>
-    </>
+    <DrawerShell
+      tone="light"
+      menuLabel={t(locale, 'nav.menu')}
+      closeLabel={t(locale, 'nav.menu.close')}
+      topbar={
+        <Link href="/admin/dashboard" className="wordmark" style={{ fontSize: '1.25rem' }}>
+          {t(locale, 'app.name')}
+        </Link>
+      }
+      nav={
+        <>
+          <div className="sidenav-head">
+            <Link href="/admin/dashboard" className="wordmark">
+              {t(locale, 'app.name')}
+            </Link>
+            <small>{t(locale, 'surface.admin')}</small>
+          </div>
+          <nav aria-label={t(locale, 'admin.nav.label')}>
+            {GROUPS.map(([group, keys]) => {
+              const links = visible.filter((i) => (keys as readonly string[]).includes(i.key));
+              if (links.length === 0) return null;
+              return (
+                <div key={group}>
+                  <p className="sidenav-group">{t(locale, `admin.nav.group.${group}`)}</p>
+                  <ul>
+                    {links.map((i) => (
+                      <li key={i.key}>
+                        <Link
+                          className="sidenav-link"
+                          href={i.href}
+                          aria-current={current === i.key ? 'page' : undefined}
+                          aria-label={'accessibleLabel' in i ? i.accessibleLabel : undefined}
+                        >
+                          <span>{i.label}</span>
+                          {'count' in i && i.count ? (
+                            <span className="sidenav-count" aria-hidden="true">
+                              {i.count}
+                            </span>
+                          ) : null}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </nav>
+        </>
+      }
+    >
+      <header className="admin-toolbar">
+        <span className="muted admin-toolbar-name">{admin.displayName}</span>
+        <form action={setLanguage}>
+          <input type="hidden" name="lang" value={locale === 'ar' ? 'en' : 'ar'} />
+          <input type="hidden" name="returnTo" value={`/admin/${current}`} />
+          <button
+            className="btn ghost"
+            type="submit"
+            lang={locale === 'ar' ? 'en' : 'ar'}
+            aria-label={t(locale, 'language.label')}
+          >
+            {t(locale, 'language.switch')}
+          </button>
+        </form>
+        <form action={signOut}>
+          <button className="btn secondary" type="submit">
+            {t(locale, 'common.signOut')}
+          </button>
+        </form>
+      </header>
+      <main className="page admin-main">{children}</main>
+    </DrawerShell>
   );
 }
