@@ -1,7 +1,8 @@
 import type { Wishlist } from '@jays/contracts';
 import { colors, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { gridStyle, ProductCard } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Screen, Title } from '../components/ui';
@@ -122,7 +123,14 @@ export function WishlistScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing[2], fontSize: 18, fontWeight: '700', color: colors.text },
+  section: {
+    marginTop: spacing[2],
+    fontFamily: DISPLAY,
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '500',
+    color: colors.text,
+  },
   gone: {
     flexDirection: 'row',
     alignItems: 'center',

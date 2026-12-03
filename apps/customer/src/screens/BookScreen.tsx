@@ -10,7 +10,8 @@ import type {
 import { addDays, coverageFor, localDateOf } from '@jays/domain';
 import { colors } from '@jays/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Image, ScrollView, Text, View } from 'react-native';
+import { ActivityIndicator, Image, ScrollView, View } from 'react-native';
+import { Text } from '../components/Text';
 import { CardPayment, useStripeKey } from '../components/CardPayment';
 import { Chips, MultiChips, cardStyles as s } from '../components/Picker';
 import { RatingLine } from '../components/ProductCard';

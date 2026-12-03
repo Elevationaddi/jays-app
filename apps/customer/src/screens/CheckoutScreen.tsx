@@ -1,7 +1,8 @@
 import type { Address, CreateOrderResponse, Emirate, QuoteView } from '@jays/contracts';
 import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { CardPayment, useStripeKey } from '../components/CardPayment';
 import { Chips } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
@@ -402,10 +403,17 @@ export function CheckoutScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing[1], fontSize: 18, fontWeight: '700', color: colors.text },
+  section: {
+    marginTop: spacing[1],
+    fontFamily: DISPLAY,
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '500',
+    color: colors.text,
+  },
   card: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],
@@ -414,7 +422,7 @@ const styles = StyleSheet.create({
   option: {
     minHeight: minTouchTarget,
     padding: spacing[2],
-    borderRadius: radius.md,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     backgroundColor: colors.surfaceRaised,

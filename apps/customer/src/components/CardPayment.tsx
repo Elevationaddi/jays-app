@@ -50,7 +50,7 @@ function WebCardForm({ publishableKey, clientSecret, kind, id, amountFils, onSub
           clientSecret,
           appearance: {
             theme: 'stripe',
-            variables: { colorPrimary: colors.accent, borderRadius: `${radius.md}px` },
+            variables: { colorPrimary: colors.accent, borderRadius: `${radius.xs}px` },
           },
         });
         const element = elements.create('payment', { layout: 'tabs' });
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
     padding: spacing[1],
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: radius.md,
+    borderRadius: radius.xs,
     backgroundColor: colors.surfaceRaised,
   },
 });

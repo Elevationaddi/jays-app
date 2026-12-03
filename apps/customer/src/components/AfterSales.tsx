@@ -1,7 +1,8 @@
 import type { OrderView } from '@jays/contracts';
 import { colors } from '@jays/ui';
 import { useState } from 'react';
-import { Linking, Pressable, Text, View } from 'react-native';
+import { Linking, Pressable, View } from 'react-native';
+import { Text } from './Text';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import { money } from '../format';

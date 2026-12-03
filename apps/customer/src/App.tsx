@@ -1,8 +1,10 @@
+import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { ApiClientError } from '@jays/api-client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Linking, Platform } from 'react-native';
 import { makeApi } from './api';
+import { FONT_ASSETS } from './fonts';
 import { AppContext } from './context';
 import { deviceLocale } from './locale';
 import { expoPushSource, type PushPermission, stopPush, syncPush } from './push';
@@ -40,6 +42,8 @@ import { linkPathOf, parsePaymentFragment } from './payment-link';
 import { actionForLink, initialState, reducer, unsubscribeTokenFrom } from './state';
 
 export function App() {
+  // Bundled fonts (ADR-0047). A load failure falls back to system fonts rather than blocking.
+  const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
   const [state, dispatch] = useReducer(
     reducer,
     deviceLocale([Intl.DateTimeFormat().resolvedOptions().locale]),
@@ -253,6 +257,8 @@ export function App() {
         return <ModeHome />;
     }
   })();
+
+  if (!fontsLoaded && !fontError) return null;
 
   return (
     <AppContext.Provider

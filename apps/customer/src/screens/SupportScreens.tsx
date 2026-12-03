@@ -2,10 +2,11 @@ import type { SupportInfo, TicketView } from '@jays/contracts';
 import * as DocumentPicker from 'expo-document-picker';
 import { colors } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
+import { Text } from '../components/Text';
 import { Chips, cardStyles as s } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
+import { Banner, Body, Button, Field, Screen, StatusBadge, Title } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import type { Route, TicketDraft } from '../state';
@@ -93,7 +94,7 @@ export function SupportScreen() {
           >
             <View style={s.row}>
               <Text style={[s.text, { flex: 1 }]}>{t.subject}</Text>
-              <Text style={s.muted}>{tr(`ticketStatus.${t.status}`)}</Text>
+              <StatusBadge status={t.status} label={tr(`ticketStatus.${t.status}`)} />
             </View>
             <Text style={s.muted}>
               {tr(`ticketType.${t.type}`)} · {stamp(t.lastMessageAt, state.locale)}

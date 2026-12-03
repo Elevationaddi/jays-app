@@ -1,7 +1,8 @@
 import type { LegalDocument, LegalDocumentSummary, MyLegal } from '@jays/contracts';
 import { colors, spacing } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { cardStyles as s } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
 import { Banner, Body, Button, Screen, Title } from '../components/ui';
@@ -250,7 +251,7 @@ function Markdown({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  h2: { color: colors.text, fontSize: 18, fontWeight: '700', marginTop: spacing[1] },
+  h2: { color: colors.text, fontSize: 18, fontWeight: '600', marginTop: spacing[1] },
   text: { color: colors.text, fontSize: 15, lineHeight: 22 },
   quote: {
     color: colors.textMuted,

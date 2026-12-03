@@ -1,7 +1,8 @@
 import type { CategoryView, PublicProductListItem, PublicStore } from '@jays/contracts';
 import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { LegalPendingBanner } from './LegalScreens';
 import { CampaignStrip, FeaturedStrip } from './MarketplaceScreens';
@@ -327,14 +328,21 @@ export function ModeHome() {
 const styles = StyleSheet.create({
   empty: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[3],
     alignItems: 'center',
     gap: spacing[1],
   },
-  section: { marginTop: spacing[2], fontSize: 18, fontWeight: '700', color: colors.text },
+  section: {
+    marginTop: spacing[2],
+    fontFamily: DISPLAY,
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '500',
+    color: colors.text,
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
   chip: {
     minHeight: minTouchTarget,
@@ -348,16 +356,16 @@ const styles = StyleSheet.create({
   chipText: { color: colors.text, fontSize: 15 },
   store: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     overflow: 'hidden',
     minHeight: minTouchTarget,
   },
   banner: { width: '100%', aspectRatio: 4, backgroundColor: colors.border },
-  placeholder: { backgroundColor: '#F3ECF1' },
+  placeholder: { backgroundColor: colors.surfaceSunken },
   storeBody: { flexDirection: 'row', gap: spacing[2], padding: spacing[2], alignItems: 'center' },
   logo: { width: 56, height: 56, borderRadius: 14, backgroundColor: colors.border },
-  storeName: { color: colors.text, fontSize: 17, fontWeight: '700' },
+  storeName: { color: colors.text, fontSize: 17, fontWeight: '600' },
   storeText: { color: colors.textMuted, fontSize: 15, lineHeight: 21 },
 });

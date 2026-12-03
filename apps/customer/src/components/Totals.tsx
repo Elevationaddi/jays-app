@@ -1,5 +1,6 @@
 import { colors, spacing } from '@jays/ui';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from './Text';
 import { useApp } from '../context';
 import { money } from '../format';
 
@@ -39,5 +40,5 @@ export function Totals({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: spacing[2] },
   text: { color: colors.textMuted, fontSize: 15 },
-  strong: { color: colors.text, fontWeight: '700', fontSize: 17 },
+  strong: { color: colors.text, fontWeight: '600', fontSize: 17 },
 });

@@ -106,7 +106,7 @@ export function AccountScreen() {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.md,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],

@@ -1,12 +1,13 @@
 import type { OrderView } from '@jays/contracts';
-import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
+import { colors, minTouchTarget, radius, space, spacing } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { ShipmentCare } from '../components/AfterSales';
 import { Invoices } from '../components/Invoices';
 import { Tabs } from '../components/Tabs';
 import { Totals } from '../components/Totals';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { Banner, Body, Button, Screen, StatusBadge, Title } from '../components/ui';
 import { useApp } from '../context';
 import { money } from '../format';
 
@@ -65,23 +66,19 @@ export function OrdersScreen() {
                 ? tr('myOrders.stores.one')
                 : tr('myOrders.stores', { count: o.merchantCount })}
             </Text>
-            <Text
-              style={[
-                styles.muted,
-                {
-                  color:
-                    o.status === 'paid' && !o.fulfilmentStatuses.includes('canceled')
-                      ? colors.success
-                      : colors.textMuted,
-                },
-              ]}
-            >
-              {o.status === 'paid' && o.fulfilmentStatuses.length
-                ? o.fulfilmentStatuses
-                    .map((st) => tr(`merchantOrderStatus.${st}`))
-                    .join(state.locale === 'ar' ? '، ' : ', ')
-                : tr(`orderStatus.${o.status}`)}
-            </Text>
+            <View style={styles.badges}>
+              {o.status === 'paid' && o.fulfilmentStatuses.length ? (
+                o.fulfilmentStatuses.map((st, i) => (
+                  <StatusBadge
+                    key={`${st}-${i}`}
+                    status={st}
+                    label={tr(`merchantOrderStatus.${st}`)}
+                  />
+                ))
+              ) : (
+                <StatusBadge status={o.status} label={tr(`orderStatus.${o.status}`)} />
+              )}
+            </View>
           </Pressable>
         ))
       )}
@@ -135,7 +132,7 @@ export function OrderScreen() {
             <View key={m.id} style={styles.card}>
               <View style={styles.row}>
                 <Text style={styles.text}>{m.store.name[state.locale]}</Text>
-                <Text style={styles.muted}>{tr(`merchantOrderStatus.${m.status}`)}</Text>
+                <StatusBadge status={m.status} label={tr(`merchantOrderStatus.${m.status}`)} />
               </View>
               {m.items.map((i) => (
                 <View key={i.id} style={styles.row}>
@@ -161,9 +158,10 @@ export function OrderScreen() {
 }
 
 const styles = StyleSheet.create({
+  badges: { flexDirection: 'row', flexWrap: 'wrap', gap: space[2] },
   card: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.lg,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
     padding: spacing[2],

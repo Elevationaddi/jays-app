@@ -7,7 +7,8 @@ import type {
 } from '@jays/contracts';
 import { colors, spacing } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { DISPLAY, Text } from '../components/Text';
 import { Chips } from '../components/Picker';
 import { ModeSwitch } from '../components/ModeSwitch';
 import { gridStyle, ProductCard } from '../components/ProductCard';
@@ -303,6 +304,13 @@ export function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
-  section: { marginTop: spacing[1], fontSize: 18, fontWeight: '700', color: colors.text },
+  section: {
+    marginTop: spacing[1],
+    fontFamily: DISPLAY,
+    fontSize: 22,
+    lineHeight: 26,
+    fontWeight: '500',
+    color: colors.text,
+  },
   priceRow: { flexDirection: 'row', gap: spacing[1] },
 });
