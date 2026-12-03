@@ -61,7 +61,7 @@ export class MaintenanceGate {
               code: 'MAINTENANCE',
               message:
                 s.message?.en ??
-                'JAYS is under maintenance. You can browse, but changes are paused for a few minutes.',
+                'JOIE is under maintenance. You can browse, but changes are paused for a few minutes.',
               requestId: String(requestId ?? 'unknown'),
               fieldErrors: {},
               ...(s.message ? { localized: s.message } : {}),

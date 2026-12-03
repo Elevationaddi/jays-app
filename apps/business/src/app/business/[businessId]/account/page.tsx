@@ -1,3 +1,4 @@
+import { BRAND } from '@jays/i18n';
 import { Workspace, loadBusiness } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
@@ -208,7 +209,7 @@ function describeDevice(ua: string | null): string | null {
         : /Safari\//.test(ua)
           ? 'Safari'
           : /okhttp|Expo|ReactNative/i.test(ua)
-            ? 'JAYS app'
+            ? `${BRAND.name.en} app`
             : null;
   const os = /iPhone|iPad/.test(ua)
     ? 'iOS'
