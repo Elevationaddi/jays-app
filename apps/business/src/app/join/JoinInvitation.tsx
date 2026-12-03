@@ -19,7 +19,7 @@ export function JoinInvitation({ locale, signedIn }: { locale: Locale; signedIn:
 
   useEffect(() => {
     const fromHash = window.location.hash.slice(1);
-    let saved: string | null = null;
+    let saved: string | null;
     try {
       if (fromHash) sessionStorage.setItem(KEY, fromHash);
       saved = fromHash || sessionStorage.getItem(KEY);
