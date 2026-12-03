@@ -3,7 +3,10 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { isStaging } from '../lib/api';
 import { currentLocale } from '../lib/i18n';
+import { fontVariables } from './fonts';
+import './tokens.css';
 import './globals.css';
+import '@jays/ui/portal.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale();
@@ -16,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await currentLocale();
   return (
-    <html lang={locale} dir={textDirection(locale)}>
+    <html lang={locale} dir={textDirection(locale)} className={fontVariables}>
       <body>
         {isStaging() ? (
           <div role="note" className="staging-notice">

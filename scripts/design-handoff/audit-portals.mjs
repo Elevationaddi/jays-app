@@ -1,6 +1,7 @@
 // Automated audit of every business-portal and admin-console screen, in English and Arabic, at
 // desktop (1440 px) and phone (390 px) widths, against the local stack with the demo data.
 //   DATABASE_URL=... node scripts/design-handoff/audit-portals.mjs <demo-credentials.json>
+// APPS=business (or admin) audits one portal only.
 // Checks, per page:
 //   - the page loads (no error status, no redirect away from it);
 //   - every internal link on it resolves (no 404 or 500);
@@ -144,10 +145,11 @@ function ALLOWED_LATIN_TEST(word) {
 const browser = await chromium.launch();
 const findings = [];
 try {
+  const only = (process.env.APPS ?? 'business,admin').split(',');
   for (const [app, base] of [
     ['business', BIZ],
     ['admin', ADMIN],
-  ]) {
+  ].filter(([app]) => only.includes(app))) {
     const screens = SCREENS.filter((s) => s.app === app && !s.redirect);
     for (const lang of ['en', 'ar']) {
       for (const [viewport, size] of [

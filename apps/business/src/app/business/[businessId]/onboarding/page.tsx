@@ -3,9 +3,8 @@ import type { OnboardingView } from '@jays/contracts';
 import { DOCUMENT_KINDS, EMIRATE_CODES } from '@jays/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { BusinessNav } from '../../../../components/BusinessNav';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
-import { TopBar } from '../../../../components/TopBar';
+import { WorkspaceShell } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
 import {
@@ -42,13 +41,11 @@ export default async function OnboardingPage({
   const isOwner = business.myCapabilities.includes('onboarding.manage');
   if (!isOwner) {
     return (
-      <>
-        <TopBar locale={locale} returnTo={returnTo} signedIn />
+      <WorkspaceShell locale={locale} business={business} tab="verification" returnTo={returnTo}>
         <main className="page narrow">
-          <BusinessNav locale={locale} business={business} current="verification" />
           <div className="alert info">{tr('onboarding.ownerOnly')}</div>
         </main>
-      </>
+      </WorkspaceShell>
     );
   }
   const view: OnboardingView = await api.onboarding(businessId);
@@ -69,15 +66,15 @@ export default async function OnboardingPage({
   const done = view.checklist.filter((i) => i.done).length;
 
   return (
-    <>
-      <TopBar locale={locale} returnTo={returnTo} signedIn />
+    <WorkspaceShell locale={locale} business={business} tab="verification" returnTo={returnTo}>
       <main className="page">
-        <p className="muted" style={{ marginBottom: 4 }}>
-          {view.displayName[locale]}
-        </p>
-        <BusinessNav locale={locale} business={business} current="verification" />
-        <h1>{tr('onboarding.title')}</h1>
-        <p className="muted">{tr('onboarding.intro')}</p>
+        <div className="page-head">
+          <div>
+            <h1>{tr('onboarding.title')}</h1>
+            <p className="muted">{view.displayName[locale]}</p>
+            <p className="muted page-intro">{tr('onboarding.intro')}</p>
+          </div>
+        </div>
         <ErrorAlert locale={locale} code={query['error']} />
         {query['saved'] === 'submitted' ? (
           <div className="alert info" role="status">
@@ -452,6 +449,6 @@ export default async function OnboardingPage({
           </aside>
         </div>
       </main>
-    </>
+    </WorkspaceShell>
   );
 }
