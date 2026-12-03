@@ -2,7 +2,7 @@
 // through the API's own ClamAV adapter, and prints how long each scan took.
 // Usage: pnpm --filter @jays/api build && CLAMAV_HOST=127.0.0.1 node scripts/clamav/eicar-check.mjs
 // The EICAR string is the industry-standard harmless test file, not malware.
-import { ClamavScanner } from '../../apps/api/dist/storage/clamav-scanner.js';
+import { ClamavScanner } from '../../apps/api/dist/src/storage/clamav-scanner.js';
 
 const host = process.env.CLAMAV_HOST ?? '127.0.0.1';
 const port = Number(process.env.CLAMAV_PORT ?? 3310);
