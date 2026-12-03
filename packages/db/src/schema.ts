@@ -1132,6 +1132,9 @@ export interface PayoutRunsTable {
 export interface CronTicksTable {
   schedule: 'minute' | 'five-minutes' | 'hourly';
   last_run_at: Date;
+  /** When the last run finished, and which of its steps failed (ADR-0047). */
+  last_finished_at: Date | null;
+  last_failed_steps: ColumnType<string[], string[] | undefined, string[]>;
 }
 
 export type LedgerKind =
@@ -3165,7 +3168,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'finished_at',
     'created_at',
   ],
-  cron_ticks: ['schedule', 'last_run_at'],
+  cron_ticks: ['schedule', 'last_run_at', 'last_finished_at', 'last_failed_steps'],
 };
 
 export type User = Selectable<UsersTable>;

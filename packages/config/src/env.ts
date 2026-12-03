@@ -34,7 +34,7 @@ export const STRIPE_TEST_PUBLISHABLE_KEY = /^pk_test_[A-Za-z0-9]{10,}$/;
  * five approved platforms sends email. `mock` writes messages to the local log (development
  * only). `resend` is an INACTIVE OPTIONAL adapter (ADR-0031); Resend is not an approved platform.
  */
-export const NOTIFY_PROVIDERS = ['none', 'mock', 'resend'] as const;
+export const NOTIFY_PROVIDERS = ['none', 'mock', 'resend', 'smtp'] as const;
 
 /**
  * Push providers (ADR-0041). `none` (default): no device push; notifications reach people through
@@ -199,6 +199,15 @@ const apiShape = {
   PSP_CONNECT_WEBHOOK_SECRET: z.string().min(16, 'must be at least 16 characters').optional(),
   MAPS_KEY: z.string().min(1).optional(),
   EMAIL_KEY: z.string().min(1).optional(),
+  /**
+   * Inactive provider-independent email (ADR-0047): `smtps://user:password@host:465`, or `smtp://`
+   * on port 587 with STARTTLS (always required). Only with NOTIFY_PROVIDER=smtp, which needs the
+   * founder's approval of a mailbox first.
+   */
+  SMTP_URL: z
+    .string()
+    .regex(/^smtps?:\/\/[^\s]+$/, 'must be an smtp:// or smtps:// URL')
+    .optional(),
   MOCK_PAYMENT_OUTCOMES: booleanFlag,
   /**
    * Private staging (ADR-0035): every request except health, webhooks, cron, signed file links and
@@ -423,6 +432,13 @@ function withProductionGuards<T extends z.ZodRawShape>(shape: T) {
       for (const key of ['EMAIL_KEY', 'EMAIL_FROM'] as const) {
         if (!record[key]) {
           ctx.addIssue({ code: 'custom', path: [key], message: 'is required for Resend' });
+        }
+      }
+    }
+    if (record['NOTIFY_PROVIDER'] === 'smtp') {
+      for (const key of ['SMTP_URL', 'EMAIL_FROM'] as const) {
+        if (!record[key]) {
+          ctx.addIssue({ code: 'custom', path: [key], message: 'is required for SMTP' });
         }
       }
     }

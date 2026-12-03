@@ -1,0 +1,50 @@
+name: Mobile builds
+
+# Native Android test build without any store or Expo account (A12, audit P1-6). Runs only when
+# asked (Actions > Mobile builds > Run workflow) or on a mobile-v* tag, so it uses no minutes on
+# ordinary pull requests. The APK is debug-signed: installable on a test phone, never publishable.
+# iOS needs a macOS runner and an Apple Developer account for devices, both deferred (A12).
+on:
+  workflow_dispatch:
+  push:
+    tags: ['mobile-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android debug APK (staging API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      EXPO_PUBLIC_APP_ENV: staging
+      EXPO_PUBLIC_API_URL: https://jays-staging-api.vercel.app/v1
+      EXPO_NO_TELEMETRY: '1'
+      # The staging access header (ADR-0035) is built into the app, and anyone who can download
+      # the artifact can read it, so it is used only from a repository secret on a private
+      # repository. Without it the app installs but the staging API refuses its requests.
+      EXPO_PUBLIC_STAGING_ACCESS_TOKEN: ${{ github.event.repository.private && secrets.STAGING_ACCESS_TOKEN || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: pnpm install --frozen-lockfile
+      - name: Generate the native Android project (not committed)
+        working-directory: apps/customer
+        run: npx expo prebuild --platform android --no-install --clean
+      - name: Build the debug APK
+        working-directory: apps/customer/android
+        run: ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: customer-android-debug-apk
+          path: apps/customer/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14

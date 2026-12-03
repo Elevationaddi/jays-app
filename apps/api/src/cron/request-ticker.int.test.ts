@@ -55,3 +55,50 @@ describe('request ticker (ADR-0044)', () => {
       .toBe(3);
   });
 });
+
+describe('GET /v1/health/jobs (ADR-0047)', () => {
+  const at = (minutesAgo: number) => new Date(h.clock.now().getTime() - minutesAgo * 60_000);
+  const setMinute = (values: {
+    last_run_at: Date;
+    last_finished_at: Date | null;
+    last_failed_steps?: string[];
+  }) =>
+    h.db
+      .updateTable('cron_ticks')
+      .set({ last_failed_steps: [], ...values })
+      .where('schedule', '=', 'minute')
+      .execute();
+
+  it('records every run and reports ok, idle, stuck and failing jobs', async () => {
+    await h.db.deleteFrom('cron_ticks').execute();
+    expect((await h.http().get('/v1/health/jobs').expect(200)).body.status).toBe('idle');
+    (h.app.get(RequestTicker) as unknown as { lastCheck: number }).lastCheck = 0;
+    await h.app.get(RequestTicker).maybeTick();
+    const ok = await h.http().get('/v1/health/jobs').expect(200);
+    expect(ok.body.status).toBe('ok');
+    expect(ok.body.schedules).toHaveLength(3);
+    for (const s of ok.body.schedules) {
+      expect(s.failedSteps).toEqual([]);
+      expect(s.minutesAgo).toBe(0);
+    }
+
+    // Nobody used the site for an hour: request-driven schedules are idle, not broken.
+    await setMinute({ last_run_at: at(60), last_finished_at: at(60) });
+    expect((await h.http().get('/v1/health/jobs').expect(200)).body.status).toBe('idle');
+
+    // A run was claimed 20 minutes after the last one finished and never finished: stuck.
+    await setMinute({ last_run_at: at(0), last_finished_at: at(20) });
+    expect((await h.http().get('/v1/health/jobs').expect(503)).body.status).toBe('stale');
+
+    await setMinute({
+      last_run_at: at(0),
+      last_finished_at: at(0),
+      last_failed_steps: ['notifications'],
+    });
+    const failing = await h.http().get('/v1/health/jobs').expect(503);
+    expect(failing.body.status).toBe('failing');
+    expect(
+      failing.body.schedules.find((s: { schedule: string }) => s.schedule === 'minute').failedSteps,
+    ).toEqual(['notifications']);
+  });
+});

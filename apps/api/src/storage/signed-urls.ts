@@ -14,6 +14,27 @@ const claimsSchema = z.object({
 export type StorageClaims = z.infer<typeof claimsSchema>;
 
 /**
+ * Image download URLs expire on the next whole hour instead of exactly five minutes after they
+ * were made, so every page that shows the same image within that hour gets the same URL and the
+ * CDN in front of the API (and the browser) can cache it. Documents under `private/` keep their
+ * exact, short expiry and are never cached.
+ */
+export const IMAGE_URL_WINDOW_SECONDS = 60 * 60;
+
+export function isPrivateKey(key: string): boolean {
+  return key.startsWith('private/');
+}
+
+/** Seconds a cache may keep a signed download: never past the URL's own expiry. */
+export function cacheSecondsFor(claims: StorageClaims, now: Date): number {
+  if (isPrivateKey(claims.k)) return 0;
+  return Math.max(
+    0,
+    Math.min(IMAGE_URL_WINDOW_SECONDS, claims.e - Math.floor(now.getTime() / 1000)),
+  );
+}
+
+/**
  * HMAC-signed URLs served by the API's own storage route (ADR-0012, ADR-0032): one object, one
  * method, an expiry, and for uploads a fixed content type and maximum size. Images are served
  * this way with every adapter, so the CDN in front of the API can cache public images and the
@@ -25,7 +46,11 @@ export class UrlSigner {
     private readonly publicBaseUrl: string,
   ) {}
 
-  sign(claims: StorageClaims): string {
+  sign(input: StorageClaims): string {
+    const claims =
+      input.m === 'GET' && !isPrivateKey(input.k)
+        ? { ...input, e: Math.ceil(input.e / IMAGE_URL_WINDOW_SECONDS) * IMAGE_URL_WINDOW_SECONDS }
+        : input;
     const body = Buffer.from(JSON.stringify(claims)).toString('base64url');
     const mac = createHmac('sha256', this.secret).update(body).digest('base64url');
     return `${this.publicBaseUrl.replace(/\/$/, '')}/storage/objects/${body}.${mac}`;

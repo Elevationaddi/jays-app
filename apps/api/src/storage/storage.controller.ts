@@ -4,6 +4,7 @@ import type { Request, Response } from 'express';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { ApiError } from '../common/error.filter.js';
 import { OBJECT_STORAGE, type ObjectStorage } from './storage.js';
+import { cacheSecondsFor, isPrivateKey } from './signed-urls.js';
 
 const denied = () =>
   new ApiError(HttpStatus.FORBIDDEN, 'SIGNATURE_INVALID', 'This link is not valid or has expired.');
@@ -73,12 +74,19 @@ export class StorageController {
     const head = await this.storage.head(claims.k);
     if (!head) throw new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found.');
     const bytes = await this.storage.read(claims.k, head.size);
-    const isPrivate = claims.k.startsWith('private/');
+    const isPrivate = isPrivateKey(claims.k);
+    const cacheSeconds = cacheSecondsFor(claims, this.clock.now());
     res.setHeader('Content-Type', head.contentType);
     res.setHeader('Content-Length', String(bytes.length));
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    // Private documents are never cached; images may be embedded by the web portals and app.
-    res.setHeader('Cache-Control', isPrivate ? 'private, no-store' : 'private, max-age=300');
+    // Private documents are never cached. Image URLs are stable for an hour (signed-urls.ts), so
+    // the CDN and browsers may keep them, but never past the URL's own expiry.
+    if (isPrivate || cacheSeconds === 0) {
+      res.setHeader('Cache-Control', 'private, no-store');
+    } else {
+      res.setHeader('Cache-Control', `public, max-age=${cacheSeconds}, immutable`);
+      res.setHeader('CDN-Cache-Control', `public, s-maxage=${cacheSeconds}`);
+    }
     res.setHeader('Cross-Origin-Resource-Policy', isPrivate ? 'same-site' : 'cross-origin');
     res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     const disposition = claims.d ?? 'attachment';
