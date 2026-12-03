@@ -118,6 +118,13 @@ const en = {
   'unsubscribe.channel.push': 'push notification',
   'unsubscribe.channel.all': 'any channel',
   'error.passwordIncorrect': 'The password is not correct.',
+  'crash.title': 'Something went wrong',
+  'crash.body':
+    'The app hit a problem and could not show this screen. The problem was reported without your personal details. Your cart and bookings are safe.',
+  'crash.retry': 'Try again',
+  'crash.reload': 'Reload',
+  'crash.pageBody':
+    'This page hit a problem. It was reported automatically. Try again, or go back and continue.',
   'business.team.link.title': 'Invite someone without an account',
   'business.team.link.hint':
     'Makes a private link for one email or phone. Send it to them yourself. Only someone who signs in with that email or phone can use it, once, within 7 days.',
@@ -2576,6 +2583,13 @@ const ar: Record<MessageKey, string> = {
   'unsubscribe.channel.push': 'الإشعارات',
   'unsubscribe.channel.all': 'أي قناة',
   'error.passwordIncorrect': 'كلمة المرور غير صحيحة.',
+  'crash.title': 'حدث خطأ ما',
+  'crash.body':
+    'واجه التطبيق مشكلة ولم يتمكن من عرض هذه الشاشة. تم الإبلاغ عن المشكلة دون بياناتك الشخصية. سلتك وحجوزاتك بأمان.',
+  'crash.retry': 'حاول مرة أخرى',
+  'crash.reload': 'إعادة التحميل',
+  'crash.pageBody':
+    'واجهت هذه الصفحة مشكلة وتم الإبلاغ عنها تلقائيًا. حاول مرة أخرى، أو ارجع وتابع.',
   'business.team.link.title': 'دعوة شخص ليس لديه حساب',
   'business.team.link.hint':
     'ينشئ رابطًا خاصًا لبريد إلكتروني أو هاتف واحد. أرسله إليه بنفسك. لا يمكن استخدامه إلا ممن يسجّل الدخول بذلك البريد أو الهاتف، مرة واحدة، خلال 7 أيام.',

@@ -63,6 +63,7 @@ import { StripePaymentProvider } from './payments/stripe-provider.js';
 import { EMAIL_BUDGET, EmailBudget } from './notify/email-budget.js';
 import { PushDevicesController, PushDevicesService } from './notify/push-devices.js';
 import { FcmPushSender, MockPushSender, PUSH_SENDER, type PushSender } from './notify/push.js';
+import { SmtpNotifier } from './notify/smtp-notifier.js';
 import { ResendNotifier } from './notify/resend-notifier.js';
 import { fcmServiceAccount } from '@jays/config';
 import { AdminFinanceController } from './finance/admin-finance.controller.js';
@@ -369,9 +370,11 @@ export class AppModule {
             notifier ??
             (env.NOTIFY_PROVIDER === 'resend'
               ? new ResendNotifier(env.EMAIL_KEY as string, env.EMAIL_FROM as string, budget)
-              : env.NOTIFY_PROVIDER === 'none'
-                ? new NoDeliveryNotifier()
-                : new MockNotifier(env.APP_ENV !== 'test')),
+              : env.NOTIFY_PROVIDER === 'smtp'
+                ? new SmtpNotifier(env.SMTP_URL as string, env.EMAIL_FROM as string, budget)
+                : env.NOTIFY_PROVIDER === 'none'
+                  ? new NoDeliveryNotifier()
+                  : new MockNotifier(env.APP_ENV !== 'test')),
           inject: [EMAIL_BUDGET],
         },
         {

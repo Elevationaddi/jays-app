@@ -2,6 +2,7 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { type Db, JOB_SQL, type SqlJobName } from '@jays/db';
 import { sql } from 'kysely';
 import { NotificationsService } from '../aftercare/notifications.service.js';
+import { CLOCK, type Clock } from '../common/clock.js';
 import { PostgresRateLimiter } from '../common/rate-limit.js';
 import { DB } from '../common/tokens.js';
 import { FinanceScheduler } from '../finance/finance-scheduler.js';
@@ -62,9 +63,11 @@ export class CronRunner {
     @Inject(NotificationsService) private readonly notifications: NotificationsService,
     @Inject(FinanceScheduler) private readonly finance: FinanceScheduler,
     @Inject(PAYMENT_PROVIDER) private readonly payments: PaymentProvider,
+    @Inject(CLOCK) private readonly clock: Clock,
   ) {}
 
   async run(schedule: CronSchedule): Promise<CronResults> {
+    const started = this.clock.now();
     const results: CronResults = {};
     for (const step of CRON_SCHEDULES[schedule]) {
       try {
@@ -75,7 +78,27 @@ export class CronRunner {
         results[step] = 'failed';
       }
     }
+    await this.record(schedule, started, results);
     return results;
+  }
+
+  /** Remembers the outcome for GET /health/jobs (ADR-0048). Never throws. */
+  private async record(schedule: CronSchedule, started: Date, results: CronResults) {
+    const failed = Object.entries(results)
+      .filter(([, v]) => v === 'failed')
+      .map(([k]) => k);
+    try {
+      // last_run_at only moves forward, so the request ticker's claims are unaffected.
+      await sql`
+        INSERT INTO cron_ticks (schedule, last_run_at, last_finished_at, last_failed_steps)
+        VALUES (${schedule}, ${started}, ${this.clock.now()}, ${failed}::text[])
+        ON CONFLICT (schedule) DO UPDATE SET
+          last_run_at = greatest(cron_ticks.last_run_at, EXCLUDED.last_run_at),
+          last_finished_at = EXCLUDED.last_finished_at,
+          last_failed_steps = EXCLUDED.last_failed_steps`.execute(this.db);
+    } catch (error) {
+      this.log.error({ err: error, schedule }, 'could not record the cron run');
+    }
   }
 
   private async step(step: Step): Promise<number> {

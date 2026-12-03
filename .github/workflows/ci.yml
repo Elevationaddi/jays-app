@@ -196,6 +196,81 @@ jobs:
         if: always()
         run: for c in api api-vercel worker business; do docker logs "$c" 2>&1 | tail -40 || true; done
 
+  e2e:
+    name: Browser tests and real ClamAV (Playwright, local stack)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: jays
+          POSTGRES_PASSWORD: jays
+          POSTGRES_DB: jays
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U jays -d jays"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Start ClamAV (official open-source image; downloads signatures on start)
+        run: docker run -d --name clamav -p 3310:3310 clamav/clamav:stable
+      - name: Install Playwright and Chromium (open source, outside the lockfile)
+        run: |
+          npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+          "$RUNNER_TEMP/pw/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Local stack with the fictional seed data
+        run: |
+          set -a && . ./.env.example && set +a
+          pnpm db:migrate
+          pnpm db:seed
+          pnpm --filter @jays/business build
+          pnpm --filter @jays/admin build
+          pnpm --filter @jays/customer export:web
+          (cd apps/api && nohup node dist/src/main.js > "$RUNNER_TEMP/api.log" 2>&1 &)
+          (cd apps/business && nohup npx next start --port 3001 > "$RUNNER_TEMP/business.log" 2>&1 &)
+          (cd apps/admin && nohup npx next start --port 3002 > "$RUNNER_TEMP/admin.log" 2>&1 &)
+          nohup node tests/e2e/serve-static.mjs apps/customer/dist 8081 > "$RUNNER_TEMP/web.log" 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:3000/v1/health/ready > /dev/null \
+              && curl -fs -o /dev/null http://localhost:3001/sign-in \
+              && curl -fs -o /dev/null http://localhost:3002/sign-in && break
+            sleep 2
+          done
+        env:
+          NEXT_TELEMETRY_DISABLED: '1'
+      - name: Browser tests (business portal, admin console, customer web build)
+        env:
+          NODE_PATH: ${{ runner.temp }}/pw/node_modules
+          E2E_REQUIRE_PLAYWRIGHT: '1'
+          WEB_URL: http://127.0.0.1:8081
+        run: pnpm test:e2e
+      - name: Real ClamAV rejects EICAR and accepts clean files
+        run: |
+          for i in $(seq 1 90); do
+            [ "$(printf 'zPING\0' | nc -w 2 127.0.0.1 3310 | tr -d '\0')" = PONG ] && break
+            sleep 5
+          done
+          CLAMAV_HOST=127.0.0.1 node scripts/clamav/eicar-check.mjs
+      - name: Black-box security probe (headers, CORS, sessions, forged tokens, throttling)
+        run: node scripts/security/probe.mjs
+      - name: Logs
+        if: always()
+        run: |
+          tail -40 "$RUNNER_TEMP"/*.log || true
+          docker logs clamav 2>&1 | tail -20 || true
+
   security:
     name: Secret scan and dependency audit
     runs-on: ubuntu-latest

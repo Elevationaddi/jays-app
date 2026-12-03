@@ -50,3 +50,33 @@ export class ErrorEnvelopeDto {
   @ApiProperty({ type: ErrorBodyDto })
   error!: ErrorBodyDto;
 }
+
+export class JobScheduleDto {
+  @ApiProperty({ enum: ['minute', 'five-minutes', 'hourly'] })
+  schedule!: string;
+
+  @ApiProperty({ nullable: true, type: String, description: 'When the last run finished.' })
+  lastFinishedAt!: string | null;
+
+  @ApiProperty({
+    nullable: true,
+    type: Number,
+    description: 'Minutes since the last run finished.',
+  })
+  minutesAgo!: number | null;
+
+  @ApiProperty({ type: [String], description: 'Steps of the last run that failed.' })
+  failedSteps!: string[];
+}
+
+export class JobsHealthDto {
+  /**
+   * `ok`; `idle` when nothing has run yet or, with request-driven schedules, while nobody uses the
+   * site; `failing` when a step of a last run failed; `stale` when the jobs stopped running.
+   */
+  @ApiProperty({ enum: ['ok', 'idle', 'failing', 'stale'] })
+  status!: 'ok' | 'idle' | 'failing' | 'stale';
+
+  @ApiProperty({ type: [JobScheduleDto] })
+  schedules!: JobScheduleDto[];
+}

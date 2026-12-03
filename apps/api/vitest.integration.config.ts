@@ -13,6 +13,8 @@ const SEQUENTIAL = [
   'src/legal/legal.int.test.ts',
   // Sets the platform-wide processing fee schedule (A7).
   'src/finance/processing-fees.int.test.ts',
+  // Owns the global cron_ticks rows that cron.int.test.ts also writes (ADR-0044, ADR-0048).
+  'src/cron/request-ticker.int.test.ts',
 ];
 
 export default defineConfig({

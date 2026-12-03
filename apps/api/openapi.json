@@ -53,6 +53,37 @@
         ]
       }
     },
+    "/v1/health/jobs": {
+      "get": {
+        "operationId": "HealthController_jobs",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Jobs run and none failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobsHealthDto"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Failing or stopped.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobsHealthDto"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "health"
+        ]
+      }
+    },
     "/v1/admin/settings": {
       "get": {
         "operationId": "AdminSettingsController_overview",
@@ -84636,6 +84667,70 @@
         "required": [
           "status",
           "checks"
+        ]
+      },
+      "JobScheduleDto": {
+        "type": "object",
+        "properties": {
+          "schedule": {
+            "type": "string",
+            "enum": [
+              "minute",
+              "five-minutes",
+              "hourly"
+            ]
+          },
+          "lastFinishedAt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "When the last run finished."
+          },
+          "minutesAgo": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "description": "Minutes since the last run finished."
+          },
+          "failedSteps": {
+            "description": "Steps of the last run that failed.",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "schedule",
+          "lastFinishedAt",
+          "minutesAgo",
+          "failedSteps"
+        ]
+      },
+      "JobsHealthDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "idle",
+              "failing",
+              "stale"
+            ]
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JobScheduleDto"
+            }
+          }
+        },
+        "required": [
+          "status",
+          "schedules"
         ]
       },
       "ErrorBodyDto": {

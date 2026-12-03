@@ -17,8 +17,9 @@ let chromium;
 try {
   ({ chromium } = require('playwright'));
 } catch {
+  // CI sets E2E_REQUIRE_PLAYWRIGHT so a missing browser fails instead of passing silently.
   console.log('SKIP: Playwright is not installed on this machine');
-  process.exit(0);
+  process.exit(process.env.E2E_REQUIRE_PLAYWRIGHT ? 1 : 0);
 }
 
 const API = process.env.API_URL ?? 'http://localhost:3000/v1';
@@ -131,6 +132,25 @@ try {
       `another business's finance page answered ${status} at ${page.url()}`,
     );
   });
+
+  await check(
+    'an owner can start two-step sign-in and make an invitation link (ADR-0046)',
+    async () => {
+      await page.goto(`${BUSINESS}/business/${own}/account`);
+      await page.click('section:has(#two-factor) button[type="submit"]');
+      await page.waitForURL((u) => u.search.includes('setup=1'));
+      const key = await page.locator('section:has(#two-factor) code').innerText();
+      assert(/^[A-Z2-7]{32}$/.test(key.trim()), 'no authenticator key was shown');
+      await page.goto(`${BUSINESS}/business/${own}/team`);
+      const form = page.locator('form:has(#link-identifier)');
+      await form.locator('#link-identifier').fill(`invitee-${Date.now()}@example.test`);
+      await form.locator('input[name="permissions"][value="fulfillment"]').check();
+      await form.locator('button[type="submit"]').click();
+      const link = await page.locator('input[aria-label]').first().inputValue({ timeout: 10000 });
+      assert(/\/join#[A-Za-z0-9_-]{40,}$/.test(link), `unexpected invitation link ${link}`);
+      assert(!page.url().includes('#'), 'the invitation token reached the address bar');
+    },
+  );
 
   await check('a business document uploads straight to storage and is checked (T12)', async () => {
     const res = await fetch(`${API}/businesses`, {

@@ -151,6 +151,30 @@ describe('apiEnvSchema', () => {
     expect(paths).not.toContain('MALWARE_SCANNER');
   });
 
+  it('needs an encrypted SMTP URL and a sender for the inactive SMTP adapter (ADR-0048)', () => {
+    expect(issuesOf(() => parseEnv(apiEnvSchema, { ...local, NOTIFY_PROVIDER: 'smtp' }))).toEqual([
+      'SMTP_URL',
+      'EMAIL_FROM',
+    ]);
+    expect(
+      issuesOf(() =>
+        parseEnv(apiEnvSchema, {
+          ...local,
+          NOTIFY_PROVIDER: 'smtp',
+          SMTP_URL: 'https://mail.example.test',
+          EMAIL_FROM: 'a@example.test',
+        }),
+      ),
+    ).toEqual(['SMTP_URL']);
+    const env = parseEnv(apiEnvSchema, {
+      ...local,
+      NOTIFY_PROVIDER: 'smtp',
+      SMTP_URL: 'smtps://user:fictional@mail.example.test:465',
+      EMAIL_FROM: 'JAYS <no-reply@mail.example.test>',
+    });
+    expect(env.NOTIFY_PROVIDER).toBe('smtp');
+  });
+
   it('needs a key and sender for Resend, and a service account for FCM', () => {
     expect(issuesOf(() => parseEnv(apiEnvSchema, { ...local, NOTIFY_PROVIDER: 'resend' }))).toEqual(
       ['EMAIL_KEY', 'EMAIL_FROM'],

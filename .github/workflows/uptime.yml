@@ -1,0 +1,50 @@
+# Uptime and background-job check for private staging (ADR-0048). Uses only GitHub Actions (free
+# allowance): no monitoring service or account. OFF until the repository variable
+# UPTIME_CHECKS_ENABLED is "true". Every 6 hours costs about 120 Actions minutes a month.
+#
+# Variables (repository or the "staging" environment):
+#   UPTIME_CHECKS_ENABLED  "true" to run on the schedule
+#   STAGING_API_URL        for example https://jays-staging-api.vercel.app
+# Secrets (optional):
+#   VERCEL_BYPASS_TOKEN    Vercel deployment-protection bypass, if the API project is protected
+name: Staging uptime
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch' || vars.UPTIME_CHECKS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: staging
+    env:
+      API: ${{ vars.STAGING_API_URL }}
+      BYPASS: ${{ secrets.VERCEL_BYPASS_TOKEN }}
+    steps:
+      - name: API ready, and background jobs running without failures
+        run: |
+          test -n "$API" || { echo "Set the STAGING_API_URL variable" >&2; exit 1; }
+          h=(); [ -n "$BYPASS" ] && h=(-H "x-vercel-protection-bypass: $BYPASS")
+          curl -fsS --max-time 30 "${h[@]}" "$API/v1/health/ready"; echo
+          # Request-driven schedules (ADR-0044) run after requests: the call above starts any
+          # that are due, so wait for it before reading the job status.
+          sleep 45
+          code=$(curl -sS --max-time 30 -o jobs.json -w '%{http_code}' "${h[@]}" "$API/v1/health/jobs")
+          cat jobs.json; echo
+          test "$code" = 200
+      - name: Open an issue when staging is down
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh issue create --title "Staging check failed $(date -u +%Y-%m-%dT%H:%MZ)" \
+            --body "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID. The API was not ready or a background job failed or stopped (GET /v1/health/jobs)." \
+            --assignee "$GITHUB_REPOSITORY_OWNER" || true
