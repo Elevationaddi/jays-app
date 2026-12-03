@@ -120,7 +120,7 @@ if (customers.length >= 2) {
     expect([401, 403].includes(admin.status), `/admin/me returned ${admin.status}`);
   });
 } else {
-  results.push({ name: 'role boundaries (T03)', ok: true, detail: 'SKIPPED: no credentials file' });
+  results.push({ name: 'role boundaries (T03)', skipped: true, detail: 'no credentials file' });
 }
 
 if (process.env.SKIP_RATE_LIMIT !== '1') {
@@ -139,7 +139,11 @@ if (process.env.SKIP_RATE_LIMIT !== '1') {
 }
 
 for (const r of results)
-  console.log(`${r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `  (${r.detail})` : ''}`);
-const failed = results.filter((r) => !r.ok).length;
-console.log(`\n${results.length - failed}/${results.length} checks passed against ${API}`);
+  console.log(
+    `${r.skipped ? 'SKIP' : r.ok ? 'PASS' : 'FAIL'}  ${r.name}${r.detail ? `  (${r.detail})` : ''}`,
+  );
+const failed = results.filter((r) => !r.ok && !r.skipped).length;
+const skipped = results.filter((r) => r.skipped).length;
+const run = results.length - skipped;
+console.log(`\n${run - failed}/${run} checks passed, ${skipped} skipped (not run), against ${API}`);
 process.exit(failed ? 1 : 0);
