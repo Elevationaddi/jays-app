@@ -22,7 +22,12 @@ export async function signIn(formData: FormData) {
   let destination: string;
   try {
     const api = await serverApi();
-    const result = await api.login(identifier, String(formData.get('password') ?? ''));
+    const code = String(formData.get('totpCode') ?? '').trim();
+    const result = await api.login(
+      identifier,
+      String(formData.get('password') ?? ''),
+      code || undefined,
+    );
     if (result.status === 'verification_required') {
       const c = result.challenge;
       destination = `/verify?${new URLSearchParams({ c: c.challengeId, to: c.destination, returnTo }).toString()}`;

@@ -188,3 +188,31 @@ export async function signOutDevice(f: FormData) {
   }
   redirect(`${path}?signedOut=1`);
 }
+
+/** Two-step sign-in (ADR-0046): the page shows a new key once `setup=1` is in the address. */
+export async function startTwoFactor(f: FormData) {
+  const id = uuid(f, 'businessId');
+  redirect(`/business/${id}/account?setup=1#two-factor`);
+}
+
+export async function enableTwoFactor(f: FormData) {
+  const id = uuid(f, 'businessId');
+  const path = `/business/${id}/account`;
+  try {
+    await (await serverApi()).enableMyTwoFactor(text(f, 'code'));
+  } catch (error) {
+    fail(path, error);
+  }
+  redirect(`${path}?twoFactor=on`);
+}
+
+export async function disableTwoFactor(f: FormData) {
+  const id = uuid(f, 'businessId');
+  const path = `/business/${id}/account`;
+  try {
+    await (await serverApi()).disableMyTwoFactor(String(f.get('password') ?? ''), text(f, 'code'));
+  } catch (error) {
+    fail(path, error);
+  }
+  redirect(`${path}?twoFactor=off`);
+}

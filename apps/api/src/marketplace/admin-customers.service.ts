@@ -145,6 +145,7 @@ export class AdminCustomersService {
       ]);
     return {
       ...this.summary(u),
+      twoFactorEnabled: u.mfa_enabled_at !== null,
       restrictedReason: u.restricted_reason,
       restrictedAt: u.restricted_at?.toISOString() ?? null,
       deletedAt: u.deleted_at?.toISOString() ?? null,
@@ -204,6 +205,53 @@ export class AdminCustomersService {
         targetType: 'user',
         targetId: userId,
         reason: body.reason,
+        requestId: meta.requestId,
+      });
+    });
+    return this.detail(userId);
+  }
+
+  /**
+   * Turns off a person's two-step sign-in after support has checked who they are (lost phone;
+   * ADR-0046). Signs them out everywhere, tells them in the app and is audited with the reason.
+   */
+  async resetTwoFactor(adminId: string, userId: string, reason: string, meta: RequestMeta) {
+    const now = this.clock.now();
+    await this.db.transaction().execute(async (trx) => {
+      const u = await trx
+        .selectFrom('users')
+        .select(['id', 'mfa_enabled_at'])
+        .where('id', '=', userId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!u) throw notFound();
+      if (!u.mfa_enabled_at) return;
+      await trx
+        .updateTable('users')
+        .set({
+          mfa_secret_enc: null,
+          mfa_pending_secret_enc: null,
+          mfa_enabled_at: null,
+          mfa_last_step: null,
+        })
+        .where('id', '=', userId)
+        .execute();
+      await this.sessions.revokeAllForSubject(trx, userId, now, 'admin');
+      await trx
+        .insertInto('outbox')
+        .values({
+          event_type: 'security.two_factor_changed',
+          payload: JSON.stringify({ userId, state: 'off' }),
+          available_at: now,
+        })
+        .execute();
+      await writeAudit(trx, {
+        actorType: 'admin',
+        actorId: adminId,
+        action: 'customer.two_factor_reset',
+        targetType: 'user',
+        targetId: userId,
+        reason,
         requestId: meta.requestId,
       });
     });

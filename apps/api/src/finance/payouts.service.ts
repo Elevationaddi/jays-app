@@ -122,6 +122,7 @@ export class PayoutsService {
           'e.commission_refunded_fils',
           'e.commission_vat_fils',
           'e.commission_vat_refunded_fils',
+          'e.merchant_fee_fils',
           (eb) =>
             eb
               .exists(
@@ -171,6 +172,7 @@ export class PayoutsService {
             commissionRefundedFils: e.commission_refunded_fils,
             commissionVatFils: e.commission_vat_fils,
             commissionVatRefundedFils: e.commission_vat_refunded_fils,
+            merchantFeeFils: e.merchant_fee_fils,
           }),
         0,
       );

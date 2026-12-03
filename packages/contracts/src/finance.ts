@@ -31,6 +31,7 @@ export const ledgerKindSchema = z.enum([
   'payout_initiated',
   'payout_paid',
   'payout_failed',
+  'processing_fee',
 ]);
 
 // Business ---------------------------------------------------------------------------------------
@@ -48,6 +49,8 @@ export const financeSummarySchema = z.object({
   paidOutFils: fils,
   commissionFils: fils,
   refundedFils: fils,
+  /** Processing fees the business bore (A7); zero while JAYS bears them. */
+  processingFeesFils: fils,
   onHold: z.boolean(),
   holdReason: z.string().nullable(),
   disputeWindowDays: z.number().int(),
@@ -68,6 +71,9 @@ export const earningSchema = z.object({
   /** VAT on the commission still charged after refunds (D4). Zero while the platform is not VAT registered. */
   commissionVatFils: fils,
   refundedFils: fils,
+  /** This earning's share of the payment processing fee and who bears it (A7). */
+  processingFeeFils: fils,
+  processingFeeBearer: z.enum(['platform', 'merchant']),
   netFils: fils,
   status: earningStatusSchema,
   eligibleAt: isoDateTime.nullable(),
@@ -183,7 +189,11 @@ export const financeOverviewSchema = z.object({
     /** VAT charged on commission, owed to the tax authority (D4). */
     platformOutputVatFils: fils,
     unallocatedReceiptsFils: fils,
+    /** Processing fees JAYS bore, an expense (A7). */
+    processingFeesFils: fils,
   }),
+  /** Processing fees charged on captured payments, by who bore them (A7). */
+  processingFees: z.object({ platformBorneFils: fils, merchantBorneFils: fils }),
   paymentsNeedingAttention: z.number().int(),
   payoutsNeedingAttention: z.number().int(),
   refundRequestsPending: z.number().int(),

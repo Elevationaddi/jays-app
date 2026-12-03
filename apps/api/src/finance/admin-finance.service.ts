@@ -116,7 +116,9 @@ export class AdminFinanceService {
         platformCommissionFils: -net('platform_commission'),
         platformOutputVatFils: -net('platform_output_vat'),
         unallocatedReceiptsFils: -net('unallocated_receipts'),
+        processingFeesFils: net('processing_fees'),
       },
+      processingFees: await this.processingFeeTotals(),
       paymentsNeedingAttention: Number(c?.payments ?? 0),
       payoutsNeedingAttention: Number(c?.payouts ?? 0),
       refundRequestsPending: Number(c?.requests ?? 0),
@@ -136,6 +138,17 @@ export class AdminFinanceService {
       settings: await this.settings(now),
       feeRules: await this.feeRules(now),
     };
+  }
+
+  private async processingFeeTotals() {
+    const row = await this.db
+      .selectFrom('merchant_earnings')
+      .select([
+        sql<string>`coalesce(sum(processing_fee_fils - merchant_fee_fils), 0)`.as('platform'),
+        sql<string>`coalesce(sum(merchant_fee_fils), 0)`.as('merchant'),
+      ])
+      .executeTakeFirstOrThrow();
+    return { platformBorneFils: Number(row.platform), merchantBorneFils: Number(row.merchant) };
   }
 
   async settings(now = this.clock.now()): Promise<FinanceSettingView[]> {

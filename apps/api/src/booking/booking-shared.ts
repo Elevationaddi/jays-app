@@ -599,6 +599,8 @@ export async function bookingAmounts(
       'refunded_fils',
       'commission_refunded_fils',
       'commission_vat_refunded_fils',
+      'processing_fee_fils',
+      'merchant_fee_fils',
     ])
     .where('booking_id', '=', row.id)
     .executeTakeFirst();
@@ -610,7 +612,8 @@ export async function bookingAmounts(
     discountFils: row.discount_fils,
     commissionFils: e ? e.commission_fils - e.commission_refunded_fils : null,
     commissionVatFils: e ? e.commission_vat_fils - e.commission_vat_refunded_fils : null,
-    processingFeeFils: null,
+    // The share the merchant bears (A7); null before payment, 0 when JAYS bears it.
+    processingFeeFils: e ? e.merchant_fee_fils : null,
     refundedFils: e ? e.refunded_fils : (row.refund_fils ?? 0),
     merchantNetFils: e
       ? netOf({
@@ -620,6 +623,7 @@ export async function bookingAmounts(
           commissionRefundedFils: e.commission_refunded_fils,
           commissionVatFils: e.commission_vat_fils,
           commissionVatRefundedFils: e.commission_vat_refunded_fils,
+          merchantFeeFils: e.merchant_fee_fils,
         })
       : null,
   };

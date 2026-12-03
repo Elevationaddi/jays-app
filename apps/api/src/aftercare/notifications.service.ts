@@ -600,6 +600,15 @@ export class NotificationsService {
         if (!userId) return null;
         return { recipients: await this.users([userId], null), params: {} };
       }
+      case 'security.two_factor_changed': {
+        const userId = str('userId');
+        if (!userId) return null;
+        const on = str('state') === 'on';
+        const recipients = await this.users([userId], null);
+        const locale = recipients[0]?.locale ?? 'en';
+        const state = { en: on ? 'turned on' : 'turned off', ar: on ? 'تفعيل' : 'إيقاف' };
+        return { recipients, params: { state: state[locale] } };
+      }
       default:
         return null; // Internal events (payment.*, merchant_order.paid ...) notify no one.
     }

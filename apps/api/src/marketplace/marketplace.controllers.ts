@@ -16,6 +16,7 @@ import {
   adminCustomerListQuerySchema,
   adminCustomerPageSchema,
   adminCustomerRestrictRequestSchema,
+  resetTwoFactorRequestSchema,
   adminPromoCodeSchema,
   adminPromoListQuerySchema,
   adminPromoPauseRequestSchema,
@@ -404,6 +405,26 @@ export class AdminCustomersController {
     body: z.infer<typeof adminCustomerRestrictRequestSchema>,
   ) {
     return this.customers.restrict(admin.adminId, userId, body, requestMeta(req));
+  }
+
+  @Post(':userId/two-factor/reset')
+  @HttpCode(HttpStatus.OK)
+  @RequirePlatformCapability('customers.manage')
+  @ApiParam({ name: 'userId', format: 'uuid' })
+  @ApiOperation({
+    summary:
+      'Turn off a person’s two-step sign-in (lost phone); signs them out everywhere; audited',
+  })
+  @ApiZodBody(resetTwoFactorRequestSchema)
+  @ApiZodResponse(200, adminCustomerDetailSchema, 'The customer.')
+  @ApiErrors(400, 401, 403, 404)
+  resetTwoFactor(
+    @Req() req: Request,
+    @CurrentAdmin() admin: AdminPrincipal,
+    @UuidParam('userId') userId: string,
+    @ZodBody(resetTwoFactorRequestSchema) body: z.infer<typeof resetTwoFactorRequestSchema>,
+  ) {
+    return this.customers.resetTwoFactor(admin.adminId, userId, body.reason, requestMeta(req));
   }
 
   @Post(':userId/assisted-code')

@@ -90,7 +90,7 @@ export class AuthController {
     @ZodBody(loginRequestSchema) body: z.infer<typeof loginRequestSchema>,
     @Req() req: Request,
   ) {
-    return this.auth.login(body.identifier, body.password, requestMeta(req));
+    return this.auth.login(body.identifier, body.password, requestMeta(req), body.totpCode);
   }
 
   @Post('refresh')
