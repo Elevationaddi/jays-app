@@ -442,7 +442,7 @@ export class PromotionsService {
         throw new ApiError(
           HttpStatus.FORBIDDEN,
           'ADMIN_PAUSED',
-          'JAYS paused this code. Contact support to resume it.',
+          'JOIE paused this code. Contact support to resume it.',
         );
       }
       const updated = await trx
