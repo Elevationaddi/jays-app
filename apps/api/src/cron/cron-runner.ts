@@ -82,7 +82,7 @@ export class CronRunner {
     return results;
   }
 
-  /** Remembers the outcome for GET /health/jobs (ADR-0047). Never throws. */
+  /** Remembers the outcome for GET /health/jobs (ADR-0048). Never throws. */
   private async record(schedule: CronSchedule, started: Date, results: CronResults) {
     const failed = Object.entries(results)
       .filter(([, v]) => v === 'failed')

@@ -1,4 +1,4 @@
-# ADR-0047: Image caching, job monitoring, inactive SMTP adapter, test scripts and the ClamAV sandbox measurement
+# ADR-0048: Image caching, job monitoring, inactive SMTP adapter, test scripts and the ClamAV sandbox measurement
 
 - Status: Accepted (SMTP adapter inactive; ClamAV in Vercel Sandbox rejected for production)
 - Date: 2026-12-03

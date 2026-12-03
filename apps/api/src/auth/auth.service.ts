@@ -342,7 +342,7 @@ export class AuthService {
       throw new ApiError(
         HttpStatus.FORBIDDEN,
         'ACCOUNT_RESTRICTED',
-        'This account is restricted. Please contact JAYS support.',
+        'This account is restricted. Please contact JOIE support.',
       );
     }
     if (user.status === 'pending_verification') {

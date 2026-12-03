@@ -20,7 +20,7 @@ export interface MailTransport {
 }
 
 /**
- * Provider-independent email over standard SMTP (ADR-0047), using the open-source `nodemailer`.
+ * Provider-independent email over standard SMTP (ADR-0048), using the open-source `nodemailer`.
  * INACTIVE: no email provider is approved (ADR-0041, founder decision A5), so NOTIFY_PROVIDER
  * stays `none` and sign-up and recovery codes are issued by an administrator. This adapter exists
  * so that, once the founder approves a mailbox that offers SMTP (for example one included in a

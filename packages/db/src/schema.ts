@@ -1132,7 +1132,7 @@ export interface PayoutRunsTable {
 export interface CronTicksTable {
   schedule: 'minute' | 'five-minutes' | 'hourly';
   last_run_at: Date;
-  /** When the last run finished, and which of its steps failed (ADR-0047). */
+  /** When the last run finished, and which of its steps failed (ADR-0048). */
   last_finished_at: Date | null;
   last_failed_steps: ColumnType<string[], string[] | undefined, string[]>;
 }

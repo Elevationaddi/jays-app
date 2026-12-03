@@ -8,3 +8,6 @@ reference
 docs/[0-9]*.md
 CLAUDE.md
 apps/api/openapi.json
+
+# Generated from packages/ui tokens (scripts/design/sync-tokens.mjs)
+apps/*/src/app/tokens.css

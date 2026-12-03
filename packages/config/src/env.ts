@@ -200,7 +200,7 @@ const apiShape = {
   MAPS_KEY: z.string().min(1).optional(),
   EMAIL_KEY: z.string().min(1).optional(),
   /**
-   * Inactive provider-independent email (ADR-0047): `smtps://user:password@host:465`, or `smtp://`
+   * Inactive provider-independent email (ADR-0048): `smtps://user:password@host:465`, or `smtp://`
    * on port 587 with STARTTLS (always required). Only with NOTIFY_PROVIDER=smtp, which needs the
    * founder's approval of a mailbox first.
    */

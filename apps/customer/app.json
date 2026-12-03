@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "JAYS",
+    "name": "JOIE",
     "slug": "jays-customer",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -28,7 +28,7 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "JAYS uses your location only when you tap \"Use my location\", to suggest your emirate. You can choose it from the list instead.",
+          "locationWhenInUsePermission": "JOIE uses your location only when you tap \"Use my location\", to suggest your emirate. You can choose it from the list instead.",
           "isIosBackgroundLocationEnabled": false,
           "isAndroidBackgroundLocationEnabled": false
         }

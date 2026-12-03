@@ -151,7 +151,7 @@ describe('apiEnvSchema', () => {
     expect(paths).not.toContain('MALWARE_SCANNER');
   });
 
-  it('needs an encrypted SMTP URL and a sender for the inactive SMTP adapter (ADR-0047)', () => {
+  it('needs an encrypted SMTP URL and a sender for the inactive SMTP adapter (ADR-0048)', () => {
     expect(issuesOf(() => parseEnv(apiEnvSchema, { ...local, NOTIFY_PROVIDER: 'smtp' }))).toEqual([
       'SMTP_URL',
       'EMAIL_FROM',

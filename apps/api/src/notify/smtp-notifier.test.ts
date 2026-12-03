@@ -22,7 +22,7 @@ const message = {
   idempotencyKey: 'outbox-1-user-1-email',
 };
 
-describe('SmtpNotifier (inactive, provider-independent email, ADR-0047)', () => {
+describe('SmtpNotifier (inactive, provider-independent email, ADR-0048)', () => {
   it('sends the rendered template with a stable Message-ID and uses the shared budget', async () => {
     const sent: Parameters<MailTransport['sendMail']>[0][] = [];
     const { budget, calls } = fakeBudget();

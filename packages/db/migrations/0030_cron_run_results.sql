@@ -1,4 +1,4 @@
--- Job monitoring (ADR-0047). Every scheduled run, however it was started (in-process scheduler,
+-- Job monitoring (ADR-0048). Every scheduled run, however it was started (in-process scheduler,
 -- Vercel Cron or the request ticker), records when it finished and which steps failed, so the
 -- public GET /v1/health/jobs endpoint and the GitHub Actions uptime check can see a stuck or
 -- failing job without any monitoring service.

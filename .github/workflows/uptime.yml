@@ -1,4 +1,4 @@
-# Uptime and background-job check for private staging (ADR-0047). Uses only GitHub Actions (free
+# Uptime and background-job check for private staging (ADR-0048). Uses only GitHub Actions (free
 # allowance): no monitoring service or account. OFF until the repository variable
 # UPTIME_CHECKS_ENABLED is "true". Every 6 hours costs about 120 Actions minutes a month.
 #

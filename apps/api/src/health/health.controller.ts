@@ -8,7 +8,7 @@ import { API_ENV, type ApiEnv, SERVICE_NAME, SERVICE_VERSION } from '../config.j
 import { DEPENDENCY_PROBES, type DependencyProbe, probe } from './dependencies.js';
 import { JobsHealthDto, LivenessDto, ReadinessDto } from './health.dto.js';
 
-/** The minute schedule counts as stopped after this long without a finished run (ADR-0047). */
+/** The minute schedule counts as stopped after this long without a finished run (ADR-0048). */
 export const JOBS_STALE_MINUTES = 10;
 
 @ApiTags('health')
@@ -54,7 +54,7 @@ export class HealthController {
   }
 
   /**
-   * Background jobs (ADR-0047): when each schedule last finished and whether any step failed, for
+   * Background jobs (ADR-0048): when each schedule last finished and whether any step failed, for
    * the GitHub Actions uptime check. 503 when a step failed or the jobs stopped. No personal data.
    */
   @Get('jobs')

@@ -56,7 +56,7 @@ describe('request ticker (ADR-0044)', () => {
   });
 });
 
-describe('GET /v1/health/jobs (ADR-0047)', () => {
+describe('GET /v1/health/jobs (ADR-0048)', () => {
   const at = (minutesAgo: number) => new Date(h.clock.now().getTime() - minutesAgo * 60_000);
   const setMinute = (values: {
     last_run_at: Date;

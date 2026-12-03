@@ -21,3 +21,6 @@ overrides:
   # GHSA-mrhx-c7xc-m3w5 (high) in zod <4.6.6, pulled by @vercel/blob > @vercel/oidc > @vercel/cli-config.
   # The rest of the repository already uses zod 4.6.7; a minor update within zod 4.
   '@vercel/cli-config>zod': '^4.6.7'
+  # GHSA-ghv9-86vm-4v8m (critical, Windows only) in cross-spawn 7.0.x, pulled by @vercel/blob >
+  # @vercel/oidc > @vercel/cli-exec > execa. 7.1 is a patch-compatible fix.
+  'cross-spawn@>=7.0.0 <7.1.0': '>=7.1.0'
