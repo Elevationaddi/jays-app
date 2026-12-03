@@ -1,21 +1,24 @@
-/* Working design tokens (packages/ui, docs/08-design.md). Proposed palette, not final brand. */
+/* Layout and building blocks. Colours, type and radii come from tokens.css (ADR-0047);
+   the JOIE component layer is @jays/ui/portal.css, loaded after this file. */
 :root {
-  --surface: #fbf8f4;
-  --surface-raised: #ffffff;
-  --border: #e4ded6;
-  --text: #26221f;
-  --text-muted: #5e5751;
-  --accent: #6b3f5e;
-  --accent-hover: #56304b;
-  --on-accent: #ffffff;
-  --danger: #a12a2a;
-  --success: #2d6a3e;
-  --warning-bg: #fbf1e4;
-  --radius-sm: 6px;
-  --radius-md: 12px;
-  --radius-lg: 20px;
-  --font-latin: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-arabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Geeza Pro', system-ui, sans-serif;
+  /* JOIE tokens (tokens.css, generated from packages/ui) under the names these styles use. */
+  --surface: var(--color-surface-page);
+  --surface-raised: var(--color-surface-raised);
+  --border: var(--color-border-default);
+  --text: var(--color-text-primary);
+  --text-muted: var(--color-text-secondary);
+  --accent: var(--color-action-primary);
+  --accent-hover: var(--color-action-primary-hover);
+  --on-accent: var(--color-text-on-primary);
+  --danger: var(--color-semantic-error);
+  --success: var(--color-semantic-success);
+  --warning-bg: var(--color-surface-warm);
+  --tint: var(--color-surface-primary-tint);
+  --warning-ink: var(--color-semantic-warning);
+  --radius-sm: var(--radius-xs);
+  --radius-md: var(--radius-xs);
+  --radius-lg: var(--radius-xs);
+  --font-latin: var(--font-sans);
 }
 * {
   box-sizing: border-box;
@@ -115,7 +118,7 @@ h2 {
   color: var(--accent);
 }
 .btn.secondary:hover {
-  background: #f3ecf1;
+  background: var(--tint);
 }
 .btn.ghost {
   background: transparent;
@@ -193,13 +196,13 @@ input[dir='ltr'] {
   border: 1px solid;
 }
 .alert.error {
-  background: #fbeaea;
-  border-color: #e6b8b8;
+  background: var(--color-semantic-error-bg);
+  border-color: transparent;
   color: var(--danger);
 }
 .alert.info {
   background: var(--warning-bg);
-  border-color: #ecd6b8;
+  border-color: transparent;
   color: var(--text);
 }
 
@@ -236,7 +239,7 @@ input[dir='ltr'] {
   border-radius: 14px;
   display: grid;
   place-items: center;
-  background: #f3ecf1;
+  background: var(--tint);
   color: var(--accent);
   font-size: 24px;
 }
@@ -267,7 +270,7 @@ input[dir='ltr'] {
 .badge.pending_review,
 .badge.invited,
 .badge.draft {
-  color: #8a5a00;
+  color: var(--warning-ink);
 }
 .badge.active,
 .badge.approved {
@@ -330,7 +333,7 @@ input[dir='ltr'] {
   font-weight: 500;
 }
 .tabs a[aria-current='page'] {
-  background: #f3ecf1;
+  background: var(--tint);
   color: var(--accent);
 }
 fieldset {
@@ -521,7 +524,7 @@ fieldset.plain[disabled] {
 }
 .store-banner {
   aspect-ratio: 4 / 1;
-  background: linear-gradient(135deg, #efe6ec, #f8f2ea);
+  background: linear-gradient(135deg, #efe9e0, #f7f3ec);
 }
 .store-banner img {
   width: 100%;
@@ -544,7 +547,7 @@ fieldset.plain[disabled] {
   height: 56px;
   border-radius: 14px;
   border: 2px solid var(--surface-raised);
-  background: #f3ecf1;
+  background: var(--tint);
   object-fit: cover;
   display: block;
   flex: none;
@@ -557,7 +560,7 @@ fieldset.plain[disabled] {
 
 .badge.submitted,
 .badge.under_review {
-  color: #8a5a00;
+  color: var(--warning-ink);
 }
 
 /* Phase 3: catalog, inventory and orders */
@@ -604,7 +607,7 @@ details.variant form {
 }
 .badge.paid,
 .badge.delivered {
-  color: #1d6b3a;
+  color: var(--success);
 }
 .badge.archived,
 .badge.canceled,
@@ -637,7 +640,7 @@ details.variant form {
   color: var(--success);
 }
 .badge.held {
-  color: #8a5a00;
+  color: var(--warning-ink);
 }
 .badge.canceled,
 .badge.no_show {
@@ -666,7 +669,7 @@ details.variant form {
 .badge.recon-running,
 .badge.dispute-open,
 .badge.running {
-  color: #8a5a00;
+  color: var(--warning-ink);
 }
 .badge.earning-eligible,
 .badge.completed {
@@ -697,15 +700,15 @@ details.variant form {
 
 /* Phase 6: fulfillment timeline, daily charts and a destructive button. */
 .btn.danger {
-  background: #b42318;
-  border-color: #b42318;
+  background: var(--danger);
+  border-color: var(--danger);
   color: #fff;
 }
 .timeline {
   list-style: none;
   margin: 0;
   padding: 0;
-  border-inline-start: 2px solid #d0d5dd;
+  border-inline-start: 2px solid var(--border);
 }
 .timeline li {
   padding: 4px 0 12px;
@@ -723,23 +726,23 @@ details.variant form {
   align-items: flex-end;
   gap: 2px;
   height: 120px;
-  border-block-end: 1px solid #d0d5dd;
+  border-block-end: 1px solid var(--border);
 }
 .chart .bars span {
   flex: 1;
   min-height: 1px;
-  background: #2e6f6a;
+  background: var(--color-chart-series2);
   border-radius: 2px 2px 0 0;
 }
 .badge.requested,
 .badge.approved,
 .badge.received {
-  background: #fef6e7;
-  color: #8a5300;
+  background: var(--color-semantic-warning-bg);
+  color: var(--warning-ink);
 }
 .badge.rejected {
-  background: #f2f4f7;
-  color: #475467;
+  background: var(--color-semantic-neutral-bg);
+  color: var(--color-semantic-neutral);
 }
 
 /* Private staging only (ADR-0035): says every record is fictional demonstration data. */

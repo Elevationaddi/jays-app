@@ -1,9 +1,8 @@
 import { ApiClientError } from '@jays/api-client';
 import { BUSINESS_PERMISSIONS, MANAGER_GRANTABLE } from '@jays/domain';
 import { notFound } from 'next/navigation';
-import { BusinessNav } from '../../../../components/BusinessNav';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
-import { TopBar } from '../../../../components/TopBar';
+import { WorkspaceShell } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
 import { inviteMember, removeMember } from '../../actions';
@@ -42,14 +41,19 @@ export default async function TeamPage({
   const sep = locale === 'ar' ? '، ' : ', ';
 
   return (
-    <>
-      <TopBar locale={locale} returnTo={`/business/${businessId}/team`} signedIn />
+    <WorkspaceShell
+      locale={locale}
+      business={business}
+      tab="team"
+      returnTo={`/business/${businessId}/team`}
+    >
       <main className="page">
-        <p className="muted" style={{ marginBottom: 4 }}>
-          {business.displayName[locale]}
-        </p>
-        <BusinessNav locale={locale} business={business} current="team" />
-        <h1>{tr('business.team.title')}</h1>
+        <div className="page-head">
+          <div>
+            <h1>{tr('business.team.title')}</h1>
+            <p className="muted">{business.displayName[locale]}</p>
+          </div>
+        </div>
         <ErrorAlert locale={locale} code={query['error']} />
         {!canView ? (
           <div className="alert info">{tr('business.team.noAccess')}</div>
@@ -139,6 +143,6 @@ export default async function TeamPage({
           </section>
         ) : null}
       </main>
-    </>
+    </WorkspaceShell>
   );
 }

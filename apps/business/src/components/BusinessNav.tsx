@@ -2,6 +2,7 @@ import type { BusinessView } from '@jays/contracts';
 import { t, type Locale } from '@jays/i18n';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
+import { setLanguage, signOut } from './actions';
 import {
   MODE_TABS,
   WORKSPACE_MODE_COOKIE,
@@ -32,19 +33,25 @@ export type Tab =
   | 'waitlist'
   | 'account';
 
+/** Shared tabs shown under "Account" at the end of the side nav; the rest of the shared tabs come first. */
+const ACCOUNT_TABS: readonly Tab[] = ['notifications', 'settings', 'account'];
+
 /**
- * Workspace navigation. A business that runs both products and services gets a clear
- * "Manage Products | Manage Services" switch; the tab row then shows the shared tabs plus only
- * the tabs of the current mode. Tabs are shown only for what the member's capabilities allow.
+ * Workspace navigation (JOIE side nav, ADR-0047). A business that runs both products and services
+ * gets the "Manage Products | Manage Services" switch at the top; the nav then shows the shared
+ * tabs, the tabs of the current mode in their own group, and account tabs. Tabs are shown only
+ * for what the member's capabilities allow. Rendered inside the portal's DrawerShell.
  */
 export async function BusinessNav({
   locale,
   business,
   current,
+  returnTo,
 }: {
   locale: Locale;
-  business: Pick<BusinessView, 'id' | 'myCapabilities' | 'modes'>;
+  business: Pick<BusinessView, 'id' | 'myCapabilities' | 'modes' | 'displayName'>;
   current: Tab;
+  returnTo: string;
 }) {
   const can = (c: BusinessView['myCapabilities'][number]) => business.myCapabilities.includes(c);
   const services = business.modes.services !== 'not_activated';
@@ -183,15 +190,51 @@ export async function BusinessNav({
       show: true,
     },
   ];
+  const visible = tabs.filter((tab) => tab.show && !hiddenTabs.includes(tab.key));
+  const modeKeys: readonly string[] = MODE_TABS[mode];
+  const groups: { label: string; items: typeof visible }[] = [
+    {
+      label: t(locale, 'business.nav.group.shared'),
+      items: visible.filter(
+        (tab) =>
+          tab.key !== 'gateway' && !modeKeys.includes(tab.key) && !ACCOUNT_TABS.includes(tab.key),
+      ),
+    },
+    {
+      label: t(locale, `business.mode.${mode}`),
+      items: visible.filter((tab) => modeKeys.includes(tab.key)),
+    },
+    {
+      label: t(locale, 'business.nav.group.account'),
+      items: visible.filter((tab) => ACCOUNT_TABS.includes(tab.key)),
+    },
+  ];
   return (
-    <div style={{ margin: '16px 0 24px' }}>
+    <>
+      <div className="sidenav-head">
+        <Link href="/business/gateway" className="wordmark">
+          {t(locale, 'app.name')}
+        </Link>
+        <small>{t(locale, 'surface.business')}</small>
+      </div>
+      <Link
+        href="/business/gateway"
+        className="workspace-card"
+        aria-current={current === 'gateway' ? 'page' : undefined}
+        aria-label={`${business.displayName[locale]}. ${t(locale, 'business.nav.switchWorkspace')}`}
+      >
+        <span>
+          <strong>{business.displayName[locale]}</strong>
+          <small>{t(locale, 'business.nav.gateway')}</small>
+        </span>
+        <span aria-hidden="true">⇅</span>
+      </Link>
       {activated.length === 2 ? (
-        <nav className="switcher mode-switch" aria-label={t(locale, 'business.mode.switch')}>
+        <nav className="mode-segment" aria-label={t(locale, 'business.mode.switch')}>
           {activated.map((m) => (
             <Link
               key={m}
               href={`/business/${business.id}/mode/${m}`}
-              className={m === mode ? 'btn' : 'btn secondary'}
               aria-current={m === mode ? 'true' : undefined}
               prefetch={false}
             >
@@ -200,19 +243,47 @@ export async function BusinessNav({
           ))}
         </nav>
       ) : null}
-      <nav className="tabs" aria-label={t(locale, 'business.nav.label')}>
-        {tabs
-          .filter((tab) => tab.show && !hiddenTabs.includes(tab.key))
-          .map((tab) => (
-            <Link
-              key={tab.key}
-              href={tab.href}
-              aria-current={current === tab.key ? 'page' : undefined}
-            >
-              {tab.label}
-            </Link>
+      <nav aria-label={t(locale, 'business.nav.label')}>
+        {groups
+          .filter((g) => g.items.length > 0)
+          .map((g) => (
+            <div key={g.label}>
+              <p className="sidenav-group">{g.label}</p>
+              <ul>
+                {g.items.map((tab) => (
+                  <li key={tab.key}>
+                    <Link
+                      href={tab.href}
+                      className="sidenav-link"
+                      aria-current={current === tab.key ? 'page' : undefined}
+                    >
+                      {tab.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
       </nav>
-    </div>
+      <div className="sidenav-foot">
+        <form action={setLanguage}>
+          <input type="hidden" name="lang" value={locale === 'ar' ? 'en' : 'ar'} />
+          <input type="hidden" name="returnTo" value={returnTo} />
+          <button
+            className="linklike"
+            type="submit"
+            lang={locale === 'ar' ? 'en' : 'ar'}
+            aria-label={t(locale, 'language.label')}
+          >
+            {t(locale, 'language.switch')}
+          </button>
+        </form>
+        <form action={signOut}>
+          <button className="linklike" type="submit">
+            {t(locale, 'common.signOut')}
+          </button>
+        </form>
+      </div>
+    </>
   );
 }

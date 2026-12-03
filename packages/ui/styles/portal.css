@@ -923,3 +923,24 @@ html[dir='rtl'] .sidenav.light .sidenav-link[aria-current='page'] {
   margin-top: 8px;
   max-width: 72ch;
 }
+
+/* Sign-in, register and other pages outside the workspace: a 440 px card under the top bar. */
+.topbar + .page.narrow,
+.staging-notice + .topbar + .page.narrow {
+  margin-top: 48px;
+  margin-bottom: 64px;
+  padding: 32px;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-default);
+}
+.topbar + .page.narrow h1 {
+  font-size: 1.5rem;
+}
+@media (max-width: 480px) {
+  .topbar + .page.narrow {
+    margin: 0;
+    border: 0;
+    padding: 24px 20px 48px;
+    background: transparent;
+  }
+}

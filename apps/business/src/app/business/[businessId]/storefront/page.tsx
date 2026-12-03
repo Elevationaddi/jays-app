@@ -1,9 +1,8 @@
 import { ApiClientError } from '@jays/api-client';
 import type { MediaView, StorefrontView } from '@jays/contracts';
 import { notFound } from 'next/navigation';
-import { BusinessNav } from '../../../../components/BusinessNav';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
-import { TopBar } from '../../../../components/TopBar';
+import { WorkspaceShell } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
 import { removeStorefrontImage, saveStorefront, uploadStorefrontImage } from './actions';
@@ -32,13 +31,11 @@ export default async function StorefrontPage({
   const returnTo = `/business/${businessId}/storefront`;
   if (!business.myCapabilities.includes('storefront.manage')) {
     return (
-      <>
-        <TopBar locale={locale} returnTo={returnTo} signedIn />
+      <WorkspaceShell locale={locale} business={business} tab="storefront" returnTo={returnTo}>
         <main className="page narrow">
-          <BusinessNav locale={locale} business={business} current="storefront" />
           <div className="alert info">{tr('business.team.noAccess')}</div>
         </main>
-      </>
+      </WorkspaceShell>
     );
   }
   const view: StorefrontView = await api.storefront(businessId);
@@ -46,15 +43,15 @@ export default async function StorefrontPage({
   const draft = view.draft;
 
   return (
-    <>
-      <TopBar locale={locale} returnTo={returnTo} signedIn />
+    <WorkspaceShell locale={locale} business={business} tab="storefront" returnTo={returnTo}>
       <main className="page">
-        <p className="muted" style={{ marginBottom: 4 }}>
-          {business.displayName[locale]}
-        </p>
-        <BusinessNav locale={locale} business={business} current="storefront" />
-        <h1>{tr('storefront.title')}</h1>
-        <p className="muted">{tr('storefront.intro')}</p>
+        <div className="page-head">
+          <div>
+            <h1>{tr('storefront.title')}</h1>
+            <p className="muted">{business.displayName[locale]}</p>
+            <p className="muted page-intro">{tr('storefront.intro')}</p>
+          </div>
+        </div>
         <ErrorAlert locale={locale} code={query['error']} />
         {query['saved'] ? (
           <div className="alert info" role="status">
@@ -173,7 +170,7 @@ export default async function StorefrontPage({
           </aside>
         </div>
       </main>
-    </>
+    </WorkspaceShell>
   );
 }
 

@@ -1,13 +1,13 @@
 import { ApiClientError } from '@jays/api-client';
 import type { BusinessView } from '@jays/contracts';
 import { fils, formatAed } from '@jays/domain';
-import type { Locale } from '@jays/i18n';
+import { t, type Locale } from '@jays/i18n';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { serverApi } from '../lib/api';
 import { BusinessNav, type Tab } from './BusinessNav';
+import { DrawerShell } from './DrawerShell';
 import { ErrorAlert } from './ErrorAlert';
-import { TopBar } from './TopBar';
 
 /** Loads the business the member is working in, or 404s (also for businesses they are not in). */
 export async function loadBusiness(businessId: string): Promise<BusinessView> {
@@ -42,15 +42,15 @@ export function Workspace({
   children: ReactNode;
 }) {
   return (
-    <>
-      <TopBar locale={locale} returnTo={path} signedIn />
-      <main className="page">
-        <p className="muted" style={{ marginBottom: 4 }}>
-          {business.displayName[locale]}
-        </p>
-        <BusinessNav locale={locale} business={business} current={tab} />
-        <h1>{title}</h1>
-        {intro ? <p className="muted">{intro}</p> : null}
+    <WorkspaceShell locale={locale} business={business} tab={tab} returnTo={path}>
+      <main className="page" id="main">
+        <div className="page-head">
+          <div>
+            <h1>{title}</h1>
+            <p className="muted">{business.displayName[locale]}</p>
+            {intro ? <p className="muted page-intro">{intro}</p> : null}
+          </div>
+        </div>
         <ErrorAlert locale={locale} code={error} />
         {notice ? (
           <div className="alert info" role="status">
@@ -59,7 +59,39 @@ export function Workspace({
         ) : null}
         {children}
       </main>
-    </>
+    </WorkspaceShell>
+  );
+}
+
+/** The side nav frame alone, for pages that lay out their own heading. */
+export function WorkspaceShell({
+  locale,
+  business,
+  tab,
+  returnTo,
+  children,
+}: {
+  locale: Locale;
+  business: Pick<BusinessView, 'id' | 'myCapabilities' | 'modes' | 'displayName'>;
+  tab: Tab;
+  returnTo: string;
+  children: ReactNode;
+}) {
+  return (
+    <DrawerShell
+      tone="dark"
+      menuLabel={t(locale, 'nav.menu')}
+      closeLabel={t(locale, 'nav.menu.close')}
+      topbar={
+        <div>
+          <strong>{business.displayName[locale]}</strong>
+          <small style={{ display: 'block' }}>{t(locale, 'surface.business')}</small>
+        </div>
+      }
+      nav={<BusinessNav locale={locale} business={business} current={tab} returnTo={returnTo} />}
+    >
+      {children}
+    </DrawerShell>
   );
 }
 

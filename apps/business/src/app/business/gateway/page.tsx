@@ -3,9 +3,9 @@ import type { BusinessModeStatus, MyMembership } from '@jays/contracts';
 import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { BusinessNav } from '../../../components/BusinessNav';
 import { ErrorAlert } from '../../../components/ErrorAlert';
 import { TopBar } from '../../../components/TopBar';
+import { WorkspaceShell } from '../../../components/Workspace';
 import { serverApi } from '../../../lib/api';
 import { translator } from '../../../lib/i18n';
 import { WORKSPACE_COOKIE } from '../../../lib/session';
@@ -46,7 +46,132 @@ export default async function GatewayPage({ searchParams }: { searchParams: Sear
   const active = memberships.filter((m) => m.status === 'active');
   const name = (m: MyMembership) => m.business.displayName[locale];
 
-  return (
+  const content = (
+    <main className="page">
+      <ErrorAlert locale={locale} code={params['error']} />
+      {params['left'] ? (
+        <div className="alert info" role="status">
+          {tr('business.leave.done')}
+        </div>
+      ) : null}
+      {invitations.length > 0 ? (
+        <section aria-labelledby="invitations">
+          <h2 id="invitations">{tr('business.invitations')}</h2>
+          <ul className="list">
+            {invitations.map((m) => (
+              <li key={m.membershipId} className="row">
+                <span className="grow">
+                  {tr('business.invitation.from', {
+                    business: name(m),
+                    permissions: m.permissions
+                      .map((p) => tr(`permission.${p}`))
+                      .join(locale === 'ar' ? '، ' : ', '),
+                  })}
+                </span>
+                <form action={respondToInvitation}>
+                  <input type="hidden" name="membershipId" value={m.membershipId} />
+                  <button className="btn" name="decision" value="accept" type="submit">
+                    {tr('business.invitation.accept')}
+                  </button>{' '}
+                  <button className="btn secondary" name="decision" value="decline" type="submit">
+                    {tr('business.invitation.decline')}
+                  </button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {!current ? (
+        <section className="card" style={{ marginTop: 32 }}>
+          <h1>{tr('business.gateway.title')}</h1>
+          <p className="muted">{tr('business.gateway.none')}</p>
+          <div className="actions">
+            <Link className="btn" href="/business/new">
+              {tr('business.gateway.create')}
+            </Link>
+          </div>
+        </section>
+      ) : (
+        <>
+          <div
+            style={{
+              display: 'flex',
+              gap: 16,
+              alignItems: 'flex-end',
+              flexWrap: 'wrap',
+              marginTop: 16,
+            }}
+          >
+            <div style={{ flex: 1, minWidth: 260 }}>
+              <h1>{tr('business.gateway.title')}</h1>
+              <p className="muted" style={{ margin: 0 }}>
+                {tr('business.gateway.subtitle', { business: name(current) })}{' '}
+                <span className={`badge ${current.business.status}`}>
+                  {tr(`business.status.${current.business.status}`)}
+                </span>
+              </p>
+            </div>
+            <form action={switchBusiness} className="switcher">
+              <input type="hidden" name="returnTo" value="/business/gateway" />
+              <label htmlFor="businessId" className="muted">
+                {tr('business.gateway.switch')}
+              </label>
+              <select id="businessId" name="businessId" defaultValue={current.business.id}>
+                {active.map((m) => (
+                  <option key={m.business.id} value={m.business.id}>
+                    {name(m)}
+                  </option>
+                ))}
+              </select>
+              <button className="btn secondary" type="submit">
+                {tr('common.continue')}
+              </button>
+            </form>
+          </div>
+          <div className="cards">
+            {(['shop', 'services'] as const).map((mode) => (
+              <ModeCard key={mode} mode={mode} membership={current} tr={tr} />
+            ))}
+          </div>
+        </>
+      )}
+      {current ? (
+        <p style={{ marginTop: 32 }}>
+          <Link href="/business/new">{tr('business.gateway.create')}</Link>
+        </p>
+      ) : null}
+      {current ? (
+        <details className="card" style={{ marginTop: 32 }}>
+          <summary>{tr('business.leave.title', { business: name(current) })}</summary>
+          <p className="muted">{tr('business.leave.body')}</p>
+          <form action={leaveBusiness} className="stack">
+            <input type="hidden" name="membershipId" value={current.membershipId} />
+            <label className="row">
+              <input type="checkbox" name="confirm" value="yes" required />{' '}
+              {tr('business.leave.confirm')}
+            </label>
+            <div className="actions">
+              <button className="btn danger" type="submit">
+                {tr('business.leave.submit')}
+              </button>
+            </div>
+          </form>
+        </details>
+      ) : null}
+    </main>
+  );
+  return current ? (
+    <WorkspaceShell
+      locale={locale}
+      business={current.business}
+      tab="gateway"
+      returnTo="/business/gateway"
+    >
+      {content}
+    </WorkspaceShell>
+  ) : (
     <>
       <TopBar
         locale={locale}
@@ -54,121 +179,7 @@ export default async function GatewayPage({ searchParams }: { searchParams: Sear
         signedIn
         name={me.displayName ?? me.email ?? me.phone}
       />
-      <main className="page">
-        <ErrorAlert locale={locale} code={params['error']} />
-        {params['left'] ? (
-          <div className="alert info" role="status">
-            {tr('business.leave.done')}
-          </div>
-        ) : null}
-        {invitations.length > 0 ? (
-          <section aria-labelledby="invitations">
-            <h2 id="invitations">{tr('business.invitations')}</h2>
-            <ul className="list">
-              {invitations.map((m) => (
-                <li key={m.membershipId} className="row">
-                  <span className="grow">
-                    {tr('business.invitation.from', {
-                      business: name(m),
-                      permissions: m.permissions
-                        .map((p) => tr(`permission.${p}`))
-                        .join(locale === 'ar' ? '، ' : ', '),
-                    })}
-                  </span>
-                  <form action={respondToInvitation}>
-                    <input type="hidden" name="membershipId" value={m.membershipId} />
-                    <button className="btn" name="decision" value="accept" type="submit">
-                      {tr('business.invitation.accept')}
-                    </button>{' '}
-                    <button className="btn secondary" name="decision" value="decline" type="submit">
-                      {tr('business.invitation.decline')}
-                    </button>
-                  </form>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
-
-        {!current ? (
-          <section className="card" style={{ marginTop: 32 }}>
-            <h1>{tr('business.gateway.title')}</h1>
-            <p className="muted">{tr('business.gateway.none')}</p>
-            <div className="actions">
-              <Link className="btn" href="/business/new">
-                {tr('business.gateway.create')}
-              </Link>
-            </div>
-          </section>
-        ) : (
-          <>
-            <div
-              style={{
-                display: 'flex',
-                gap: 16,
-                alignItems: 'flex-end',
-                flexWrap: 'wrap',
-                marginTop: 16,
-              }}
-            >
-              <div style={{ flex: 1, minWidth: 260 }}>
-                <h1>{tr('business.gateway.title')}</h1>
-                <p className="muted" style={{ margin: 0 }}>
-                  {tr('business.gateway.subtitle', { business: name(current) })}{' '}
-                  <span className={`badge ${current.business.status}`}>
-                    {tr(`business.status.${current.business.status}`)}
-                  </span>
-                </p>
-              </div>
-              <form action={switchBusiness} className="switcher">
-                <input type="hidden" name="returnTo" value="/business/gateway" />
-                <label htmlFor="businessId" className="muted">
-                  {tr('business.gateway.switch')}
-                </label>
-                <select id="businessId" name="businessId" defaultValue={current.business.id}>
-                  {active.map((m) => (
-                    <option key={m.business.id} value={m.business.id}>
-                      {name(m)}
-                    </option>
-                  ))}
-                </select>
-                <button className="btn secondary" type="submit">
-                  {tr('common.continue')}
-                </button>
-              </form>
-            </div>
-            <BusinessNav locale={locale} business={current.business} current="gateway" />
-            <div className="cards">
-              {(['shop', 'services'] as const).map((mode) => (
-                <ModeCard key={mode} mode={mode} membership={current} tr={tr} />
-              ))}
-            </div>
-          </>
-        )}
-        {current ? (
-          <p style={{ marginTop: 32 }}>
-            <Link href="/business/new">{tr('business.gateway.create')}</Link>
-          </p>
-        ) : null}
-        {current ? (
-          <details className="card" style={{ marginTop: 32 }}>
-            <summary>{tr('business.leave.title', { business: name(current) })}</summary>
-            <p className="muted">{tr('business.leave.body')}</p>
-            <form action={leaveBusiness} className="stack">
-              <input type="hidden" name="membershipId" value={current.membershipId} />
-              <label className="row">
-                <input type="checkbox" name="confirm" value="yes" required />{' '}
-                {tr('business.leave.confirm')}
-              </label>
-              <div className="actions">
-                <button className="btn danger" type="submit">
-                  {tr('business.leave.submit')}
-                </button>
-              </div>
-            </form>
-          </details>
-        ) : null}
-      </main>
+      {content}
     </>
   );
 }
