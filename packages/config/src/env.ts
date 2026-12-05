@@ -220,6 +220,13 @@ const apiShape = {
   DOCUMENT_UPLOADS: z.enum(DOCUMENT_UPLOAD_MODES).default('enabled'),
   /** Bearer token for GET /v1/metrics (Prometheus). Unset disables the endpoint; required in production. */
   METRICS_TOKEN: z.string().min(32, 'must be at least 32 characters').optional(),
+  /**
+   * Staging-only demonstration portal (ADR-0049): one protected entry point that opens each demo
+   * account without its password, and a protected demo-data reset. Refused in production.
+   */
+  DEMO_PORTAL: z.enum(['off', 'on']).default('off'),
+  /** Server-to-server secret shared by the portal host and the API. Required with DEMO_PORTAL=on. */
+  DEMO_PORTAL_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
 };
 
 type Issue = { path: string; message: string };
@@ -266,6 +273,12 @@ function productionIssues(env: Record<string, unknown>, shape: z.ZodRawShape): I
   const publicUrl = env['API_PUBLIC_URL'];
   if (typeof publicUrl === 'string' && !publicUrl.startsWith('https://')) {
     issues.push({ path: 'API_PUBLIC_URL', message: 'must be https:// in production' });
+  }
+  if (env['DEMO_PORTAL'] === 'on') {
+    issues.push({
+      path: 'DEMO_PORTAL',
+      message: 'the demonstration portal is staging-only and never allowed in production',
+    });
   }
   if (env['MOCK_PAYMENT_OUTCOMES'] === true) {
     issues.push({
@@ -362,6 +375,13 @@ function withProductionGuards<T extends z.ZodRawShape>(shape: T) {
       ctx.addIssue({ code: 'custom', path: [issue.path], message: issue.message });
     }
     const record = env as Record<string, unknown>;
+    if (record['DEMO_PORTAL'] === 'on' && !record['DEMO_PORTAL_SECRET']) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['DEMO_PORTAL_SECRET'],
+        message: 'is required with DEMO_PORTAL=on',
+      });
+    }
     if ('PSP_PROVIDER' in record && record['PSP_PROVIDER'] !== 'mock' && !record['PSP_API_KEY']) {
       ctx.addIssue({
         code: 'custom',

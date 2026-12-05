@@ -124,6 +124,9 @@ import {
 } from './storage/storage.js';
 import { AdminAuthController, AdminController } from './admin/admin.controller.js';
 import { AdminService } from './admin/admin.service.js';
+import { demoPortalEnabled } from '@jays/contracts';
+import { DemoPortalController } from './staging/demo-portal.controller.js';
+import { DemoPortalService } from './staging/demo-portal.service.js';
 import { AccountSecurityController } from './auth/account-security.controller.js';
 import { AuthController } from './auth/auth.controller.js';
 import {
@@ -341,6 +344,8 @@ export class AppModule {
         ...(env.PSP_PROVIDER === 'mock' ? [MockPspController] : []),
         // The API serves its own signed storage URLs (images with every adapter, ADR-0032).
         StorageController,
+        // Staging-only demonstration portal (ADR-0050). Production refuses DEMO_PORTAL=on.
+        ...(demoPortalEnabled(env) ? [DemoPortalController] : []),
       ],
       providers: [
         { provide: API_ENV, useValue: env },
@@ -509,6 +514,7 @@ export class AppModule {
         OptionalUserAuthGuard,
         BusinessAccessGuard,
         AdminAuthGuard,
+        ...(demoPortalEnabled(env) ? [DemoPortalService] : []),
       ],
     };
   }

@@ -364,3 +364,46 @@ describe('workerEnvSchema in production', () => {
     expect(env.APP_ENV).toBe('production');
   });
 });
+
+describe('demonstration portal (ADR-0049)', () => {
+  const secret = 'p'.repeat(40);
+  const staging = {
+    ...local,
+    APP_ENV: 'staging',
+    STAGING_ACCESS_TOKEN: 's'.repeat(40),
+    SIGNUP_MODE: 'allowlist',
+    DOCUMENT_UPLOADS: 'disabled',
+  };
+
+  it('is off by default', () => {
+    expect(parseEnv(apiEnvSchema, local).DEMO_PORTAL).toBe('off');
+  });
+
+  it('starts on staging with its secret', () => {
+    const env = parseEnv(apiEnvSchema, {
+      ...staging,
+      DEMO_PORTAL: 'on',
+      DEMO_PORTAL_SECRET: secret,
+    });
+    expect(env.DEMO_PORTAL).toBe('on');
+  });
+
+  it('needs the server-to-server secret', () => {
+    expect(issuesOf(() => parseEnv(apiEnvSchema, { ...staging, DEMO_PORTAL: 'on' }))).toContain(
+      'DEMO_PORTAL_SECRET',
+    );
+  });
+
+  it('is refused in production', () => {
+    expect(
+      issuesOf(() =>
+        parseEnv(apiEnvSchema, {
+          ...local,
+          APP_ENV: 'production',
+          DEMO_PORTAL: 'on',
+          DEMO_PORTAL_SECRET: secret,
+        }),
+      ),
+    ).toContain('DEMO_PORTAL');
+  });
+});
