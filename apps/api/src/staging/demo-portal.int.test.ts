@@ -118,8 +118,8 @@ describe('demo portal access', () => {
     await api().get('/state').expect(200);
   });
 
-  it('refuses a second bootstrap once an operator exists', async () => {
-    await pendingOperator();
+  it('refuses a second bootstrap once an operator has enrolled', async () => {
+    await enrolledOperator();
     const res = await api().post('/bootstrap', { label: 'Intruder' }).expect(409);
     expect(res.body.error.code).toBe('ALREADY_SET_UP');
   });

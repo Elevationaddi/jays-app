@@ -40,6 +40,14 @@ Rules:
 > every deployment. Migrations and demo data were run from a Vercel Sandbox because GitHub
 > environments could not be configured with the connected access.
 
+> **Demo portal (5 December 2026, ADR-0050):** one protected entry to every demo account at
+> https://jays-demo-portal.vercel.app, with a switcher in each app and a protected demo-data reset
+> that loads the database from inside the API. Guide and checklists: [DEMO_PORTAL.md](DEMO_PORTAL.md).
+> Extra variables: `DEMO_PORTAL=on` and `DEMO_PORTAL_SECRET` (Sensitive) in the API and admin
+> projects; `DEMO_PORTAL_URL`, `DEMO_CUSTOMER_URL`, `DEMO_BUSINESS_URL`, `DEMO_ADMIN_URL` in the
+> admin project; `DEMO_PORTAL` and `DEMO_PORTAL_URL` in the business project;
+> `EXPO_PUBLIC_DEMO_PORTAL` and `EXPO_PUBLIC_DEMO_PORTAL_URL` in the web project.
+
 ## 0. Before the first deployment (founder)
 
 Each step is described click by click in the setup guide.

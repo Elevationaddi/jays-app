@@ -145,7 +145,8 @@ export class DemoPortalService {
     const ready = await this.schemaReady();
     const operators = ready
       ? await sql<{ n: string }>`
-          SELECT count(*) AS n FROM demo_portal.operators WHERE revoked_at IS NULL`.execute(this.db)
+          SELECT count(*) AS n FROM demo_portal.operators
+           WHERE revoked_at IS NULL AND enrolled_at IS NOT NULL`.execute(this.db)
       : null;
     const data = await this.dataState();
     return {
@@ -179,7 +180,7 @@ export class DemoPortalService {
 
   /**
    * First-time set-up from the portal host: applies the migrations (so the portal tables exist)
-   * and creates the first operator with an enrolment link. Refused once any operator exists;
+   * and creates the first operator with an enrolment link. Refused once any operator has enrolled;
    * later operators are added by a signed-in operator.
    */
   async bootstrap(label: string): Promise<{ token: string; expiresAt: string }> {
@@ -187,7 +188,8 @@ export class DemoPortalService {
     return this.db.transaction().execute(async (trx) => {
       await sql`SELECT pg_advisory_xact_lock(728431050)`.execute(trx);
       const { rows } = await sql<{ n: string }>`
-        SELECT count(*) AS n FROM demo_portal.operators WHERE revoked_at IS NULL`.execute(trx);
+        SELECT count(*) AS n FROM demo_portal.operators
+         WHERE revoked_at IS NULL AND enrolled_at IS NOT NULL`.execute(trx);
       if (Number(rows[0]?.n ?? 0) > 0) {
         throw new ApiError(
           HttpStatus.CONFLICT,
@@ -195,6 +197,9 @@ export class DemoPortalService {
           'The demo portal already has an operator. Ask them to add you.',
         );
       }
+      // Nobody has finished enrolling: earlier unfinished set-ups and invitations are dropped.
+      await sql`UPDATE demo_portal.operators SET revoked_at = now()
+        WHERE revoked_at IS NULL AND enrolled_at IS NULL`.execute(trx);
       const enrollment = await this.createOperator(trx, label, null);
       await sql`INSERT INTO demo_portal.events (operator_id, action, detail)
         VALUES (NULL, 'portal.bootstrap', ${JSON.stringify({ label })}::jsonb)`.execute(trx);

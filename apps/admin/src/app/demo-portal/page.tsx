@@ -285,7 +285,12 @@ export default async function DemoPortalPage({ searchParams }: { searchParams: S
                           </button>
                         </form>
                       ) : (
-                        <span className="muted">You</span>
+                        <form action={revokeOperator}>
+                          <input type="hidden" name="id" value={o.id} />
+                          <button className="btn ghost" type="submit">
+                            Remove my access
+                          </button>
+                        </form>
                       )}
                     </td>
                   </tr>

@@ -100,6 +100,11 @@ export async function revokeOperator(formData: FormData) {
       session: await portalSession(),
     });
   } catch (error) {
+    if (error instanceof PortalApiError && error.status === 401) {
+      // Removing your own access ends your sign-in.
+      await clearPortalSession();
+      redirect('/demo-portal');
+    }
     fail('/demo-portal', error);
   }
   redirect('/demo-portal#operators');
