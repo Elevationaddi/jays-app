@@ -186,7 +186,7 @@ All run inside existing Postgres and Vercel functions; nightly jobs run in the d
 
 ### 6.2 Group B (live generative AI, built disabled)
 
-- An internal `AiProvider` interface with a **mock** adapter (default) and an Anthropic adapter that is present but refuses to start without `AI_PROVIDER=anthropic`, an API key, `AI_LIVE_APPROVED=true` (a code constant changed only by a founder ADR) and the kill switch off.
+- An internal `AiProvider` interface with a **mock** adapter (default) and an Anthropic adapter that is present but refuses to start without the provider setting naming Anthropic, an API key, the code constant `AI_LIVE_APPROVED` set to true ( changed only by a founder ADR) and the kill switch off.
 - Every request: entitlement check → per-business rate limit → input and output size limits → **atomic credit reservation** (worst-case cost) against the business's credits and the platform's global monthly budget → call → settle the actual cost and release the rest → log metadata (no prompt text unless the business opts in to support logging).
 - Merchant isolation: the context sent to the model is built only from the requesting business's own data by server code; the model receives no tools that read other businesses or move money. Output is a draft the merchant edits and saves.
 - No automatic overage. When credits or the budget run out, the request is refused with a clear message.
