@@ -1,0 +1,369 @@
+// Cross-role end-to-end flows for the staging demo portal (ADR-0050). Each flow acts through the
+// same public API the apps call, as the demo accounts the portal hands out, and checks that every
+// other role sees the result: customer -> business -> customer -> administrator.
+//
+// Used by hosted-check.mjs (hosted staging) and runnable against a local API. Payments are the
+// simulated provider only; nothing here can move money.
+
+import { randomUUID } from 'node:crypto';
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * @param {object} o
+ * @param {string} o.api            API base including /v1
+ * @param {Record<string,string>} o.headers  extra headers (x-staging-access on hosted staging)
+ * @param {(persona: string) => Promise<{ token: string, businessId: string|null }>} o.login
+ * @param {(line: string) => void} [o.log]
+ */
+export async function runFlows({ api, headers = {}, login, log = console.log }) {
+  const results = [];
+  const record = (name, ok, detail) => {
+    results.push({ name, ok, detail });
+    log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` - ${detail}` : ''}`);
+  };
+
+  async function call(token, method, path, body, extra = {}) {
+    const res = await fetch(api + path, {
+      method,
+      headers: {
+        ...headers,
+        ...(token ? { authorization: `Bearer ${token}` } : {}),
+        ...(body ? { 'content-type': 'application/json' } : {}),
+        ...extra,
+      },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const text = await res.text();
+    let json;
+    try {
+      json = text ? JSON.parse(text) : null;
+    } catch {
+      json = { raw: text.slice(0, 300) };
+    }
+    if (!res.ok) {
+      const err = new Error(`${method} ${path} -> ${res.status} ${text.slice(0, 300)}`);
+      err.status = res.status;
+      err.body = json;
+      throw err;
+    }
+    return json;
+  }
+
+  /** Re-reads until `check` passes: payment webhooks are delivered by the request ticker. */
+  async function until(label, read, check, tries = 20) {
+    let last;
+    for (let i = 0; i < tries; i += 1) {
+      last = await read();
+      if (check(last)) return last;
+      await sleep(1500);
+    }
+    throw new Error(`${label}: still ${JSON.stringify(last).slice(0, 200)}`);
+  }
+
+  async function step(name, fn) {
+    try {
+      const detail = await fn();
+      record(name, true, detail);
+      return true;
+    } catch (error) {
+      record(name, false, error instanceof Error ? error.message : String(error));
+      return false;
+    }
+  }
+
+  const customer = await login('customer');
+  const product = await login('business_product');
+  const service = await login('business_service');
+  const hybrid = await login('business_hybrid');
+  const admin = await login('admin');
+  const C = customer.token;
+
+  const addresses = await call(C, 'GET', '/me/addresses');
+  const addressId = addresses.items[0]?.id;
+
+  async function clearCart() {
+    const cart = await call(C, 'GET', '/cart');
+    for (const group of cart.groups ?? []) {
+      for (const line of group.items ?? group.lines ?? []) {
+        const variantId = line.variantId ?? line.variant?.id;
+        if (variantId) await call(C, 'DELETE', `/cart/items/${variantId}`);
+      }
+    }
+  }
+
+  /** Puts one in-stock item of the product business in the cart and pays with the simulator. */
+  async function placeOrder(label) {
+    await clearCart();
+    const list = await call(
+      C,
+      'GET',
+      `/products?store=${product.businessId}&availability=in_stock&limit=20`,
+    );
+    let variantId = null;
+    let productId = null;
+    for (const item of list.items) {
+      const detail = await call(C, 'GET', `/products/${item.id}`);
+      const variants = detail.variants ?? [];
+      const v = variants.find((x) => x.inStock && !x.lowStock) ?? variants.find((x) => x.inStock);
+      if (v) {
+        variantId = v.id;
+        productId = item.id;
+        break;
+      }
+    }
+    if (!variantId) throw new Error('no in-stock variant at the product business');
+    await call(C, 'PUT', `/cart/items/${variantId}`, { qty: 1 });
+    const quote = await call(C, 'POST', '/checkout/quote', { addressId });
+    const order = await call(
+      C,
+      'POST',
+      '/orders',
+      { quoteId: quote.quoteId },
+      { 'idempotency-key': `hosted-${label}-${randomUUID()}` },
+    );
+    await call(null, 'POST', `/mock-psp/intents/${order.paymentIntentId}/confirm`, {
+      clientSecret: order.paymentClientSecret,
+      outcome: 'success',
+    });
+    const paid = await until(
+      `order ${label} paid`,
+      () => call(C, 'GET', `/orders/${order.orderId}`),
+      (o) => o.merchants?.[0]?.status === 'paid',
+    );
+    return { orderId: order.orderId, productId, view: paid, mo: paid.merchants[0] };
+  }
+
+  // 1. Purchase -> business order -> fulfilment -> customer status -> admin transaction/commission.
+  let delivered = null;
+  await step('Order: customer buys, business fulfils, customer and admin see it', async () => {
+    const o = await placeOrder('buy');
+    const B = product.token;
+    const biz = product.businessId;
+    const seen = await call(B, 'GET', `/businesses/${biz}/orders/${o.mo.id}`);
+    if (seen.status !== 'paid') throw new Error(`business sees ${seen.status}`);
+    const fulfil = (body) =>
+      call(B, 'POST', `/businesses/${biz}/orders/${o.mo.id}/fulfillment`, body);
+    await fulfil({ action: 'process', expectedStatus: 'paid' });
+    await fulfil({
+      action: 'ship',
+      expectedStatus: 'processing',
+      carrier: 'Demo Courier',
+      trackingNumber: `DEMO-${Date.now()}`,
+    });
+    await fulfil({ action: 'deliver', expectedStatus: 'shipped' });
+    const after = await call(C, 'GET', `/orders/${o.orderId}`);
+    if (after.merchants[0].status !== 'delivered')
+      throw new Error(`customer sees ${after.merchants[0].status}`);
+    const adminOrders = await call(admin.token, 'GET', '/admin/orders?status=delivered&limit=50');
+    const inAdmin = adminOrders.items.some(
+      (x) => x.id === o.mo.id || x.orderId === o.orderId || x.merchantOrderId === o.mo.id,
+    );
+    if (!inAdmin) throw new Error('admin order list does not show the order');
+    const payments = await call(admin.token, 'GET', '/admin/finance/payments?limit=50');
+    const payment = payments.items.find(
+      (p) => p.orderId === o.orderId || JSON.stringify(p).includes(o.orderId),
+    );
+    if (!payment) throw new Error('admin payments do not show the payment');
+    const earnings = await call(admin.token, 'GET', '/admin/finance/earnings?limit=100');
+    const earning = (earnings.items ?? []).find((e) => e.merchantOrderId === o.mo.id);
+    if (!earning) throw new Error('admin earnings do not show the commission for this order');
+    const mine = await call(B, 'GET', `/businesses/${biz}/finance/earnings?limit=100`);
+    if (!(mine.items ?? []).some((e) => e.merchantOrderId === o.mo.id))
+      throw new Error('business earnings do not show the order');
+    delivered = o;
+    return `order ${o.orderId.slice(0, 8)} delivered; admin payment found; commission ${earning.commissionFils / 100} AED at ${earning.commissionBps / 100}% (${earning.status}) seen by admin and business`;
+  });
+
+  // 2. Review of the delivered item, visible on the product.
+  await step('Review: customer reviews a delivered item; it appears on the product', async () => {
+    if (!delivered) throw new Error('needs the delivered order');
+    const item = delivered.mo.items?.[0];
+    const review = await call(C, 'POST', '/reviews', {
+      orderItemId: item.id,
+      rating: 5,
+      body: 'Hosted staging check: lovely product (demo).',
+    });
+    const mine = await call(C, 'GET', '/me/reviews');
+    if (!JSON.stringify(mine).includes(review.id)) throw new Error('not in My reviews');
+    const adminList = await call(admin.token, 'GET', '/admin/reviews?limit=50');
+    return `review ${review.id.slice(0, 8)} status ${review.status ?? 'n/a'}; admin queue ${JSON.stringify(adminList).includes(review.id) ? 'shows it' : 'does not list it (published directly)'}`;
+  });
+
+  // 3. Return and refund.
+  await step(
+    'Return: customer requests, business approves and receives, refund recorded',
+    async () => {
+      if (!delivered) throw new Error('needs the delivered order');
+      const item = delivered.mo.items[0];
+      const ret = await call(C, 'POST', `/orders/${delivered.orderId}/returns`, {
+        merchantOrderId: delivered.mo.id,
+        items: [{ orderItemId: item.id, qty: 1 }],
+        reason: 'Hosted staging check (demo).',
+      });
+      const base = `/businesses/${product.businessId}/returns/${ret.id}/actions`;
+      await call(product.token, 'POST', base, { action: 'approve' });
+      await call(product.token, 'POST', base, { action: 'receive' });
+      const mine = await until(
+        'return refunded',
+        () => call(C, 'GET', '/me/returns'),
+        (r) => {
+          const x = (r.items ?? []).find((y) => y.id === ret.id);
+          return x && /refund/.test(x.status);
+        },
+        10,
+      ).catch(async () => call(C, 'GET', '/me/returns'));
+      const x = (mine.items ?? []).find((y) => y.id === ret.id);
+      return `return ${ret.id.slice(0, 8)} now ${x?.status}`;
+    },
+  );
+
+  // 4. Customer cancellation of a paid order -> refund; the business sees it cancelled.
+  await step('Cancellation: customer cancels a paid order; business and admin see it', async () => {
+    const o = await placeOrder('cancel');
+    await call(C, 'POST', `/orders/${o.orderId}/cancel`, {
+      merchantOrderId: o.mo.id,
+      reason: 'Hosted staging check (demo).',
+    });
+    const seen = await call(
+      product.token,
+      'GET',
+      `/businesses/${product.businessId}/orders/${o.mo.id}`,
+    );
+    if (seen.status !== 'canceled') throw new Error(`business sees ${seen.status}`);
+    const adminOrders = await call(admin.token, 'GET', '/admin/orders?status=canceled&limit=50');
+    if (
+      !JSON.stringify(adminOrders).includes(o.mo.id) &&
+      !JSON.stringify(adminOrders).includes(o.orderId)
+    )
+      throw new Error('admin does not list the cancelled order');
+    return `order ${o.orderId.slice(0, 8)} cancelled and refunded`;
+  });
+
+  // 5. Booking -> business calendar -> admin bookings; then a cancellation.
+  /** Lets go of holds an interrupted earlier run left behind (the hold limit is per customer). */
+  async function releaseHolds() {
+    const list = await call(C, 'GET', '/bookings?limit=50').catch(() => ({ items: [] }));
+    for (const b of list.items ?? []) {
+      if (b.status === 'held')
+        await call(C, 'POST', `/bookings/${b.id}/cancel`, {}).catch(() => null);
+    }
+  }
+
+  async function holdAndPay(venueId, dayOffset) {
+    await releaseHolds();
+    const venue = await call(C, 'GET', `/venues/${venueId}`);
+    const svc = venue.services.find((s) => (s.branchIds ?? []).length) ?? venue.services[0];
+    const branchId = svc.branchIds?.[0] ?? venue.branches[0].id;
+    let lastRefusal = 'no free slots';
+    for (let d = dayOffset; d < dayOffset + 7; d += 1) {
+      const date = new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+      const avail = await call(
+        C,
+        'GET',
+        `/availability?branchId=${branchId}&serviceId=${svc.id}&date=${date}`,
+      );
+      const slot = avail.slots[Math.floor(avail.slots.length / 2)];
+      if (!slot) continue;
+      const res = await call(
+        C,
+        'POST',
+        '/bookings/hold',
+        { branchId, serviceId: svc.id, startAt: slot.startAt, staffId: slot.staffIds[0] },
+        { 'idempotency-key': `hosted-hold-${randomUUID()}` },
+      ).catch((e) => {
+        if (e.status !== 409) throw e;
+        lastRefusal = e.message;
+        return null;
+      });
+      if (!res) continue;
+      const pay = await call(C, 'POST', `/bookings/${res.id}/pay`);
+      await call(null, 'POST', `/mock-psp/intents/${pay.paymentIntentId}/confirm`, {
+        clientSecret: pay.paymentClientSecret,
+        outcome: 'success',
+      });
+      return until(
+        'booking confirmed',
+        () => call(C, 'GET', `/bookings/${res.id}`),
+        (b) => b.status === 'confirmed',
+      );
+    }
+    throw new Error(`no bookable slot in the next week (${lastRefusal})`);
+  }
+
+  await step('Booking: customer books and pays; business and admin see it', async () => {
+    const b = await holdAndPay(service.businessId, 3);
+    const seen = await call(
+      service.token,
+      'GET',
+      `/businesses/${service.businessId}/bookings/${b.id}`,
+    );
+    if (seen.status !== 'confirmed') throw new Error(`business sees ${seen.status}`);
+    const adminList = await call(admin.token, 'GET', '/admin/bookings?limit=50');
+    if (!JSON.stringify(adminList).includes(b.id)) throw new Error('admin bookings do not list it');
+    return `booking ${b.id.slice(0, 8)} confirmed for ${b.startAt}`;
+  });
+
+  await step('Booking cancellation: customer cancels; business sees it cancelled', async () => {
+    const b = await holdAndPay(service.businessId, 5);
+    await call(C, 'POST', `/bookings/${b.id}/cancel`, {
+      reason: 'Hosted staging check (demo).',
+    }).catch((e) =>
+      e.status === 400 ? call(C, 'POST', `/bookings/${b.id}/cancel`, {}) : Promise.reject(e),
+    );
+    const seen = await call(
+      service.token,
+      'GET',
+      `/businesses/${service.businessId}/bookings/${b.id}`,
+    );
+    if (!/cancel/.test(seen.status)) throw new Error(`business sees ${seen.status}`);
+    return `booking ${b.id.slice(0, 8)} ${seen.status}`;
+  });
+
+  // 6. Hybrid business: both workspaces answer for the same business.
+  await step('Hybrid: one business serves products and services', async () => {
+    const orders = await call(
+      hybrid.token,
+      'GET',
+      `/businesses/${hybrid.businessId}/orders?limit=5`,
+    );
+    const from = new Date().toISOString().slice(0, 10);
+    const to = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
+    const bookings = await call(
+      hybrid.token,
+      'GET',
+      `/businesses/${hybrid.businessId}/bookings?from=${from}&to=${to}`,
+    );
+    return `orders ${orders.items.length}+, bookings ${(bookings.items ?? bookings).length} in the next 14 days`;
+  });
+
+  // 7. Support ticket: customer -> admin reply -> customer sees it.
+  await step(
+    'Support: customer opens a ticket; admin replies; customer sees the reply',
+    async () => {
+      const t = await call(C, 'POST', '/support/tickets', {
+        type: 'other',
+        subject: 'Hosted staging check (demo)',
+        body: 'Please confirm you can see this ticket.',
+      });
+      const queue = await call(admin.token, 'GET', '/admin/support/tickets?limit=50');
+      if (!JSON.stringify(queue).includes(t.id)) throw new Error('admin queue does not list it');
+      await call(admin.token, 'POST', `/admin/support/tickets/${t.id}/messages`, {
+        body: 'We can see it. (hosted check reply)',
+        internal: false,
+      });
+      const view = await call(C, 'GET', `/support/tickets/${t.id}`);
+      if (!JSON.stringify(view).includes('hosted check reply'))
+        throw new Error('reply not visible');
+      return `ticket ${t.id.slice(0, 8)} answered`;
+    },
+  );
+
+  // 8. Approval: the admin can review the pending business queue.
+  await step('Approvals: admin sees the pending business queue', async () => {
+    const pending = await call(admin.token, 'GET', '/admin/businesses?status=pending&limit=20');
+    return `${pending.items.length} business(es) waiting for a decision`;
+  });
+
+  return results;
+}

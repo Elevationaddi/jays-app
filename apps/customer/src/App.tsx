@@ -38,6 +38,8 @@ import { VerifyScreen } from './screens/VerifyScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { WishlistScreen } from './screens/WishlistScreen';
 import { loadRefreshToken, saveRefreshToken } from './secure-session';
+import { DEMO_ENABLED, DEMO_PORTAL_URL, parseDemoFragment, redeemDemoCode } from './demo';
+import { DemoSwitcher } from './components/DemoSwitcher';
 import { linkPathOf, parsePaymentFragment } from './payment-link';
 import { actionForLink, initialState, reducer, unsubscribeTokenFrom } from './state';
 
@@ -63,6 +65,38 @@ export function App() {
   // Restore a saved session once on start. A refresh token works only once, so nothing else refreshes concurrently.
   useEffect(() => {
     let cancelled = false;
+    // Staging demo portal entry (ADR-0050): /demo-enter#code=… opens the demo customer with a
+    // one-time code; #signout=1&next=register starts the registration journey signed out.
+    const loc =
+      Platform.OS === 'web' ? (globalThis as { location?: Location }).location : undefined;
+    if (DEMO_ENABLED && loc?.pathname === '/demo-enter') {
+      const entry = parseDemoFragment(loc.hash);
+      // Take the code out of the address bar and the browser history.
+      (globalThis as { history?: History }).history?.replaceState(null, '', '/');
+      void (async () => {
+        const previous = await loadRefreshToken();
+        if (previous) await api.logout(previous).catch(() => undefined);
+        await saveRefreshToken(null);
+        if (!entry.code) {
+          if (entry.next === 'register') dispatch({ type: 'navigate', route: '/auth' });
+          return;
+        }
+        try {
+          const demo = await redeemDemoCode(entry.code);
+          await saveRefreshToken(demo.tokens.refreshToken);
+          const user = await makeApi(
+            () => demo.tokens.accessToken,
+            () => stateRef.current.locale,
+          ).me();
+          if (!cancelled) dispatch({ type: 'signedIn', user, tokens: demo.tokens });
+        } catch {
+          loc.assign(`${DEMO_PORTAL_URL}/demo-portal?error=HANDOFF_INVALID`);
+        }
+      })();
+      return () => {
+        cancelled = true;
+      };
+    }
     void (async () => {
       const refresh = await loadRefreshToken();
       if (!refresh) return;
@@ -271,6 +305,7 @@ export function App() {
       }}
     >
       {screen}
+      <DemoSwitcher />
       <StatusBar style="dark" />
     </AppContext.Provider>
   );

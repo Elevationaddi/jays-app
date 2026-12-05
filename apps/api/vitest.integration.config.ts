@@ -18,6 +18,9 @@ const SEQUENTIAL = [
   // Runs every job against the real clock (now()), so it would expire other files' unpaid orders
   // and holds, which use the test clock, while they run in parallel.
   'src/cron/cron.int.test.ts',
+  // Marks the fixed demo accounts is_demo while it runs, which the production database guard in
+  // health.int.test.ts must not see (ADR-0050).
+  'src/staging/demo-portal.int.test.ts',
 ];
 
 export default defineConfig({
