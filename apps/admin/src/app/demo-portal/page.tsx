@@ -86,6 +86,22 @@ function Tile({
   );
 }
 
+function Unavailable() {
+  return (
+    <>
+      <Header />
+      <section className="card narrow" style={{ maxWidth: 520 }}>
+        <h2>Staging backend unavailable</h2>
+        <p className="muted">
+          The portal could not reach the staging API, so no demo account can be opened right now.
+          Nothing has changed on your side. Try again in a minute; if it persists, the staging
+          database or API needs attention.
+        </p>
+      </section>
+    </>
+  );
+}
+
 export default async function DemoPortalPage({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
   const session = await portalSession();
@@ -97,13 +113,20 @@ export default async function DemoPortalPage({ searchParams }: { searchParams: S
     try {
       overview = await portalApi<DemoPortalOverview>('/overview', { session });
     } catch (error) {
-      if (!(error instanceof PortalApiError && error.status === 401)) throw error;
+      if (!(error instanceof PortalApiError && error.status === 401)) {
+        return <Unavailable />;
+      }
       expired = true;
     }
   }
 
   if (!overview) {
-    const state = await portalApi<{ operatorsExist: boolean }>('/state');
+    let state: { operatorsExist: boolean };
+    try {
+      state = await portalApi<{ operatorsExist: boolean }>('/state');
+    } catch {
+      return <Unavailable />;
+    }
     return (
       <>
         <Header />

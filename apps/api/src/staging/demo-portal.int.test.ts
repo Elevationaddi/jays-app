@@ -25,6 +25,8 @@ beforeAll(async () => {
   );
 });
 afterAll(async () => {
+  // Leave no demonstration accounts behind: the production database guard test refuses them.
+  await h.db.updateTable('users').set({ is_demo: false }).where('is_demo', '=', true).execute();
   await h.close();
   await off.close();
 });
