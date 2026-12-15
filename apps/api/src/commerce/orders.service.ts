@@ -15,6 +15,7 @@ import { CLOCK, type Clock } from '../common/clock.js';
 import { DB } from '../common/tokens.js';
 import { notFound } from '../catalog/product-views.js';
 import { DELIVERY_PARTNER, type DeliveryPartner } from './delivery-partner.js';
+import { API_ENV, type ApiEnv } from '../config.js';
 
 type Localized = { en: string; ar: string };
 interface Snapshot {
@@ -131,6 +132,7 @@ export class OrdersService {
     @Inject(DB) private readonly db: Db,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(DELIVERY_PARTNER) private readonly partner: DeliveryPartner | null,
+    @Inject(API_ENV) private readonly env: ApiEnv,
   ) {}
 
   private events(merchantOrderIds: string[]) {
@@ -166,6 +168,23 @@ export class OrdersService {
         >`(SELECT array_agg(DISTINCT mo.status::text) FROM merchant_orders mo WHERE mo.order_id = o.id)`.as(
           'fulfilment_statuses',
         ),
+        // C-17 row preview: two item titles, the first store and the first item's photo.
+        sql<
+          { en: string; ar: string }[] | null
+        >`(SELECT json_agg(t.title) FROM (SELECT oi.snapshot->'title' AS title FROM order_items oi WHERE oi.order_id = o.id ORDER BY oi.created_at, oi.id LIMIT 2) t)`.as(
+          'preview_titles',
+        ),
+        sql<{
+          en: string;
+          ar: string;
+        } | null>`(SELECT COALESCE(s.live_name, b.display_name) FROM merchant_orders mo JOIN businesses b ON b.id = mo.business_id LEFT JOIN storefronts s ON s.business_id = mo.business_id WHERE mo.order_id = o.id ORDER BY mo.business_id LIMIT 1)`.as(
+          'preview_store',
+        ),
+        sql<
+          string | null
+        >`(SELECT p.live_media_ids[1]::text FROM order_items oi JOIN products p ON p.id = oi.product_id WHERE oi.order_id = o.id ORDER BY oi.created_at, oi.id LIMIT 1)`.as(
+          'preview_media',
+        ),
       ])
       .where('o.user_id', '=', userId);
     if (cursor)
@@ -186,6 +205,13 @@ export class OrdersService {
         (r.fulfilment_statuses ?? []).includes(st),
       ),
       createdAt: r.created_at.toISOString(),
+      preview: {
+        titles: r.preview_titles ?? [],
+        storeName: r.preview_store ?? null,
+        imageUrl: r.preview_media
+          ? `${this.env.API_PUBLIC_URL.replace(/\/$/, '')}/media/${r.preview_media}`
+          : null,
+      },
     }));
   }
 

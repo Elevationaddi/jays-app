@@ -255,13 +255,14 @@ export const styles = StyleSheet.create({
   buttonGhost: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0 },
   buttonDisabled: { backgroundColor: colors.disabledBg, borderColor: colors.disabledBg },
   buttonText: { color: colors.onAccent, fontSize: typeScale.button.size, fontWeight: '600' },
+  // JOIE status tag (C-17 to C-20): square, 2 pt radius, 12/600.
   badge: {
     alignSelf: 'flex-start',
-    borderRadius: radius.full,
-    paddingHorizontal: space[3],
-    paddingVertical: space[1],
+    borderRadius: radius.xs,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
-  badgeText: { fontSize: typeScale.caption.size, fontWeight: '500' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   field: { gap: 6 },
   label: { color: colors.text, fontSize: 14, fontWeight: '500' },
   input: {

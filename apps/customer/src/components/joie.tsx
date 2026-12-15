@@ -471,12 +471,14 @@ export function ListRow({
   onPress,
   danger,
   icon: Icon,
+  badge,
 }: {
   label: string;
   value?: string;
   onPress?: () => void;
   danger?: boolean;
   icon?: LucideIcon;
+  badge?: number;
 }) {
   return (
     <Pressable
@@ -489,6 +491,11 @@ export function ListRow({
         <Icon size={20} color={danger ? colors.danger : colors.text} strokeWidth={1.5} />
       ) : null}
       <Text style={[s.rowLabel, danger && { color: colors.danger }]}>{label}</Text>
+      {badge ? (
+        <View style={s.rowBadge}>
+          <Text style={s.bagBadgeText}>{badge > 99 ? '99+' : badge}</Text>
+        </View>
+      ) : null}
       {value ? <Text style={s.rowValue}>{value}</Text> : null}
       {onPress ? <DirIcon Icon={ChevronRight} size={18} color={colors.textMuted} /> : null}
     </Pressable>
@@ -757,6 +764,15 @@ export const joie = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
+  rowBadge: {
+    minWidth: 18,
+    height: 18,
+    borderRadius: 9,
+    backgroundColor: colors.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
   radioCard: {
     flexDirection: 'row',
     gap: 12,
