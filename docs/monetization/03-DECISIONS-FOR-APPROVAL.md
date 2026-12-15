@@ -1,6 +1,7 @@
 # Monetization: decisions that need the founder's approval
 
 - Date: 5 December 2026
+- Status: **approved by the founder on 15 December 2026**: every recommendation below ("Approve plan and recommendations"). Items marked "adviser" still need a UAE tax adviser or lawyer before going live.
 - Context: [01-PHASE-A-AUDIT.md](01-PHASE-A-AUDIT.md), [02-PHASE-B-COMMERCIAL-ARCHITECTURE.md](02-PHASE-B-COMMERCIAL-ARCHITECTURE.md)
 - How to answer: reply with the decision number and "approve recommendation", or your own choice. Items marked **Blocks Phase C** must be answered before commercial code changes start. Items marked "adviser" also need a UAE tax adviser or lawyer before going live, even after you approve them for building.
 

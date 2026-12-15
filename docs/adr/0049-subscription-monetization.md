@@ -1,15 +1,15 @@
 # ADR-0049: Subscription monetization, customer service fee and paid features
 
-- Status: **Proposed** (awaiting founder approval of the plan and decisions M-00 to M-20)
+- Status: Accepted (founder approved the plan and recommendations M-00 to M-20 on 15 December 2026; tax and legal items still need an adviser before go-live)
 - Date: 2026-12-05
-- Decision makers: founder (pending), engineering
+- Decision makers: founder (15 December 2026), engineering
 - Related: ADR-0007/0018 (D2 commission), ADR-0015 and ADR-0021 (ledger, commission, tax documents), ADR-0034 (pilot promotion), ADR-0041 (five platforms), ADR-0045 (feature switches, commission notices), ADR-0046 (processing fees)
 
 ## Context
 
 The founder's brief of 5 December 2026 replaces the 10% merchant commission with business subscriptions (Retail, Services, Complete, Enterprise), a customer-paid platform service fee, a paid add-on and advertising catalogue, bundles, intelligent business tools, and future Personal Shopper and Luxury Gifting modules. The founder asked to see the audit and the decisions before any commercial behaviour changes.
 
-## Decision (proposed)
+## Decision
 
 The audit is in [docs/monetization/01-PHASE-A-AUDIT.md](../monetization/01-PHASE-A-AUDIT.md), the architecture and phased plan in [02-PHASE-B-COMMERCIAL-ARCHITECTURE.md](../monetization/02-PHASE-B-COMMERCIAL-ARCHITECTURE.md), and the open decisions in [03-DECISIONS-FOR-APPROVAL.md](../monetization/03-DECISIONS-FOR-APPROVAL.md). In short:
 

@@ -1,7 +1,7 @@
 # Monetization Phase B: commercial architecture and implementation plan
 
 - Date: 5 December 2026
-- Status: **proposed**. Phases C-I start only after the founder approves this plan and answers the blocking decisions in [03-DECISIONS-FOR-APPROVAL.md](03-DECISIONS-FOR-APPROVAL.md). Recorded as ADR-0049 (Proposed).
+- Status: **approved by the founder on 15 December 2026** ("Approve plan and recommendations"). Items marked "adviser" still need a UAE tax adviser or lawyer before going live.
 - Built on: [01-PHASE-A-AUDIT.md](01-PHASE-A-AUDIT.md).
 
 ## 1. Principles
