@@ -55,6 +55,19 @@ interface Prepared {
 }
 
 const NIL = '00000000-0000-0000-0000-000000000000';
+
+/** The stored text in the asked language, if the row has translations. */
+export function inLocale(value: unknown, locale: Locale | undefined): string | null {
+  if (!locale || !value || typeof value !== 'object') return null;
+  const text = (value as Record<string, unknown>)[locale];
+  return typeof text === 'string' && text.length > 0 ? text : null;
+}
+
+/** 'ar' when the Accept-Language header prefers Arabic; otherwise 'en'. */
+export function localeFromHeader(header: string | undefined): Locale {
+  const first = header?.split(',')[0]?.trim().toLowerCase() ?? '';
+  return first.startsWith('ar') ? 'ar' : 'en';
+}
 const ref = (id: string) => id.slice(0, 8).toUpperCase();
 const aed = (fils: number) => `AED ${(fils / 100).toFixed(2)}`;
 const dubaiTime = (d: Date, locale: Locale) =>
@@ -164,17 +177,28 @@ export class NotificationsService {
   private async deliver(outboxId: string, eventType: string, payload: Record<string, unknown>) {
     await this.deliverBusinessAlerts(outboxId, eventType, payload);
     await this.deliverAdminAlert(outboxId, eventType, payload);
-    const prepared = await this.prepare(eventType, payload);
+    const prepared = await this.prepare(eventType, payload, 'en');
     if (!prepared || prepared.recipients.length === 0) return;
     const templates = await this.latestTemplates(eventType);
+    const en = templates.get('en');
+    if (!en) return; // No template for this event: nothing to say.
+    // Both languages are stored, so the inbox can follow the language in use (audit 15 Dec).
+    const params: Record<Locale, Record<string, string>> = { en: prepared.params, ar: {} };
+    const arPrepared = templates.has('ar') ? await this.prepare(eventType, payload, 'ar') : null;
+    params.ar = arPrepared?.params ?? prepared.params;
+    const text = {
+      en: { title: renderTemplate(en.title, params.en), body: renderTemplate(en.body, params.en) },
+      ar: (() => {
+        const t = templates.get('ar') ?? en;
+        const v = templates.has('ar') ? params.ar : params.en;
+        return { title: renderTemplate(t.title, v), body: renderTemplate(t.body, v) };
+      })(),
+    };
     const preference = notificationPreferenceFor(eventType);
     for (const r of prepared.recipients) {
       // A muted optional category sends nothing on any channel (ADR-0043).
       if (preference && r.muted.includes(preference)) continue;
-      const t = templates.get(r.locale) ?? templates.get('en');
-      if (!t) return; // No template for this event: nothing to say.
-      const title = renderTemplate(t.title, prepared.params);
-      const body = renderTemplate(t.body, prepared.params);
+      const { title, body } = text[r.locale];
       await this.db
         .insertInto('notifications')
         .values({
@@ -183,6 +207,8 @@ export class NotificationsService {
           event_type: eventType,
           title,
           body,
+          title_i18n: JSON.stringify({ en: text.en.title, ar: text.ar.title }),
+          body_i18n: JSON.stringify({ en: text.en.body, ar: text.ar.body }),
           link: r.link,
         })
         .onConflict((oc) => oc.columns(['outbox_id', 'user_id']).doNothing())
@@ -255,7 +281,15 @@ export class NotificationsService {
   }
 
   /** Who hears about an event, and the values its template can use. */
-  private async prepare(eventType: string, p: Record<string, unknown>): Promise<Prepared | null> {
+  /**
+   * Finds the recipients of an event and the values for its template. Values that depend on the
+   * language (names, dates) are written in `forLocale`, or in the first recipient's language.
+   */
+  private async prepare(
+    eventType: string,
+    p: Record<string, unknown>,
+    forLocale?: Locale,
+  ): Promise<Prepared | null> {
     const str = (k: string) => (typeof p[k] === 'string' ? (p[k] as string) : null);
     switch (eventType) {
       case 'order.paid': {
@@ -343,7 +377,7 @@ export class NotificationsService {
           params: {
             business: name.en,
             ref: ref(b.id),
-            when: dubaiTime(b.start_at, recipients[0]?.locale ?? 'en'),
+            when: dubaiTime(b.start_at, forLocale ?? recipients[0]?.locale ?? 'en'),
             staff: (b.snapshot as { staff?: { displayName?: string } }).staff?.displayName ?? '',
           },
         };
@@ -371,7 +405,7 @@ export class NotificationsService {
           [w.user_id],
           `/venues/${w.business_id}/services/${w.service_id}`,
         );
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         return {
           recipients,
           params: {
@@ -418,7 +452,7 @@ export class NotificationsService {
         // Only a product still on sale is announced.
         if (!v || !userId || v.status !== 'active' || !v.live_title) return null;
         const recipients = await this.users([userId], `/products/${v.id}`);
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         return {
           recipients,
           params: {
@@ -441,7 +475,7 @@ export class NotificationsService {
           (['shop', 'services'] as const).map((mode) => feeRules(this.db, mode, businessId, at)),
         );
         const unique = [...new Set(rates.filter((r) => r).map((r) => r!.commissionBps))];
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         return {
           recipients,
           params: {
@@ -469,7 +503,7 @@ export class NotificationsService {
           'business.view',
           `/business/${businessId}/dashboard`,
         );
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         return {
           recipients,
           params: {
@@ -488,7 +522,7 @@ export class NotificationsService {
           'finance.view',
           `/business/${businessId}/finance`,
         );
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         const mode = str('mode') === 'services' ? 'services' : 'shop';
         const modeLabel = {
           en: { shop: 'product', services: 'service' },
@@ -528,7 +562,7 @@ export class NotificationsService {
           'finance.view',
           `/business/${n.business_id}/finance`,
         );
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         const category = n.category_name as Localized | null;
         const scopeLabel =
           n.scope === 'category' && category
@@ -584,7 +618,7 @@ export class NotificationsService {
           'inventory.adjust',
           `/business/${v.business_id}/inventory`,
         );
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         return {
           recipients,
           params: {
@@ -605,7 +639,7 @@ export class NotificationsService {
         if (!userId) return null;
         const on = str('state') === 'on';
         const recipients = await this.users([userId], null);
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         const state = { en: on ? 'turned on' : 'turned off', ar: on ? 'تفعيل' : 'إيقاف' };
         return { recipients, params: { state: state[locale] } };
       }
@@ -776,6 +810,8 @@ export class NotificationsService {
             event_type: `business.${eventType}`,
             title: a.text[r.locale].title,
             body: a.text[r.locale].body,
+            title_i18n: JSON.stringify({ en: a.text.en.title, ar: a.text.ar.title }),
+            body_i18n: JSON.stringify({ en: a.text.en.body, ar: a.text.ar.body }),
             link: r.link,
           })),
         )
@@ -934,7 +970,11 @@ export class NotificationsService {
 
   // Customer ---------------------------------------------------------------------------------------
 
-  async list(userId: string, query: { cursor?: string | undefined; limit: number }) {
+  async list(
+    userId: string,
+    query: { cursor?: string | undefined; limit: number },
+    locale?: Locale,
+  ) {
     const key = decodeCursor(query.cursor);
     let q = this.db
       .selectFrom('notifications')
@@ -943,6 +983,8 @@ export class NotificationsService {
         'event_type',
         'title',
         'body',
+        'title_i18n',
+        'body_i18n',
         'link',
         'read_at',
         'created_at',
@@ -967,8 +1009,8 @@ export class NotificationsService {
       ...toPage(rows, query.limit, (n) => ({
         id: n.id,
         eventType: n.event_type,
-        title: n.title,
-        body: n.body,
+        title: inLocale(n.title_i18n, locale) ?? n.title,
+        body: inLocale(n.body_i18n, locale) ?? n.body,
         link: n.link,
         readAt: n.read_at?.toISOString() ?? null,
         createdAt: n.created_at.toISOString(),
@@ -977,7 +1019,7 @@ export class NotificationsService {
     };
   }
 
-  async markRead(userId: string, ids: string[] | undefined) {
+  async markRead(userId: string, ids: string[] | undefined, locale?: Locale) {
     let q = this.db
       .updateTable('notifications')
       .set({ read_at: this.clock.now() })
@@ -985,7 +1027,7 @@ export class NotificationsService {
       .where('read_at', 'is', null);
     if (ids) q = q.where('id', 'in', ids.length ? ids : [NIL]);
     await q.execute();
-    return this.list(userId, { limit: 20 });
+    return this.list(userId, { limit: 20 }, locale);
   }
 
   /** Which optional in-app categories the person has muted (ADR-0043). */

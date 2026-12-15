@@ -49,7 +49,22 @@ const itemColumns = [
   'oi.tax_fils',
   'oi.returnable',
   'oi.snapshot',
+  'oi.service_fee_base_fils',
 ] as const;
+
+/** The store's service fee as the customer saw it at checkout (ADR-0049), or null. */
+export function serviceFeeView(
+  m: { pricing_model: string; service_fee_fils: number; service_fee_vat_fils: number },
+  items: readonly { service_fee_base_fils: number }[],
+) {
+  if (m.pricing_model !== 'subscription') return null;
+  const base = items.reduce((t, i) => t + i.service_fee_base_fils, 0);
+  return {
+    rateBps: base > 0 ? Math.round((m.service_fee_fils * 10_000) / base) : 0,
+    feeFils: m.service_fee_fils,
+    vatFils: m.service_fee_vat_fils,
+  };
+}
 
 function toItem(i: {
   id: string;
@@ -282,6 +297,8 @@ export class OrdersService {
       deliveryFils: o.delivery_fils,
       discountFils: o.discount_fils,
       taxFils: o.tax_fils,
+      serviceFeeFils: o.service_fee_fils,
+      serviceFeeVatFils: o.service_fee_vat_fils,
       totalFils: o.total_fils,
       currency: 'AED',
       address: addressOf(o.address_snapshot),
@@ -337,6 +354,7 @@ export class OrdersService {
           discountFils: m.discount_fils,
           taxFils: m.tax_fils,
           totalFils: m.total_fils,
+          serviceFee: serviceFeeView(m, own),
         };
       }),
       createdAt: o.created_at.toISOString(),

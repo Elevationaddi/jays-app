@@ -117,6 +117,7 @@ export class AdminFinanceService {
         platformOutputVatFils: -net('platform_output_vat'),
         unallocatedReceiptsFils: -net('unallocated_receipts'),
         processingFeesFils: net('processing_fees'),
+        platformServiceFeeFils: -net('platform_service_fee'),
       },
       processingFees: await this.processingFeeTotals(),
       paymentsNeedingAttention: Number(c?.payments ?? 0),
@@ -905,13 +906,24 @@ export class AdminFinanceService {
           merchantOrderId: e.merchant_order_id,
         });
         if (!earning) throw notFound('The earning');
+        // The money taken back covers the seller's part and JOIE's service fee in proportion
+        // (ADR-0049 3.4); the last of it takes what is left of each.
         const left = earning.gross_fils - earning.refunded_fils;
+        const feeLeft = earning.service_fee_fils - earning.service_fee_refunded_fils;
+        const vatLeft = earning.service_fee_vat_fils - earning.service_fee_vat_refunded_fils;
+        const total = left + feeLeft + vatLeft;
+        const taken = Math.min(d.amount_fils, total);
+        const share = (part: number) =>
+          taken >= total || total === 0 ? part : Math.round((part * taken) / total);
+        const fee = { feeFils: share(feeLeft), vatFils: share(vatLeft) };
         await reverseEarning(
           trx,
           earning,
-          Math.min(d.amount_fils, left),
+          Math.min(taken - fee.feeFils - fee.vatFils, left),
           { kind: 'chargeback', type: 'dispute', id: d.id },
           now,
+          null,
+          fee,
         );
       }
       await trx

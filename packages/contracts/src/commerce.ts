@@ -505,6 +505,19 @@ const deliveryInfoSchema = z.object({
   maxDays: z.number().int(),
 });
 
+/**
+ * JOIE's customer service fee on one store's part (ADR-0049 section 3). Null when the store is on
+ * the legacy commission model. It is shown as its own line, apart from the store's items.
+ */
+export const serviceFeeSchema = z.object({
+  /** The fee rate (blended when the store's lines carry different rates). */
+  rateBps: z.number().int(),
+  feeFils: fils,
+  /** VAT on the fee; zero until JOIE is VAT registered. */
+  vatFils: fils,
+});
+export type ServiceFeeView = z.infer<typeof serviceFeeSchema>;
+
 export const quoteGroupSchema = z.object({
   store: storeRef,
   lines: z.array(pricedLineSchema),
@@ -525,6 +538,8 @@ export const quoteGroupSchema = z.object({
   totalFils: fils,
   /** The promotion code applied to this store, if any. */
   promoCode: z.string().nullable(),
+  /** The service fee on this store's items; not part of the store's totalFils. */
+  serviceFee: serviceFeeSchema.nullable(),
 });
 
 export const totalsSchema = z.object({
@@ -532,6 +547,10 @@ export const totalsSchema = z.object({
   deliveryFils: fils,
   discountFils: fils,
   taxFils: fils,
+  /** JOIE's customer service fee and its VAT (ADR-0049); zero for legacy-commission stores. */
+  serviceFeeFils: fils,
+  serviceFeeVatFils: fils,
+  /** subtotal + delivery − discount + service fee + its VAT: what the customer pays. */
   totalFils: fils,
   currency: z.literal('AED'),
 });
@@ -622,6 +641,8 @@ export const orderShipmentGroupSchema = z.object({
   discountFils: fils,
   taxFils: fils,
   totalFils: fils,
+  /** The service fee on this store's items; not part of the store's totalFils. */
+  serviceFee: serviceFeeSchema.nullable(),
 });
 
 export const orderSchema = totalsSchema.extend({

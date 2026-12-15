@@ -54,6 +54,14 @@ import {
   platformUsageSchema,
   pilotDashboardSchema,
   adminPilotPromotionSchema,
+  adminBillingCatalogSchema,
+  businessPricingModelSchema,
+  serviceFeeRulesSchema,
+  type PricingModelRequest,
+  type ServiceFeeRuleRequest,
+  billingCatalogSchema,
+  type BillingPriceRequest,
+  type BillingStatusInput,
   businessPromotionSchema,
   type CreatePilotPromotionRequest,
   supportInfoSchema,
@@ -945,7 +953,13 @@ export function createApiClient(options: ApiClientOptions) {
       call('PUT', `${biz(id)}/staff/${encodeURIComponent(staffId)}/shifts`, staffSchema, body),
     blocks: (
       id: string,
-      params: { staffId?: string; from?: string; cursor?: string; limit?: number } = {},
+      params: {
+        staffId?: string;
+        from?: string;
+        to?: string;
+        cursor?: string;
+        limit?: number;
+      } = {},
     ) => call('GET', `${biz(id)}/blocks${query(params)}`, pageSchema(blockSchema)),
     addBlock: (id: string, body: z.input<typeof blockInputSchema>) =>
       call('POST', `${biz(id)}/blocks`, blockSchema, body),
@@ -1384,6 +1398,42 @@ export function createApiClient(options: ApiClientOptions) {
     adminEmirates: () => call('GET', '/admin/operations/emirates', adminEmirateListSchema),
     adminUsage: () => call('GET', '/admin/operations/usage', platformUsageSchema),
     adminPilot: () => call('GET', '/admin/pilot', pilotDashboardSchema),
+    billingCatalog: (audience: 'business' | 'shopper' = 'business') =>
+      call('GET', `/billing/catalog?audience=${audience}`, billingCatalogSchema),
+    adminBillingCatalog: () => call('GET', '/admin/billing/catalog', adminBillingCatalogSchema),
+    adminScheduleBillingPrice: (body: BillingPriceRequest) =>
+      call('POST', '/admin/billing/prices', adminBillingCatalogSchema, body),
+    adminSetBillingProductStatus: (key: string, body: BillingStatusInput) =>
+      call(
+        'POST',
+        `/admin/billing/products/${encodeURIComponent(key)}/status`,
+        adminBillingCatalogSchema,
+        body,
+      ),
+    adminSetBillingFeatureStatus: (key: string, body: BillingStatusInput) =>
+      call(
+        'POST',
+        `/admin/billing/features/${encodeURIComponent(key)}/status`,
+        adminBillingCatalogSchema,
+        body,
+      ),
+    adminServiceFeeRules: () =>
+      call('GET', '/admin/billing/service-fee-rules', serviceFeeRulesSchema),
+    adminCreateServiceFeeRule: (body: ServiceFeeRuleRequest) =>
+      call('POST', '/admin/billing/service-fee-rules', serviceFeeRulesSchema, body),
+    adminBusinessPricingModel: (businessId: string) =>
+      call(
+        'GET',
+        `/admin/billing/businesses/${encodeURIComponent(businessId)}/pricing-model`,
+        businessPricingModelSchema,
+      ),
+    adminSetBusinessPricingModel: (businessId: string, body: PricingModelRequest) =>
+      call(
+        'POST',
+        `/admin/billing/businesses/${encodeURIComponent(businessId)}/pricing-model`,
+        businessPricingModelSchema,
+        body,
+      ),
     adminSettings: () => call('GET', '/admin/settings', adminSettingsOverviewSchema),
     adminSettingsHistory: () =>
       call('GET', '/admin/settings/history', platformSettingHistorySchema),

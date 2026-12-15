@@ -33,7 +33,7 @@ const notFound = () =>
   new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The document was not found.');
 
 const DAY_MS = 86_400_000;
-const CREDIT = sql<boolean>`d.kind IN ('customer_credit_note', 'commission_credit_note')`;
+const CREDIT = sql<boolean>`d.kind IN ('customer_credit_note', 'commission_credit_note', 'service_fee_credit_note')`;
 const UAE_OFFSET_MS = 4 * 3_600_000;
 /** Midnight at the start of a UAE date, as an instant. */
 const uaeMidnight = (date: string) => new Date(Date.parse(`${date}T00:00:00Z`) - UAE_OFFSET_MS);
@@ -76,9 +76,19 @@ export class TaxService {
     if (scope.kind === 'customer') {
       return q
         .where('d.customer_user_id', '=', scope.userId)
-        .where('d.kind', 'in', ['customer_invoice', 'customer_credit_note']) as Q;
+        .where('d.kind', 'in', [
+          'customer_invoice',
+          'customer_credit_note',
+          'service_fee_receipt',
+          'service_fee_credit_note',
+        ]) as Q;
     }
-    if (scope.kind === 'business') return q.where('d.business_id', '=', scope.businessId) as Q;
+    // JOIE's service fee documents are between JOIE and the customer, not the business.
+    if (scope.kind === 'business') {
+      return q
+        .where('d.business_id', '=', scope.businessId)
+        .where('d.kind', 'not in', ['service_fee_receipt', 'service_fee_credit_note']) as Q;
+    }
     return scope.businessId ? (q.where('d.business_id', '=', scope.businessId) as Q) : q;
   }
 

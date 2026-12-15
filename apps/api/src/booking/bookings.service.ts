@@ -63,6 +63,7 @@ import { currentTaxRates } from '../commerce/checkout.service.js';
 import { API_ENV, type ApiEnv } from '../config.js';
 import { PaymentsService, type RefundJob } from '../payments/payments.service.js';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider.js';
+import { serviceFees } from '../billing/service-fee.js';
 import { homeTermsOf } from './home-services.service.js';
 import {
   BOOKING_COLUMNS,
@@ -740,6 +741,33 @@ export class BookingsService {
             extras.priceFils,
             discountFils,
           );
+          // The customer service fee (ADR-0049 3.1): on the service and add-ons as the customer
+          // sees them after the discount, never on the travel fee; the branch's emirate.
+          const category = await trx
+            .selectFrom('services')
+            .select('category_id')
+            .where('id', '=', service.id)
+            .executeTakeFirstOrThrow();
+          const fee = (
+            await serviceFees(trx, {
+              mode: 'services',
+              at: now,
+              emirate: branch.emirate_code,
+              sellers: [
+                {
+                  businessId: service.business_id,
+                  lines: [
+                    {
+                      ref: service.id,
+                      categoryId: category.category_id,
+                      baseFils: price.price_fils - travel.travelFeeFils,
+                    },
+                  ],
+                },
+              ],
+            })
+          ).get(service.business_id);
+          const feeLine = fee?.lines[0];
           const policy: PolicySnapshot = {
             cutoffHours: service.cancel_cutoff_hours,
             lateRefundBps: service.late_cancel_refund_bps,
@@ -791,6 +819,14 @@ export class BookingsService {
                   addons: JSON.stringify(extras.addons),
                   addons_fils: extras.priceFils,
                   discount_fils: discountFils,
+                  pricing_model: fee?.model ?? 'legacy_commission',
+                  plan_key: fee?.planKey ?? null,
+                  service_fee_rule_id: feeLine?.ruleId ?? null,
+                  service_fee_bps: feeLine?.bps ?? 0,
+                  service_fee_base_fils: feeLine?.baseFils ?? 0,
+                  service_fee_fils: fee?.feeFils ?? 0,
+                  service_fee_vat_bps: fee?.vatBps ?? 0,
+                  service_fee_vat_fils: fee?.vatFils ?? 0,
                 })
                 .returning('id')
                 .executeTakeFirstOrThrow(),
@@ -835,15 +871,24 @@ export class BookingsService {
     const now = this.clock.now();
     const booking = await this.db
       .selectFrom('bookings')
-      .select(['id', 'status', 'hold_expires_at', 'price_fils'])
+      .select([
+        'id',
+        'status',
+        'hold_expires_at',
+        'price_fils',
+        'service_fee_fils',
+        'service_fee_vat_fils',
+      ])
       .where('id', '=', bookingId)
       .where('user_id', '=', userId)
       .executeTakeFirst();
     if (!booking) throw notFound();
+    // The customer pays the business's price plus JOIE's service fee and its VAT (ADR-0049).
+    const payable = booking.price_fils + booking.service_fee_fils + booking.service_fee_vat_fils;
     const response = (intentId: string | null, secret: string | null): PayBookingResponse => ({
       bookingId: booking.id,
       status: booking.status,
-      amountFils: booking.price_fils,
+      amountFils: payable,
       currency: 'AED',
       holdExpiresAt:
         booking.status === 'held' ? (booking.hold_expires_at?.toISOString() ?? null) : null,
@@ -864,7 +909,7 @@ export class BookingsService {
         order_id: null,
         provider: this.provider.name,
         idempotency_key: idempotencyKey,
-        amount_fils: booking.price_fils,
+        amount_fils: payable,
         provider_intent_id: null,
         client_secret: null,
         failure_code: null,

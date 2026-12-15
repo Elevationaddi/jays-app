@@ -18,6 +18,8 @@ const PREFIX: Record<TaxDocumentKind, string> = {
   customer_credit_note: 'CRN',
   commission_invoice: 'JCI',
   commission_credit_note: 'JCC',
+  service_fee_receipt: 'JSF',
+  service_fee_credit_note: 'JSC',
 };
 
 /** The next number for an issuer, kind and year (UAE time). Serialised by the row lock. */
@@ -149,15 +151,49 @@ export interface CaptureDocuments {
   commissionFils: number;
   commissionVatFils: number;
   commissionVatBps: number;
+  /** JOIE's customer service fee on this sale (ADR-0049), or null on the legacy model. */
+  serviceFee?: { feeFils: number; vatFils: number; vatBps: number } | null;
   platformRegistered: boolean;
   reference: string;
   at: Date;
 }
 
-/** On capture: the business's invoice to the customer and the platform's commission invoice. */
+/**
+ * On capture: the business's invoice to the customer, the platform's commission invoice and, on
+ * the subscription model, the platform's service fee receipt to the customer (JSF; a tax invoice
+ * once JOIE is VAT registered).
+ */
 export async function issueCaptureDocuments(trx: Trx, c: CaptureDocuments) {
   const { party: seller, registered } = await businessParty(trx, c.businessId);
   const source = { type: 'merchant_earning' as const, id: c.earningId };
+  if (c.customerUserId && c.serviceFee && c.serviceFee.feeFils + c.serviceFee.vatFils > 0) {
+    await issue(trx, {
+      kind: 'service_fee_receipt',
+      businessId: c.businessId,
+      customerUserId: c.customerUserId,
+      earningId: c.earningId,
+      source,
+      creditsDocumentId: null,
+      taxDocument: c.platformRegistered,
+      seller: platformParty(),
+      buyer: await customerParty(trx, c.customerUserId),
+      lines: [
+        {
+          description: {
+            en: `${BRAND.name.en} service fee, ${c.reference}`,
+            ar: `رسوم خدمة ${BRAND.name.ar}، ${c.reference}`,
+          },
+          qty: 1,
+          totalFils: c.serviceFee.feeFils + c.serviceFee.vatFils,
+          vatRateBps: c.serviceFee.vatBps,
+          vatFils: c.serviceFee.vatFils,
+        },
+      ],
+      vatFils: c.serviceFee.vatFils,
+      totalFils: c.serviceFee.feeFils + c.serviceFee.vatFils,
+      issuedAt: c.at,
+    });
+  }
   if (c.customerUserId) {
     await issue(trx, {
       kind: 'customer_invoice',
@@ -217,6 +253,9 @@ export async function issueCreditNotes(
     amountFils: number;
     commissionFils: number;
     commissionVatFils: number;
+    /** The service fee and its VAT returned to the customer (ADR-0049). */
+    serviceFeeFils?: number;
+    serviceFeeVatFils?: number;
     at: Date;
   },
 ) {
@@ -224,13 +263,42 @@ export async function issueCreditNotes(
     .selectFrom('tax_documents')
     .selectAll()
     .where('earning_id', '=', input.earningId)
-    .where('kind', 'in', ['customer_invoice', 'commission_invoice'])
+    .where('kind', 'in', ['customer_invoice', 'commission_invoice', 'service_fee_receipt'])
     .execute();
   const label =
     input.source.type === 'refund'
       ? { en: 'Refund', ar: 'استرداد' }
       : { en: 'Chargeback', ar: 'استرداد بنكي' };
   for (const inv of invoices) {
+    if (inv.kind === 'service_fee_receipt') {
+      const fee = input.serviceFeeFils ?? 0;
+      const feeVat = input.serviceFeeVatFils ?? 0;
+      if (fee + feeVat <= 0) continue;
+      await issue(trx, {
+        kind: 'service_fee_credit_note',
+        businessId: input.businessId,
+        customerUserId: inv.customer_user_id,
+        earningId: input.earningId,
+        source: input.source,
+        creditsDocumentId: inv.id,
+        taxDocument: inv.tax_document,
+        seller: inv.seller,
+        buyer: inv.buyer,
+        lines: [
+          {
+            description: { en: `${label.en}, ${inv.number}`, ar: `${label.ar}، ${inv.number}` },
+            qty: 1,
+            totalFils: fee + feeVat,
+            vatRateBps: feeVat > 0 ? (inv.lines[0]?.vatRateBps ?? 0) : 0,
+            vatFils: feeVat,
+          },
+        ],
+        vatFils: feeVat,
+        totalFils: fee + feeVat,
+        issuedAt: input.at,
+      });
+      continue;
+    }
     const isCustomer = inv.kind === 'customer_invoice';
     const credited = await trx
       .selectFrom('tax_documents')

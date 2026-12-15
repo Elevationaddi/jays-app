@@ -14,6 +14,7 @@ import {
   recordOrderCapture,
   reverseEarning,
 } from '../finance/ledger.js';
+import { serviceFeeForRefund } from '../billing/service-fee.js';
 import { applyAccountEvent } from '../finance/payout-accounts.js';
 import { applyPayoutEvent } from '../finance/payout-events.js';
 import { PAYMENT_PROVIDER, type PaymentProvider, type ProviderEvent } from './provider.js';
@@ -345,6 +346,8 @@ export class PaymentsService {
         'merchant_order_id',
         'return_request_id',
         'non_commissionable_fils',
+        'service_fee_fils',
+        'service_fee_vat_fils',
       ])
       .where('provider_ref', '=', event.refundId)
       .forUpdate()
@@ -364,6 +367,8 @@ export class PaymentsService {
               'merchant_order_id',
               'return_request_id',
               'non_commissionable_fils',
+              'service_fee_fils',
+              'service_fee_vat_fils',
             ])
             .where('id', '=', event.reference)
             .where('provider_ref', 'is', null)
@@ -393,6 +398,8 @@ export class PaymentsService {
       | 'merchant_order_id'
       | 'return_request_id'
       | 'non_commissionable_fils'
+      | 'service_fee_fils'
+      | 'service_fee_vat_fils'
     >,
     event: ProviderEvent,
     now: Date,
@@ -436,10 +443,11 @@ export class PaymentsService {
           await reverseEarning(
             trx,
             earning,
-            refund.amount_fils,
+            refund.amount_fils - refund.service_fee_fils - refund.service_fee_vat_fils,
             { kind: 'refund', type: 'refund', id: refund.id },
             now,
             refund.non_commissionable_fils,
+            { feeFils: refund.service_fee_fils, vatFils: refund.service_fee_vat_fils },
           );
         } else {
           // A refund we cannot attribute to a seller must not vanish from the books.
@@ -535,13 +543,28 @@ export class PaymentsService {
       .executeTakeFirstOrThrow();
     const refundable = ['succeeded', 'refund_pending', 'partially_refunded', 'refund_failed'];
     if (!refundable.includes(payment.status) || !payment.provider_intent_id) return null;
+    // The customer service fee goes back with the seller's amount (ADR-0049, M-07). A late
+    // payment refund already returns the whole payment.
+    const fee =
+      input.reason === 'late_payment'
+        ? { feeFils: 0, vatFils: 0 }
+        : await serviceFeeForRefund(trx, {
+            paymentId: payment.id,
+            merchantOrderId: input.merchantOrderId ?? null,
+            bookingId: input.target.type === 'booking' ? input.target.id : null,
+            merchantAmountFils: input.amountFils,
+            nonCommissionableFils: input.nonCommissionableFils ?? null,
+          });
+    const amountFils = input.amountFils + fee.feeFils + fee.vatFils;
     let refund: { id: string };
     try {
       refund = await trx
         .insertInto('refunds')
         .values({
           payment_id: payment.id,
-          amount_fils: input.amountFils,
+          amount_fils: amountFils,
+          service_fee_fils: fee.feeFils,
+          service_fee_vat_fils: fee.vatFils,
           non_commissionable_fils:
             input.nonCommissionableFils === undefined
               ? null
@@ -583,7 +606,7 @@ export class PaymentsService {
       paymentId: payment.id,
       refundId: refund.id,
       intentId: payment.provider_intent_id,
-      amountFils: input.amountFils,
+      amountFils,
       target: input.target,
     };
   }

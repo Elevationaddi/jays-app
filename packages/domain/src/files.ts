@@ -177,9 +177,9 @@ export function safeFileName(name: string): string {
  * Changing the plan is a founder decision, so these change only with it.
  */
 export const FREE_TIER_LIMITS = {
-  /** Supabase Free database size. */
-  databaseBytes: 500 * 1024 * 1024,
-  /** Supabase Free file storage. */
+  /** Render Free PostgreSQL storage (1 GB; ADR-0041). */
+  databaseBytes: 1024 * 1024 * 1024,
+  /** Vercel Blob storage included with the existing Vercel plan (1 GB; ADR-0041). */
   storageBytes: 1024 * 1024 * 1024,
   /** The dashboard warns at 80% of any limit. */
   warnAt: 0.8,

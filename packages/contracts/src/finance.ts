@@ -32,6 +32,8 @@ export const ledgerKindSchema = z.enum([
   'payout_paid',
   'payout_failed',
   'processing_fee',
+  'service_fee',
+  'service_fee_processing',
 ]);
 
 // Business ---------------------------------------------------------------------------------------
@@ -191,6 +193,8 @@ export const financeOverviewSchema = z.object({
     unallocatedReceiptsFils: fils,
     /** Processing fees JAYS bore, an expense (A7). */
     processingFeesFils: fils,
+    /** Customer service fees earned, net of refunds (ADR-0049). */
+    platformServiceFeeFils: fils,
   }),
   /** Processing fees charged on captured payments, by who bore them (A7). */
   processingFees: z.object({ platformBorneFils: fils, merchantBorneFils: fils }),
@@ -449,6 +453,9 @@ export const taxDocumentKindSchema = z.enum([
   'customer_credit_note',
   'commission_invoice',
   'commission_credit_note',
+  /** JOIE's receipt to the customer for the service fee, and its credit note (ADR-0049). */
+  'service_fee_receipt',
+  'service_fee_credit_note',
 ]);
 const taxPartySchema = z.object({
   name: localized,

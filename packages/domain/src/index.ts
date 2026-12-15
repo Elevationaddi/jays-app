@@ -16,3 +16,5 @@ export * from './service-discovery.js';
 export * from './legal.js';
 export * from './pilot.js';
 export * from './promotions.js';
+export * from './billing.js';
+export * from './service-fees.js';
