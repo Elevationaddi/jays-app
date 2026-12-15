@@ -54,6 +54,10 @@ import {
   platformUsageSchema,
   pilotDashboardSchema,
   adminPilotPromotionSchema,
+  adminBillingCatalogSchema,
+  billingCatalogSchema,
+  type BillingPriceRequest,
+  type BillingStatusInput,
   businessPromotionSchema,
   type CreatePilotPromotionRequest,
   supportInfoSchema,
@@ -1384,6 +1388,25 @@ export function createApiClient(options: ApiClientOptions) {
     adminEmirates: () => call('GET', '/admin/operations/emirates', adminEmirateListSchema),
     adminUsage: () => call('GET', '/admin/operations/usage', platformUsageSchema),
     adminPilot: () => call('GET', '/admin/pilot', pilotDashboardSchema),
+    billingCatalog: (audience: 'business' | 'shopper' = 'business') =>
+      call('GET', `/billing/catalog?audience=${audience}`, billingCatalogSchema),
+    adminBillingCatalog: () => call('GET', '/admin/billing/catalog', adminBillingCatalogSchema),
+    adminScheduleBillingPrice: (body: BillingPriceRequest) =>
+      call('POST', '/admin/billing/prices', adminBillingCatalogSchema, body),
+    adminSetBillingProductStatus: (key: string, body: BillingStatusInput) =>
+      call(
+        'POST',
+        `/admin/billing/products/${encodeURIComponent(key)}/status`,
+        adminBillingCatalogSchema,
+        body,
+      ),
+    adminSetBillingFeatureStatus: (key: string, body: BillingStatusInput) =>
+      call(
+        'POST',
+        `/admin/billing/features/${encodeURIComponent(key)}/status`,
+        adminBillingCatalogSchema,
+        body,
+      ),
     adminSettings: () => call('GET', '/admin/settings', adminSettingsOverviewSchema),
     adminSettingsHistory: () =>
       call('GET', '/admin/settings/history', platformSettingHistorySchema),

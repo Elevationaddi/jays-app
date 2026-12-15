@@ -23,7 +23,7 @@ const GROUPS = [
     ],
   ],
   ['operations', ['bookings', 'orders', 'customers', 'operations']],
-  ['finance', ['finance', 'pilot']],
+  ['finance', ['finance', 'monetization', 'pilot']],
   ['support', ['support', 'reviews', 'notifications']],
   ['settings', ['settings', 'legal', 'security']],
 ] as const;
@@ -50,6 +50,7 @@ export async function Shell({
     | 'bookings'
     | 'finance'
     | 'pilot'
+    | 'monetization'
     | 'orders'
     | 'reviews'
     | 'support'
@@ -169,6 +170,12 @@ export async function Shell({
       key: 'finance',
       href: '/admin/finance',
       label: t(locale, 'admin.nav.finance'),
+      show: admin.capabilities.includes('finance.view'),
+    },
+    {
+      key: 'monetization',
+      href: '/admin/monetization',
+      label: t(locale, 'admin.nav.monetization'),
       show: admin.capabilities.includes('finance.view'),
     },
     {
