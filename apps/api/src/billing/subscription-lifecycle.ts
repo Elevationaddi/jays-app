@@ -102,7 +102,7 @@ export async function openSubscription(conn: Conn, businessId: string) {
     .executeTakeFirst();
 }
 
-async function nextNumber(trx: Trx, prefix: 'JSI' | 'JSR', at: Date) {
+export async function nextNumber(trx: Trx, prefix: 'JSI' | 'JSR', at: Date) {
   const year = new Date(at.getTime() + 4 * 3_600_000).getUTCFullYear();
   const row = await trx
     .insertInto('document_sequences')
@@ -122,7 +122,7 @@ export async function refundNumber(trx: Trx, at: Date) {
 }
 
 /** VAT on JOIE's own fees: only once the platform is registered (M-05, prices exclude VAT). */
-async function vatFor(conn: Conn, netFils: number, at: Date) {
+export async function vatFor(conn: Conn, netFils: number, at: Date) {
   const registered = (await setting(conn, 'platform_vat_registered', at)) === 1;
   const bps = await setting(conn, 'commission_vat_bps', at);
   return { vatBps: registered ? bps : 0, vatFils: vatOnNet(netFils, bps, registered) };
@@ -141,6 +141,8 @@ export async function recordEvent(
     interval?: SubscriptionInterval | null;
     invoiceId?: string | null;
     reason?: string | null;
+    productKey?: string | null;
+    quantity?: number | null;
   },
 ) {
   await trx
@@ -158,6 +160,8 @@ export async function recordEvent(
       actor_id: e.actor.id,
       reason: e.reason ?? null,
       occurred_at: e.at,
+      product_key: e.productKey ?? null,
+      quantity: e.quantity ?? null,
     })
     .execute();
 }
@@ -194,6 +198,14 @@ export async function notify(
     .execute();
 }
 
+/** One add-on on an invoice: its price for the quantity, before VAT. */
+export interface AddonLine {
+  productKey: string;
+  name: { en: string; ar: string };
+  quantity: number;
+  amountFils: number;
+}
+
 /**
  * Issues an invoice from JOIE to the business. The plan line is the price version in force; an
  * upgrade credit and the founding-business offer are negative lines. Amounts before VAT.
@@ -208,11 +220,14 @@ export async function issueInvoice(
     periodEnd: Date;
     creditFils?: number;
     foundingOffer?: boolean;
+    /** Add-ons renewing with the plan (renewal invoices only). */
+    addons?: readonly AddonLine[];
     dueAt: Date;
     at: Date;
   },
 ): Promise<InvoiceRow> {
-  const subtotal = input.price.amountFils;
+  const addons = input.addons ?? [];
+  const subtotal = input.price.amountFils + addons.reduce((sum, a) => sum + a.amountFils, 0);
   const credit = Math.min(input.creditFils ?? 0, subtotal);
   const offer = input.foundingOffer ? subtotal - credit : 0;
   const net = subtotal - credit - offer;
@@ -248,8 +263,17 @@ export async function issueInvoice(
       product_key: input.price.planKey,
       description_en: `${input.price.name.en}, ${intervalEn}`,
       description_ar: `${input.price.name.ar}، ${intervalAr}`,
-      amount_fils: subtotal,
+      amount_fils: input.price.amountFils,
     },
+    ...addons.map((a) => ({
+      kind: 'addon' as const,
+      product_key: a.productKey,
+      description_en:
+        a.quantity > 1 ? `${a.name.en} × ${a.quantity}, monthly` : `${a.name.en}, monthly`,
+      description_ar: a.quantity > 1 ? `${a.name.ar} × ${a.quantity}، شهري` : `${a.name.ar}، شهري`,
+      quantity: a.quantity,
+      amount_fils: a.amountFils,
+    })),
     ...(credit > 0
       ? [
           {
@@ -307,13 +331,14 @@ async function setPricingModel(trx: Trx, businessId: string, planKey: string, at
 
 /** Value received for a period before VAT: what upgrade credit and refunds are based on. */
 async function periodValue(trx: Trx, invoice: InvoiceRow) {
-  const offer = await trx
+  // The plan line less the founding offer: add-ons on a renewal are not part of the plan's value.
+  const value = await trx
     .selectFrom('billing_invoice_lines')
-    .select(sql<number>`coalesce(sum(-amount_fils), 0)::int`.as('fils'))
+    .select(sql<number>`coalesce(sum(amount_fils), 0)::int`.as('fils'))
     .where('invoice_id', '=', invoice.id)
-    .where('kind', '=', 'founding_offer')
+    .where('kind', 'in', ['plan', 'founding_offer'])
     .executeTakeFirstOrThrow();
-  return invoice.subtotal_fils - offer.fils;
+  return value.fils;
 }
 
 /** A deterministic id for one month's release of an annual invoice (ledger idempotency). */
@@ -493,6 +518,11 @@ export async function settleInvoice(
     return 'paid';
   }
 
+  if (inv.kind === 'addon') {
+    await applyAddonInvoice(trx, sub, paid, actor, at);
+    return 'paid';
+  }
+
   if (inv.kind === 'upgrade') {
     if (sub.status !== 'active') return 'paid';
     const previous = await currentPeriodInvoice(trx, sub);
@@ -540,6 +570,7 @@ export async function rollToRenewal(
   actor: Actor,
 ) {
   await startPeriod(trx, sub, inv, inv.period_start, inv.period_end, at, actor);
+  await renewItems(trx, sub, inv, at);
   const late = sub.status === 'past_due' || sub.status === 'suspended';
   if (sub.plan_key !== inv.plan_key || sub.billing_interval !== inv.billing_interval) {
     await recordEvent(trx, sub, 'changed', {
@@ -670,6 +701,12 @@ export async function endSubscription(
     })
     .where('id', '=', sub.id)
     .execute();
+  await trx
+    .updateTable('subscription_items')
+    .set({ status: 'ended', ended_at: at, next_quantity: null })
+    .where('subscription_id', '=', sub.id)
+    .where('status', '=', 'active')
+    .execute();
   await recordEvent(trx, sub, status, { at, actor, from: sub.status, to: status, reason });
   if (status === 'canceled' && sub.status !== 'pending') {
     await notify(trx, 'subscription.ended', sub, { when: at, at });
@@ -678,3 +715,162 @@ export async function endSubscription(
 
 export const notFound = () =>
   new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The subscription or invoice was not found.');
+
+/**
+ * A paid add-on invoice: its units join the running item for the product (or start one). The
+ * add-on was invoiced for the rest of the period, so a period that ended unpaid voids it instead.
+ */
+async function applyAddonInvoice(trx: Trx, sub: SubRow, inv: InvoiceRow, actor: Actor, at: Date) {
+  if (!['active', 'past_due'].includes(sub.status)) return;
+  const lines = await trx
+    .selectFrom('billing_invoice_lines')
+    .select(['product_key', 'quantity'])
+    .where('invoice_id', '=', inv.id)
+    .where('kind', '=', 'addon')
+    .execute();
+  for (const line of lines) {
+    if (!line.product_key) continue;
+    const item = await trx
+      .selectFrom('subscription_items')
+      .selectAll()
+      .where('subscription_id', '=', sub.id)
+      .where('product_key', '=', line.product_key)
+      .where('status', '=', 'active')
+      .forUpdate()
+      .executeTakeFirst();
+    const quantity = (item?.quantity ?? 0) + line.quantity;
+    if (item) {
+      await trx
+        .updateTable('subscription_items')
+        // A scheduled reduction is replaced: what was just bought renews.
+        .set({ quantity, next_quantity: null })
+        .where('id', '=', item.id)
+        .execute();
+    } else {
+      await trx
+        .insertInto('subscription_items')
+        .values({
+          subscription_id: sub.id,
+          business_id: sub.business_id,
+          product_key: line.product_key,
+          status: 'active',
+          quantity,
+          started_at: at,
+        })
+        .execute();
+    }
+    await recordEvent(trx, sub, 'addon_added', {
+      at,
+      actor,
+      from: sub.status,
+      to: sub.status,
+      invoiceId: inv.id,
+      productKey: line.product_key,
+      quantity,
+    });
+  }
+}
+
+/**
+ * At renewal the add-ons follow the renewal invoice: each runs on with the quantity it was
+ * invoiced for, so scheduled reductions and removals (M-08: at the period end) and withdrawn
+ * add-ons end here, and nothing runs that was not paid for.
+ */
+async function renewItems(trx: Trx, sub: SubRow, inv: InvoiceRow, at: Date) {
+  const [items, lines] = await Promise.all([
+    trx
+      .selectFrom('subscription_items')
+      .selectAll()
+      .where('subscription_id', '=', sub.id)
+      .where('status', '=', 'active')
+      .forUpdate()
+      .execute(),
+    trx
+      .selectFrom('billing_invoice_lines')
+      .select(['product_key', 'quantity'])
+      .where('invoice_id', '=', inv.id)
+      .where('kind', '=', 'addon')
+      .execute(),
+  ]);
+  for (const item of items) {
+    const next = lines.find((l) => l.product_key === item.product_key)?.quantity ?? 0;
+    if (next === item.quantity && item.next_quantity === null) continue;
+    await trx
+      .updateTable('subscription_items')
+      .set(
+        next === 0
+          ? { status: 'ended', ended_at: at, next_quantity: null }
+          : { quantity: next, next_quantity: null },
+      )
+      .where('id', '=', item.id)
+      .execute();
+    if (next === item.quantity) continue;
+    await recordEvent(trx, sub, next === 0 ? 'addon_removed' : 'addon_changed', {
+      at,
+      actor: SYSTEM,
+      from: sub.status,
+      to: 'active',
+      invoiceId: inv.id,
+      productKey: item.product_key,
+      quantity: next,
+    });
+  }
+}
+
+/** The running add-ons of a subscription. */
+export async function activeItems(conn: Conn, subscriptionId: string) {
+  return conn
+    .selectFrom('subscription_items')
+    .selectAll()
+    .where('subscription_id', '=', subscriptionId)
+    .where('status', '=', 'active')
+    .orderBy('created_at')
+    .execute();
+}
+
+/** An add-on's monthly price per unit in force at `at`; null when it is not sold. */
+export async function addonPrice(conn: Conn, productKey: string, at: Date) {
+  const product = await conn
+    .selectFrom('billing_products')
+    .select(['key', 'kind', 'audience', 'status', 'name_en', 'name_ar', 'modes'])
+    .where('key', '=', productKey)
+    .executeTakeFirst();
+  if (!product || product.kind !== 'addon' || product.audience !== 'business') return null;
+  const price = await conn
+    .selectFrom('billing_prices')
+    .select(['id', 'amount_fils', 'from_price', 'unit'])
+    .where('product_key', '=', productKey)
+    .where('billing_interval', '=', 'month')
+    .where('effective_at', '<=', at)
+    .orderBy('effective_at', 'desc')
+    .limit(1)
+    .executeTakeFirst();
+  if (!price || price.from_price) return null;
+  return {
+    productKey,
+    status: product.status,
+    unitFils: price.amount_fils,
+    unit: price.unit,
+    modes: product.modes,
+    name: { en: product.name_en, ar: product.name_ar },
+  };
+}
+
+/** The add-on lines of the next period's renewal invoice, at the prices in force then. */
+export async function renewalAddonLines(trx: Trx, subscriptionId: string, at: Date) {
+  const lines: AddonLine[] = [];
+  for (const item of await activeItems(trx, subscriptionId)) {
+    const quantity = item.next_quantity ?? item.quantity;
+    if (quantity === 0) continue;
+    const price = await addonPrice(trx, item.product_key, at);
+    // A withdrawn add-on is not renewed; its item ends with the period.
+    if (!price || price.status !== 'live') continue;
+    lines.push({
+      productKey: item.product_key,
+      name: price.name,
+      quantity,
+      amountFils: price.unitFils * quantity,
+    });
+  }
+  return lines;
+}

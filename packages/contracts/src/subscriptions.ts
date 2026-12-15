@@ -42,7 +42,7 @@ export const subscriptionSchema = z.object({
 export type SubscriptionView = z.infer<typeof subscriptionSchema>;
 
 export const billingInvoiceLineSchema = z.object({
-  kind: z.enum(['plan', 'upgrade_credit', 'founding_offer']),
+  kind: z.enum(['plan', 'addon', 'upgrade_credit', 'founding_offer']),
   productKey: z.string().nullable(),
   description: localized,
   quantity: z.number().int(),
@@ -52,7 +52,7 @@ export const billingInvoiceLineSchema = z.object({
 export const billingInvoiceSchema = z.object({
   id: z.string().uuid(),
   number: z.string(),
-  kind: z.enum(['initial', 'renewal', 'upgrade']),
+  kind: z.enum(['initial', 'renewal', 'upgrade', 'addon']),
   status: z.enum(['open', 'paid', 'void']),
   planKey: z.string(),
   planName: localized,
@@ -100,6 +100,12 @@ export const SUBSCRIPTION_EVENT_KINDS = [
   'expired',
   'refunded',
   'invoice_voided',
+  'addon_invoiced',
+  'addon_added',
+  'addon_change_scheduled',
+  'addon_change_canceled',
+  'addon_changed',
+  'addon_removed',
 ] as const;
 
 export const subscriptionEventSchema = z.object({
@@ -110,6 +116,10 @@ export const subscriptionEventSchema = z.object({
   planKey: z.string().nullable(),
   interval: subscriptionIntervalSchema.nullable(),
   invoiceNumber: z.string().nullable(),
+  /** Add-on events: the add-on and its quantity (0: removed). */
+  productKey: z.string().nullable(),
+  productName: localized.nullable(),
+  quantity: z.number().int().nullable(),
   actorType: z.enum(['business_user', 'admin', 'system', 'provider']),
   actorName: z.string().nullable(),
   reason: z.string().nullable(),
@@ -138,6 +148,24 @@ export const planOptionSchema = z.object({
   problems: z.array(planFitProblemSchema),
 });
 
+/** An add-on the business can buy, with what it holds of it (ADR-0049 2.3). */
+export const addonOptionSchema = z.object({
+  productKey: z.string(),
+  name: localized,
+  group: z.string(),
+  /** Monthly price per unit before VAT. */
+  unitFils: z.number().int(),
+  unit: z.enum(['business', 'seat', 'branch', 'area', 'city']),
+  /** Quantity add-ons (seats, branches) can be bought more than once. */
+  stackable: z.boolean(),
+  /** Units running now, and those that renew at the period end. */
+  quantity: z.number().int(),
+  nextQuantity: z.number().int(),
+  /** True when the plan or another add-on already grants everything it does. */
+  included: z.boolean(),
+});
+export type AddonOptionView = z.infer<typeof addonOptionSchema>;
+
 export const businessBillingSchema = z.object({
   subscription: subscriptionSchema.nullable(),
   openInvoice: billingInvoiceSchema.nullable(),
@@ -145,6 +173,10 @@ export const businessBillingSchema = z.object({
   entitlements: z.array(entitlementSchema),
   usage: z.object({ teamAccounts: z.number().int(), branches: z.number().int() }),
   plans: z.array(planOptionSchema),
+  /** Add-ons on sale for the business's plan (live in the catalogue, mode covered). */
+  addons: z.array(addonOptionSchema),
+  /** Add-ons bill monthly: they can be added to a monthly plan only. */
+  addonsAvailable: z.boolean(),
   /** True when the business can be offered the founding-business offer (M-09). */
   foundingOfferEligible: z.boolean(),
   foundingOfferDays: z.number().int(),
@@ -264,4 +296,16 @@ export const voidInvoiceInputSchema = z.strictObject({ reason });
 
 export const settleRefundInputSchema = z.strictObject({
   bankReference: z.string().trim().min(3).max(100),
+});
+
+export const buyAddonInputSchema = z.strictObject({
+  productKey: z.string().min(3).max(80),
+  quantity: z.number().int().min(1).max(100).default(1),
+});
+export type BuyAddonInput = z.input<typeof buyAddonInputSchema>;
+
+export const scheduleAddonInputSchema = z.strictObject({
+  productKey: z.string().min(3).max(80),
+  /** Units that renew at the period end: 0 removes it, the current quantity cancels a change. */
+  quantity: z.number().int().min(0).max(100),
 });
