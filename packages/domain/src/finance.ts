@@ -37,6 +37,8 @@ export const LEDGER_ACCOUNTS = [
   'unallocated_receipts',
   /** What the payment provider kept as its processing fee when the platform bears it (A7). */
   'processing_fees',
+  /** The customer-paid JOIE service fee (ADR-0049 section 3): platform revenue. */
+  'platform_service_fee',
 ] as const;
 export type LedgerAccount = (typeof LEDGER_ACCOUNTS)[number];
 
@@ -58,6 +60,9 @@ export const FINANCE_SETTING_KEYS = [
   'processing_fee_fixed_fils',
   /** Who bears the processing fee: 0 = JAYS, 1 = the merchant. Final allocation pending approval. */
   'processing_fee_bearer',
+  /** Per-order service fee minimum and maximum (ADR-0049 3.1). 0 = off, the approved default. */
+  'service_fee_min_fils',
+  'service_fee_max_fils',
 ] as const;
 export type FinanceSettingKey = (typeof FINANCE_SETTING_KEYS)[number];
 
@@ -80,6 +85,8 @@ export const FINANCE_SETTING_DEFAULTS: Record<FinanceSettingKey, number> = {
   processing_fee_bps: 0,
   processing_fee_fixed_fils: 0,
   processing_fee_bearer: 0,
+  service_fee_min_fils: 0,
+  service_fee_max_fils: 0,
 };
 
 export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; max: number }> = {
@@ -92,6 +99,8 @@ export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; ma
   processing_fee_bps: { min: 0, max: 1_000 },
   processing_fee_fixed_fils: { min: 0, max: 1_000 },
   processing_fee_bearer: { min: 0, max: 1 },
+  service_fee_min_fils: { min: 0, max: 1_000_000 },
+  service_fee_max_fils: { min: 0, max: 10_000_000 },
 };
 
 export interface EffectiveRow {
@@ -388,16 +397,44 @@ export const postings = {
     balanced([dr('psp_clearing', null, amountFils), cr('unallocated_receipts', null, amountFils)]),
   lateRefund: (amountFils: number) =>
     balanced([dr('unallocated_receipts', null, amountFils), cr('psp_clearing', null, amountFils)]),
-  /** A refund or lost dispute, split between the merchant and the commission. */
+  /**
+   * The customer-paid service fee on a captured suborder or booking (ADR-0049 3.3): the money
+   * sits at the provider, owed to the platform, with VAT on the fee once registered.
+   */
+  serviceFee: (feeFils: number, vatFils = 0) =>
+    balanced([
+      dr('psp_clearing', null, feeFils + vatFils),
+      cr('platform_service_fee', null, feeFils),
+      cr('platform_output_vat', null, vatFils),
+    ]),
+  /**
+   * A refund or lost dispute, split between the merchant and the commission, plus the service
+   * fee (and its VAT) returned with it.
+   */
   reversal: (
     businessId: string,
-    split: { merchantFils: number; commissionFils: number; vatFils?: number },
+    split: {
+      merchantFils: number;
+      commissionFils: number;
+      vatFils?: number;
+      serviceFeeFils?: number;
+      serviceFeeVatFils?: number;
+    },
   ) =>
     balanced([
       dr('merchant_payable', businessId, split.merchantFils),
       dr('platform_commission', null, split.commissionFils),
-      dr('platform_output_vat', null, split.vatFils ?? 0),
-      cr('psp_clearing', null, split.merchantFils + split.commissionFils + (split.vatFils ?? 0)),
+      dr('platform_output_vat', null, (split.vatFils ?? 0) + (split.serviceFeeVatFils ?? 0)),
+      dr('platform_service_fee', null, split.serviceFeeFils ?? 0),
+      cr(
+        'psp_clearing',
+        null,
+        split.merchantFils +
+          split.commissionFils +
+          (split.vatFils ?? 0) +
+          (split.serviceFeeFils ?? 0) +
+          (split.serviceFeeVatFils ?? 0),
+      ),
     ]),
   /**
    * The provider keeps its processing fee out of the captured money (A7): the merchant's payable

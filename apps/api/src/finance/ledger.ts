@@ -17,6 +17,8 @@ import {
 } from '@jays/domain';
 import type {
   CommissionDetailLine,
+  PricingModelName,
+  ServiceFeeDetailLine,
   Database,
   Db,
   LedgerKind,
@@ -184,6 +186,19 @@ async function recordEarning(
     lines: CommissionLine[];
     /** This earning's share of the payment's processing fee and who bears it (A7). */
     processingFee: { fils: number; bearer: FeeBearer };
+    /**
+     * The customer service fee from the order or booking snapshot (ADR-0049). A subscription
+     * sale carries no commission; a legacy sale carries no fee. Absent: legacy.
+     */
+    serviceFee?: {
+      model: PricingModelName;
+      detail: ServiceFeeDetailLine[];
+      feeFils: number;
+      vatBps: number;
+      vatFils: number;
+      /** The processing fee on the service fee, always borne by the platform. */
+      processingFils: number;
+    };
     source: { merchantOrderId: string } | { bookingId: string };
     documents: {
       customerUserId: string | null;
@@ -195,13 +210,17 @@ async function recordEarning(
   now: Date,
 ) {
   const detail: CommissionDetailLine[] = [];
+  const fee = input.serviceFee;
+  // Principle 3 (ADR-0049): a subscription-model sale is never charged commission.
+  const subscription = fee?.model === 'subscription';
   // A pilot merchant's first 30 days carry 0% commission (ADR-0034), decided at capture time.
-  const promotion = await activePromotion(trx, input.businessId, now);
+  const promotion = subscription ? null : await activePromotion(trx, input.businessId, now);
   for (const line of input.lines) {
     const path = await categoryPath(trx, line.categoryId);
-    const rule = promotion
-      ? undefined
-      : await feeRules(trx, input.mode, input.businessId, now, path);
+    const rule =
+      promotion || subscription
+        ? undefined
+        : await feeRules(trx, input.mode, input.businessId, now, path);
     const bps = rule?.commissionBps ?? 0;
     detail.push({
       ref: line.ref,
@@ -241,6 +260,15 @@ async function recordEarning(
       pilot_promotion_id: promotion?.id ?? null,
       processing_fee_fils: input.processingFee.fils,
       processing_fee_bearer: input.processingFee.bearer,
+      pricing_model: subscription ? 'subscription' : 'legacy_commission',
+      service_fee_base_fils: subscription
+        ? (fee?.detail ?? []).reduce((t, d) => t + d.baseFils, 0)
+        : 0,
+      service_fee_fils: subscription ? (fee?.feeFils ?? 0) : 0,
+      service_fee_vat_bps: subscription ? (fee?.vatBps ?? 0) : 0,
+      service_fee_vat_fils: subscription ? (fee?.vatFils ?? 0) : 0,
+      service_fee_processing_fils: subscription ? (fee?.processingFils ?? 0) : 0,
+      service_fee_detail: JSON.stringify(subscription ? (fee?.detail ?? []) : []),
     })
     .onConflict((oc) => oc.doNothing())
     .returning('id')
@@ -274,6 +302,32 @@ async function recordEarning(
       ),
     );
   }
+  if (subscription && fee && fee.feeFils + fee.vatFils > 0) {
+    await post(
+      trx,
+      {
+        kind: 'service_fee',
+        sourceType: 'merchant_earning',
+        sourceId: earning.id,
+        businessId: null,
+        occurredAt: now,
+      },
+      postings.serviceFee(fee.feeFils, fee.vatFils),
+    );
+  }
+  if (subscription && fee && fee.processingFils > 0) {
+    await post(
+      trx,
+      {
+        kind: 'service_fee_processing',
+        sourceType: 'merchant_earning',
+        sourceId: earning.id,
+        businessId: null,
+        occurredAt: now,
+      },
+      postings.processingFee(input.businessId, fee.processingFils, 'platform'),
+    );
+  }
   await issueCaptureDocuments(trx, {
     earningId: earning.id,
     businessId: input.businessId,
@@ -286,6 +340,10 @@ async function recordEarning(
     commissionVatBps: vatBps,
     platformRegistered: registered,
     reference: input.documents.reference,
+    serviceFee:
+      subscription && fee
+        ? { feeFils: fee.feeFils, vatFils: fee.vatFils, vatBps: fee.vatBps }
+        : null,
     at: now,
   });
 }
@@ -295,6 +353,23 @@ async function recordEarning(
  * simulated provider charges exactly this; a real provider's settlement report is reconciled
  * against it.
  */
+/**
+ * Each earning's share of the payment's processing fee, and the share on its service fee, which
+ * the platform always bears (ADR-0049 3.3). The fee is worked out once on the whole payment.
+ */
+export async function processingFeesWithServiceFees(
+  trx: Trx,
+  parts: readonly { grossFils: number; serviceFeeFils: number }[],
+  now: Date,
+) {
+  const flat = await processingFees(
+    trx,
+    parts.flatMap((p) => [p.grossFils, p.serviceFeeFils]),
+    now,
+  );
+  return parts.map((_, i) => ({ merchant: flat[2 * i]!, serviceFeeFils: flat[2 * i + 1]!.fils }));
+}
+
 export async function processingFees(trx: Trx, grosses: readonly number[], now: Date) {
   const [bps, fixed, bearerSetting] = await Promise.all([
     setting(trx, 'processing_fee_bps', now),
@@ -326,13 +401,27 @@ export async function recordOrderCapture(trx: Trx, orderId: string, paymentId: s
     .executeTakeFirstOrThrow();
   const suborders = await trx
     .selectFrom('merchant_orders')
-    .select(['id', 'business_id', 'delivery_fils', 'tax_fils', 'total_fils', 'delivery_snapshot'])
+    .select([
+      'id',
+      'business_id',
+      'delivery_fils',
+      'tax_fils',
+      'total_fils',
+      'delivery_snapshot',
+      'pricing_model',
+      'service_fee_fils',
+      'service_fee_vat_bps',
+      'service_fee_vat_fils',
+    ])
     .where('order_id', '=', orderId)
     .orderBy('id')
     .execute();
-  const fees = await processingFees(
+  const fees = await processingFeesWithServiceFees(
     trx,
-    suborders.map((mo) => mo.total_fils),
+    suborders.map((mo) => ({
+      grossFils: mo.total_fils,
+      serviceFeeFils: mo.service_fee_fils + mo.service_fee_vat_fils,
+    })),
     now,
   );
   for (const [index, mo] of suborders.entries()) {
@@ -347,6 +436,11 @@ export async function recordOrderCapture(trx: Trx, orderId: string, paymentId: s
         'i.tax_rate_bps',
         'i.tax_fils',
         'i.snapshot',
+        'i.variant_id',
+        'i.service_fee_rule_id',
+        'i.service_fee_bps',
+        'i.service_fee_base_fils',
+        'i.service_fee_fils',
         'p.live_category_id',
       ])
       .where('i.merchant_order_id', '=', mo.id)
@@ -390,7 +484,21 @@ export async function recordOrderCapture(trx: Trx, orderId: string, paymentId: s
         paymentId,
         grossFils: mo.total_fils,
         nonCommissionableFils: mo.delivery_fils,
-        processingFee: fees[index]!,
+        processingFee: fees[index]!.merchant,
+        serviceFee: {
+          model: mo.pricing_model,
+          detail: items.map((i) => ({
+            ref: i.id,
+            feeRuleId: i.service_fee_rule_id,
+            feeBps: i.service_fee_bps,
+            baseFils: i.service_fee_base_fils,
+            feeFils: i.service_fee_fils,
+          })),
+          feeFils: mo.service_fee_fils,
+          vatBps: mo.service_fee_vat_bps,
+          vatFils: mo.service_fee_vat_fils,
+          processingFils: fees[index]!.serviceFeeFils,
+        },
         lines: items.map((i) => ({
           ref: i.id,
           categoryId: i.live_category_id,
@@ -425,6 +533,13 @@ export async function recordBookingCapture(
       'b.travel_fee_fils',
       'b.addons',
       'b.addons_fils',
+      'b.pricing_model',
+      'b.service_fee_rule_id',
+      'b.service_fee_bps',
+      'b.service_fee_base_fils',
+      'b.service_fee_fils',
+      'b.service_fee_vat_bps',
+      'b.service_fee_vat_fils',
       's.category_id',
       's.tax_class',
     ])
@@ -476,6 +591,17 @@ export async function recordBookingCapture(
         ]
       : []),
   ];
+  const [split] = await processingFeesWithServiceFees(
+    trx,
+    [
+      {
+        grossFils: booking.priceFils,
+        serviceFeeFils: b.service_fee_fils + b.service_fee_vat_fils,
+      },
+    ],
+    now,
+  );
+  if (!split) throw new Error('processing fee split missing');
   await recordEarning(
     trx,
     {
@@ -484,7 +610,23 @@ export async function recordBookingCapture(
       paymentId,
       grossFils: booking.priceFils,
       nonCommissionableFils: travel,
-      processingFee: (await processingFees(trx, [booking.priceFils], now))[0]!,
+      processingFee: split.merchant,
+      serviceFee: {
+        model: b.pricing_model,
+        detail: [
+          {
+            ref: booking.id,
+            feeRuleId: b.service_fee_rule_id,
+            feeBps: b.service_fee_bps,
+            baseFils: b.service_fee_base_fils,
+            feeFils: b.service_fee_fils,
+          },
+        ],
+        feeFils: b.service_fee_fils,
+        vatBps: b.service_fee_vat_bps,
+        vatFils: b.service_fee_vat_fils,
+        processingFils: split.serviceFeeFils,
+      },
       lines: [
         {
           ref: booking.id,
@@ -525,6 +667,11 @@ export async function earningForRefund(
       'non_commissionable_fils',
       'non_commissionable_refunded_fils',
       'status',
+      'pricing_model',
+      'service_fee_fils',
+      'service_fee_vat_fils',
+      'service_fee_refunded_fils',
+      'service_fee_vat_refunded_fils',
     ])
     .forUpdate();
   if (target.bookingId) q = q.where('booking_id', '=', target.bookingId);
@@ -545,7 +692,17 @@ export async function reverseEarning(
   now: Date,
   /** The travel or delivery part of the refund, which returns no commission (ADR-0027). */
   nonCommissionableFils: number | null = null,
+  /** The service fee and its VAT returned with it, on top of amountFils (ADR-0049). */
+  serviceFee: { feeFils: number; vatFils: number } = { feeFils: 0, vatFils: 0 },
 ) {
+  const feeFils = Math.min(
+    serviceFee.feeFils,
+    earning.service_fee_fils - earning.service_fee_refunded_fils,
+  );
+  const feeVatFils = Math.min(
+    serviceFee.vatFils,
+    earning.service_fee_vat_fils - earning.service_fee_vat_refunded_fils,
+  );
   const split = allocateRefund(
     {
       grossFils: earning.gross_fils,
@@ -569,7 +726,11 @@ export async function reverseEarning(
       businessId: earning.business_id,
       occurredAt: now,
     },
-    postings.reversal(earning.business_id, split),
+    postings.reversal(earning.business_id, {
+      ...split,
+      serviceFeeFils: feeFils,
+      serviceFeeVatFils: feeVatFils,
+    }),
   );
   if (!posted) return;
   await trx
@@ -580,6 +741,8 @@ export async function reverseEarning(
       commission_vat_refunded_fils: earning.commission_vat_refunded_fils + split.vatFils,
       non_commissionable_refunded_fils:
         earning.non_commissionable_refunded_fils + split.nonCommissionableFils,
+      service_fee_refunded_fils: earning.service_fee_refunded_fils + feeFils,
+      service_fee_vat_refunded_fils: earning.service_fee_vat_refunded_fils + feeVatFils,
     })
     .where('id', '=', earning.id)
     .execute();
@@ -590,6 +753,8 @@ export async function reverseEarning(
     amountFils,
     commissionFils: split.commissionFils,
     commissionVatFils: split.vatFils,
+    serviceFeeFils: feeFils,
+    serviceFeeVatFils: feeVatFils,
     at: now,
   });
 }

@@ -55,6 +55,10 @@ import {
   pilotDashboardSchema,
   adminPilotPromotionSchema,
   adminBillingCatalogSchema,
+  businessPricingModelSchema,
+  serviceFeeRulesSchema,
+  type PricingModelRequest,
+  type ServiceFeeRuleRequest,
   billingCatalogSchema,
   type BillingPriceRequest,
   type BillingStatusInput,
@@ -1411,6 +1415,23 @@ export function createApiClient(options: ApiClientOptions) {
         'POST',
         `/admin/billing/features/${encodeURIComponent(key)}/status`,
         adminBillingCatalogSchema,
+        body,
+      ),
+    adminServiceFeeRules: () =>
+      call('GET', '/admin/billing/service-fee-rules', serviceFeeRulesSchema),
+    adminCreateServiceFeeRule: (body: ServiceFeeRuleRequest) =>
+      call('POST', '/admin/billing/service-fee-rules', serviceFeeRulesSchema, body),
+    adminBusinessPricingModel: (businessId: string) =>
+      call(
+        'GET',
+        `/admin/billing/businesses/${encodeURIComponent(businessId)}/pricing-model`,
+        businessPricingModelSchema,
+      ),
+    adminSetBusinessPricingModel: (businessId: string, body: PricingModelRequest) =>
+      call(
+        'POST',
+        `/admin/billing/businesses/${encodeURIComponent(businessId)}/pricing-model`,
+        businessPricingModelSchema,
         body,
       ),
     adminSettings: () => call('GET', '/admin/settings', adminSettingsOverviewSchema),

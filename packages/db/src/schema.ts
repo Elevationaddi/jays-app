@@ -494,7 +494,13 @@ interface Totals {
   total_fils: number;
 }
 
-export interface QuotesTable extends Totals {
+/** The customer service fee the customer pays on top of the goods (ADR-0049). */
+interface CustomerFee {
+  service_fee_fils: Generated<number>;
+  service_fee_vat_fils: Generated<number>;
+}
+
+export interface QuotesTable extends Totals, CustomerFee {
   id: Id;
   user_id: string;
   cart_id: string;
@@ -509,7 +515,7 @@ export interface QuotesTable extends Totals {
 export type OrderStatus =
   'pending_payment' | 'paid' | 'failed' | 'expired' | 'partially_refunded' | 'refunded';
 
-export interface OrdersTable extends Totals {
+export interface OrdersTable extends Totals, CustomerFee {
   id: Id;
   user_id: string;
   quote_id: string;
@@ -547,6 +553,12 @@ export interface MerchantOrdersTable extends Totals {
   tracking_url: string | null;
   return_window_days: Generated<number | null>;
   delivery_partner: Generated<'mock' | null>;
+  /** The seller's pricing model at the quote, and the platform's fee on this suborder. */
+  pricing_model: Generated<PricingModelName>;
+  plan_key: string | null;
+  service_fee_fils: Generated<number>;
+  service_fee_vat_bps: Generated<number>;
+  service_fee_vat_fils: Generated<number>;
 }
 
 export interface OrderItemsTable {
@@ -566,6 +578,10 @@ export interface OrderItemsTable {
   snapshot: Json;
   created_at: CreatedAt;
   returnable: Generated<boolean>;
+  service_fee_rule_id: string | null;
+  service_fee_bps: Generated<number>;
+  service_fee_base_fils: Generated<number>;
+  service_fee_fils: Generated<number>;
 }
 
 export interface ReservationsTable {
@@ -632,6 +648,9 @@ export interface RefundsTable {
   refund_request_id: string | null;
   return_request_id: string | null;
   non_commissionable_fils: number | null;
+  /** The part of amount_fils that returns the customer service fee and its VAT. */
+  service_fee_fils: Generated<number>;
+  service_fee_vat_fils: Generated<number>;
 }
 
 export interface WebhookEventsTable {
@@ -824,6 +843,15 @@ export interface BookingsTable {
   travel_status: 'not_started' | 'on_the_way' | 'arrived' | null;
   /** Promotion discount taken off the service price (price_fils is already net of it). */
   discount_fils: Generated<number>;
+  /** Customer service fee, on top of price_fils (ADR-0049). */
+  pricing_model: Generated<PricingModelName>;
+  plan_key: string | null;
+  service_fee_rule_id: string | null;
+  service_fee_bps: Generated<number>;
+  service_fee_base_fils: Generated<number>;
+  service_fee_fils: Generated<number>;
+  service_fee_vat_bps: Generated<number>;
+  service_fee_vat_fils: Generated<number>;
 }
 
 /** An add-on as booked (T13): later edits never change a booking. */
@@ -960,7 +988,9 @@ export type FinanceSettingKey =
   | 'payout_weekday'
   | 'processing_fee_bps'
   | 'processing_fee_fixed_fils'
-  | 'processing_fee_bearer';
+  | 'processing_fee_bearer'
+  | 'service_fee_min_fils'
+  | 'service_fee_max_fils';
 
 export interface FinanceSettingsTable {
   id: Id;
@@ -1057,6 +1087,54 @@ export interface MerchantEarningsTable {
   processing_fee_bearer: Generated<'platform' | 'merchant'>;
   /** Generated: the fee when the merchant bears it, else 0. Never written. */
   merchant_fee_fils: ColumnType<number, never, never>;
+  /** Customer service fee copied from the order or booking snapshot at capture (ADR-0049). */
+  pricing_model: Generated<PricingModelName>;
+  service_fee_base_fils: Generated<number>;
+  service_fee_fils: Generated<number>;
+  service_fee_vat_bps: Generated<number>;
+  service_fee_vat_fils: Generated<number>;
+  service_fee_refunded_fils: Generated<number>;
+  service_fee_vat_refunded_fils: Generated<number>;
+  service_fee_processing_fils: Generated<number>;
+  service_fee_detail: ColumnType<ServiceFeeDetailLine[], string | undefined, string>;
+}
+
+export type PricingModelName = 'legacy_commission' | 'subscription';
+
+/** How one line's service fee was worked out, copied from the order or booking snapshot. */
+export interface ServiceFeeDetailLine {
+  ref: string;
+  feeRuleId: string | null;
+  feeBps: number;
+  baseFils: number;
+  feeFils: number;
+}
+
+/** Versioned customer service fee rules (ADR-0049 3.1, M-06). Never edited. */
+export interface ServiceFeeRulesTable {
+  id: Id;
+  mode: FinanceMode;
+  plan_key: string | null;
+  business_id: string | null;
+  category_id: string | null;
+  emirate: string | null;
+  fee_bps: number;
+  effective_at: Timestamp;
+  reason: string;
+  created_by: string | null;
+  created_at: CreatedAt;
+}
+
+/** Each business's pricing model over time; no row means legacy commission. Never edited. */
+export interface BusinessPricingModelsTable {
+  id: Id;
+  business_id: string;
+  model: PricingModelName;
+  plan_key: string | null;
+  effective_at: Timestamp;
+  reason: string;
+  created_by: string | null;
+  created_at: CreatedAt;
 }
 
 /** How one line's commission was worked out, copied onto the earning at capture. */
@@ -1070,7 +1148,12 @@ export interface CommissionDetailLine {
 }
 
 export type TaxDocumentKind =
-  'customer_invoice' | 'customer_credit_note' | 'commission_invoice' | 'commission_credit_note';
+  | 'customer_invoice'
+  | 'customer_credit_note'
+  | 'commission_invoice'
+  | 'commission_credit_note'
+  | 'service_fee_receipt'
+  | 'service_fee_credit_note';
 
 export interface TaxDocumentLine {
   description: { en: string; ar: string };
@@ -1146,7 +1229,9 @@ export type LedgerKind =
   | 'payout_initiated'
   | 'payout_paid'
   | 'payout_failed'
-  | 'processing_fee';
+  | 'processing_fee'
+  | 'service_fee'
+  | 'service_fee_processing';
 export type LedgerSourceType = 'merchant_earning' | 'payment' | 'refund' | 'dispute' | 'payout';
 export type LedgerAccount =
   | 'psp_clearing'
@@ -1155,7 +1240,8 @@ export type LedgerAccount =
   | 'platform_commission'
   | 'platform_output_vat'
   | 'unallocated_receipts'
-  | 'processing_fees';
+  | 'processing_fees'
+  | 'platform_service_fee';
 
 export interface LedgerTransactionsTable {
   id: Id;
@@ -1912,6 +1998,8 @@ export interface Database {
   billing_product_features: BillingProductFeaturesTable;
   billing_bundle_components: BillingBundleComponentsTable;
   billing_prices: BillingPricesTable;
+  service_fee_rules: ServiceFeeRulesTable;
+  business_pricing_models: BusinessPricingModelsTable;
   finance_settings: FinanceSettingsTable;
   payouts: PayoutsTable;
   merchant_earnings: MerchantEarningsTable;
@@ -2339,6 +2427,8 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'currency',
     'expires_at',
     'created_at',
+    'service_fee_fils',
+    'service_fee_vat_fils',
   ],
   orders: [
     'id',
@@ -2359,6 +2449,8 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'expired_at',
     'created_at',
     'updated_at',
+    'service_fee_fils',
+    'service_fee_vat_fils',
   ],
   merchant_orders: [
     'id',
@@ -2383,6 +2475,11 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'tracking_url',
     'return_window_days',
     'delivery_partner',
+    'pricing_model',
+    'plan_key',
+    'service_fee_fils',
+    'service_fee_vat_bps',
+    'service_fee_vat_fils',
   ],
   order_items: [
     'id',
@@ -2401,6 +2498,10 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'snapshot',
     'created_at',
     'returnable',
+    'service_fee_rule_id',
+    'service_fee_bps',
+    'service_fee_base_fils',
+    'service_fee_fils',
   ],
   reservations: [
     'id',
@@ -2447,6 +2548,8 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'refund_request_id',
     'return_request_id',
     'non_commissionable_fils',
+    'service_fee_fils',
+    'service_fee_vat_fils',
   ],
   webhook_events: [
     'id',
@@ -2598,6 +2701,14 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'reminder_sent_at',
     'travel_status',
     'discount_fils',
+    'pricing_model',
+    'plan_key',
+    'service_fee_rule_id',
+    'service_fee_bps',
+    'service_fee_base_fils',
+    'service_fee_fils',
+    'service_fee_vat_bps',
+    'service_fee_vat_fils',
   ],
   billing_features: [
     'key',
@@ -2632,6 +2743,29 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'unit',
     'amount_fils',
     'from_price',
+    'effective_at',
+    'reason',
+    'created_by',
+    'created_at',
+  ],
+  service_fee_rules: [
+    'id',
+    'mode',
+    'plan_key',
+    'business_id',
+    'category_id',
+    'emirate',
+    'fee_bps',
+    'effective_at',
+    'reason',
+    'created_by',
+    'created_at',
+  ],
+  business_pricing_models: [
+    'id',
+    'business_id',
+    'model',
+    'plan_key',
     'effective_at',
     'reason',
     'created_by',
@@ -2695,6 +2829,15 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'processing_fee_fils',
     'processing_fee_bearer',
     'merchant_fee_fils',
+    'pricing_model',
+    'service_fee_base_fils',
+    'service_fee_fils',
+    'service_fee_vat_bps',
+    'service_fee_vat_fils',
+    'service_fee_refunded_fils',
+    'service_fee_vat_refunded_fils',
+    'service_fee_processing_fils',
+    'service_fee_detail',
   ],
   pilot_promotions: [
     'id',

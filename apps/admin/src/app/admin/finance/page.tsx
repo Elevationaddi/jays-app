@@ -71,6 +71,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
     ['admin.finance.balance.outputVat', o.balances.platformOutputVatFils],
     ['admin.finance.balance.unallocated', o.balances.unallocatedReceiptsFils],
     ['admin.finance.balance.processingFees', o.balances.processingFeesFils],
+    ['admin.finance.balance.serviceFee', o.balances.platformServiceFeeFils],
     ['admin.finance.balance.merchantFees', o.processingFees.merchantBorneFils],
   ];
   return (

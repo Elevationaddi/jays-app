@@ -2,14 +2,17 @@ import {
   BILLING_INTERVALS,
   BILLING_UNITS,
   FEATURE_GROUPS,
+  FINANCE_MODES,
   FEATURE_KINDS,
   FEATURE_STATUSES,
   LIMIT_PERIODS,
+  PRICING_MODELS,
   PRODUCT_AUDIENCES,
+  PRODUCT_KEY_PATTERN,
   PRODUCT_KINDS,
 } from '@jays/domain';
 import { z } from 'zod';
-import { isoDateTime } from './identity.js';
+import { emirateCodeSchema, isoDateTime } from './identity.js';
 
 /**
  * Subscription monetization catalogue (ADR-0049, docs/monetization). Prices are integer fils in
@@ -124,3 +127,94 @@ export const billingStatusInputSchema = z.strictObject({
   reason,
 });
 export type BillingStatusInput = z.infer<typeof billingStatusInputSchema>;
+
+// Customer service fee (ADR-0049 section 3) ------------------------------------------------------
+
+const actor = z.object({ id: z.uuid(), name: z.string() }).nullable();
+export const pricingModelSchema = z.enum(PRICING_MODELS);
+
+export const serviceFeeRuleSchema = z.object({
+  id: z.uuid(),
+  mode: z.enum(FINANCE_MODES),
+  /** Null: any plan. */
+  planKey: z.string().nullable(),
+  /** Null: any business. */
+  businessId: z.uuid().nullable(),
+  /** Null: any category; a category rule covers its subcategories. */
+  categoryId: z.uuid().nullable(),
+  emirate: emirateCodeSchema.nullable(),
+  feeBps: z.number().int(),
+  effectiveAt: isoDateTime,
+  reason: z.string(),
+  createdBy: actor,
+  createdAt: isoDateTime,
+  /** The rule in force now for its exact scope (a later or more specific one may override it). */
+  inForce: z.boolean(),
+});
+export type ServiceFeeRuleView = z.infer<typeof serviceFeeRuleSchema>;
+
+export const serviceFeeRulesSchema = z.object({
+  at: isoDateTime,
+  rules: z.array(serviceFeeRuleSchema),
+});
+export type ServiceFeeRulesView = z.infer<typeof serviceFeeRulesSchema>;
+
+export const serviceFeeRuleInputSchema = z
+  .strictObject({
+    mode: z.enum(FINANCE_MODES),
+    planKey: z.string().regex(PRODUCT_KEY_PATTERN).nullable().default(null),
+    businessId: z.uuid().nullable().default(null),
+    categoryId: z.uuid().nullable().default(null),
+    emirate: emirateCodeSchema.nullable().default(null),
+    /** 0% to 30%. */
+    feeBps: z.number().int().min(0).max(3_000),
+    /** Defaults to now. A rule takes effect now or later; history is never rewritten. */
+    effectiveAt: isoDateTime.optional(),
+    reason,
+  })
+  .refine((r) => !(r.planKey && r.businessId), {
+    path: ['planKey'],
+    message: 'a rule names a plan or a business, not both',
+  })
+  .refine((r) => !r.emirate || (!r.planKey && !r.businessId && !r.categoryId), {
+    path: ['emirate'],
+    message: 'an emirate rule names nothing else',
+  });
+export type ServiceFeeRuleInput = z.infer<typeof serviceFeeRuleInputSchema>;
+export type ServiceFeeRuleRequest = z.input<typeof serviceFeeRuleInputSchema>;
+
+export const pricingModelHistorySchema = z.object({
+  id: z.uuid(),
+  model: pricingModelSchema,
+  planKey: z.string().nullable(),
+  effectiveAt: isoDateTime,
+  reason: z.string(),
+  createdBy: actor,
+  createdAt: isoDateTime,
+});
+
+export const businessPricingModelSchema = z.object({
+  businessId: z.uuid(),
+  at: isoDateTime,
+  model: pricingModelSchema,
+  planKey: z.string().nullable(),
+  history: z.array(pricingModelHistorySchema),
+  /** False until the founder approves the production cutover; production refuses switches. */
+  cutoverApproved: z.boolean(),
+});
+export type BusinessPricingModelView = z.infer<typeof businessPricingModelSchema>;
+
+export const pricingModelInputSchema = z
+  .strictObject({
+    model: pricingModelSchema,
+    /** Required for the subscription model: a live business plan. */
+    planKey: z.string().regex(PRODUCT_KEY_PATTERN).nullable().default(null),
+    effectiveAt: isoDateTime.optional(),
+    reason,
+  })
+  .refine((r) => (r.model === 'subscription') === (r.planKey !== null), {
+    path: ['planKey'],
+    message: 'is required for the subscription model, and only for it',
+  });
+export type PricingModelInput = z.infer<typeof pricingModelInputSchema>;
+export type PricingModelRequest = z.input<typeof pricingModelInputSchema>;
