@@ -39,6 +39,12 @@ export const LEDGER_ACCOUNTS = [
   'processing_fees',
   /** The customer-paid JOIE service fee (ADR-0049 section 3): platform revenue. */
   'platform_service_fee',
+  /** Subscription fees earned by the platform (ADR-0049 section 4.2). */
+  'subscription_revenue',
+  /** Annual subscription prepayments not yet earned; released month by month. */
+  'deferred_revenue',
+  /** Manual bank transfers received from businesses for their invoices (M-01 option B). */
+  'bank_receipts',
 ] as const;
 export type LedgerAccount = (typeof LEDGER_ACCOUNTS)[number];
 
@@ -63,6 +69,11 @@ export const FINANCE_SETTING_KEYS = [
   /** Per-order service fee minimum and maximum (ADR-0049 3.1). 0 = off, the approved default. */
   'service_fee_min_fils',
   'service_fee_max_fils',
+  /** Subscriptions (ADR-0049 4.1; M-08, M-09). Approved defaults: 7, 7, 30 and 14 days. */
+  'subscription_grace_days',
+  'subscription_invoice_lead_days',
+  'founding_offer_days',
+  'annual_refund_window_days',
 ] as const;
 export type FinanceSettingKey = (typeof FINANCE_SETTING_KEYS)[number];
 
@@ -87,6 +98,10 @@ export const FINANCE_SETTING_DEFAULTS: Record<FinanceSettingKey, number> = {
   processing_fee_bearer: 0,
   service_fee_min_fils: 0,
   service_fee_max_fils: 0,
+  subscription_grace_days: 7,
+  subscription_invoice_lead_days: 7,
+  founding_offer_days: 30,
+  annual_refund_window_days: 14,
 };
 
 export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; max: number }> = {
@@ -101,6 +116,10 @@ export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; ma
   processing_fee_bearer: { min: 0, max: 1 },
   service_fee_min_fils: { min: 0, max: 1_000_000 },
   service_fee_max_fils: { min: 0, max: 10_000_000 },
+  subscription_grace_days: { min: 0, max: 30 },
+  subscription_invoice_lead_days: { min: 0, max: 30 },
+  founding_offer_days: { min: 0, max: 90 },
+  annual_refund_window_days: { min: 0, max: 60 },
 };
 
 export interface EffectiveRow {
@@ -446,6 +465,41 @@ export const postings = {
         ? dr('merchant_payable', businessId, feeFils)
         : dr('processing_fees', null, feeFils),
       cr('psp_clearing', null, feeFils),
+    ]),
+  /**
+   * A paid subscription invoice (ADR-0049 4.2): the money sits at the provider or in the bank;
+   * monthly fees are earned now, annual prepayments are deferred and released monthly.
+   */
+  subscriptionPayment: (input: {
+    via: 'psp' | 'bank';
+    netFils: number;
+    vatFils: number;
+    deferred: boolean;
+  }) =>
+    balanced([
+      dr(input.via === 'psp' ? 'psp_clearing' : 'bank_receipts', null, input.netFils + input.vatFils),
+      cr(input.deferred ? 'deferred_revenue' : 'subscription_revenue', null, input.netFils),
+      cr('platform_output_vat', null, input.vatFils),
+    ]),
+  /** One month of an annual prepayment becomes revenue. */
+  subscriptionRelease: (amountFils: number) =>
+    balanced([dr('deferred_revenue', null, amountFils), cr('subscription_revenue', null, amountFils)]),
+  /** A subscription refund (M-08 annual window): undeferred first, then earned revenue. */
+  subscriptionRefund: (input: {
+    via: 'psp' | 'bank';
+    fromDeferredFils: number;
+    fromRevenueFils: number;
+    vatFils: number;
+  }) =>
+    balanced([
+      dr('deferred_revenue', null, input.fromDeferredFils),
+      dr('subscription_revenue', null, input.fromRevenueFils),
+      dr('platform_output_vat', null, input.vatFils),
+      cr(
+        input.via === 'psp' ? 'psp_clearing' : 'bank_receipts',
+        null,
+        input.fromDeferredFils + input.fromRevenueFils + input.vatFils,
+      ),
     ]),
   payoutInitiated: (businessId: string, amountFils: number) =>
     balanced([

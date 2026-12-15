@@ -38,6 +38,8 @@ export const BUSINESS_CAPABILITIES = [
   'promotions.manage',
   'clients.view',
   'settings.manage',
+  // Monetization (ADR-0049 4.4): choose, change and cancel the plan and pay JOIE's invoices.
+  'billing.manage',
 ] as const;
 export type BusinessCapability = (typeof BUSINESS_CAPABILITIES)[number];
 

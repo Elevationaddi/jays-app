@@ -14,6 +14,7 @@ import { setting } from './ledger.js';
 import { PayoutsService } from './payouts.service.js';
 import { PilotService } from './pilot.service.js';
 import { ReconciliationService } from './reconciliation.service.js';
+import { SubscriptionsService } from '../billing/subscriptions.service.js';
 
 const HOUR_MS = 3_600_000;
 
@@ -35,6 +36,7 @@ export class FinanceScheduler implements OnApplicationBootstrap, OnApplicationSh
     @Inject(DB) private readonly db: Db,
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(PilotService) private readonly pilot: PilotService,
+    @Inject(SubscriptionsService) private readonly subscriptions: SubscriptionsService,
   ) {}
 
   onApplicationBootstrap() {
@@ -55,6 +57,10 @@ export class FinanceScheduler implements OnApplicationBootstrap, OnApplicationSh
     // Pilot merchants hear 7 days and 1 day before their 0% commission ends (ADR-0034).
     await this.pilot.queueEndingNotices().catch((error: unknown) => {
       this.log.error({ err: error }, 'pilot notices failed');
+    });
+    // Subscription renewals, reminders, grace, suspension and annual revenue (ADR-0049 4.1).
+    await this.subscriptions.runSchedule().catch((error: unknown) => {
+      this.log.error({ err: error }, 'subscription billing run failed');
     });
   }
 

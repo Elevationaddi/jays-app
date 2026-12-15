@@ -450,6 +450,49 @@ export class NotificationsService {
           },
         };
       }
+      case 'subscription.activated':
+      case 'subscription.invoice_issued':
+      case 'subscription.renewal_reminder':
+      case 'subscription.payment_failed':
+      case 'subscription.grace_notice':
+      case 'subscription.suspended':
+      case 'subscription.reactivated':
+      case 'subscription.plan_changed':
+      case 'subscription.ended': {
+        // JOIE's own billing notices reach the owner and finance members (ADR-0049 4.1).
+        const businessId = str('businessId');
+        const planKey = str('planKey');
+        const when = str('when');
+        if (!businessId || !planKey || !when) return null;
+        const recipients = await this.members(
+          businessId,
+          'finance.view',
+          `/business/${businessId}/billing`,
+        );
+        const locale = recipients[0]?.locale ?? 'en';
+        const plan = await this.db
+          .selectFrom('billing_products')
+          .select(['name_en', 'name_ar'])
+          .where('key', '=', planKey)
+          .executeTakeFirst();
+        const invoiceId = str('invoiceId');
+        const invoice = invoiceId
+          ? await this.db
+              .selectFrom('billing_invoices')
+              .select(['number', 'total_fils'])
+              .where('id', '=', invoiceId)
+              .executeTakeFirst()
+          : undefined;
+        return {
+          recipients,
+          params: {
+            plan: plan ? (locale === 'ar' ? plan.name_ar : plan.name_en) : planKey,
+            when: dubaiTime(new Date(when), locale),
+            invoice: invoice?.number ?? '—',
+            amount: invoice ? aed(invoice.total_fils) : '—',
+          },
+        };
+      }
       case 'business.approved':
       case 'business.rejected':
       case 'business.suspended':

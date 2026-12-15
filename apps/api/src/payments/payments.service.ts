@@ -15,6 +15,7 @@ import {
   reverseEarning,
 } from '../finance/ledger.js';
 import { serviceFeeForRefund } from '../billing/service-fee.js';
+import { applyBillingPayment, applyBillingRefund } from '../billing/billing-webhooks.js';
 import { applyAccountEvent } from '../finance/payout-accounts.js';
 import { applyPayoutEvent } from '../finance/payout-events.js';
 import { PAYMENT_PROVIDER, type PaymentProvider, type ProviderEvent } from './provider.js';
@@ -134,6 +135,9 @@ export class PaymentsService {
     ) {
       return { result: 'ignored_type' };
     }
+    // JOIE's own invoices to businesses (subscriptions, ADR-0049 4.2) have their own intents.
+    const billing = await applyBillingPayment(trx, this.provider.name, event, now);
+    if (billing) return billing;
     const payment = await trx
       .selectFrom('payments')
       .select(['id', 'order_id', 'booking_id', 'amount_fils', 'currency', 'status'])
@@ -334,6 +338,8 @@ export class PaymentsService {
     event: ProviderEvent,
     now: Date,
   ): Promise<{ result: string }> {
+    const billing = await applyBillingRefund(trx, event, now);
+    if (billing) return billing;
     if (!event.refundId) return { result: 'unknown_refund' };
     const refund = await trx
       .selectFrom('refunds')

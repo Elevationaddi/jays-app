@@ -990,7 +990,11 @@ export type FinanceSettingKey =
   | 'processing_fee_fixed_fils'
   | 'processing_fee_bearer'
   | 'service_fee_min_fils'
-  | 'service_fee_max_fils';
+  | 'service_fee_max_fils'
+  | 'subscription_grace_days'
+  | 'subscription_invoice_lead_days'
+  | 'founding_offer_days'
+  | 'annual_refund_window_days';
 
 export interface FinanceSettingsTable {
   id: Id;
@@ -1137,6 +1141,160 @@ export interface BusinessPricingModelsTable {
   created_at: CreatedAt;
 }
 
+/** A business's plan subscription (migration 0034, ADR-0049 4.1). */
+export type SubscriptionStatusName =
+  'pending' | 'active' | 'past_due' | 'suspended' | 'canceled' | 'expired';
+export type SubscriptionIntervalName = 'month' | 'year';
+
+export interface BusinessSubscriptionsTable {
+  id: Id;
+  business_id: string;
+  plan_key: string;
+  billing_interval: SubscriptionIntervalName;
+  status: Generated<SubscriptionStatusName>;
+  current_period_start: Timestamp | null;
+  current_period_end: Timestamp | null;
+  period_paid_fils: Generated<number>;
+  cancel_at_period_end: Generated<boolean>;
+  next_plan_key: string | null;
+  next_interval: SubscriptionIntervalName | null;
+  past_due_since: Timestamp | null;
+  grace_ends_at: Timestamp | null;
+  founding_offer: Generated<boolean>;
+  started_at: Timestamp | null;
+  ended_at: Timestamp | null;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export type BillingInvoiceKind = 'initial' | 'renewal' | 'upgrade';
+export type BillingInvoiceStatus = 'open' | 'paid' | 'void';
+export type BillingPaidVia = 'simulated' | 'bank_transfer' | 'none';
+
+/** JOIE's invoices to businesses, JSI-YYYY-NNNNNN (migration 0034). */
+export interface BillingInvoicesTable {
+  id: Id;
+  number: string;
+  business_id: string;
+  subscription_id: string;
+  kind: BillingInvoiceKind;
+  status: Generated<BillingInvoiceStatus>;
+  plan_key: string;
+  billing_interval: SubscriptionIntervalName;
+  price_id: string | null;
+  period_start: Timestamp;
+  period_end: Timestamp;
+  subtotal_fils: number;
+  credit_fils: Generated<number>;
+  net_fils: number;
+  vat_bps: Generated<number>;
+  vat_fils: Generated<number>;
+  total_fils: number;
+  refunded_fils: Generated<number>;
+  currency: Generated<string>;
+  draft: Generated<boolean>;
+  due_at: Timestamp;
+  issued_at: Timestamp;
+  paid_at: Timestamp | null;
+  paid_via: BillingPaidVia | null;
+  voided_at: Timestamp | null;
+  void_reason: string | null;
+  provider: string | null;
+  provider_intent_id: string | null;
+  released_fils: Generated<number>;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface BillingInvoiceLinesTable {
+  id: Id;
+  invoice_id: string;
+  line_no: number;
+  kind: 'plan' | 'upgrade_credit' | 'founding_offer';
+  product_key: string | null;
+  description_en: string;
+  description_ar: string;
+  quantity: Generated<number>;
+  amount_fils: number;
+}
+
+/** Manual bank transfers with a second approver (M-01 option B). */
+export interface BillingBankTransfersTable {
+  id: Id;
+  invoice_id: string;
+  amount_fils: number;
+  bank_reference: string;
+  received_on: ColumnType<Date, string, string>;
+  status: Generated<'pending_approval' | 'approved' | 'rejected'>;
+  recorded_by: string;
+  recorded_at: CreatedAt;
+  decided_by: string | null;
+  decided_at: Timestamp | null;
+  decision_note: string | null;
+}
+
+export interface BillingRefundsTable {
+  id: Id;
+  number: string;
+  invoice_id: string;
+  business_id: string;
+  net_fils: number;
+  vat_fils: Generated<number>;
+  amount_fils: number;
+  method: 'simulated' | 'bank_transfer';
+  status: Generated<'pending' | 'succeeded' | 'failed'>;
+  provider_ref: string | null;
+  bank_reference: string | null;
+  reason: string;
+  created_at: CreatedAt;
+  settled_at: Timestamp | null;
+  settled_by: string | null;
+}
+
+export type SubscriptionEventKind =
+  | 'checkout_started'
+  | 'activated'
+  | 'renewal_invoiced'
+  | 'renewed'
+  | 'payment_failed'
+  | 'past_due'
+  | 'suspended'
+  | 'reactivated'
+  | 'upgrade_started'
+  | 'upgraded'
+  | 'change_scheduled'
+  | 'change_canceled'
+  | 'changed'
+  | 'cancel_scheduled'
+  | 'cancel_reverted'
+  | 'canceled'
+  | 'expired'
+  | 'refunded'
+  | 'invoice_voided';
+
+export interface SubscriptionEventsTable {
+  id: Id;
+  subscription_id: string;
+  business_id: string;
+  kind: SubscriptionEventKind;
+  from_status: string | null;
+  to_status: string | null;
+  plan_key: string | null;
+  billing_interval: SubscriptionIntervalName | null;
+  invoice_id: string | null;
+  actor_type: 'business_user' | 'admin' | 'system' | 'provider';
+  actor_id: string | null;
+  reason: string | null;
+  occurred_at: Timestamp;
+  created_at: CreatedAt;
+}
+
+export interface SubscriptionNoticesTable {
+  subscription_id: string;
+  notice_key: string;
+  sent_at: Timestamp;
+}
+
 /** How one line's commission was worked out, copied onto the earning at capture. */
 export interface CommissionDetailLine {
   ref: string;
@@ -1231,8 +1389,19 @@ export type LedgerKind =
   | 'payout_failed'
   | 'processing_fee'
   | 'service_fee'
-  | 'service_fee_processing';
-export type LedgerSourceType = 'merchant_earning' | 'payment' | 'refund' | 'dispute' | 'payout';
+  | 'service_fee_processing'
+  | 'subscription_payment'
+  | 'subscription_release'
+  | 'subscription_refund';
+export type LedgerSourceType =
+  | 'merchant_earning'
+  | 'payment'
+  | 'refund'
+  | 'dispute'
+  | 'payout'
+  | 'billing_invoice'
+  | 'billing_release'
+  | 'billing_refund';
 export type LedgerAccount =
   | 'psp_clearing'
   | 'merchant_payable'
@@ -1241,7 +1410,10 @@ export type LedgerAccount =
   | 'platform_output_vat'
   | 'unallocated_receipts'
   | 'processing_fees'
-  | 'platform_service_fee';
+  | 'platform_service_fee'
+  | 'subscription_revenue'
+  | 'deferred_revenue'
+  | 'bank_receipts';
 
 export interface LedgerTransactionsTable {
   id: Id;
@@ -1997,6 +2169,13 @@ export interface Database {
   billing_prices: BillingPricesTable;
   service_fee_rules: ServiceFeeRulesTable;
   business_pricing_models: BusinessPricingModelsTable;
+  business_subscriptions: BusinessSubscriptionsTable;
+  billing_invoices: BillingInvoicesTable;
+  billing_invoice_lines: BillingInvoiceLinesTable;
+  billing_bank_transfers: BillingBankTransfersTable;
+  billing_refunds: BillingRefundsTable;
+  subscription_events: SubscriptionEventsTable;
+  subscription_notices: SubscriptionNoticesTable;
   finance_settings: FinanceSettingsTable;
   payouts: PayoutsTable;
   merchant_earnings: MerchantEarningsTable;
@@ -2767,6 +2946,121 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'reason',
     'created_by',
     'created_at',
+  ],
+  business_subscriptions: [
+    'id',
+    'business_id',
+    'plan_key',
+    'billing_interval',
+    'status',
+    'current_period_start',
+    'current_period_end',
+    'period_paid_fils',
+    'cancel_at_period_end',
+    'next_plan_key',
+    'next_interval',
+    'past_due_since',
+    'grace_ends_at',
+    'founding_offer',
+    'started_at',
+    'ended_at',
+    'created_at',
+    'updated_at',
+  ],
+  billing_invoices: [
+    'id',
+    'number',
+    'business_id',
+    'subscription_id',
+    'kind',
+    'status',
+    'plan_key',
+    'billing_interval',
+    'price_id',
+    'period_start',
+    'period_end',
+    'subtotal_fils',
+    'credit_fils',
+    'net_fils',
+    'vat_bps',
+    'vat_fils',
+    'total_fils',
+    'refunded_fils',
+    'currency',
+    'draft',
+    'due_at',
+    'issued_at',
+    'paid_at',
+    'paid_via',
+    'voided_at',
+    'void_reason',
+    'provider',
+    'provider_intent_id',
+    'released_fils',
+    'created_at',
+    'updated_at',
+  ],
+  billing_invoice_lines: [
+    'id',
+    'invoice_id',
+    'line_no',
+    'kind',
+    'product_key',
+    'description_en',
+    'description_ar',
+    'quantity',
+    'amount_fils',
+  ],
+  billing_bank_transfers: [
+    'id',
+    'invoice_id',
+    'amount_fils',
+    'bank_reference',
+    'received_on',
+    'status',
+    'recorded_by',
+    'recorded_at',
+    'decided_by',
+    'decided_at',
+    'decision_note',
+  ],
+  billing_refunds: [
+    'id',
+    'number',
+    'invoice_id',
+    'business_id',
+    'net_fils',
+    'vat_fils',
+    'amount_fils',
+    'method',
+    'status',
+    'provider_ref',
+    'bank_reference',
+    'reason',
+    'created_at',
+    'settled_at',
+    'settled_by',
+  ],
+  subscription_events: [
+    'id',
+    'subscription_id',
+    'business_id',
+    'kind',
+    'from_status',
+    'to_status',
+    'plan_key',
+    'billing_interval',
+    'invoice_id',
+    'actor_type',
+    'actor_id',
+    'reason',
+    'occurred_at',
+    'created_at',
+  ],
+  subscription_notices: [
+    'subscription_id',
+    'notice_key',
+    'sent_at',
   ],
   fee_rules: [
     'id',
