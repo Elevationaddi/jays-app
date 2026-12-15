@@ -83,6 +83,9 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
     <Shell locale={locale} admin={admin} current="monetization">
       <h1>{tr('admin.monetization.title')}</h1>
       <div className="alert info">{tr('admin.monetization.intro')}</div>
+      <p>
+        <a href="/admin/monetization/service-fees">{tr('admin.serviceFee.title')}</a>
+      </p>
       {d.liveAiApproved ? null : (
         <div className="alert info">{tr('admin.monetization.liveAiOff')}</div>
       )}

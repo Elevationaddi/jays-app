@@ -28,6 +28,7 @@ import { purchasableVariants } from '../catalog/public-products.service.js';
 import { nonReturnableCategoryIds } from '../catalog/returnability.js';
 import { PromoRefusedError, PromotionsService } from '../marketplace/promotions.service.js';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider.js';
+import { displayRateBps, type SellerFee, serviceFees } from '../billing/service-fee.js';
 
 type Trx = Transaction<Database>;
 type Conn = Db | Trx;
@@ -60,6 +61,8 @@ interface QuoteGroup {
   discountFils: number;
   taxFils: number;
   totalFils: number;
+  /** The customer service fee on this store (ADR-0049); absent on older quotes (none). */
+  serviceFee?: SellerFee;
 }
 interface DeliveryOption extends DeliveryZoneRule {
   method: DeliveryMethod;
@@ -191,6 +194,49 @@ export class CheckoutService {
     }
   }
 
+  /**
+   * The customer service fee per store (ADR-0049 3.1): on each line's price as the customer sees
+   * it after the store's discount, never on delivery. Legacy-commission stores pay none.
+   */
+  private async fees(
+    conn: Conn,
+    groups: readonly {
+      businessId: string;
+      lines: readonly {
+        variantId: string;
+        productId: string;
+        lineTotalFils: number;
+        discountFils?: number;
+      }[];
+    }[],
+    emirate: string,
+    at: Date,
+  ): Promise<Map<string, SellerFee>> {
+    const productIds = [...new Set(groups.flatMap((g) => g.lines.map((l) => l.productId)))];
+    const categories = new Map(
+      (
+        await conn
+          .selectFrom('products')
+          .select(['id', 'live_category_id'])
+          .where('id', 'in', productIds)
+          .execute()
+      ).map((p) => [p.id, p.live_category_id]),
+    );
+    return serviceFees(conn, {
+      mode: 'shop',
+      at,
+      emirate,
+      sellers: groups.map((g) => ({
+        businessId: g.businessId,
+        lines: g.lines.map((l) => ({
+          ref: l.variantId,
+          categoryId: categories.get(l.productId) ?? null,
+          baseFils: l.lineTotalFils - (l.discountFils ?? 0),
+        })),
+      })),
+    });
+  }
+
   async quote(
     userId: string,
     addressId: string,
@@ -308,6 +354,9 @@ export class CheckoutService {
       if (discounts.size === 0) throw refusal ?? new PromoRefusedError('NOT_FOUND');
     }
     const priced = this.price(lines, zones.chosen, rates, vatRegistered, discounts);
+    const fees = await this.fees(this.db, priced.groups, address.emirate_code, now);
+    const feeFils = [...fees.values()].reduce((t, f) => t + f.feeFils, 0);
+    const feeVatFils = [...fees.values()].reduce((t, f) => t + f.vatFils, 0);
     const storeName = new Map(stores.map((s) => [s.business_id, s.live_name as Localized]));
     const emirate = address.emirate_code as EmirateCode;
     const groups: QuoteGroup[] = priced.groups.map((g) => ({
@@ -336,6 +385,7 @@ export class CheckoutService {
       discountFils: g.discountFils,
       taxFils: g.taxFils,
       totalFils: g.totalFils,
+      serviceFee: fees.get(g.businessId),
     }));
     const snapshot: AddressSnapshot = {
       emirate,
@@ -359,7 +409,9 @@ export class CheckoutService {
         delivery_fils: priced.deliveryFils,
         discount_fils: priced.discountFils,
         tax_fils: priced.taxFils,
-        total_fils: priced.totalFils,
+        service_fee_fils: feeFils,
+        service_fee_vat_fils: feeVatFils,
+        total_fils: priced.totalFils + feeFils + feeVatFils,
         expires_at: expiresAt,
       })
       .returning('id')
@@ -371,7 +423,9 @@ export class CheckoutService {
       deliveryFils: priced.deliveryFils,
       discountFils: priced.discountFils,
       taxFils: priced.taxFils,
-      totalFils: priced.totalFils,
+      serviceFeeFils: feeFils,
+      serviceFeeVatFils: feeVatFils,
+      totalFils: priced.totalFils + feeFils + feeVatFils,
       currency: 'AED',
       groups: groups.map((g) => ({
         store: { id: g.businessId, name: g.storeName },
@@ -406,6 +460,14 @@ export class CheckoutService {
         taxFils: g.taxFils,
         totalFils: g.totalFils,
         promoCode: g.promo?.code ?? null,
+        serviceFee:
+          g.serviceFee && g.serviceFee.model === 'subscription'
+            ? {
+                rateBps: displayRateBps(g.serviceFee),
+                feeFils: g.serviceFee.feeFils,
+                vatFils: g.serviceFee.vatFils,
+              }
+            : null,
       })),
     };
   }
@@ -537,8 +599,19 @@ export class CheckoutService {
         ),
         discounts,
       );
-      if (stale || repriced.totalFils !== quote.total_fils || repriced.taxFils !== quote.tax_fils) {
-        throw conflict('QUOTE_STALE', 'Prices or delivery fees changed. Review your order again.');
+      // The service fee is worked out again with the rules and pricing model in force now; any
+      // change since the quote means the customer must see the new figure first (ADR-0049 3.1).
+      const fees = await this.fees(trx, repriced.groups, address.emirate, now);
+      const feeFils = [...fees.values()].reduce((t, f) => t + f.feeFils, 0);
+      const feeVatFils = [...fees.values()].reduce((t, f) => t + f.vatFils, 0);
+      if (
+        stale ||
+        repriced.totalFils + feeFils + feeVatFils !== quote.total_fils ||
+        repriced.taxFils !== quote.tax_fils ||
+        feeFils !== quote.service_fee_fils ||
+        feeVatFils !== quote.service_fee_vat_fils
+      ) {
+        throw conflict('QUOTE_STALE', 'Prices or fees changed. Review your order again.');
       }
       const paymentExpiresAt = addSeconds(now, PAYMENT_WINDOW_SECONDS);
       const order = await trx
@@ -551,6 +624,8 @@ export class CheckoutService {
           delivery_fils: quote.delivery_fils,
           discount_fils: quote.discount_fils,
           tax_fils: quote.tax_fils,
+          service_fee_fils: feeFils,
+          service_fee_vat_fils: feeVatFils,
           total_fils: quote.total_fils,
           address_snapshot: JSON.stringify(address),
           payment_expires_at: paymentExpiresAt,
@@ -586,6 +661,8 @@ export class CheckoutService {
         ]),
       );
       for (const g of groups) {
+        const fee = fees.get(g.businessId);
+        const feeOf = new Map((fee?.lines ?? []).map((l) => [l.ref, l]));
         const mo = await trx
           .insertInto('merchant_orders')
           .values({
@@ -602,6 +679,11 @@ export class CheckoutService {
               deliveryTaxFils: g.deliveryTaxFils,
             }),
             return_window_days: windowOf.get(g.businessId) ?? null,
+            pricing_model: fee?.model ?? 'legacy_commission',
+            plan_key: fee?.planKey ?? null,
+            service_fee_fils: fee?.feeFils ?? 0,
+            service_fee_vat_bps: fee?.vatBps ?? 0,
+            service_fee_vat_fils: fee?.vatFils ?? 0,
           })
           .returning('id')
           .executeTakeFirstOrThrow();
@@ -622,6 +704,10 @@ export class CheckoutService {
               tax_rate_bps: l.taxRateBps,
               tax_fils: l.taxFils,
               returnable: returnable.get(l.productId) ?? true,
+              service_fee_rule_id: feeOf.get(l.variantId)?.ruleId ?? null,
+              service_fee_bps: feeOf.get(l.variantId)?.bps ?? 0,
+              service_fee_base_fils: feeOf.get(l.variantId)?.baseFils ?? 0,
+              service_fee_fils: feeOf.get(l.variantId)?.feeFils ?? 0,
               snapshot: JSON.stringify({
                 title: l.title,
                 variantName: l.variantName,
