@@ -24,7 +24,16 @@ import { DISPLAY, Text, TextInput } from './Text';
 import { IS_STAGING } from '../api';
 import { useApp } from '../context';
 
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Screen({
+  children,
+  footer,
+  bleed,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  /** Edge-to-edge content (JOIE home and detail screens set their own gutters). */
+  bleed?: boolean;
+}) {
   const { rtl, tr } = useApp();
   return (
     <SafeAreaView style={[styles.screen, { direction: rtl ? 'rtl' : 'ltr' }]}>
@@ -33,7 +42,10 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
           {tr('staging.notice')}
         </Text>
       ) : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={bleed ? styles.bleed : styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
       {footer}
@@ -208,6 +220,7 @@ export const styles = StyleSheet.create({
     paddingBottom: space[7],
     gap: space[4],
   },
+  bleed: { paddingBottom: space[6] },
   title: {
     color: colors.text,
     fontSize: typeScale.title.size,

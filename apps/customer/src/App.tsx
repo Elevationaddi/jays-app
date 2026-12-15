@@ -53,6 +53,11 @@ export function App() {
   );
   const stateRef = useRef(state);
   stateRef.current = state;
+  // Development builds on the web expose the dispatcher so design screenshots can open any screen
+  // directly (scripts/design-rebuild/capture-customer.mjs). Never in production bundles.
+  if (__DEV__ && Platform.OS === 'web') {
+    (globalThis as { __jaysDispatch?: typeof dispatch }).__jaysDispatch = dispatch;
+  }
   const api = useMemo(
     () =>
       makeApi(

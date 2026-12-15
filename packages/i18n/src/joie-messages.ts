@@ -1,0 +1,78 @@
+/**
+ * Labels added while rebuilding the customer app, business portal and admin console to the
+ * approved JOIE Claude Design screens (design-handoff/joie-approved-2026-12-03). The wording and the
+ * Arabic come from the prototype's own string tables; both need native review like the rest.
+ */
+export const joieEn = {
+  'joie.common.close': 'Close',
+  'joie.notifications': 'Notifications',
+  'joie.emirate.change': 'Change emirate',
+  'joie.welcome.title': 'Beauty, fashion and salon time — in one place',
+  'joie.welcome.body':
+    'Shop from independent UAE brands or book a chair at a verified salon. Switch between the two whenever you like.',
+  'joie.welcome.change': 'Change',
+  'joie.welcome.chooseEmirate': 'Choose your emirate',
+  'joie.welcome.haveAccount': 'Already have an account?',
+  'joie.welcome.done': 'Done',
+  'joie.search.products': 'Search products and stores',
+  'joie.search.services': 'Search services and salons',
+  'joie.home.all': 'All',
+  'joie.home.newThisWeek': 'New this week',
+  'joie.home.shopCollection': 'Shop the collection',
+  'joie.home.bestSellers': 'Best sellers',
+  'joie.home.viewAll': 'View all',
+  'joie.home.featuredStores': 'Featured stores in {emirate}',
+  'joie.home.featuredStoresAll': 'Featured stores',
+  'joie.home.trending': 'Trending now',
+  'joie.home.topRated': 'Top rated in {emirate}',
+  'joie.home.topRatedAll': 'Top rated',
+  'joie.home.popularServices': 'Popular services',
+  'joie.home.homeVisits': 'Home visits',
+  'joie.home.atSalon': 'At the salon',
+  'joie.home.from': 'from {price}',
+  'joie.home.reviews': '({count} reviews)',
+  'joie.home.min': '{minutes} min',
+  'joie.home.emptyShop': 'No stores are open in this emirate yet.',
+  'joie.home.emptyServices': 'No salons are taking bookings in this emirate yet.',
+  'joie.tab.search': 'Search',
+  'joie.tab.ordersBookings': 'Orders & bookings',
+  'joie.product.soldOut': 'Sold out',
+} as const;
+
+export type JoieKey = keyof typeof joieEn;
+
+export const joieAr: Record<JoieKey, string> = {
+  'joie.common.close': 'إغلاق',
+  'joie.notifications': 'الإشعارات',
+  'joie.emirate.change': 'تغيير الإمارة',
+  'joie.welcome.title': 'الجمال والأزياء ومواعيد الصالون — في مكان واحد',
+  'joie.welcome.body':
+    'تسوّقي من علامات إماراتية مستقلة أو احجزي موعدك في صالون موثّق. بدّلي بين الاثنين متى شئت.',
+  'joie.welcome.change': 'تغيير',
+  'joie.welcome.chooseEmirate': 'اختاري إمارتك',
+  'joie.welcome.haveAccount': 'لديك حساب؟',
+  'joie.welcome.done': 'تم',
+  'joie.search.products': 'ابحثي عن منتج أو متجر',
+  'joie.search.services': 'ابحثي عن خدمة أو صالون',
+  'joie.home.all': 'الكل',
+  'joie.home.newThisWeek': 'جديد هذا الأسبوع',
+  'joie.home.shopCollection': 'تسوّقي المجموعة',
+  'joie.home.bestSellers': 'الأكثر مبيعاً',
+  'joie.home.viewAll': 'عرض الكل',
+  'joie.home.featuredStores': 'متاجر مميزة في {emirate}',
+  'joie.home.featuredStoresAll': 'متاجر مميزة',
+  'joie.home.trending': 'الرائج الآن',
+  'joie.home.topRated': 'الأعلى تقييماً في {emirate}',
+  'joie.home.topRatedAll': 'الأعلى تقييماً',
+  'joie.home.popularServices': 'خدمات رائجة',
+  'joie.home.homeVisits': 'زيارات منزلية',
+  'joie.home.atSalon': 'في الصالون',
+  'joie.home.from': 'من {price}',
+  'joie.home.reviews': '({count} تقييم)',
+  'joie.home.min': '{minutes} دقيقة',
+  'joie.home.emptyShop': 'لا توجد متاجر مفتوحة في هذه الإمارة بعد.',
+  'joie.home.emptyServices': 'لا توجد صالونات تستقبل الحجوزات في هذه الإمارة بعد.',
+  'joie.tab.search': 'بحث',
+  'joie.tab.ordersBookings': 'الطلبات والمواعيد',
+  'joie.product.soldOut': 'نفد',
+};

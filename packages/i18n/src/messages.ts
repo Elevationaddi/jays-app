@@ -1,5 +1,6 @@
 import type { Locale } from './locales.js';
 import { BRAND } from './brand.js';
+import { joieAr, joieEn } from './joie-messages.js';
 
 /**
  * UI copy lives here, never hard-coded in components. `{name}` placeholders are filled by `t`.
@@ -2477,6 +2478,7 @@ const en = {
   'admin.featured.addBusiness': 'Feature a business',
   'admin.featured.business': 'Business',
   'admin.featured.endsAt': 'Show until (optional, UAE time)',
+  ...joieEn,
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -4899,6 +4901,7 @@ const ar: Record<MessageKey, string> = {
   'admin.featured.addBusiness': 'إضافة نشاط إلى المختارات',
   'admin.featured.business': 'النشاط التجاري',
   'admin.featured.endsAt': 'يظهر حتى (اختياري، بتوقيت الإمارات)',
+  ...joieAr,
 };
 
 export const catalogs: Record<Locale, Record<MessageKey, string>> = { en, ar };

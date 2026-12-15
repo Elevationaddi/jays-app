@@ -1,5 +1,6 @@
-import { colors, touchTarget, typeScale } from '@jays/ui';
-import { CalendarDays, House, Package, ShoppingBag, User } from 'lucide-react-native';
+import { colors, typeScale } from '@jays/ui';
+import { CalendarDays, House, Search, UserRound } from 'lucide-react-native';
+import type { Route } from '../state';
 import type { ComponentType } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useApp } from '../context';
@@ -8,40 +9,29 @@ import { Text } from './Text';
 type Icon = ComponentType<{ size?: number; color?: string; strokeWidth?: number }>;
 
 /**
- * Bottom tabs (JOIE design, ADR-0047): the mode's home, cart and orders (shop) or appointments
- * (services), account. 56 pt items, lucide icons at 1.5 stroke, 11 pt labels.
+ * Bottom tabs (approved JOIE design): Home, Search, Orders & bookings, Account. The basket lives in
+ * the home header. Orders & bookings opens orders in shop mode and appointments in services mode.
+ * 56 pt items, lucide icons at 1.5 stroke, 11 pt labels, rosewood when selected.
  */
 export function Tabs() {
   const { state, dispatch, tr } = useApp();
-  const home = state.mode === 'services' ? '/services' : '/shop';
-  const tab = (
-    route: '/shop' | '/services' | '/account' | '/cart' | '/orders' | '/appointments',
-    label: string,
-    Icon: Icon,
-    badge?: number,
-  ) => {
-    const selected =
-      state.route === route ||
-      state.route.startsWith(`${route}/`) ||
-      (route === '/cart' && state.route === '/checkout');
+  const services = state.mode === 'services';
+  const home = services ? '/services' : '/shop';
+  const search = services ? '/services/search' : '/shop/search';
+  const activity = services ? '/appointments' : '/orders';
+  const r = state.route;
+  const tab = (route: Route, label: string, Icon: Icon, selected: boolean) => {
     const color = selected ? colors.accent : colors.textMuted;
     return (
       <Pressable
-        key={route}
+        key={label}
         accessibilityRole="tab"
         accessibilityState={{ selected }}
-        accessibilityLabel={badge ? `${label} (${badge})` : label}
+        accessibilityLabel={label}
         onPress={() => dispatch({ type: 'navigate', route })}
         style={({ pressed }) => [styles.tab, pressed && { opacity: 0.85 }]}
       >
-        <View>
-          <Icon size={24} color={color} strokeWidth={1.5} />
-          {badge ? (
-            <View style={styles.badge}>
-              <Text style={styles.badgeText}>{badge > 99 ? '99+' : badge}</Text>
-            </View>
-          ) : null}
-        </View>
+        <Icon size={24} color={color} strokeWidth={1.5} />
         <Text style={[styles.label, { color }]} numberOfLines={1}>
           {label}
         </Text>
@@ -50,12 +40,20 @@ export function Tabs() {
   };
   return (
     <View accessibilityRole="tablist" style={styles.bar}>
-      {tab(home, tr('tab.home'), House)}
-      {state.mode !== 'services'
-        ? tab('/cart', tr('cart.title'), ShoppingBag, state.cartCount || undefined)
-        : tab('/appointments', tr('tab.appointments'), CalendarDays)}
-      {state.mode !== 'services' ? tab('/orders', tr('myOrders.title'), Package) : null}
-      {tab('/account', tr('tab.account'), User)}
+      {tab(home, tr('tab.home'), House, r === '/shop' || r === '/services')}
+      {tab(search, tr('joie.tab.search'), Search, r === '/shop/search' || r === '/services/search')}
+      {tab(
+        activity,
+        tr('joie.tab.ordersBookings'),
+        CalendarDays,
+        r.startsWith('/orders') || r.startsWith('/appointments'),
+      )}
+      {tab(
+        '/account',
+        tr('tab.account'),
+        UserRound,
+        ['/account', '/wishlist', '/support', '/notifications'].includes(r),
+      )}
     </View>
   );
 }
@@ -67,28 +65,15 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
     backgroundColor: colors.surfaceRaised,
     paddingHorizontal: 8,
-    paddingTop: 6,
-    paddingBottom: 6,
+    paddingTop: 10,
+    paddingBottom: 12,
   },
   tab: {
     flex: 1,
-    minHeight: touchTarget.tabBarItem,
+    minHeight: 44,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,
   },
   label: { fontSize: typeScale.tab.size, fontWeight: '500' },
-  badge: {
-    position: 'absolute',
-    top: -4,
-    end: -10,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    paddingHorizontal: 4,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  badgeText: { color: colors.onAccent, fontSize: 10, fontWeight: '600', lineHeight: 12 },
 });

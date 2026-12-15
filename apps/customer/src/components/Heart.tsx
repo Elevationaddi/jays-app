@@ -1,7 +1,7 @@
 import { colors, minTouchTarget } from '@jays/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
-import { Text } from './Text';
+import { Heart as HeartIcon } from 'lucide-react-native';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 
@@ -56,22 +56,23 @@ export function Heart({
         (pressed || busy) && { opacity: 0.6 },
       ]}
     >
-      <Text style={[styles.icon, { color: saved ? colors.accent : colors.textMuted }]}>
-        {saved ? '♥' : '♡'}
-      </Text>
+      <HeartIcon
+        size={size === 'large' ? 22 : 20}
+        color={saved ? colors.accent : colors.text}
+        fill={saved ? colors.accent : 'transparent'}
+        strokeWidth={1.5}
+      />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
+  // JOIE design: a bare 20 pt heart on product tiles, a 40 pt white disc on the product gallery.
   button: {
     width: minTouchTarget,
     height: minTouchTarget,
-    borderRadius: 999,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,255,255,0.92)',
   },
-  large: { borderWidth: 1, borderColor: colors.border },
-  icon: { fontSize: 24, lineHeight: 28 },
+  large: { width: 40, height: 40, borderRadius: 999, backgroundColor: '#FFFFFF' },
 });

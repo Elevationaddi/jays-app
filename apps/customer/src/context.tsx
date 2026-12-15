@@ -1,6 +1,7 @@
 import type { ApiClient } from '@jays/api-client';
 import { type MessageKey, t } from '@jays/i18n';
 import { createContext, type Dispatch, useCallback, useContext } from 'react';
+import { FALLBACK_EMIRATES } from './location';
 import type { PushPermission } from './push-sync';
 import type { Action, AppState } from './state';
 
@@ -25,5 +26,7 @@ export function useApp() {
   );
   if (!value) throw new Error('AppContext missing');
   const { state } = value;
-  return { ...value, tr, rtl: state.locale === 'ar' };
+  const emirateName =
+    FALLBACK_EMIRATES.find((e) => e.code === state.emirate)?.name[state.locale] ?? null;
+  return { ...value, tr, rtl: state.locale === 'ar', emirateName };
 }
