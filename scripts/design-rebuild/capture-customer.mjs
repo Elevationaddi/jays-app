@@ -47,6 +47,7 @@ const venues = (await api.stores({ mode: 'services', limit: 20 })).items;
 const orders = (await api.orders({ limit: 10 })).items;
 const bookings = (await api.bookings({ scope: 'upcoming', limit: 10 })).items;
 const past = (await api.bookings({ scope: 'past', limit: 10 })).items;
+const docs = (await api.myDocuments({})).items;
 let tickets = (await api.myTickets({ limit: 5 })).items;
 // The support screens show one request, as in the prototype (local demo data only).
 if (tickets.length === 0 && (only.length === 0 || only.some((id) => /C-2[13]/.test(id)))) {
@@ -83,7 +84,7 @@ if (only.length === 0 || only.includes('C-06')) {
 }
 
 // The basket screens need something in the basket: one in-stock item from two stores.
-if (only.length === 0 || only.some((id) => id === 'C-07' || id === 'C-08')) {
+if (only.length === 0 || only.some((id) => ['C-07', 'C-08', 'C-30'].includes(id))) {
   const cart = await api.cart(null);
   if (cart.itemCount === 0) {
     const seen = new Set();
@@ -165,13 +166,14 @@ const SCREENS = {
     actions: [shop, { type: 'newTicket', draft: { type: 'order', orderId: orders[0]?.id } }],
   },
   'C-23': { actions: [shop, { type: 'openTicket', ticketId: tickets[0]?.id }] },
-  'C-24': { actions: [shop, { type: 'openOrder', orderId: orders[0]?.id }] },
+  'C-24': { actions: [shop, { type: 'openDocument', documentId: docs[0]?.id, back: '/orders' }] },
   'C-25': { actions: [shop, nav('/notifications')] },
   'C-26': { actions: [shop, nav('/privacy')] },
   'C-27': { actions: [shop, nav('/legal')] },
   'C-28': { actions: [shop, { type: 'openLegal', kind: 'terms' }] },
   'C-29': { signedIn: false, actions: [{ type: 'openUnsubscribe', token: 'demo-token' }] },
-  'C-30': { signedIn: false, actions: [nav('/pay')] },
+  // The in-app card page, reached by placing an order from the seeded basket (local data only).
+  'C-30': { actions: [shop, nav('/checkout')], clicks: ['Continue', 'Continue', '^Place order'] },
 };
 const ids = only.length ? only : Object.keys(SCREENS);
 const browser = await chromium.launch();
@@ -187,7 +189,9 @@ for (const id of ids) {
   }
   await page.waitForTimeout(2500);
   for (const k of s.clicks ?? []) {
-    if (typeof k === 'string') await page.getByText(k, { exact: true }).last().click();
+    if (typeof k === 'string' && k.startsWith('^'))
+      await page.getByText(new RegExp(k)).last().click();
+    else if (typeof k === 'string') await page.getByText(k, { exact: true }).last().click();
     else
       await page
         .getByText(/^\d{1,2}:\d{2}/)
