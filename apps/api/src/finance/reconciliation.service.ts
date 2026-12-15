@@ -229,7 +229,29 @@ export class ReconciliationService {
         .where('provider', '=', this.provider.name)
         .where('provider_intent_id', '=', r.ref)
         .executeTakeFirst();
-      if (!p) return { ...base, kind: 'unknown_locally', objectType: 'payment' };
+      if (!p) {
+        // A JOIE invoice to a business (subscriptions, ADR-0049 4.2).
+        const inv = await this.db
+          .selectFrom('billing_invoices')
+          .select(['id', 'total_fils', 'status'])
+          .where('provider', '=', this.provider.name)
+          .where('provider_intent_id', '=', r.ref)
+          .executeTakeFirst();
+        if (!inv) return { ...base, kind: 'unknown_locally', objectType: 'payment' };
+        if (inv.total_fils !== r.amountFils) {
+          return {
+            ...base,
+            localAmount: inv.total_fils,
+            kind: 'amount_mismatch',
+            objectType: 'payment',
+          };
+        }
+        if (inv.status === 'open' && r.status === 'succeeded') {
+          await this.replay(event('payment_intent.succeeded'));
+          return { ...base, kind: 'recovered_missing_webhook', objectType: 'payment' };
+        }
+        return null;
+      }
       const local = { paymentId: p.id, localAmount: p.amount_fils, localStatus: p.status };
       if (p.amount_fils !== r.amountFils) {
         return { ...base, ...local, kind: 'amount_mismatch', objectType: 'payment' };
@@ -259,7 +281,31 @@ export class ReconciliationService {
         .select(['id', 'payment_id', 'amount_fils', 'status'])
         .where('provider_ref', '=', r.ref)
         .executeTakeFirst();
-      if (!f) return { ...base, kind: 'unknown_locally', objectType: 'refund' };
+      if (!f) {
+        const br = await this.db
+          .selectFrom('billing_refunds')
+          .select(['id', 'amount_fils', 'status'])
+          .where('provider_ref', '=', r.ref)
+          .executeTakeFirst();
+        if (!br) return { ...base, kind: 'unknown_locally', objectType: 'refund' };
+        if (br.amount_fils !== r.amountFils) {
+          return {
+            ...base,
+            localAmount: br.amount_fils,
+            kind: 'amount_mismatch',
+            objectType: 'refund',
+          };
+        }
+        if (br.status === 'pending') {
+          await this.replay(
+            event(r.status === 'succeeded' ? 'refund.succeeded' : 'refund.failed', {
+              refundId: r.ref,
+            }),
+          );
+          return { ...base, kind: 'recovered_missing_webhook', objectType: 'refund' };
+        }
+        return null;
+      }
       const local = {
         refundId: f.id,
         paymentId: f.payment_id,

@@ -10,6 +10,8 @@ import {
   serviceFeesFor,
 } from '@jays/domain';
 import type { Transaction } from 'kysely';
+import { HttpStatus } from '@nestjs/common';
+import { ApiError } from '../common/error.filter.js';
 import { categoryPath, setting } from '../finance/ledger.js';
 
 type Conn = Db | Transaction<Database>;
@@ -52,6 +54,36 @@ export async function pricingFor(
     out.set(id, { model, planKey: model === 'subscription' ? (current?.planKey ?? null) : null });
   }
   return out;
+}
+
+/**
+ * A subscription business sells only while its plan is active or in grace, and only in the modes
+ * the plan covers (ADR-0049 4.1: suspended means new orders and bookings pause). A business on
+ * the subscription model without a subscription record was set up by an admin and is not paused.
+ */
+export async function assertSelling(conn: Conn, businessIds: readonly string[], mode: FinanceMode) {
+  if (businessIds.length === 0) return;
+  const subs = await conn
+    .selectFrom('business_subscriptions as s')
+    .innerJoin('billing_products as p', 'p.key', 's.plan_key')
+    .select(['s.business_id', 's.status', 'p.modes', 's.created_at'])
+    .where('s.business_id', 'in', [...businessIds])
+    .where('s.started_at', 'is not', null)
+    .orderBy('s.created_at', 'desc')
+    .execute();
+  for (const id of businessIds) {
+    const latest = subs.find((s) => s.business_id === id);
+    if (!latest) continue;
+    const selling =
+      (latest.status === 'active' || latest.status === 'past_due') && latest.modes.includes(mode);
+    if (!selling) {
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        'SELLER_PAUSED',
+        'This business is not taking new orders or bookings right now.',
+      );
+    }
+  }
 }
 
 async function rulesFor(
@@ -133,6 +165,11 @@ export async function serviceFees(
   const pricing = await pricingFor(conn, ids, input.at);
   const out = new Map<string, SellerFee>();
   const charged = input.sellers.filter((s) => pricing.get(s.businessId)?.model === 'subscription');
+  await assertSelling(
+    conn,
+    charged.map((s) => s.businessId),
+    input.mode,
+  );
   for (const s of input.sellers) {
     if (pricing.get(s.businessId)?.model !== 'subscription') {
       out.set(s.businessId, {

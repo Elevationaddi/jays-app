@@ -20,3 +20,4 @@ export * from './marketplace.js';
 export * from './platform.js';
 export * from './billing.js';
 export * from './demo-portal.js';
+export * from './subscriptions.js';

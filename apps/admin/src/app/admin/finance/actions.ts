@@ -92,6 +92,10 @@ export async function createFinanceSetting(f: FormData) {
     'platform_vat_registered',
     'payout_weekday',
     'processing_fee_bearer',
+    'subscription_grace_days',
+    'subscription_invoice_lead_days',
+    'founding_offer_days',
+    'annual_refund_window_days',
   ].includes(key)
     ? /^\d{1,3}$/.test(raw)
       ? Number(raw)
@@ -112,6 +116,10 @@ export async function createFinanceSetting(f: FormData) {
       'processing_fee_bearer',
       'service_fee_min_fils',
       'service_fee_max_fils',
+      'subscription_grace_days',
+      'subscription_invoice_lead_days',
+      'founding_offer_days',
+      'annual_refund_window_days',
     ].includes(key) ||
     value === null ||
     effectiveAt === null

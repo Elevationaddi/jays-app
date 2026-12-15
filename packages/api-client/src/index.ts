@@ -57,6 +57,15 @@ import {
   adminBillingCatalogSchema,
   businessPricingModelSchema,
   serviceFeeRulesSchema,
+  adminSubscriptionDetailSchema,
+  adminSubscriptionSchema,
+  billingInvoiceSchema,
+  businessBillingSchema,
+  cancelSubscriptionResultSchema,
+  subscriptionCheckoutSchema,
+  subscriptionEventSchema,
+  subscriptionSchema,
+  type SubscribeInput,
   type PricingModelRequest,
   type ServiceFeeRuleRequest,
   billingCatalogSchema,
@@ -1432,6 +1441,108 @@ export function createApiClient(options: ApiClientOptions) {
         'POST',
         `/admin/billing/businesses/${encodeURIComponent(businessId)}/pricing-model`,
         businessPricingModelSchema,
+        body,
+      ),
+    // Subscriptions (ADR-0049 section 4).
+    businessBilling: (businessId: string) =>
+      call('GET', `/businesses/${encodeURIComponent(businessId)}/billing`, businessBillingSchema),
+    businessInvoices: (businessId: string) =>
+      call(
+        'GET',
+        `/businesses/${encodeURIComponent(businessId)}/billing/invoices`,
+        z.array(billingInvoiceSchema),
+      ),
+    businessBillingHistory: (businessId: string) =>
+      call(
+        'GET',
+        `/businesses/${encodeURIComponent(businessId)}/billing/history`,
+        z.array(subscriptionEventSchema),
+      ),
+    subscribe: (businessId: string, body: SubscribeInput) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/subscription`,
+        subscriptionCheckoutSchema,
+        body,
+      ),
+    changePlan: (businessId: string, body: SubscribeInput) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/subscription/change`,
+        subscriptionCheckoutSchema.extend({
+          invoice: billingInvoiceSchema.nullable(),
+        }),
+        body,
+      ),
+    cancelSubscription: (businessId: string, body: { reason?: string }) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/subscription/cancel`,
+        cancelSubscriptionResultSchema,
+        body,
+      ),
+    resumeSubscription: (businessId: string) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/subscription/resume`,
+        subscriptionSchema,
+        {},
+      ),
+    payBillingInvoice: (businessId: string, invoiceId: string) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/invoices/${encodeURIComponent(invoiceId)}/pay`,
+        z.object({ intentId: z.string(), clientSecret: z.string(), amountFils: z.number().int() }),
+        {},
+      ),
+    adminSubscriptions: (query: { status?: string; planKey?: string } = {}) => {
+      const qs = new URLSearchParams(
+        Object.entries(query).filter((e): e is [string, string] => !!e[1]),
+      ).toString();
+      return call(
+        'GET',
+        `/admin/billing/subscriptions${qs ? `?${qs}` : ''}`,
+        z.array(adminSubscriptionSchema),
+      );
+    },
+    adminSubscription: (id: string) =>
+      call(
+        'GET',
+        `/admin/billing/subscriptions/${encodeURIComponent(id)}`,
+        adminSubscriptionDetailSchema,
+      ),
+    adminCancelSubscription: (id: string, body: { reason: string; immediately: boolean }) =>
+      call(
+        'POST',
+        `/admin/billing/subscriptions/${encodeURIComponent(id)}/cancel`,
+        adminSubscriptionDetailSchema,
+        body,
+      ),
+    adminRecordBankTransfer: (body: {
+      invoiceId: string;
+      amountFils: number;
+      bankReference: string;
+      receivedOn: string;
+    }) => call('POST', '/admin/billing/bank-transfers', adminSubscriptionDetailSchema, body),
+    adminDecideBankTransfer: (id: string, body: { approve: boolean; note?: string }) =>
+      call(
+        'POST',
+        `/admin/billing/bank-transfers/${encodeURIComponent(id)}/decision`,
+        adminSubscriptionDetailSchema,
+        body,
+      ),
+    adminVoidBillingInvoice: (id: string, body: { reason: string }) =>
+      call(
+        'POST',
+        `/admin/billing/invoices/${encodeURIComponent(id)}/void`,
+        adminSubscriptionDetailSchema,
+        body,
+      ),
+    adminSettleBillingRefund: (id: string, body: { bankReference: string }) =>
+      call(
+        'POST',
+        `/admin/billing/refunds/${encodeURIComponent(id)}/settle`,
+        adminSubscriptionDetailSchema,
         body,
       ),
     adminSettings: () => call('GET', '/admin/settings', adminSettingsOverviewSchema),
