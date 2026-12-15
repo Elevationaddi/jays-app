@@ -48,6 +48,19 @@ jobs:
       - name: Generate the native Android project (not committed)
         working-directory: apps/customer
         run: npx expo prebuild --platform android --no-install --clean
+      # Install the NDK that React Native asks for up front, with retries: Gradle's own on-demand
+      # download has failed with a corrupt archive on hosted runners.
+      - name: Install the Android NDK
+        working-directory: apps/customer
+        run: |
+          NDK=$(sed -n 's/^ndkVersion = "\(.*\)"$/\1/p' node_modules/react-native/gradle/libs.versions.toml)
+          test -n "$NDK"
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          for attempt in 1 2 3; do
+            yes | "$SDKMANAGER" --install "ndk;$NDK" > /dev/null && break
+            echo "NDK install attempt $attempt failed"; rm -rf "$ANDROID_HOME/ndk/$NDK"; sleep 10
+          done
+          test -d "$ANDROID_HOME/ndk/$NDK"
       - name: Build the debug APK
         working-directory: apps/customer/android
         run: ./gradlew assembleDebug --no-daemon
