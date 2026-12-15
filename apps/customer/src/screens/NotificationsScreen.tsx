@@ -1,10 +1,10 @@
 import { colors } from '@jays/ui';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import { BackRow, EmptyState, PageTitle, SkeletonList, Toggle } from '../components/joie';
 import { Text } from '../components/Text';
-import { cardStyles as s } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { Banner, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { actionForLink } from '../state';
 
@@ -44,68 +44,118 @@ export function NotificationsScreen() {
       timeZone: 'Asia/Dubai',
     }).format(new Date(iso));
 
+  const markAll = () => {
+    if (typeof page !== 'object' || !page) return;
+    const now = new Date().toISOString();
+    void api.markNotificationsRead().catch(() => undefined);
+    setPage({
+      ...page,
+      unread: 0,
+      items: page.items.map((n) => ({ ...n, readAt: n.readAt ?? now })),
+    });
+  };
+
+  // C-25: title with "Mark all read", the device switch, then the messages with unread dots.
   return (
-    <Screen footer={<Tabs />}>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          variant="ghost"
-          label={`${state.locale === 'ar' ? '→' : '←'} ${tr('account.title')}`}
-          onPress={() => dispatch({ type: 'navigate', route: '/account' })}
-        />
-      </View>
-      <Title>{tr('inbox.title')}</Title>
+    <Screen bleed footer={<Tabs />}>
+      <BackRow
+        label={tr('account.title')}
+        onPress={() => dispatch({ type: 'navigate', route: '/account' })}
+      />
+      <PageTitle
+        end={
+          typeof page === 'object' && page && page.items.some((n) => !n.readAt) ? (
+            <Pressable accessibilityRole="button" onPress={markAll} hitSlop={8}>
+              <Text style={st.link}>{tr('joie.inbox.markAll')}</Text>
+            </Pressable>
+          ) : undefined
+        }
+      >
+        {tr('inbox.title')}
+      </PageTitle>
       {push.permission ? (
-        <View style={s.card} accessibilityRole="summary">
-          <Text style={s.text}>{tr('push.title')}</Text>
-          <Body muted>{tr(`push.status.${push.permission}`)}</Body>
-          {push.permission === 'undetermined' ? (
-            <View style={{ alignItems: 'flex-start' }}>
-              <Button label={tr('push.allow')} onPress={() => void push.enable()} />
-            </View>
-          ) : push.permission === 'denied' ? (
-            <View style={{ alignItems: 'flex-start' }}>
-              <Button
-                variant="secondary"
-                label={tr('push.openSettings')}
-                onPress={() => void Linking.openSettings().catch(() => undefined)}
-              />
-            </View>
-          ) : null}
+        <View style={st.push} accessibilityRole="summary">
+          {push.permission === 'unsupported' ? (
+            <Text style={st.pushTitle}>{tr('push.title')}</Text>
+          ) : (
+            <Toggle
+              label={tr('push.title')}
+              value={push.permission === 'granted'}
+              onChange={() =>
+                push.permission === 'undetermined'
+                  ? void push.enable()
+                  : void Linking.openSettings().catch(() => undefined)
+              }
+            />
+          )}
+          <Text style={st.meta}>{tr(`push.status.${push.permission}`)}</Text>
         </View>
       ) : null}
       {page === null ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={{ marginTop: 16 }}>
+          <SkeletonList />
+        </View>
       ) : page === 'error' ? (
-        <Banner kind="error">{tr('common.error')}</Banner>
+        <View style={st.pad}>
+          <Banner kind="error">{tr('common.error')}</Banner>
+        </View>
       ) : page.items.length === 0 ? (
-        <Body muted>{tr('inbox.empty')}</Body>
+        <EmptyState title={tr('joie.orders.emptyTitle')} body={tr('inbox.empty')} />
       ) : (
-        <>
-          {page.unread ? <Body muted>{tr('inbox.unread', { count: page.unread })}</Body> : null}
+        <View style={st.list}>
           {page.items.map((n) => {
             const open = n.link ? actionForLink(n.link) : null;
+            const unread = !n.readAt;
             return (
-              <View
+              <Pressable
                 key={n.id}
-                style={[s.card, !n.readAt && { borderColor: colors.accent, borderWidth: 2 }]}
+                accessibilityRole={open ? 'button' : 'text'}
+                accessibilityHint={open ? tr('inbox.open') : undefined}
+                disabled={!open}
+                onPress={() => open && dispatch(open)}
+                style={({ pressed }) => [st.item, pressed && { opacity: 0.85 }]}
               >
-                <Text style={s.text}>{n.title}</Text>
-                <Text style={{ color: colors.text, fontSize: 16, lineHeight: 24 }}>{n.body}</Text>
-                <Text style={s.muted}>{when(n.createdAt)}</Text>
-                {open ? (
-                  <View style={{ alignItems: 'flex-start' }}>
-                    <Button
-                      variant="secondary"
-                      label={tr('inbox.open')}
-                      onPress={() => dispatch(open)}
-                    />
-                  </View>
-                ) : null}
-              </View>
+                <View
+                  style={[st.dot, { backgroundColor: unread ? colors.accent : 'transparent' }]}
+                />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={[st.title, unread && { fontWeight: '600' }]}>{n.title}</Text>
+                  <Text style={st.body}>{n.body}</Text>
+                  <Text style={st.small}>{when(n.createdAt)}</Text>
+                </View>
+              </Pressable>
             );
           })}
-        </>
+        </View>
       )}
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  pad: { paddingHorizontal: 20, marginTop: 12 },
+  link: { fontSize: 13, fontWeight: '600', color: colors.accent },
+  push: {
+    marginHorizontal: 20,
+    marginTop: 16,
+    padding: 14,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 4,
+  },
+  pushTitle: { fontSize: 14, fontWeight: '600', color: colors.text },
+  meta: { fontSize: 12, color: colors.textMuted, lineHeight: 17 },
+  list: { marginHorizontal: 20, marginTop: 12 },
+  item: {
+    flexDirection: 'row',
+    gap: 10,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  dot: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
+  title: { fontSize: 14, fontWeight: '500', color: colors.text },
+  body: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
+  small: { fontSize: 11, color: colors.textTertiary, marginTop: 2 },
+});

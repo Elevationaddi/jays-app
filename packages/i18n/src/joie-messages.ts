@@ -242,6 +242,11 @@ export const joieEn = {
   'joie.support.replyWithin': "We reply within {hours} hours.",
   'joie.support.attachShort': "Attach a file",
   'joie.support.attachLimit': "PDF, JPEG or PNG, up to 10 MB",
+  'joie.inbox.markAll': "Mark all read",
+  'joie.privacy.title': "Privacy and data",
+  'joie.privacy.yourData': "Your data",
+  'joie.privacy.request': "Request",
+  'joie.privacy.danger': "Danger zone",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -482,4 +487,9 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.support.replyWithin': "نرد خلال {hours} ساعة.",
   'joie.support.attachShort': "إرفاق ملف",
   'joie.support.attachLimit': "PDF أو JPEG أو PNG، حتى 10 ميغابايت",
+  'joie.inbox.markAll': "تحديد الكل كمقروء",
+  'joie.privacy.title': "الخصوصية والبيانات",
+  'joie.privacy.yourData': "بياناتك",
+  'joie.privacy.request': "طلب",
+  'joie.privacy.danger': "منطقة الخطر",
 };
