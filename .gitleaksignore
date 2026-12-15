@@ -10,3 +10,5 @@
 7965c51beeb194c4d447bc75f8d9316880a6fabb:.github/workflows/ci.yml:curl-auth-header:132
 # A fictional test password in a work-in-progress commit of PR #36, replaced by the PASSWORD helper in the next commit.
 954a168e3147c75655e93351925eddd6ec4924f0:apps/api/src/platform/platform-settings.int.test.ts:generic-api-key:66
+# Not a secret: the docs sentence AI_LIVE_APPROVED set to true (a setting name) in the first commit of PR #44, reworded in the next commit.
+6648a8ea2435c02447c663e9a1c28984b886173b:docs/monetization/02-PHASE-B-COMMERCIAL-ARCHITECTURE.md:generic-api-key:189
