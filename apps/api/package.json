@@ -5,7 +5,7 @@
   "description": "REST API (/v1): the single source of truth for identity, tenancy, money and state.",
   "type": "module",
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
+    "build": "tsc -p tsconfig.build.json && node scripts/copy-assets.mjs",
     "start": "node dist/src/main.js",
     "dev": "node --watch --env-file-if-exists=../../.env dist/src/main.js",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -44,6 +44,7 @@
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2",
     "sharp": "0.35.5",
+    "supertest": "^7.3.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -53,7 +54,6 @@
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.15.0",
     "@types/supertest": "^7.2.1",
-    "supertest": "^7.3.2",
     "unplugin-swc": "^2.0.0"
   }
 }

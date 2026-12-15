@@ -1,6 +1,7 @@
 import { tokenPairSchema } from '@jays/contracts';
 import { type NextRequest, NextResponse } from 'next/server';
 import { stagingHeaders } from './lib/api';
+import { demoEnabled } from './lib/demo';
 import { ACCESS_COOKIE, REFRESH_COOKIE, cookieOptions } from './lib/session';
 
 const API_URL = process.env['API_URL'] ?? 'http://localhost:3000/v1';
@@ -11,6 +12,15 @@ const API_URL = process.env['API_URL'] ?? 'http://localhost:3000/v1';
  * Signed-out visitors to /admin are sent to sign in.
  */
 export async function proxy(request: NextRequest) {
+  // Staging demo portal (ADR-0050): on the portal's own address, the home page is the portal.
+  const portalHost = demoPortalHost();
+  if (
+    portalHost &&
+    request.nextUrl.pathname === '/' &&
+    request.headers.get('host') === portalHost
+  ) {
+    return NextResponse.redirect(new URL('/demo-portal', request.url));
+  }
   const isPrefetch =
     request.headers.has('next-router-prefetch') || request.headers.get('purpose') === 'prefetch';
   let access = request.cookies.get(ACCESS_COOKIE)?.value;
@@ -63,6 +73,16 @@ export async function proxy(request: NextRequest) {
   }
   if (refreshFailed) response.cookies.delete(REFRESH_COOKIE);
   return response;
+}
+
+function demoPortalHost(): string | null {
+  const url = process.env['DEMO_PORTAL_URL'];
+  if (!url || !demoEnabled()) return null;
+  try {
+    return new URL(url).host;
+  } catch {
+    return null;
+  }
 }
 
 export const config = {
