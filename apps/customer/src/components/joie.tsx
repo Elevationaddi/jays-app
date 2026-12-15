@@ -653,6 +653,96 @@ export function Cta({
   );
 }
 
+/** Radio dot: 18 pt, a 5 pt rosewood ring when on (address, payment and delivery choices). */
+export function Radio({ on }: { on: boolean }) {
+  return (
+    <View
+      style={{
+        width: 18,
+        height: 18,
+        borderRadius: 9,
+        borderWidth: on ? 5 : 1,
+        borderColor: on ? colors.accent : colors.borderStrong,
+      }}
+    />
+  );
+}
+
+/** A selectable card with a radio, as the design's address, payment and visit-address choices. */
+export function RadioCard({
+  selected,
+  onPress,
+  title,
+  lines,
+  icon,
+  disabled,
+  children,
+}: {
+  selected: boolean;
+  onPress: () => void;
+  title: string;
+  lines: (string | null)[];
+  icon?: ReactNode;
+  disabled?: boolean;
+  children?: ReactNode;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        s.radioCard,
+        selected && s.radioCardOn,
+        disabled && { backgroundColor: colors.surfaceSunken },
+      ]}
+    >
+      <Radio on={selected} />
+      {icon}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={[s.rcTitle, disabled && { color: colors.textTertiary }]}>{title}</Text>
+        {lines.filter(Boolean).map((l) => (
+          <Text key={l} style={[s.rcLine, disabled && { color: colors.textTertiary }]}>
+            {l}
+          </Text>
+        ))}
+        {children}
+      </View>
+    </Pressable>
+  );
+}
+
+/** Step bar (C-08, C-12): one 2 pt segment per step, filled up to the current one, with labels. */
+export function StepBar({ steps, index }: { steps: string[]; index: number }) {
+  return (
+    <View>
+      <View
+        style={s.bars}
+        accessibilityRole="progressbar"
+        accessibilityValue={{ min: 1, max: steps.length, now: index + 1, text: steps[index] }}
+      >
+        {steps.map((label, i) => (
+          <View
+            key={label}
+            style={[s.bar, { backgroundColor: i <= index ? colors.accent : colors.border }]}
+          />
+        ))}
+      </View>
+      <View style={s.barLabels}>
+        {steps.map((label, i) => (
+          <Text
+            key={label}
+            style={[s.barLabel, i === index && { color: colors.text, fontWeight: '600' }]}
+          >
+            {label}
+          </Text>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 export const joie = StyleSheet.create({
   gutter: { paddingHorizontal: G },
   price: { fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
@@ -667,6 +757,28 @@ export const joie = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
+  radioCard: {
+    flexDirection: 'row',
+    gap: 12,
+    alignItems: 'flex-start',
+    padding: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+    backgroundColor: colors.surfaceRaised,
+  },
+  radioCardOn: { borderWidth: 2, borderColor: colors.accent },
+  rcTitle: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  rcLine: { color: colors.textMuted, fontSize: 14 },
+  bars: { flexDirection: 'row', gap: 4, marginHorizontal: G, marginTop: 18 },
+  bar: { flex: 1, height: 2 },
+  barLabels: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: G,
+    marginTop: 6,
+  },
+  barLabel: { fontSize: 12, color: colors.textMuted },
   wordmark: {
     fontFamily: DISPLAY,
     fontWeight: '600',

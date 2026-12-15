@@ -118,6 +118,7 @@ export function Field({
   label,
   hint,
   ltr,
+  style,
   ...input
 }: TextInputProps & { label: string; hint?: string; ltr?: boolean }) {
   const { rtl } = useApp();
@@ -134,6 +135,7 @@ export function Field({
             textAlign: ltr || !rtl ? 'left' : 'right',
             writingDirection: ltr ? 'ltr' : rtl ? 'rtl' : 'ltr',
           },
+          style,
         ]}
         {...input}
       />

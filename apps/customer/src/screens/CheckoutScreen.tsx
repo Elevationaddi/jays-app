@@ -1,11 +1,22 @@
 import type { Address, CreateOrderResponse, Emirate, QuoteView } from '@jays/contracts';
-import { colors, radius } from '@jays/ui';
-import { ArrowLeft, CircleAlert, CircleCheck, CreditCard, Lock, Plus } from 'lucide-react-native';
+import { colors } from '@jays/ui';
+import { ArrowLeft, CreditCard, Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../components/Text';
 import { CardPayment, useStripeKey } from '../components/CardPayment';
-import { ChipRow, Cta, DirIcon, Eyebrow, Sheet, Skeleton } from '../components/joie';
+import {
+  ChipRow,
+  Cta,
+  DirIcon,
+  Eyebrow,
+  Radio,
+  RadioCard,
+  Sheet,
+  Skeleton,
+  StepBar,
+} from '../components/joie';
+import { PayPage, PayResult } from '../components/PayPage';
 import { Totals } from '../components/Totals';
 import { Banner, Field, Screen } from '../components/ui';
 import { useApp } from '../context';
@@ -17,7 +28,7 @@ type Step =
   | { name: 'payment'; quote: QuoteView }
   | { name: 'review'; quote: QuoteView }
   | { name: 'pay'; order: CreateOrderResponse }
-  | { name: 'waiting'; orderId: string }
+  | { name: 'waiting'; orderId: string; totalFils: number }
   | { name: 'done'; orderId: string; outcome: 'paid' | 'failed' | 'expired' };
 
 /**
@@ -130,7 +141,7 @@ export function CheckoutScreen() {
     run(async () => {
       if (!order.paymentIntentId || !order.paymentClientSecret) return;
       await api.mockConfirmPayment(order.paymentIntentId, order.paymentClientSecret, outcome);
-      setStep({ name: 'waiting', orderId: order.orderId });
+      setStep({ name: 'waiting', orderId: order.orderId, totalFils: order.totalFils });
     });
 
   // Wait for the provider's webhook to settle the order (polls for up to about 30 seconds).
@@ -214,102 +225,82 @@ export function CheckoutScreen() {
   if (step.name === 'pay' || step.name === 'waiting' || step.name === 'done')
     return (
       <Screen bleed>
-        <View style={styles.payPage}>
-          {step.name === 'done' ? (
-            <View style={styles.done}>
-              {step.outcome === 'paid' ? (
-                <CircleCheck size={40} color={colors.success} strokeWidth={1.5} />
-              ) : (
-                <CircleAlert size={40} color={colors.danger} strokeWidth={1.5} />
-              )}
-              <Text accessibilityRole="header" style={styles.doneTitle}>
-                {step.outcome === 'paid'
-                  ? tr('joie.checkout.orderPlaced')
-                  : tr('joie.checkout.payFailed')}
-              </Text>
-              <Text style={styles.doneBody}>
-                {tr(
-                  step.outcome === 'paid'
-                    ? 'checkout.paid'
-                    : step.outcome === 'failed'
-                      ? 'checkout.failed'
-                      : 'checkout.expired',
-                )}
-              </Text>
-              <Cta
-                style={{ alignSelf: 'stretch', marginTop: 16 }}
-                label={tr('joie.checkout.viewOrder')}
-                onPress={() => dispatch({ type: 'openOrder', orderId: step.orderId })}
+        {step.name === 'done' ? (
+          <PayResult
+            ok={step.outcome === 'paid'}
+            title={
+              step.outcome === 'paid'
+                ? tr('joie.checkout.orderPlaced')
+                : tr('joie.checkout.payFailed')
+            }
+            body={tr(
+              step.outcome === 'paid'
+                ? 'checkout.paid'
+                : step.outcome === 'failed'
+                  ? 'checkout.failed'
+                  : 'checkout.expired',
+            )}
+            primary={{
+              label: tr('joie.checkout.viewOrder'),
+              onPress: () => dispatch({ type: 'openOrder', orderId: step.orderId }),
+            }}
+            secondary={{
+              label: tr('joie.checkout.backHome'),
+              onPress: () => dispatch({ type: 'navigate', route: '/shop' }),
+            }}
+          />
+        ) : (
+          <PayPage
+            forLabel={tr('joie.pay.forOrder', { brand: tr('app.name') })}
+            amountFils={step.name === 'pay' ? step.order.totalFils : step.totalFils}
+            windowLine={
+              step.name === 'pay'
+                ? tr('checkout.payWindow', {
+                    time: timeOfDay(step.order.paymentExpiresAt, state.locale),
+                  })
+                : null
+            }
+            waiting={step.name === 'waiting'}
+            waitingLine={tr('checkout.waiting')}
+            error={error}
+          >
+            {step.name !== 'pay' ? null : stripeKey === undefined ? (
+              <Skeleton style={{ height: 48 }} />
+            ) : stripeKey && step.order.paymentClientSecret ? (
+              <CardPayment
+                publishableKey={stripeKey}
+                clientSecret={step.order.paymentClientSecret}
+                kind="order"
+                id={step.order.orderId}
+                amountFils={step.order.totalFils}
+                onSubmitted={() =>
+                  setStep({
+                    name: 'waiting',
+                    orderId: step.order.orderId,
+                    totalFils: step.order.totalFils,
+                  })
+                }
               />
-              <Cta
-                tone="outline"
-                style={{ alignSelf: 'stretch' }}
-                label={tr('joie.checkout.backHome')}
-                onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
-              />
-            </View>
-          ) : (
-            <>
-              <View style={styles.secure}>
-                <Lock size={14} color={colors.success} strokeWidth={1.5} />
-                <Text style={styles.secureText}>{tr('joie.pay.secure')}</Text>
-              </View>
-              <View style={{ marginTop: 24, gap: 4 }}>
-                <Text style={styles.muted}>
-                  {tr('joie.pay.forOrder', { brand: tr('app.name') })}
-                </Text>
-                <Text style={styles.amount}>
-                  {money(step.name === 'pay' ? step.order.totalFils : 0, state.locale)}
-                </Text>
-              </View>
-              {step.name === 'pay' ? (
-                <View style={{ marginTop: 24, gap: 12 }}>
-                  <Text style={styles.muted}>
-                    {tr('checkout.payWindow', {
-                      time: timeOfDay(step.order.paymentExpiresAt, state.locale),
-                    })}
-                  </Text>
-                  {stripeKey === undefined ? (
-                    <Skeleton style={{ height: 48 }} />
-                  ) : stripeKey && step.order.paymentClientSecret ? (
-                    <CardPayment
-                      publishableKey={stripeKey}
-                      clientSecret={step.order.paymentClientSecret}
-                      kind="order"
-                      id={step.order.orderId}
-                      amountFils={step.order.totalFils}
-                      onSubmitted={() => setStep({ name: 'waiting', orderId: step.order.orderId })}
-                    />
-                  ) : (
-                    <>
-                      <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
-                      <Cta
-                        label={tr('joie.pay.pay', {
-                          amount: money(step.order.totalFils, state.locale),
-                        })}
-                        onPress={() => void pay(step.order, 'success')}
-                        busy={busy}
-                      />
-                      <Cta
-                        tone="outline"
-                        label={tr('checkout.payFail')}
-                        onPress={() => void pay(step.order, 'fail')}
-                        disabled={busy}
-                      />
-                    </>
-                  )}
-                  {error ? <Banner kind="error">{error}</Banner> : null}
-                  <Text style={styles.testNote}>{tr('joie.pay.testNote')}</Text>
-                </View>
-              ) : (
-                <View style={styles.waiting} accessibilityLiveRegion="polite">
-                  <Text style={styles.waitingText}>{tr('joie.pay.waiting')}</Text>
-                  <Text style={styles.muted}>{tr('checkout.waiting')}</Text>
-                </View>
-              )}
-            </>
-          )}
-        </View>
+            ) : (
+              <>
+                <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
+                <Cta
+                  label={tr('joie.pay.pay', {
+                    amount: money(step.order.totalFils, state.locale),
+                  })}
+                  onPress={() => void pay(step.order, 'success')}
+                  busy={busy}
+                />
+                <Cta
+                  tone="outline"
+                  label={tr('checkout.payFail')}
+                  onPress={() => void pay(step.order, 'fail')}
+                  disabled={busy}
+                />
+              </>
+            )}
+          </PayPage>
+        )}
       </Screen>
     );
 
@@ -331,31 +322,7 @@ export function CheckoutScreen() {
       <Text accessibilityRole="header" style={styles.title}>
         {tr('joie.checkout.title')}
       </Text>
-      <View
-        style={styles.bars}
-        accessibilityRole="progressbar"
-        accessibilityValue={{ min: 1, max: 3, now: stepIndex + 1, text: steps[stepIndex] }}
-      >
-        {steps.map((label, i) => (
-          <View
-            key={label}
-            style={[
-              styles.bar,
-              { backgroundColor: i <= stepIndex ? colors.accent : colors.border },
-            ]}
-          />
-        ))}
-      </View>
-      <View style={styles.barLabels}>
-        {steps.map((label, i) => (
-          <Text
-            key={label}
-            style={[styles.barLabel, i === stepIndex && { color: colors.text, fontWeight: '600' }]}
-          >
-            {label}
-          </Text>
-        ))}
-      </View>
+      <StepBar steps={steps} index={stepIndex} />
       {error ? (
         <View style={styles.pad}>
           <Banner kind="error">{error}</Banner>
@@ -560,62 +527,6 @@ export function CheckoutScreen() {
   );
 }
 
-function Radio({ on }: { on: boolean }) {
-  return (
-    <View
-      style={{
-        width: 18,
-        height: 18,
-        borderRadius: 9,
-        borderWidth: on ? 5 : 1,
-        borderColor: on ? colors.accent : colors.borderStrong,
-      }}
-    />
-  );
-}
-
-/** A selectable card with a radio, as the design's address and payment choices. */
-function RadioCard({
-  selected,
-  onPress,
-  title,
-  lines,
-  icon,
-  disabled,
-}: {
-  selected: boolean;
-  onPress: () => void;
-  title: string;
-  lines: (string | null)[];
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}) {
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
-      disabled={disabled}
-      onPress={onPress}
-      style={[
-        styles.radioCard,
-        selected && styles.radioCardOn,
-        disabled && { backgroundColor: colors.surfaceSunken },
-      ]}
-    >
-      <Radio on={selected} />
-      {icon}
-      <View style={{ flex: 1, gap: 2 }}>
-        <Text style={[styles.strong, disabled && { color: colors.textTertiary }]}>{title}</Text>
-        {lines.filter(Boolean).map((l) => (
-          <Text key={l} style={[styles.muted, disabled && { color: colors.textTertiary }]}>
-            {l}
-          </Text>
-        ))}
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   pad: { paddingHorizontal: 20, marginTop: 12 },
   backRow: {
@@ -635,27 +546,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: colors.text,
   },
-  bars: { flexDirection: 'row', gap: 4, marginHorizontal: 20, marginTop: 18 },
-  bar: { flex: 1, height: 2 },
-  barLabels: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginHorizontal: 20,
-    marginTop: 6,
-  },
-  barLabel: { fontSize: 12, color: colors.textMuted },
   section: { paddingHorizontal: 20, paddingTop: 22, gap: 12 },
-  radioCard: {
-    flexDirection: 'row',
-    gap: 12,
-    alignItems: 'flex-start',
-    padding: 14,
-    borderWidth: 1,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.xs,
-    backgroundColor: colors.surfaceRaised,
-  },
-  radioCardOn: { borderWidth: 2, borderColor: colors.accent },
   addLink: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 44 },
   link: { fontSize: 14, color: colors.accent, fontWeight: '600' },
   card: {
@@ -682,14 +573,4 @@ const styles = StyleSheet.create({
   sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
   total: { fontSize: 16, fontWeight: '600', color: colors.text },
   vat: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
-  payPage: { flex: 1, backgroundColor: colors.surfaceRaised, padding: 20, minHeight: 700 },
-  secure: { flexDirection: 'row', gap: 6, alignItems: 'center' },
-  secureText: { fontSize: 13, color: colors.textMuted },
-  amount: { fontSize: 32, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
-  testNote: { fontSize: 12, color: colors.textMuted, textAlign: 'center', lineHeight: 18 },
-  waiting: { marginTop: 24, padding: 14, backgroundColor: colors.surfaceWarm, gap: 4 },
-  waitingText: { fontSize: 13, color: colors.warning, textAlign: 'center' },
-  done: { alignItems: 'center', gap: 8, paddingTop: 60 },
-  doneTitle: { fontSize: 28, fontWeight: '600', color: colors.text, marginTop: 8 },
-  doneBody: { fontSize: 15, color: colors.textMuted, textAlign: 'center', lineHeight: 22 },
 });

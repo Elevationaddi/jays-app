@@ -56,6 +56,13 @@ try {
   serviceId = svc.items[0]?.id ?? svc.items[0]?.serviceId;
   var serviceVenue = svc.items[0]?.businessId ?? svc.items[0]?.venueId ?? venue.id;
 } catch {}
+// GET /v1/services without a query fails on main (fixed separately); fall back to the venue.
+if (!serviceId && venue) {
+  const v = await api.venue(venue.id);
+  const svc = v.services.find((x) => x.locationMode === 'both') ?? v.services[0];
+  serviceId = svc?.id ?? null;
+  serviceVenue = venue.id;
+}
 
 // The basket screens need something in the basket: one in-stock item from two stores.
 if (only.length === 0 || only.some((id) => id === 'C-07' || id === 'C-08')) {
@@ -96,6 +103,19 @@ const SCREENS = {
   'C-12': {
     actions: [svcs, { type: 'openService', venueId: serviceVenue ?? venue?.id, serviceId }],
   },
+  // The later booking steps: Continue, pick the first free time, Continue again.
+  'C-12b': {
+    actions: [svcs, { type: 'openService', venueId: serviceVenue ?? venue?.id, serviceId }],
+    clicks: ['Continue', { radio: 0 }],
+  },
+  'C-12c': {
+    actions: [svcs, { type: 'openService', venueId: serviceVenue ?? venue?.id, serviceId }],
+    clicks: ['Continue', { radio: 0 }, 'Continue'],
+  },
+  'C-12d': {
+    actions: [svcs, { type: 'openService', venueId: serviceVenue ?? venue?.id, serviceId }],
+    clicks: ['Continue', { radio: 0 }, 'Continue', 'Continue'],
+  },
   'C-13': { signedIn: false, actions: [shop, nav('/auth')] },
   'C-14': { signedIn: false, actions: [shop, nav('/auth/verify')] },
   'C-15': { signedIn: false, actions: [shop, nav('/auth/reset')] },
@@ -130,6 +150,15 @@ for (const id of ids) {
     await page.waitForTimeout(150);
   }
   await page.waitForTimeout(2500);
+  for (const k of s.clicks ?? []) {
+    if (typeof k === 'string') await page.getByText(k, { exact: true }).last().click();
+    else
+      await page
+        .getByText(/^\d{1,2}:\d{2}/)
+        .nth(k.radio)
+        .click();
+    await page.waitForTimeout(1500);
+  }
   await page.screenshot({ path: `${OUT}/${id}${LANG === 'ar' ? '-ar' : ''}.png` });
   // Full-length capture: let the scroll view grow to its content.
   await page.evaluate(() => {
