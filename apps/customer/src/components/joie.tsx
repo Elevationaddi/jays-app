@@ -813,6 +813,30 @@ export function CodeBoxes({
   );
 }
 
+/** Back arrow with the parent's name (C-06, C-17 to C-28): "← Account". */
+export function BackRow({ label, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" onPress={onPress} style={s.backRow}>
+      <DirIcon Icon={ArrowLeft} size={22} />
+      <Text style={s.backRowText} numberOfLines={1}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Screen title, 28/600 (account-side screens). */
+export function PageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
+  return (
+    <View style={s.pageTitleRow}>
+      <Text accessibilityRole="header" style={s.pageTitle}>
+        {children}
+      </Text>
+      {end}
+    </View>
+  );
+}
+
 export const joie = StyleSheet.create({
   gutter: { paddingHorizontal: G },
   price: { fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
@@ -827,6 +851,24 @@ export const joie = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: G,
+    paddingTop: 10,
+    minHeight: 44,
+  },
+  backRowText: { fontSize: 15, color: colors.textMuted, flexShrink: 1 },
+  pageTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    paddingHorizontal: G,
+    paddingTop: 8,
+  },
+  pageTitle: { flex: 1, fontSize: 28, lineHeight: 34, fontWeight: '600', color: colors.text },
   codeBox: {
     flex: 1,
     height: 52,

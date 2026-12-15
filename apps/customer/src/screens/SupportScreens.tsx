@@ -1,12 +1,22 @@
 import type { SupportInfo, TicketView } from '@jays/contracts';
 import * as DocumentPicker from 'expo-document-picker';
-import { colors } from '@jays/ui';
+import { colors, radius } from '@jays/ui';
+import { Paperclip, SendHorizontal } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, View } from 'react-native';
-import { Text } from '../components/Text';
-import { Chips, cardStyles as s } from '../components/Picker';
+import { Linking, Pressable, StyleSheet, View } from 'react-native';
+import {
+  BackRow,
+  ChipRow,
+  Cta,
+  DirIcon,
+  Eyebrow,
+  PageTitle,
+  Skeleton,
+  SkeletonList,
+} from '../components/joie';
+import { Text, TextInput } from '../components/Text';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Field, Screen, StatusBadge, Title } from '../components/ui';
+import { Banner, Field, Screen, StatusBadge } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import type { Route, TicketDraft } from '../state';
@@ -22,16 +32,8 @@ const stamp = (iso: string, locale: 'en' | 'ar') =>
   }).format(new Date(iso));
 
 function Back({ route, label }: { route: Route; label: string }) {
-  const { state, dispatch } = useApp();
-  return (
-    <View style={{ alignItems: 'flex-start' }}>
-      <Button
-        variant="ghost"
-        label={`${state.locale === 'ar' ? '→' : '←'} ${label}`}
-        onPress={() => dispatch({ type: 'navigate', route })}
-      />
-    </View>
-  );
+  const { dispatch } = useApp();
+  return <BackRow label={label} onPress={() => dispatch({ type: 'navigate', route })} />;
 }
 
 /** /support: the customer's tickets, newest activity first, and a way to open a new one. */
@@ -58,50 +60,86 @@ export function SupportScreen() {
       .catch(() => setItems('error'));
   }, [api, dispatch, state.session]);
 
+  // C-21: title with a New request button, the requests, opening hours and common questions.
   return (
-    <Screen footer={<Tabs />}>
+    <Screen bleed footer={<Tabs />}>
       <Back route="/account" label={tr('account.title')} />
-      <Title>{tr('support.title')}</Title>
+      <PageTitle
+        end={
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => dispatch({ type: 'newTicket', draft: { type: 'other' } })}
+            style={st.smallBtn}
+          >
+            <Text style={st.smallBtnText}>{tr('support.new')}</Text>
+          </Pressable>
+        }
+      >
+        {tr('joie.support.title')}
+      </PageTitle>
+      {items === null ? (
+        <View style={{ marginTop: 16 }}>
+          <SkeletonList />
+        </View>
+      ) : items === 'error' ? (
+        <View style={st.pad}>
+          <Banner kind="error">{tr('common.error')}</Banner>
+        </View>
+      ) : items.length === 0 ? (
+        <Text style={[st.muted, st.pad]}>{tr('support.empty')}</Text>
+      ) : (
+        <View style={{ marginHorizontal: 20, marginTop: 12 }}>
+          {items.map((t) => (
+            <Pressable
+              key={t.id}
+              accessibilityRole="button"
+              onPress={() => dispatch({ type: 'openTicket', ticketId: t.id })}
+              style={({ pressed }) => [st.ticket, pressed && { opacity: 0.85 }]}
+            >
+              <View style={st.rowBetween}>
+                <Text style={st.meta}>
+                  {tr(`ticketType.${t.type}`)} · {stamp(t.lastMessageAt, state.locale)}
+                </Text>
+                <StatusBadge status={t.status} label={tr(`ticketStatus.${t.status}`)} />
+              </View>
+              <Text style={st.subject}>{t.subject}</Text>
+            </Pressable>
+          ))}
+        </View>
+      )}
       {info ? (
-        <View style={s.card}>
-          <Body>
+        <View style={st.hours}>
+          <Text style={st.body}>
             {tr('support.hours', {
               opens: info.hours.opens,
               closes: info.hours.closes,
               hours: String(info.firstResponseHours),
             })}
-          </Body>
-          <Body muted>{info.openNow ? tr('support.openNow') : tr('support.closedNow')}</Body>
+          </Text>
+          <Text style={st.meta}>
+            {info.openNow ? tr('support.openNow') : tr('support.closedNow')}
+          </Text>
         </View>
       ) : null}
-      <Button
-        label={tr('support.new')}
-        onPress={() => dispatch({ type: 'newTicket', draft: { type: 'other' } })}
-      />
-      {items === null ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
-      ) : items === 'error' ? (
-        <Banner kind="error">{tr('common.error')}</Banner>
-      ) : items.length === 0 ? (
-        <Body muted>{tr('support.empty')}</Body>
-      ) : (
-        items.map((t) => (
+      <View style={st.faq}>
+        <Text style={st.faqTitle}>{tr('joie.support.faq')}</Text>
+        {(
+          [
+            ['joie.support.faqOrder', '/orders'],
+            ['joie.support.faqReturn', '/orders'],
+            ['joie.support.faqAppt', '/appointments'],
+          ] as const
+        ).map(([key, route]) => (
           <Pressable
-            key={t.id}
-            accessibilityRole="button"
-            onPress={() => dispatch({ type: 'openTicket', ticketId: t.id })}
-            style={s.card}
+            key={key}
+            accessibilityRole="link"
+            onPress={() => dispatch({ type: 'navigate', route })}
+            style={{ minHeight: 32, justifyContent: 'center' }}
           >
-            <View style={s.row}>
-              <Text style={[s.text, { flex: 1 }]}>{t.subject}</Text>
-              <StatusBadge status={t.status} label={tr(`ticketStatus.${t.status}`)} />
-            </View>
-            <Text style={s.muted}>
-              {tr(`ticketType.${t.type}`)} · {stamp(t.lastMessageAt, state.locale)}
-            </Text>
+            <Text style={st.faqLink}>{tr(key)}</Text>
           </Pressable>
-        ))
-      )}
+        ))}
+      </View>
     </Screen>
   );
 }
@@ -136,43 +174,51 @@ export function NewTicketScreen() {
       .finally(() => setBusy(false));
   };
 
+  // C-22: topic chips, what it is about, subject, message, send.
   return (
-    <Screen footer={<Tabs />}>
-      <Back route="/support" label={tr('support.title')} />
-      <Title>{tr('support.new')}</Title>
-      {draft.orderId ? (
-        <Body muted>
-          {tr('support.aboutOrder', { id: draft.orderId.slice(0, 8).toUpperCase() })}
-        </Body>
-      ) : draft.bookingId ? (
-        <Body muted>{tr('support.aboutBooking')}</Body>
-      ) : null}
-      <Chips
-        label={tr('support.type')}
-        value={type}
-        onChange={setType}
-        options={TYPES.map((t) => ({ value: t, label: tr(`ticketType.${t}`) }))}
-      />
-      <Field
-        label={tr('support.subject')}
-        value={subject}
-        onChangeText={setSubject}
-        maxLength={200}
-      />
-      <Field
-        label={tr('support.body')}
-        value={body}
-        onChangeText={setBody}
-        multiline
-        maxLength={5000}
-      />
-      {error ? <Banner kind="error">{error}</Banner> : null}
-      <Button
-        label={tr('support.send')}
-        busy={busy}
-        disabled={subject.trim().length < 3 || body.trim().length < 1}
-        onPress={send}
-      />
+    <Screen bleed footer={<Tabs />}>
+      <Back route="/support" label={tr('joie.support.title')} />
+      <PageTitle>{tr('support.new')}</PageTitle>
+      <View style={st.form}>
+        {draft.orderId ? (
+          <Text style={st.meta}>
+            {tr('support.aboutOrder', { id: draft.orderId.slice(0, 8).toUpperCase() })}
+          </Text>
+        ) : draft.bookingId ? (
+          <Text style={st.meta}>{tr('support.aboutBooking')}</Text>
+        ) : null}
+        <Eyebrow>{tr('joie.support.about')}</Eyebrow>
+        <ChipRow
+          wrap
+          label={tr('support.type')}
+          value={type}
+          onChange={setType}
+          items={TYPES.map((t) => ({ key: t, label: tr(`ticketType.${t}`) }))}
+        />
+        <Field
+          label={tr('support.subject')}
+          value={subject}
+          onChangeText={setSubject}
+          placeholder={tr('joie.support.subjectHint')}
+          maxLength={200}
+        />
+        <Field
+          label={tr('support.body')}
+          value={body}
+          onChangeText={setBody}
+          placeholder={tr('joie.support.bodyHint')}
+          multiline
+          maxLength={5000}
+          style={{ minHeight: 120, textAlignVertical: 'top', paddingTop: 12 }}
+        />
+        {error ? <Banner kind="error">{error}</Banner> : null}
+        <Cta
+          label={tr('support.send')}
+          busy={busy}
+          disabled={subject.trim().length < 3 || body.trim().length < 1}
+          onPress={send}
+        />
+      </View>
     </Screen>
   );
 }
@@ -248,35 +294,90 @@ export function TicketScreen() {
       .finally(() => setBusy(false));
   };
 
+  // C-23: reference and status, subject, the conversation as bubbles, then a reply bar with
+  // attach and send.
+  const replyBar =
+    typeof ticket === 'object' && ticket ? (
+      <View style={st.replyBar}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('support.attach')}
+          onPress={() => void attach()}
+          disabled={busy}
+          hitSlop={8}
+        >
+          <Paperclip size={20} color={colors.textMuted} strokeWidth={1.5} />
+        </Pressable>
+        <TextInput
+          accessibilityLabel={tr('support.reply')}
+          value={reply}
+          onChangeText={setReply}
+          placeholder={tr('joie.support.replyHint')}
+          placeholderTextColor={colors.textTertiary}
+          multiline
+          maxLength={5000}
+          style={st.replyInput}
+        />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('support.send')}
+          onPress={send}
+          disabled={busy || reply.trim().length < 1}
+          style={[st.sendBtn, (busy || reply.trim().length < 1) && { opacity: 0.4 }]}
+        >
+          <DirIcon Icon={SendHorizontal} size={18} color={colors.onAccent} />
+        </Pressable>
+      </View>
+    ) : undefined;
+
   return (
-    <Screen footer={<Tabs />}>
-      <Back route="/support" label={tr('support.title')} />
+    <Screen bleed footer={replyBar ?? <Tabs />}>
+      <Back route="/support" label={tr('joie.support.title')} />
       {ticket === null ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={st.pad}>
+          <Skeleton style={{ height: 120 }} />
+        </View>
       ) : ticket === 'error' ? (
-        <Banner kind="error">{tr('common.error')}</Banner>
+        <View style={st.pad}>
+          <Banner kind="error">{tr('common.error')}</Banner>
+        </View>
       ) : (
         <>
-          <Title>{ticket.subject}</Title>
-          <Body muted>
-            {tr(`ticketType.${ticket.type}`)} · {tr(`ticketStatus.${ticket.status}`)}
-          </Body>
-          {sent ? <Banner kind="info">{tr('support.sent')}</Banner> : null}
-          {ticket.messages.map((m) => (
-            <View
-              key={m.id}
-              style={[s.card, m.author === 'support' && { borderColor: colors.accent }]}
-            >
-              <Text style={s.text}>
-                {m.author === 'customer' ? tr('support.you') : tr('support.team')}
-              </Text>
-              <Text style={{ color: colors.text, fontSize: 16, lineHeight: 24 }}>{m.body}</Text>
-              <Text style={s.muted}>{stamp(m.createdAt, state.locale)}</Text>
+          <View style={[st.rowBetween, { paddingHorizontal: 20, paddingTop: 16 }]}>
+            <Text style={st.meta}>
+              {`TK-${ticket.id.slice(0, 6).toUpperCase()}`} · {tr(`ticketType.${ticket.type}`)}
+            </Text>
+            <StatusBadge status={ticket.status} label={tr(`ticketStatus.${ticket.status}`)} />
+          </View>
+          <Text accessibilityRole="header" style={st.ticketTitle}>
+            {ticket.subject}
+          </Text>
+          {sent ? (
+            <View style={st.pad}>
+              <Banner kind="info">{tr('support.sent')}</Banner>
             </View>
-          ))}
+          ) : null}
+          <View style={st.thread}>
+            {ticket.messages.map((m) => {
+              const mine = m.author === 'customer';
+              return (
+                <View key={m.id} style={{ alignItems: mine ? 'flex-end' : 'flex-start', gap: 4 }}>
+                  <View style={[st.bubble, mine ? st.bubbleMine : st.bubbleTheirs]}>
+                    <Text style={[st.bubbleText, mine && { color: colors.onAccent }]}>
+                      {m.body}
+                    </Text>
+                  </View>
+                  <Text style={st.small}>
+                    {mine ? tr('support.you') : tr('support.team')} ·{' '}
+                    {stamp(m.createdAt, state.locale)}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
           {ticket.attachments.length ? (
-            <View style={{ gap: 4 }}>
-              <Text style={s.text}>{tr('support.attachments')}</Text>
+            <View style={st.section}>
+              <Eyebrow>{tr('support.attachments')}</Eyebrow>
               {ticket.attachments.map((a) => (
                 <Pressable
                   key={a.id}
@@ -284,32 +385,113 @@ export function TicketScreen() {
                   onPress={() => open(a.id)}
                   style={{ minHeight: 44, justifyContent: 'center' }}
                 >
-                  <Text style={[s.text, { color: colors.accent }]}>
+                  <Text style={st.faqLink}>
                     {a.fileName} · {Math.ceil(a.sizeBytes / 1024)} KB
                   </Text>
                 </Pressable>
               ))}
             </View>
           ) : null}
-          {attachNote ? <Banner kind="info">{attachNote}</Banner> : null}
-          {ticket.status === 'resolved' ? <Body muted>{tr('support.resolvedHint')}</Body> : null}
-          <Field
-            label={tr('support.reply')}
-            value={reply}
-            onChangeText={setReply}
-            multiline
-            maxLength={5000}
-          />
-          {error ? <Banner kind="error">{error}</Banner> : null}
-          <Button
-            label={tr('support.send')}
-            busy={busy}
-            disabled={reply.trim().length < 1}
-            onPress={send}
-          />
-          <Button variant="secondary" label={tr('support.attach')} busy={busy} onPress={attach} />
+          <View style={st.section}>
+            {attachNote ? <Banner kind="info">{attachNote}</Banner> : null}
+            {ticket.status === 'resolved' ? (
+              <Text style={st.meta}>{tr('support.resolvedHint')}</Text>
+            ) : null}
+            {error ? <Banner kind="error">{error}</Banner> : null}
+            <Text style={st.small}>{tr('joie.support.attachLimit')}</Text>
+          </View>
         </>
       )}
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  pad: { paddingHorizontal: 20, marginTop: 12 },
+  section: { paddingHorizontal: 20, marginTop: 16, gap: 8 },
+  form: { paddingHorizontal: 20, paddingTop: 16, gap: 14 },
+  muted: { fontSize: 14, color: colors.textMuted },
+  meta: { fontSize: 13, color: colors.textMuted },
+  small: { fontSize: 11, color: colors.textMuted },
+  body: { fontSize: 14, color: colors.text, lineHeight: 20 },
+  rowBetween: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 8,
+  },
+  smallBtn: {
+    height: 36,
+    paddingHorizontal: 14,
+    backgroundColor: colors.accent,
+    borderRadius: radius.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  smallBtnText: { fontSize: 13, fontWeight: '600', color: colors.onAccent },
+  ticket: { paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: colors.border, gap: 4 },
+  subject: { fontSize: 15, fontWeight: '500', color: colors.text, lineHeight: 20 },
+  hours: { marginHorizontal: 20, marginTop: 20, gap: 4 },
+  faq: {
+    marginHorizontal: 20,
+    marginTop: 20,
+    padding: 16,
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+    gap: 4,
+  },
+  faqTitle: { fontSize: 14, fontWeight: '600', color: colors.text, marginBottom: 4 },
+  faqLink: {
+    fontSize: 13,
+    color: colors.accent,
+    textDecorationLine: 'underline',
+  },
+  ticketTitle: {
+    paddingHorizontal: 20,
+    paddingTop: 6,
+    fontSize: 22,
+    lineHeight: 28,
+    fontWeight: '600',
+    color: colors.text,
+  },
+  thread: { paddingHorizontal: 20, paddingTop: 16, gap: 14 },
+  bubble: { maxWidth: '85%', paddingHorizontal: 14, paddingVertical: 10 },
+  bubbleMine: { backgroundColor: colors.ink },
+  bubbleTheirs: {
+    backgroundColor: colors.surfaceRaised,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  bubbleText: { fontSize: 14, lineHeight: 20, color: colors.text },
+  replyBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+    backgroundColor: colors.surfaceRaised,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  replyInput: {
+    flex: 1,
+    minHeight: 40,
+    maxHeight: 120,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    fontSize: 14,
+    color: colors.text,
+  },
+  sendBtn: {
+    width: 40,
+    height: 40,
+    backgroundColor: colors.accent,
+    borderRadius: radius.xs,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

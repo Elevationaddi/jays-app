@@ -47,7 +47,17 @@ const venues = (await api.stores({ mode: 'services', limit: 20 })).items;
 const orders = (await api.orders({ limit: 10 })).items;
 const bookings = (await api.bookings({ scope: 'upcoming', limit: 10 })).items;
 const past = (await api.bookings({ scope: 'past', limit: 10 })).items;
-const tickets = (await api.myTickets({ limit: 5 })).items;
+let tickets = (await api.myTickets({ limit: 5 })).items;
+// The support screens show one request, as in the prototype (local demo data only).
+if (tickets.length === 0 && (only.length === 0 || only.some((id) => /C-2[13]/.test(id)))) {
+  await api.openTicket({
+    type: 'order',
+    subject: 'Order tracking not updating',
+    body: 'The tracking page has not changed since yesterday. Can you check with the store?',
+    ...(orders[0] ? { orderId: orders[0].id } : {}),
+  });
+  tickets = (await api.myTickets({ limit: 5 })).items;
+}
 const venue = venues.find((v) => /Oud|Luma/.test(v.name.en)) ?? venues[0];
 const store = shopStores.find((v) => /Oud/.test(v.name.en)) ?? shopStores[0];
 let serviceId = null;
