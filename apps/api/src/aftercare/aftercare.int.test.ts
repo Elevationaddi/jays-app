@@ -724,6 +724,22 @@ describe('notifications (T12)', () => {
     expect(n?.body).toContain('FX-T12');
     expect(n?.link).toBe(`/orders/${o.orderId}`);
     expect(page.unread).toBeGreaterThan(0);
+    // The same notification in Arabic when the app is in Arabic (audit of 15 Dec 2026).
+    const arabic = notificationPageSchema.parse(
+      (
+        await h
+          .http()
+          .get('/v1/me/notifications')
+          .set('Authorization', bearer(o.customer))
+          .set('Accept-Language', 'ar-AE,ar;q=0.9')
+          .expect(200)
+      ).body,
+    );
+    const ar = arabic.items.find((i) => i.eventType === 'order.shipped');
+    expect(ar?.id).toBe(n?.id);
+    expect(ar?.title).toMatch(/[\u0600-\u06FF]/);
+    expect(ar?.body).toContain('FX-T12');
+    expect(ar?.title).not.toBe(n?.title);
     const read = notificationPageSchema.parse(
       (
         await h

@@ -331,11 +331,15 @@ describe('free-tier usage (ADR-0033)', () => {
       (await h.http().get('/v1/admin/operations/usage').set('Authorization', ops).expect(200)).body,
     );
     expect(usage.databaseBytes.used).toBeGreaterThan(0);
-    expect(usage.databaseBytes.limit).toBe(500 * 1024 * 1024);
+    // Render Free PostgreSQL and Vercel Blob, the approved platforms (ADR-0041).
+    expect(usage.databaseBytes.limit).toBe(1024 * 1024 * 1024);
     expect(usage.storageBytes.limit).toBe(1024 * 1024 * 1024);
     expect(usage.emailsToday.limit).toBe(100);
     expect(usage.emailsThisMonth.limit).toBe(3000);
     expect(usage.warnAt).toBe(0.8);
+    // The test harness uses a capturing email notifier, not an approved email service.
+    expect(usage.emailActive).toBe(false);
+    expect(usage.inAppThisMonth).toBeGreaterThanOrEqual(usage.inAppToday);
     const analyst = bearer(await adminLogin(h, await provisionAdmin(h, ['analyst'])));
     await h.http().get('/v1/admin/operations/usage').set('Authorization', analyst).expect(403);
   });

@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Headers,
   HttpCode,
   HttpStatus,
   Inject,
@@ -58,7 +59,7 @@ import {
   ZodQuery,
 } from '../common/zod.js';
 import { FulfillmentService } from './fulfillment.service.js';
-import { NotificationsService } from './notifications.service.js';
+import { localeFromHeader, NotificationsService } from './notifications.service.js';
 import { ReturnsService } from './returns.service.js';
 import { ReviewsService } from './reviews.service.js';
 import { SupportService } from './support.service.js';
@@ -297,8 +298,9 @@ export class CustomerAftercareController {
   notificationsList(
     @CurrentUser() user: UserPrincipal,
     @ZodQuery(notificationListQuerySchema) q: Cursor,
+    @Headers('accept-language') lang?: string,
   ) {
-    return this.notifications.list(user.userId, q);
+    return this.notifications.list(user.userId, q, localeFromHeader(lang));
   }
 
   @Post('me/notifications/read')
@@ -310,8 +312,9 @@ export class CustomerAftercareController {
   markRead(
     @CurrentUser() user: UserPrincipal,
     @ZodBody(markNotificationsReadSchema) body: z.infer<typeof markNotificationsReadSchema>,
+    @Headers('accept-language') lang?: string,
   ) {
-    return this.notifications.markRead(user.userId, body.ids);
+    return this.notifications.markRead(user.userId, body.ids, localeFromHeader(lang));
   }
 
   @Get('me/notification-preferences')
