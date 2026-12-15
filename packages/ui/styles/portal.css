@@ -990,3 +990,225 @@ html[dir='rtl'] .sidenav.light .sidenav-link[aria-current='page'] {
 form.inline-form[method='get'] {
   margin-block: 8px 24px;
 }
+
+/* ---------- JOIE screen layouts (design-rebuild, prototype B-08/A-01 and later) ---------- */
+.page-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.page-actions form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.range-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-raised);
+  font-size: var(--type-supporting-size);
+}
+.range-pill input[type='date'] {
+  border: 0;
+  height: 36px;
+  padding: 0 2px;
+  background: transparent;
+  font: inherit;
+  min-width: 0;
+}
+.btn.compact {
+  height: 40px;
+  padding: 0 16px;
+  font-size: 14px;
+}
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--color-border-default);
+  border: 1px solid var(--color-border-default);
+  margin-bottom: 24px;
+}
+.kpi {
+  background: var(--color-surface-raised);
+  padding: 20px 24px;
+  min-width: 0;
+}
+.kpi-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.kpi-value {
+  font-size: 26px;
+  font-weight: 600;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kpi-sub {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  margin-top: 4px;
+}
+.kpi-sub.good {
+  color: var(--color-semantic-success);
+}
+.kpi-sub.warn {
+  color: var(--color-text-warm-ink);
+}
+.panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.panel {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-default);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.panel-head h2 {
+  font-size: 17px;
+  font-weight: 600;
+  margin: 0;
+}
+.panel-head a {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-brand-rosewood);
+  text-decoration: none;
+}
+.panel-big {
+  font-size: 26px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+.panel-note {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.lrow {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border-subtle);
+  font-size: 14px;
+  color: inherit;
+  text-decoration: none;
+  flex-wrap: wrap;
+}
+a.lrow:hover .lrow-main > :first-child {
+  text-decoration: underline;
+}
+.lrow-a {
+  width: 56px;
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.lrow-main {
+  flex: 1;
+  min-width: 160px;
+}
+.lrow-main > :first-child {
+  font-weight: 500;
+}
+.lrow-main > :nth-child(2) {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.lrow-amount {
+  width: 100px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+.attention-panel {
+  background: var(--color-surface-warm);
+  padding: 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.attention-panel h2 {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: var(--color-text-warm-ink);
+  margin: 0;
+}
+.attention-panel a,
+.attention-panel p {
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  margin: 0;
+}
+.attention-panel a strong {
+  white-space: nowrap;
+}
+.attention-panel a:hover span {
+  text-decoration: underline;
+}
+.bar-chart {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  height: 72px;
+  border-bottom: 1px solid var(--color-border-strong);
+  margin-top: 6px;
+}
+.bar-chart span {
+  flex: 1;
+  min-height: 1px;
+  background: var(--color-surface-cool);
+}
+.bar-chart span:last-child {
+  background: var(--color-brand-rosewood);
+}
+.bar-legend {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.lrow-a.wide {
+  width: 84px;
+  white-space: nowrap;
+}

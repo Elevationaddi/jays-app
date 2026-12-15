@@ -29,6 +29,8 @@ export function Workspace({
   intro,
   error,
   notice,
+  subtitle,
+  actions,
   children,
 }: {
   locale: Locale;
@@ -36,6 +38,10 @@ export function Workspace({
   tab: Tab;
   path: string;
   title: string;
+  /** Replaces the business name under the title (prototype: date and mode, or a count). */
+  subtitle?: string | undefined;
+  /** Shown at the end of the title row (prototype: primary action or date range). */
+  actions?: ReactNode;
   intro?: string | undefined;
   error?: string | undefined;
   notice?: string | undefined;
@@ -47,9 +53,10 @@ export function Workspace({
         <div className="page-head">
           <div>
             <h1>{title}</h1>
-            <p className="muted">{business.displayName[locale]}</p>
+            <p className="muted">{subtitle ?? business.displayName[locale]}</p>
             {intro ? <p className="muted page-intro">{intro}</p> : null}
           </div>
+          {actions ? <div className="page-actions">{actions}</div> : null}
         </div>
         <ErrorAlert locale={locale} code={error} />
         {notice ? (
