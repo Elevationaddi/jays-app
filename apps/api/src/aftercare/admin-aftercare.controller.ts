@@ -15,6 +15,7 @@ import {
   adminAlertPageSchema,
   adminAlertPreferencesInputSchema,
   adminAlertPreferencesSchema,
+  adminAnalyticsSchema,
   adminDashboardSchema,
   markNotificationsReadSchema,
   type AdminAlertPreferencesInput,
@@ -109,6 +110,21 @@ export class AdminAftercareController {
   @ApiErrors(400, 401, 403)
   dashboard(@ZodQuery(dashboardRangeSchema) q: DashboardRange) {
     return this.dashboards.admin(q);
+  }
+
+  @Get('analytics')
+  @RequirePlatformCapability('orders.view')
+  @ApiOperation({
+    summary:
+      'Platform analytics from the marketplace records (customers, shop, services, top businesses, emirates)',
+    description:
+      'No analytics service or tracker: every figure is computed from the database at query time.',
+  })
+  @ApiZodQuery(dashboardRangeSchema)
+  @ApiZodResponse(200, adminAnalyticsSchema, 'The analytics.')
+  @ApiErrors(400, 401, 403)
+  analytics(@ZodQuery(dashboardRangeSchema) q: DashboardRange) {
+    return this.dashboards.analytics(q);
   }
 
   @Get('orders')

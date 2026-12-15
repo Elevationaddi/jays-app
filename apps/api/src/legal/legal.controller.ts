@@ -17,6 +17,7 @@ import {
   adminLegalDocumentSchema,
   adminLegalListSchema,
   createLegalDraftRequestSchema,
+  importLegalDraftsResultSchema,
   legalDocumentKindSchema,
   legalDocumentListSchema,
   legalDocumentSchema,
@@ -49,6 +50,7 @@ import { ApiError } from '../common/error.filter.js';
 import { UuidParam } from '../common/params.js';
 import { requestMeta } from '../common/request-context.js';
 import { ApiErrors, ApiZodBody, ApiZodResponse, ZodBody } from '../common/zod.js';
+import { assetDir } from '../staging/demo-env.js';
 import { LegalService } from './legal.service.js';
 
 function kindOf(value: string): LegalDocumentKind {
@@ -191,6 +193,20 @@ export class AdminLegalController {
   @ApiErrors(401, 403)
   list() {
     return this.legal.adminList();
+  }
+
+  @Post('import-drafts')
+  @HttpCode(HttpStatus.OK)
+  @RequirePlatformCapability('legal.manage')
+  @ApiOperation({
+    summary: 'Load the bundled draft documents as version 1 drafts (kinds with no version only)',
+    description:
+      'Replaces the legal:import command on a new database. Nothing is published: each draft is published separately, which production refuses until legal review.',
+  })
+  @ApiZodResponse(200, importLegalDraftsResultSchema, 'Which kinds were loaded and skipped.')
+  @ApiErrors(401, 403)
+  importDrafts(@CurrentAdmin() admin: AdminPrincipal, @Req() req: Request) {
+    return this.legal.importDrafts(admin.adminId, assetDir('legal-drafts'), requestMeta(req));
   }
 
   @Get(':id')

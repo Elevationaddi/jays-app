@@ -8,7 +8,7 @@ import { DrawerShell } from './DrawerShell';
 
 /** Menu groups of the approved design (ADR-0047). Every key belongs to exactly one group. */
 const GROUPS = [
-  ['overview', ['dashboard', 'alerts']],
+  ['overview', ['dashboard', 'analytics', 'alerts']],
   [
     'marketplace',
     [
@@ -43,6 +43,7 @@ export async function Shell({
   admin: AdminView;
   current:
     | 'dashboard'
+    | 'analytics'
     | 'businesses'
     | 'products'
     | 'services'
@@ -79,6 +80,12 @@ export async function Shell({
       href: '/admin/dashboard',
       label: t(locale, 'admin.nav.dashboard'),
       show: true,
+    },
+    {
+      key: 'analytics',
+      href: '/admin/analytics',
+      label: t(locale, 'admin.nav.analytics'),
+      show: admin.capabilities.includes('orders.view'),
     },
     {
       key: 'alerts',

@@ -120,3 +120,12 @@ export type AdminLegalDocument = z.infer<typeof adminLegalDocumentSchema>;
 export const adminLegalListSchema = z.object({
   items: z.array(adminLegalDocumentSchema.omit({ body: true })),
 });
+
+/** Result of loading the bundled draft documents (admin console, no developer needed). */
+export const importLegalDraftsResultSchema = z.object({
+  /** Document kinds that got a version 1 draft. */
+  imported: z.array(z.string()),
+  /** Kinds that already had versions and were left alone. */
+  skipped: z.array(z.string()),
+});
+export type ImportLegalDraftsResult = z.infer<typeof importLegalDraftsResultSchema>;

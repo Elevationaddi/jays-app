@@ -34,6 +34,12 @@
         }
       ]
     ],
-    "extra": { "supportsRTL": true }
+    "extra": {
+      "supportsRTL": true
+    },
+    "web": {
+      "backgroundColor": "#FBF9F4",
+      "themeColor": "#6B0B0C"
+    }
   }
 }

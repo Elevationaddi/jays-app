@@ -31,6 +31,7 @@ import {
   returnPolicySchema,
   adminLegalDocumentSchema,
   adminLegalListSchema,
+  importLegalDraftsResultSchema,
   legalDocumentListSchema,
   legalDocumentSchema,
   merchantAgreementSchema,
@@ -72,6 +73,7 @@ import {
   pushDeviceSchema,
   unsubscribeResultSchema,
   type updatePrivacyRequestSchema,
+  adminAnalyticsSchema,
   adminDashboardSchema,
   adminOrderSchema,
   adminReviewSchema,
@@ -1357,6 +1359,8 @@ export function createApiClient(options: ApiClientOptions) {
     // After-sales: admin
     adminDashboard: (params: { from?: string | undefined; to?: string | undefined } = {}) =>
       call('GET', `/admin/dashboard${query(params)}`, adminDashboardSchema),
+    adminAnalytics: (params: { from?: string | undefined; to?: string | undefined } = {}) =>
+      call('GET', `/admin/analytics${query(params)}`, adminAnalyticsSchema),
     adminOrders: (params: Page & { status?: string; stuck?: boolean } = {}) =>
       call('GET', `/admin/orders${query(params)}`, pageSchema(adminOrderSchema)),
     adminReviews: (params: Page & { filter?: string } = {}) =>
@@ -1471,6 +1475,8 @@ export function createApiClient(options: ApiClientOptions) {
         { reason },
       ),
     adminLegal: () => call('GET', '/admin/legal', adminLegalListSchema),
+    adminImportLegalDrafts: () =>
+      call('POST', '/admin/legal/import-drafts', importLegalDraftsResultSchema, {}),
     adminLegalDocument: (id: string) =>
       call('GET', `/admin/legal/${encodeURIComponent(id)}`, adminLegalDocumentSchema),
     adminCreateLegalDraft: (body: z.input<typeof createLegalDraftRequestSchema>) =>

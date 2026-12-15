@@ -102,3 +102,18 @@ export const auditLogItemSchema = z.object({
   createdAt: isoDateTime,
 });
 export type AuditLogItem = z.infer<typeof auditLogItemSchema>;
+
+// ---------------------------------------------------------------------------------------------
+// First-admin set-up from the admin console (replaces the admin:bootstrap command on a new
+// database). Server to server only: the console sends ADMIN_SETUP_SECRET in this header.
+export const ADMIN_SETUP_SECRET_HEADER = 'x-admin-setup-secret';
+export const adminSetupStatusSchema = z.object({ needed: z.boolean() });
+export const adminSetupRequestSchema = z.strictObject({
+  email: z.string().trim().toLowerCase().max(254).pipe(z.email()),
+  displayName: z.string().trim().min(2).max(100),
+});
+export const adminSetupResultSchema = z.object({
+  /** One-time invitation token: the console sends the person straight to /invite with it. */
+  inviteToken: z.string(),
+  expiresAt: z.iso.datetime(),
+});
