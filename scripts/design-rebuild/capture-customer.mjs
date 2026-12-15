@@ -57,6 +57,22 @@ try {
   var serviceVenue = svc.items[0]?.businessId ?? svc.items[0]?.venueId ?? venue.id;
 } catch {}
 
+// The basket screens need something in the basket: one in-stock item from two stores.
+if (only.length === 0 || only.some((id) => id === 'C-07' || id === 'C-08')) {
+  const cart = await api.cart(null);
+  if (cart.itemCount === 0) {
+    const seen = new Set();
+    for (const p of products) {
+      if (seen.size >= 2 || seen.has(p.store.id) || !p.inStock) continue;
+      const detail = await api.product(p.id);
+      const v = detail.variants.find((x) => x.inStock);
+      if (!v) continue;
+      await api.putCartItem(v.id, 1, null);
+      seen.add(p.store.id);
+    }
+  }
+}
+
 const base = [
   { type: 'setLocale', locale: LANG },
   { type: 'setEmirate', emirate: 'AUH' },
