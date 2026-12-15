@@ -110,6 +110,8 @@ export async function createFinanceSetting(f: FormData) {
       'processing_fee_bps',
       'processing_fee_fixed_fils',
       'processing_fee_bearer',
+      'service_fee_min_fils',
+      'service_fee_max_fils',
     ].includes(key) ||
     value === null ||
     effectiveAt === null

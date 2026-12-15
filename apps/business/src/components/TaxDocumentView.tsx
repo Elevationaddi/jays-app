@@ -16,7 +16,9 @@ export function documentTitle(locale: Locale, d: Pick<TaxDocument, 'kind' | 'tax
       : 'tax.title.creditNote'
     : d.taxDocument
       ? 'tax.title.taxInvoice'
-      : 'tax.title.invoice';
+      : d.kind === 'service_fee_receipt'
+        ? 'tax.title.receipt'
+        : 'tax.title.invoice';
   return t(locale, key as MessageKey);
 }
 
@@ -49,7 +51,15 @@ export function TaxDocumentView({ doc, locale }: { doc: TaxDocument; locale: Loc
             <div className="muted">{tr('tax.credits', { number: doc.credits.number })}</div>
           ) : null}
         </div>
-        <div>{tr(doc.issuer === 'platform' ? 'tax.issuedByPlatform' : 'tax.issuedBySeller')}</div>
+        <div>
+          {tr(
+            doc.issuer === 'business'
+              ? 'tax.issuedBySeller'
+              : doc.kind.startsWith('service_fee')
+                ? 'tax.issuedByPlatformServiceFee'
+                : 'tax.issuedByPlatform',
+          )}
+        </div>
       </header>
       <div className="cards" style={{ marginBlock: 12 }}>
         <section>

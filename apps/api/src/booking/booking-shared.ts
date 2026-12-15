@@ -12,6 +12,7 @@ import {
   BookingRuleError,
   canCustomerReschedule,
   cancellationRefund,
+  serviceFeeForFirstRefund,
   fitsSchedule,
   type Interval,
   localDateOf,
@@ -432,6 +433,11 @@ export const BOOKING_COLUMNS = [
   'b.addons_fils',
   'b.travel_status',
   'b.discount_fils',
+  'b.pricing_model',
+  'b.service_fee_bps',
+  'b.service_fee_base_fils',
+  'b.service_fee_fils',
+  'b.service_fee_vat_fils',
 ] as const;
 
 export interface BookingRow {
@@ -464,6 +470,11 @@ export interface BookingRow {
   addons_fils: number;
   travel_status: 'not_started' | 'on_the_way' | 'arrived' | null;
   discount_fils: number;
+  pricing_model: 'legacy_commission' | 'subscription';
+  service_fee_bps: number;
+  service_fee_base_fils: number;
+  service_fee_fils: number;
+  service_fee_vat_fils: number;
 }
 
 function core(row: BookingRow) {
@@ -529,7 +540,7 @@ export function customerBookingView(
   if (row.status === 'held') cancelRefundFils = 0;
   if (row.status === 'confirmed') {
     try {
-      cancelRefundFils = cancellationRefund({
+      const back = cancellationRefund({
         priceFils: row.price_fils,
         startAt: row.start_at,
         now,
@@ -537,7 +548,18 @@ export function customerBookingView(
         by: 'customer',
         travelFeeFils: row.travel_fee_fils,
         travelStarted: (row.travel_status ?? 'not_started') !== 'not_started',
-      }).refundFils;
+      });
+      // The service fee comes back in the same proportion (ADR-0049, M-07).
+      const share = (feeFils: number) =>
+        serviceFeeForFirstRefund({
+          priceFils: row.price_fils,
+          feeBaseFils: row.service_fee_base_fils,
+          feeFils,
+          refundFils: back.refundFils,
+          nonItemFils: back.travelFils,
+        });
+      cancelRefundFils =
+        back.refundFils + share(row.service_fee_fils) + share(row.service_fee_vat_fils);
     } catch (error) {
       if (!(error instanceof BookingRuleError)) throw error;
     }
@@ -545,6 +567,15 @@ export function customerBookingView(
   const open = row.status === 'held' && payment?.status === 'requires_payment';
   return {
     ...core(row),
+    serviceFee:
+      row.pricing_model === 'subscription'
+        ? {
+            rateBps: row.service_fee_bps,
+            feeFils: row.service_fee_fils,
+            vatFils: row.service_fee_vat_fils,
+          }
+        : null,
+    payableFils: row.price_fils + row.service_fee_fils + row.service_fee_vat_fils,
     cancelRefundFils,
     canReschedule: canCustomerReschedule({
       status: row.status,

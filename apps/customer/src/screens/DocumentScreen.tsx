@@ -23,8 +23,9 @@ export function DocumentScreen() {
   }, [api, state.documentId]);
 
   const title = (d: TaxDocument) => {
-    const credit = d.kind === 'customer_credit_note';
+    const credit = d.kind.endsWith('credit_note');
     if (d.taxDocument) return tr(credit ? 'tax.title.taxCreditNote' : 'tax.title.taxInvoice');
+    if (d.kind === 'service_fee_receipt') return tr('tax.title.receipt');
     return tr(credit ? 'tax.title.creditNote' : 'tax.title.invoice');
   };
   const date = (iso: string) =>
@@ -90,7 +91,9 @@ export function DocumentScreen() {
               {tr('tax.total')}: {money(doc.totalFils, L)}
             </Text>
           </View>
-          <Body muted>{tr('tax.intermediaryNote')}</Body>
+          <Body muted>
+            {tr(doc.issuer === 'platform' ? 'tax.serviceFeeNote' : 'tax.intermediaryNote')}
+          </Body>
         </>
       )}
     </Screen>

@@ -8,6 +8,7 @@ import {
 } from '@jays/domain';
 import { z } from 'zod';
 import { emirateCodeSchema, isoDateTime, phoneSchema } from './identity.js';
+import { serviceFeeSchema } from './commerce.js';
 import { localizedInputSchema } from './onboarding.js';
 
 /**
@@ -528,7 +529,17 @@ const bookingCore = {
 
 export const bookingSchema = z.object({
   ...bookingCore,
-  /** What a customer cancellation would refund right now; null when it cannot be canceled. */
+  /**
+   * JOIE's customer service fee on this appointment (ADR-0049), paid on top of priceFils; null
+   * when the business is on the legacy commission model.
+   */
+  serviceFee: serviceFeeSchema.nullable(),
+  /** What the customer pays: priceFils plus the service fee and its VAT. */
+  payableFils: z.number().int(),
+  /**
+   * What a customer cancellation would refund right now, service fee share included; null when
+   * it cannot be canceled.
+   */
   cancelRefundFils: z.number().int().nullable(),
   canReschedule: z.boolean(),
   payment: z
