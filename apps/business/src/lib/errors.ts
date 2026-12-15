@@ -164,6 +164,28 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'error.campaignUnavailable';
     case 'CAMPAIGN_MODE':
       return 'error.campaignMode';
+    case 'PLAN_DOES_NOT_FIT':
+      return 'billing.error.planDoesNotFit';
+    case 'PLAN_NOT_AVAILABLE':
+      return 'billing.error.planNotAvailable';
+    case 'FEATURE_LIMIT_REACHED':
+      return 'billing.error.limitReached';
+    case 'SELLER_PAUSED':
+      return 'billing.error.sellerPaused';
+    case 'SUBSCRIPTION_EXISTS':
+      return 'billing.error.exists';
+    case 'SUBSCRIPTION_NOT_ACTIVE':
+    case 'ALREADY_CANCELED':
+    case 'NOT_CANCELED':
+    case 'INVOICE_NOT_OPEN':
+    case 'NOTHING_TO_PAY':
+      return 'billing.error.stale';
+    case 'NO_CHANGE':
+      return 'billing.error.noChange';
+    case 'BANK_TRANSFER_PENDING':
+      return 'billing.transferPending';
+    case 'CUTOVER_NOT_APPROVED':
+      return 'billing.checkoutOff';
     default:
       return 'common.error';
   }

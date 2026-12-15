@@ -644,6 +644,16 @@ export function BookScreen() {
               })}
             </Body>
           ) : null}
+          {step.booking.serviceFee ? (
+            <Body>
+              {tr('book.serviceFee', {
+                amount: money(
+                  step.booking.serviceFee.feeFils + step.booking.serviceFee.vatFils,
+                  state.locale,
+                ),
+              })}
+            </Body>
+          ) : null}
           {step.booking.discountFils > 0 ? (
             <Body>
               {tr('promo.bookingDiscount', {
@@ -676,7 +686,7 @@ export function BookScreen() {
             <>
               <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
               <Button
-                label={tr('book.pay', { amount: money(step.booking.priceFils, state.locale) })}
+                label={tr('book.pay', { amount: money(step.booking.payableFils, state.locale) })}
                 onPress={() => step.payment && void pay(step.payment, 'success')}
                 busy={busy}
               />

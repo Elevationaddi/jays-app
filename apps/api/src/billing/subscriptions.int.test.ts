@@ -114,7 +114,14 @@ describe('checkout and activation', () => {
       monthFils: 19_900,
       yearFils: 199_000,
       teamAccounts: 3,
+      comingSoon: false,
       problems: [],
+    });
+    // Enterprise is shown as coming soon, without a price.
+    expect(before.plans.find((p) => p.planKey === 'plan.enterprise')).toMatchObject({
+      comingSoon: true,
+      monthFils: null,
+      yearFils: null,
     });
     expect(before.plans.find((p) => p.planKey === 'plan.services')!.problems).toEqual([
       'mode_not_covered',

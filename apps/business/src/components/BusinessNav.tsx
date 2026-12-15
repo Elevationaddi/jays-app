@@ -22,6 +22,7 @@ export type Tab =
   | 'staff'
   | 'calendar'
   | 'finance'
+  | 'billing'
   | 'returns'
   | 'reviews'
   | 'dashboard'
@@ -151,6 +152,12 @@ export async function BusinessNav({
       key: 'finance',
       href: `/business/${business.id}/finance`,
       label: t(locale, 'business.nav.finance'),
+      show: can('finance.view'),
+    },
+    {
+      key: 'billing',
+      href: `/business/${business.id}/billing`,
+      label: t(locale, 'business.nav.billing'),
       show: can('finance.view'),
     },
     {

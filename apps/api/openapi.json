@@ -10442,6 +10442,9 @@
                               ]
                             }
                           },
+                          "comingSoon": {
+                            "type": "boolean"
+                          },
                           "monthFils": {
                             "anyOf": [
                               {
@@ -10506,6 +10509,7 @@
                           "planKey",
                           "name",
                           "modes",
+                          "comingSoon",
                           "monthFils",
                           "yearFils",
                           "teamAccounts",
