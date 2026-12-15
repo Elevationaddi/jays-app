@@ -1,12 +1,18 @@
 name: Mobile builds
 
-# Native Android test build without any store or Expo account (A12, audit P1-6). Runs only when
-# asked (Actions > Mobile builds > Run workflow) or on a mobile-v* tag, so it uses no minutes on
-# ordinary pull requests. The APK is debug-signed: installable on a test phone, never publishable.
+# Native Android test build without any store or Expo account (A12, audit P1-6). Runs when asked
+# (Actions > Mobile builds > Run workflow), on a mobile-v* tag, or on pull requests that change the
+# native configuration, so ordinary pull requests use no minutes. The APK is debug-signed: installable on a test phone, never publishable.
 # iOS: a simulator build only (no signing, no Apple account). A device build needs an Apple
 # Developer account, deferred (A12). Hosted runners cost nothing while the repository is public.
 on:
   workflow_dispatch:
+  # Also when a pull request changes the native configuration or dependencies.
+  pull_request:
+    paths:
+      - apps/customer/app.json
+      - apps/customer/package.json
+      - .github/workflows/mobile-build.yml
   push:
     tags: ['mobile-v*']
 
