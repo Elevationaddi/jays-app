@@ -359,7 +359,7 @@ export class SubscriptionsService {
         .select(['key', 'name_en', 'name_ar', 'modes', 'status'])
         .where('kind', '=', 'plan')
         .where('audience', '=', 'business')
-        .where('status', '=', 'live')
+        .where('status', 'in', ['live', 'coming_soon'])
         .orderBy('sort_order')
         .execute(),
       this.foundingOfferEligible(this.db, businessId),
@@ -381,12 +381,15 @@ export class SubscriptionsService {
           planPrice(this.db, p.key, 'year', now),
           planLimits(this.db, p.key),
         ]);
+        // A coming-soon plan (Enterprise) is shown without a price and cannot be bought.
+        const soon = p.status !== 'live';
         return {
           planKey: p.key,
           name: { en: p.name_en, ar: p.name_ar },
           modes: p.modes as ('shop' | 'services')[],
-          monthFils: month?.amountFils ?? null,
-          yearFils: year?.amountFils ?? null,
+          comingSoon: soon,
+          monthFils: soon ? null : (month?.amountFils ?? null),
+          yearFils: soon ? null : (year?.amountFils ?? null),
           teamAccounts: limits.teamAccounts,
           branches: limits.branches,
           problems: planFitProblems({

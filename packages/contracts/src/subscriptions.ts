@@ -127,6 +127,8 @@ export const planOptionSchema = z.object({
   planKey: z.string(),
   name: localized,
   modes: z.array(z.enum(['shop', 'services'])),
+  /** Shown but not on sale yet (Enterprise); it has no price and cannot be chosen. */
+  comingSoon: z.boolean(),
   /** Price per period before VAT in force now; null when the plan has no price for it. */
   monthFils: z.number().int().nullable(),
   yearFils: z.number().int().nullable(),

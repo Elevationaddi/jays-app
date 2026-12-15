@@ -4,7 +4,10 @@ import { Text } from './Text';
 import { useApp } from '../context';
 import { money } from '../format';
 
-/** Subtotal, delivery, VAT (included in prices) and total, from server-computed amounts. */
+/**
+ * Subtotal, delivery, JOIE's service fee (ADR-0049; only for stores on a plan), VAT (included in
+ * prices) and total, from server-computed amounts.
+ */
 export function Totals({
   t,
 }: {
@@ -13,6 +16,8 @@ export function Totals({
     deliveryFils: number;
     discountFils: number;
     taxFils: number;
+    serviceFeeFils?: number;
+    serviceFeeVatFils?: number;
     totalFils: number;
   };
 }) {
@@ -31,6 +36,12 @@ export function Totals({
         t.deliveryFils ? money(t.deliveryFils, state.locale) : tr('money.free'),
       )}
       {t.discountFils ? row(tr('money.discount'), `−${money(t.discountFils, state.locale)}`) : null}
+      {t.serviceFeeFils
+        ? row(
+            tr('money.serviceFee'),
+            money(t.serviceFeeFils + (t.serviceFeeVatFils ?? 0), state.locale),
+          )
+        : null}
       {row(tr('money.total'), money(t.totalFils, state.locale), true)}
       {row(tr('money.vat'), money(t.taxFils, state.locale))}
     </View>

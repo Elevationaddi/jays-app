@@ -311,7 +311,7 @@ export function AppointmentScreen() {
           {tr('booking.with', { name: b.staff.displayName })} ·{' '}
           {tr('service.summary', {
             duration: b.service.durationMin,
-            price: money(b.priceFils, state.locale),
+            price: money(b.payableFils, state.locale),
           })}
         </Text>
         {b.homeAddress ? (
