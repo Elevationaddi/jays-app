@@ -64,6 +64,14 @@ if (!serviceId && venue) {
   serviceVenue = venue.id;
 }
 
+// The wishlist screen shows two saved products, as in the prototype.
+if (only.length === 0 || only.includes('C-06')) {
+  const w = await api.wishlist();
+  if (w.items.length === 0) {
+    for (const p of products.filter((x) => x.inStock).slice(0, 2)) await api.addToWishlist(p.id);
+  }
+}
+
 // The basket screens need something in the basket: one in-stock item from two stores.
 if (only.length === 0 || only.some((id) => id === 'C-07' || id === 'C-08')) {
   const cart = await api.cart(null);
@@ -117,7 +125,25 @@ const SCREENS = {
     clicks: ['Continue', { radio: 0 }, 'Continue', 'Continue'],
   },
   'C-13': { signedIn: false, actions: [shop, nav('/auth')] },
-  'C-14': { signedIn: false, actions: [shop, nav('/auth/verify')] },
+  'C-14': {
+    signedIn: false,
+    actions: [
+      shop,
+      nav('/auth'),
+      {
+        // A display-only challenge: the verify screen needs one to render.
+        type: 'challenge',
+        challenge: {
+          challengeId: '00000000-0000-4000-8000-000000000000',
+          channel: 'email',
+          destination: 'n***@demo.jays.example',
+          expiresAt: new Date(Date.now() + 9 * 60_000).toISOString(),
+          resendAvailableAt: new Date(Date.now() + 45_000).toISOString(),
+          delivery: 'sent',
+        },
+      },
+    ],
+  },
   'C-15': { signedIn: false, actions: [shop, nav('/auth/reset')] },
   'C-16': { actions: [shop, nav('/account')] },
   'C-17': { actions: [shop, nav('/orders')] },

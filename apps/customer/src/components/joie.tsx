@@ -25,6 +25,7 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  TextInput,
   View,
   type ViewStyle,
 } from 'react-native';
@@ -750,6 +751,68 @@ export function StepBar({ steps, index }: { steps: string[]; index: number }) {
   );
 }
 
+/** Back arrow only, top of the sign-in screens (C-13 to C-15). */
+export function BackArrow({ onPress }: { onPress: () => void }) {
+  const { tr } = useApp();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={tr('common.back')}
+      onPress={onPress}
+      hitSlop={10}
+      style={{ paddingHorizontal: G, paddingTop: 10, minHeight: 44, justifyContent: 'center' }}
+    >
+      <DirIcon Icon={ArrowLeft} size={22} />
+    </Pressable>
+  );
+}
+
+/**
+ * Six code boxes (C-14). One hidden text field takes the input so paste and one-time-code
+ * autofill work; the boxes only show the digits and where the next one goes.
+ */
+export function CodeBoxes({
+  value,
+  onChange,
+  label,
+}: {
+  value: string;
+  onChange: (v: string) => void;
+  label: string;
+}) {
+  const ref = useRef<{ focus: () => void } | null>(null);
+  return (
+    <Pressable
+      accessibilityRole="none"
+      onPress={() => ref.current?.focus()}
+      style={{ flexDirection: 'row', gap: 8, direction: 'ltr' }}
+    >
+      {Array.from({ length: 6 }, (_, i) => {
+        const on = i === Math.min(value.length, 5);
+        return (
+          <View key={i} style={[s.codeBox, on && s.codeBoxOn]}>
+            <Text style={s.codeDigit}>{value[i] ?? ''}</Text>
+          </View>
+        );
+      })}
+      <TextInput
+        ref={(el) => {
+          ref.current = el;
+        }}
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={(v) => onChange(v.replace(/\D/g, '').slice(0, 6))}
+        keyboardType="number-pad"
+        autoComplete="one-time-code"
+        textContentType="oneTimeCode"
+        autoFocus
+        maxLength={6}
+        style={s.codeInput}
+      />
+    </Pressable>
+  );
+}
+
 export const joie = StyleSheet.create({
   gutter: { paddingHorizontal: G },
   price: { fontVariant: ['tabular-nums'], writingDirection: 'ltr' },
@@ -764,6 +827,19 @@ export const joie = StyleSheet.create({
 });
 
 const s = StyleSheet.create({
+  codeBox: {
+    flex: 1,
+    height: 52,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+    backgroundColor: colors.surfaceRaised,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  codeBoxOn: { borderWidth: 2, borderColor: colors.accent },
+  codeDigit: { fontSize: 22, fontWeight: '600', color: colors.text },
+  codeInput: { position: 'absolute', opacity: 0, width: 1, height: 1 },
   rowBadge: {
     minWidth: 18,
     height: 18,

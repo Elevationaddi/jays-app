@@ -1,7 +1,10 @@
 import { ApiClientError } from '@jays/api-client';
+import { colors } from '@jays/ui';
 import { useState } from 'react';
-import { View } from 'react-native';
-import { Banner, Body, Button, Checkbox, Field, Screen, Title } from '../components/ui';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { BackArrow, Cta, UnderlineTabs, Wordmark } from '../components/joie';
+import { Text } from '../components/Text';
+import { Banner, Checkbox, Field, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import { saveRefreshToken } from '../secure-session';
@@ -20,6 +23,7 @@ export function AuthScreen() {
   // Two-step sign-in (ADR-0046): the code field appears once the API asks for it.
   const [needsCode, setNeedsCode] = useState(false);
   const [code, setCode] = useState('');
+  const [show, setShow] = useState(false);
 
   async function submit() {
     setBusy(true);
@@ -51,90 +55,126 @@ export function AuthScreen() {
     }
   }
 
+  // C-13 (approved JOIE layout): back arrow, wordmark, Sign in / Register tabs, the fields with
+  // a Show toggle on the password, the main button and a note on when sign-in is asked for.
   return (
-    <Screen>
-      <Button
-        variant="ghost"
-        label={`← ${tr('common.back')}`}
-        onPress={() => dispatch({ type: 'navigate', route: state.auth.returnTo })}
-      />
-      <Title>{tr(mode === 'signin' ? 'auth.signIn.title' : 'auth.register.title')}</Title>
-      {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
-      <Field
-        label={
-          mode === 'signin'
-            ? tr('auth.identifier')
-            : channel === 'email'
-              ? tr('auth.email')
-              : tr('auth.phone')
-        }
-        hint={mode === 'register' && channel === 'phone' ? tr('auth.phone.hint') : undefined}
-        value={contact}
-        onChangeText={setContact}
-        autoCapitalize="none"
-        autoComplete={channel === 'phone' && mode === 'register' ? 'tel' : 'username'}
-        keyboardType={channel === 'phone' && mode === 'register' ? 'phone-pad' : 'email-address'}
-        ltr
-      />
-      {mode === 'register' ? (
-        <Button
-          variant="ghost"
-          label={channel === 'email' ? tr('auth.usePhone') : tr('auth.useEmail')}
-          onPress={() => setChannel(channel === 'email' ? 'phone' : 'email')}
+    <Screen bleed>
+      <BackArrow onPress={() => dispatch({ type: 'navigate', route: state.auth.returnTo })} />
+      <View style={st.body}>
+        <Wordmark size={24} />
+        <UnderlineTabs
+          style={{ paddingHorizontal: 0 }}
+          value={mode}
+          onChange={(m) => {
+            setMode(m);
+            setError(null);
+          }}
+          items={[
+            { key: 'signin', label: tr('joie.auth.signInTab') },
+            { key: 'register', label: tr('joie.auth.registerTab') },
+          ]}
         />
-      ) : null}
-      <Field
-        label={tr('auth.password')}
-        hint={mode === 'register' ? tr('auth.password.hint') : undefined}
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
-      />
-      {mode === 'signin' && needsCode ? (
+        <Text accessibilityRole="header" style={st.srOnly}>
+          {tr(mode === 'signin' ? 'auth.signIn.title' : 'auth.register.title')}
+        </Text>
+        {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
         <Field
-          label={tr('auth.twoFactor.code')}
-          value={code}
-          onChangeText={setCode}
-          keyboardType="number-pad"
-          autoComplete="one-time-code"
-          maxLength={6}
+          label={
+            mode === 'signin'
+              ? tr('auth.identifier')
+              : channel === 'email'
+                ? tr('auth.email')
+                : tr('auth.phone')
+          }
+          hint={mode === 'register' && channel === 'phone' ? tr('auth.phone.hint') : undefined}
+          value={contact}
+          onChangeText={setContact}
+          autoCapitalize="none"
+          autoComplete={channel === 'phone' && mode === 'register' ? 'tel' : 'username'}
+          keyboardType={channel === 'phone' && mode === 'register' ? 'phone-pad' : 'email-address'}
           ltr
         />
-      ) : null}
-      {mode === 'register' ? (
-        <View style={{ gap: 4 }}>
-          <Checkbox label={tr('auth.terms')} value={terms} onChange={setTerms} />
-          <Body muted>{tr('auth.marketing')}</Body>
-          {(['email', 'sms', 'push'] as const).map((c) => (
-            <Checkbox
-              key={c}
-              label={tr(`auth.marketing.${c}`)}
-              value={marketing[c]}
-              onChange={(v) => setMarketing({ ...marketing, [c]: v })}
-            />
-          ))}
+        {mode === 'register' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setChannel(channel === 'email' ? 'phone' : 'email')}
+            style={st.linkHit}
+          >
+            <Text style={st.link}>
+              {channel === 'email' ? tr('auth.usePhone') : tr('auth.useEmail')}
+            </Text>
+          </Pressable>
+        ) : null}
+        <View>
+          <Field
+            label={tr('auth.password')}
+            hint={mode === 'register' ? tr('auth.password.hint') : undefined}
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!show}
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            style={{ paddingEnd: 64 }}
+          />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setShow(!show)}
+            hitSlop={8}
+            style={st.show}
+          >
+            <Text style={st.showText}>{show ? tr('joie.auth.hide') : tr('joie.auth.show')}</Text>
+          </Pressable>
         </View>
-      ) : null}
-      <Button
-        label={tr('common.continue')}
-        onPress={submit}
-        busy={busy}
-        disabled={!contact || !password || (mode === 'register' && !terms)}
-      />
-      {mode === 'signin' ? (
-        <Button
-          variant="ghost"
-          label={tr('auth.forgot')}
-          onPress={() => dispatch({ type: 'navigate', route: '/auth/reset' })}
+        {mode === 'signin' && needsCode ? (
+          <Field
+            label={tr('auth.twoFactor.code')}
+            value={code}
+            onChangeText={setCode}
+            keyboardType="number-pad"
+            autoComplete="one-time-code"
+            maxLength={6}
+            ltr
+          />
+        ) : null}
+        {mode === 'signin' ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => dispatch({ type: 'navigate', route: '/auth/reset' })}
+            style={st.linkHit}
+          >
+            <Text style={st.link}>{tr('auth.forgot')}</Text>
+          </Pressable>
+        ) : (
+          <View style={{ gap: 4 }}>
+            <Checkbox label={tr('auth.terms')} value={terms} onChange={setTerms} />
+            <Text style={st.note}>{tr('auth.marketing')}</Text>
+            {(['email', 'sms', 'push'] as const).map((c) => (
+              <Checkbox
+                key={c}
+                label={tr(`auth.marketing.${c}`)}
+                value={marketing[c]}
+                onChange={(v) => setMarketing({ ...marketing, [c]: v })}
+              />
+            ))}
+          </View>
+        )}
+        <Cta
+          label={tr(mode === 'signin' ? 'joie.auth.signInTab' : 'auth.register.title')}
+          onPress={() => void submit()}
+          busy={busy}
+          disabled={!contact || !password || (mode === 'register' && !terms)}
         />
-      ) : null}
-      <Button
-        variant="ghost"
-        label={mode === 'signin' ? tr('auth.noAccount') : tr('auth.haveAccount')}
-        onPress={() => setMode(mode === 'signin' ? 'register' : 'signin')}
-      />
-      <Body muted>{tr('welcome.browseAsGuest')}</Body>
+        <Text style={st.note}>{tr('joie.auth.privacyNote')}</Text>
+      </View>
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  body: { paddingHorizontal: 20, paddingTop: 16, gap: 16 },
+  srOnly: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
+  linkHit: { minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' },
+  link: { fontSize: 13, fontWeight: '600', color: colors.accent },
+  show: { position: 'absolute', end: 14, top: 38 },
+  showText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  note: { fontSize: 12, color: colors.textMuted, textAlign: 'center', lineHeight: 18 },
+});

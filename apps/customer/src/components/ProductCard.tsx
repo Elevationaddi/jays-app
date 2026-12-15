@@ -1,6 +1,6 @@
 import type { PublicProduct, PublicProductListItem } from '@jays/contracts';
 import { colors } from '@jays/ui';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ImageSlot } from './joie';
 import { Text } from './Text';
 import { useApp } from '../context';
@@ -62,10 +62,13 @@ export function RatingLine({
 export function ProductCard({
   product,
   compact,
+  style,
 }: {
   product: PublicProductListItem;
   /** The 130 pt square tile of the "Trending now" rail. */
   compact?: boolean;
+  /** Overrides the grid width, e.g. inside a wishlist cell. */
+  style?: ViewStyle;
 }) {
   const { state, dispatch, tr } = useApp();
   const price =
@@ -99,7 +102,7 @@ export function ProductCard({
       </Pressable>
     );
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, style]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}

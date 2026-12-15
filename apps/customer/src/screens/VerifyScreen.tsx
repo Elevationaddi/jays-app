@@ -1,5 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
+import { colors } from '@jays/ui';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { BackArrow, CodeBoxes, Cta } from '../components/joie';
+import { Text } from '../components/Text';
+import { Banner, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import { saveRefreshToken } from '../secure-session';
@@ -43,40 +47,61 @@ export function VerifyScreen() {
     }
   }
 
+  // C-14: back, title, where the code went, six boxes, expiry and resend, Continue.
+  const expires = Math.max(0, Math.ceil((Date.parse(challenge.expiresAt) - now) / 1000));
   return (
-    <Screen>
-      <Title>{tr('auth.verify.title')}</Title>
-      {challenge.delivery === 'assisted' ? (
-        <Banner kind="info">{tr('auth.assisted.verify')}</Banner>
-      ) : (
-        <Body muted>{tr('auth.verify.sentTo', { destination: `⁦${challenge.destination}⁩` })}</Body>
-      )}
-      {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
-      <Field
-        label={tr('auth.code')}
-        value={code}
-        onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
-        keyboardType="number-pad"
-        autoComplete="one-time-code"
-        textContentType="oneTimeCode"
-        ltr
-      />
-      <Button
-        label={tr('common.continue')}
-        onPress={submit}
-        busy={busy}
-        disabled={code.length !== 6}
-      />
-      {challenge.delivery === 'assisted' ? null : (
-        <Button
-          variant="ghost"
-          label={
-            wait > 0 ? tr('auth.verify.resendIn', { seconds: wait }) : tr('auth.verify.resend')
-          }
-          disabled={wait > 0}
-          onPress={resend}
+    <Screen bleed>
+      <BackArrow onPress={() => dispatch({ type: 'navigate', route: '/auth' })} />
+      <View style={st.body}>
+        <Text accessibilityRole="header" style={st.title}>
+          {tr('auth.verify.title')}
+        </Text>
+        {challenge.delivery === 'assisted' ? (
+          <Banner kind="info">{tr('auth.assisted.verify')}</Banner>
+        ) : (
+          <Text style={st.muted}>
+            {tr('auth.verify.sentTo', { destination: `\u2066${challenge.destination}\u2069` })}
+          </Text>
+        )}
+        {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
+        <CodeBoxes value={code} onChange={setCode} label={tr('auth.code')} />
+        <View style={st.row}>
+          <Text style={st.small}>
+            {expires > 0
+              ? `${Math.floor(expires / 60)}:${String(expires % 60).padStart(2, '0')}`
+              : ''}
+          </Text>
+          {challenge.delivery === 'assisted' ? null : (
+            <Pressable
+              accessibilityRole="button"
+              disabled={wait > 0}
+              onPress={() => void resend()}
+              hitSlop={8}
+            >
+              <Text style={[st.link, wait > 0 && { color: colors.textMuted }]}>
+                {wait > 0
+                  ? tr('auth.verify.resendIn', { seconds: wait })
+                  : tr('auth.verify.resend')}
+              </Text>
+            </Pressable>
+          )}
+        </View>
+        <Cta
+          label={tr('common.continue')}
+          onPress={() => void submit()}
+          busy={busy}
+          disabled={code.length !== 6}
         />
-      )}
+      </View>
     </Screen>
   );
 }
+
+const st = StyleSheet.create({
+  body: { paddingHorizontal: 20, paddingTop: 16, gap: 16 },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: '600', color: colors.text },
+  muted: { fontSize: 14, color: colors.textMuted, lineHeight: 20 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  small: { fontSize: 12, color: colors.textMuted, fontVariant: ['tabular-nums'] },
+  link: { fontSize: 12, fontWeight: '600', color: colors.accent },
+});
