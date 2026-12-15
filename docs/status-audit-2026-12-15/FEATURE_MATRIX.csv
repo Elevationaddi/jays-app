@@ -1,0 +1,86 @@
+application,feature,status_and_evidence
+Customer app,Registration and login,"Functional, limited / Email and password; journey C1 and C2 pass (sign-in refused before verification, refresh tokens rotate). No Apple, Google or phone sign-in (outside the five platforms)."
+Customer app,Account verification and password recovery,"Limited / Codes are created correctly, but with no email provider authorized they are handed over by support from the admin console (journey C3 passes with the local test mailbox). Self-service recovery is a launch blocker."
+Customer app,Product discovery,"Functional / Shop home with featured products, deals and best sellers; design layout partial (section 1)."
+Customer app,Categories and brands,Functional / All categories (C-31) and Brands A to Z (C-32).
+Customer app,Product search and filtering,"Functional / Text search, category, brand, price, in stock, delivers to; sorts."
+Customer app,Product details and variations,"Functional / Variants with prices, compare-at price, stock, back-in-stock alerts."
+Customer app,Shopping cart,"Functional / Grouped by business, delivery per business, prices and stock rechecked at checkout."
+Customer app,Multi-business checkout,"Functional, simulated payment / Journey C5: one order across two businesses, AED 205.00, split per business. Stock locks tested by the checkout race script."
+Customer app,Payments,"Simulated / Simulated payment system with success, decline, timeout and duplicate webhooks. No card is charged. Production refuses it."
+Customer app,Order tracking,"Functional, limited / Statuses paid, processing, shipped (courier and tracking reference typed by the business), delivered. No live courier feed."
+Customer app,Returns and refunds,"Functional, simulated refund / Journey C6: return requested, approved, received, refunded AED 65.00 (simulated)."
+Customer app,Service discovery,"Functional / Services home, search with location sorting, venues near me. API bug: browsing with no search word and the default sort answers a server error (the app does not trigger it)."
+Customer app,Salon and venue profiles,"Functional / Venue page with branches, services, staff, portfolio, reviews."
+Customer app,Staff selection,Functional / Choose a professional or anyone available.
+Customer app,Appointment availability,"Functional / Real availability from shifts, time off, closures and buffers; next free time."
+Customer app,Service booking,"Functional, simulated payment / Journey C7 and the booking race script (no double bookings; C8: second hold refused with 409)."
+Customer app,Home-service appointments,"Functional / Coverage areas, travel fees (commission-free), minimums, licence review by admin."
+Customer app,Cancellation and rescheduling,Functional / Journey C7: reschedule then cancel with full refund per policy.
+Customer app,Rebooking,"Functional / ""Book again"" from a past appointment (API `bookings/{id}/rebook`)."
+Customer app,Waitlists,Functional / Join and leave a waitlist; businesses see it (B-40).
+Customer app,Saved products and venues,Functional / Wishlist and saved venues.
+Customer app,Promotional codes,"Functional, limited / Business-funded codes and first-purchase codes. Platform-funded discounts not built (waiting for tax review)."
+Customer app,Reviews and ratings,Functional / Verified purchase or completed booking only; business replies; admin moderation.
+Customer app,Notifications,Limited / In-app inbox with unread counts and preferences (journey C9: 10 notifications). No email and no phone push (no provider authorized). Notification texts are English-only.
+Customer app,Customer support,"Functional, limited / Tickets and conversation; attachments blocked in production until a malware scanner host exists."
+Customer app,Account settings and deletion,"Functional / Profile, addresses, password change, sessions, consents, data export; deletion refused while orders are open, then requested and withdrawn (journey C10)."
+Business portal,Business profile and storefront,Yes / Yes / Yes / Functional. Logo and banner go to the private Vercel Blob store (untested on hosted staging).
+Business portal,Product management,Yes / n/a / Yes / Functional; image uploads blocked in production until a scanner host exists.
+Business portal,Inventory,"Yes / n/a / Yes / Functional: stock, receive stock, low-stock alerts, reservations."
+Business portal,Order management,Yes / n/a / Yes / Functional (journey B1).
+Business portal,Delivery and fulfilment,Yes / n/a / Yes / Functional with manual courier and tracking reference; no courier integration.
+Business portal,Returns and refunds,Yes / n/a / Yes / Functional; refund money simulated.
+Business portal,Service management,"n/a / Yes / Yes / Functional: durations, add-ons, deposits, buffers, cancellation policy."
+Business portal,Staff management,n/a / Yes / Yes / Functional.
+Business portal,Branch management,"n/a / Yes / Yes / Functional: branches, hours, closures, location."
+Business portal,Appointment calendar,"n/a / Yes / Yes / Functional as a one-day list per branch with check-in, complete, no-show and walk-in booking. Missing the designed staff-column grid, week and month views, and the ""Block time"" button (blocks exist in the API)."
+Business portal,Staff availability,"n/a / Yes / Yes / Functional: shifts, time off."
+Business portal,Client management,"n/a / Yes / Yes / Functional: client list, private notes and tags."
+Business portal,Home-service management,"n/a / Yes / Yes / Functional: areas, travel fee, minimum, licence."
+Business portal,Promotions,"Yes / Yes / Yes / Functional: codes, campaign opt-in, code history."
+Business portal,Reviews,"Yes / Yes / Yes / Functional: replies, reporting."
+Business portal,Financial dashboard,"Yes / Yes / Yes / Functional: sales, refunds, completed revenue, occupancy, CSV statement."
+Business portal,Commission calculation,"Yes / Yes / Yes / Functional and tested. **Finding:** commission is whatever fee rule the admin sets; a fresh database has no rule, so commission is 0% until the admin adds the 10% rule. The demo dataset adds none, which is why staging demos would show 0% (not the pilot waiver, as earlier notes assumed)."
+Business portal,Earnings and payouts,"Yes / Yes / Yes / Simulated: payout account, weekly payout runs, holds. No bank transfer."
+Business portal,Subscriptions and paid add-ons,"No / No / No / **Not built.** Approved today (M-00 to M-20); PR #46 (subscription catalogue) open, not merged."
+Business portal,Team permissions,"Yes / Yes / Yes / Functional: invitation links, roles per business, two-step sign-in."
+Business portal,Business settings,Yes / Yes / Yes / Functional.
+Admin console,Business verification and approvals,"Functional, limited / Review queue, changes requested, approve; document upload is off on staging and blocked in production."
+Admin console,Customer management,"Functional / List, detail, account actions."
+Admin console,Business management,Functional / 
+Admin console,Product and service moderation,Functional / 
+Admin console,Categories and brands,Functional / 
+Admin console,Orders and appointments,Functional / 
+Admin console,Commissions,Functional / Default and per-business fee rules with history and notices. Needs the default 10% rule entered once on any new database.
+Admin console,Subscription and pricing management,"Not built / Monetization Phase C, in progress."
+Admin console,Payments and payouts,Simulated / 
+Admin console,Refunds and disputes,"Functional, simulated money / "
+Admin console,Promotions and campaigns,"Functional, limited / Campaigns built on business-funded codes; platform-funded codes and campaign budgets not built (tax review)."
+Admin console,Featured products and businesses,"Functional / Editorial only, not paid."
+Admin console,Customer support,"Functional / Queue, replies, assisted delivery of sign-up and reset codes."
+Admin console,Reviews,Functional / 
+Admin console,Notifications,"Functional, in-app / Admin alerts with unread counts."
+Admin console,Platform settings,"Functional, limited / Central settings, maintenance mode, feature switches; VAT settings locked until tax review. The free-plan usage card is mislabelled (Supabase, Resend)."
+Admin console,Financial reporting,"Functional, limited / Finance overview, payments, refunds, payouts, reconciliation, earnings, tax documents (wording unconfirmed by a tax adviser), CSV exports logged in the audit log."
+Admin console,Security and audit logs,"Functional / Admin sessions, audit log, risk flags, incidents."
+Admin console,Pilot management,"Functional / Pilot dashboard, commission-free period overrides."
+Admin console,Platform analytics,Limited / Dashboard figures and charts; no dedicated analytics section (no analytics provider allowed).
+Monetization,Product-business subscriptions,"Not built (Phase C, PR #46 open)"
+Monetization,Service-business subscriptions,Not built
+Monetization,Combined subscription for hybrid businesses,Not built
+Monetization,Percentage transaction and service fees,Commission built; customer service fee not built
+Monetization,Configurable commission rates,Built
+Monetization,Subscription renewals and expiry,Not built
+Monetization,Upgrades and downgrades,Not built
+Monetization,Premium placement and featured listings,"Featured listings built (editorial, free); paid placement not built"
+Monetization,Paid business add-ons,Not built
+Monetization,Promotional offers,Built (business-funded)
+Monetization,Merchant earnings,Built (simulated money)
+Monetization,Payment processing fees,Built: fee ledger with configurable bearer; real provider fees unknown until a provider is chosen
+Monetization,Refund calculations,"Built: partial refunds, no-show rules, commission reversal, non-commissionable parts"
+Monetization,Weekly payouts,"Built, simulated; real payouts need a regulated provider"
+Monetization,Financial reconciliation,"Built, simulated"
+Monetization,VAT and invoicing,Built with proposed defaults; tax documents marked draft until a UAE tax adviser confirms; VAT registration expected around June 2027 per the monetization audit
+Monetization,**Personal shopper**,**Not started in code.** Prepared for future development: design decision M-13 and the shopper role are approved for building behind a disabled switch.
+Monetization,**Flower arrangement add-on**,**Not started in code.** Prepared: florist partner rules approved for building behind a disabled switch.

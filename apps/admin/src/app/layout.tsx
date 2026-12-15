@@ -1,6 +1,7 @@
 import { t, textDirection } from '@jays/i18n';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { DemoSwitcher } from '../components/DemoSwitcher';
 import { isStaging } from '../lib/api';
 import { currentLocale } from '../lib/i18n';
 import { fontVariables } from './fonts';
@@ -27,6 +28,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </div>
         ) : null}
         {children}
+        <DemoSwitcher />
       </body>
     </html>
   );

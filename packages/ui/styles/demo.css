@@ -1,0 +1,148 @@
+/*
+ * Staging-only demonstration portal and switcher bar (ADR-0050). Loaded by the business portal
+ * and the admin console only when the demo portal is enabled; never part of production pages.
+ * Uses the JOIE design tokens (ADR-0047) so the internal tools sit quietly beside the approved UI.
+ */
+
+/* ---------- Portal ---------- */
+.demo-portal {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 96px;
+}
+.demo-portal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+}
+.demo-portal-head .wordmark {
+  font-size: 28px;
+}
+.demo-portal-section {
+  margin-top: 28px;
+}
+.demo-portal-section > h2 {
+  margin: 0 0 4px;
+}
+.demo-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  margin-top: 12px;
+}
+.demo-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-surface-raised);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  min-height: 112px;
+}
+a.demo-tile:hover {
+  border-color: var(--color-action-primary);
+  color: var(--color-text-primary);
+  background: var(--color-surface-primary-tint);
+}
+.demo-tile.primary {
+  background: var(--color-surface-dark);
+  border-color: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+}
+a.demo-tile.primary:hover {
+  background: var(--color-brand-rosewood);
+  border-color: var(--color-brand-rosewood);
+  color: var(--color-text-on-dark);
+}
+.demo-tile.primary .muted {
+  color: var(--color-text-on-dark-muted);
+}
+.demo-tile[aria-disabled='true'] {
+  opacity: 0.55;
+}
+.demo-tile-title {
+  font-weight: 600;
+  font-size: 17px;
+}
+.demo-tile-account {
+  font-size: 12px;
+  direction: ltr;
+  unicode-bidi: embed;
+  word-break: break-all;
+}
+.demo-steps {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}
+.demo-steps li {
+  margin: 4px 0;
+}
+
+/* ---------- Switcher bar (every app) ---------- */
+.demo-switcher {
+  position: fixed;
+  inset-inline-end: 12px;
+  bottom: 12px;
+  z-index: 1000;
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+.demo-switcher > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--color-surface-dark);
+  color: var(--color-text-on-dark);
+  box-shadow: 0 4px 16px rgba(45, 18, 13, 0.25);
+  font-weight: 600;
+  user-select: none;
+}
+.demo-switcher > summary::-webkit-details-marker {
+  display: none;
+}
+.demo-switcher[open] > summary {
+  border-radius: 12px 12px 0 0;
+}
+.demo-switcher-menu {
+  display: flex;
+  flex-direction: column;
+  min-width: 230px;
+  max-width: calc(100vw - 24px);
+  padding: 6px;
+  border-radius: 12px 0 12px 12px;
+  background: var(--color-surface-dark);
+  box-shadow: 0 8px 24px rgba(45, 18, 13, 0.3);
+}
+.demo-switcher-menu a {
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--color-text-on-dark);
+  text-decoration: none;
+}
+.demo-switcher-menu a:hover,
+.demo-switcher-menu a[aria-current='true'] {
+  background: rgba(251, 249, 244, 0.12);
+  color: var(--color-text-on-dark);
+}
+.demo-switcher-menu hr {
+  border: 0;
+  border-top: 1px solid var(--color-border-on-dark);
+  margin: 4px 6px;
+}
+.demo-switcher-note {
+  padding: 6px 12px 4px;
+  color: var(--color-text-on-dark-muted);
+  font-size: 12px;
+}
+@media print {
+  .demo-switcher {
+    display: none;
+  }
+}
