@@ -3,7 +3,8 @@ name: Mobile builds
 # Native Android test build without any store or Expo account (A12, audit P1-6). Runs only when
 # asked (Actions > Mobile builds > Run workflow) or on a mobile-v* tag, so it uses no minutes on
 # ordinary pull requests. The APK is debug-signed: installable on a test phone, never publishable.
-# iOS needs a macOS runner and an Apple Developer account for devices, both deferred (A12).
+# iOS: a simulator build only (no signing, no Apple account). A device build needs an Apple
+# Developer account, deferred (A12). Hosted runners cost nothing while the repository is public.
 on:
   workflow_dispatch:
   push:
@@ -47,4 +48,41 @@ jobs:
         with:
           name: customer-android-debug-apk
           path: apps/customer/android/app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+
+  ios-simulator:
+    name: iOS simulator build (unsigned)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      EXPO_PUBLIC_APP_ENV: staging
+      EXPO_PUBLIC_API_URL: https://jays-staging-api.vercel.app/v1
+      EXPO_NO_TELEMETRY: '1'
+      EXPO_PUBLIC_STAGING_ACCESS_TOKEN: ${{ github.event.repository.private && secrets.STAGING_ACCESS_TOKEN || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate the native iOS project (not committed)
+        working-directory: apps/customer
+        run: npx expo prebuild --platform ios --clean
+      - name: Build for the iOS simulator without signing
+        working-directory: apps/customer/ios
+        run: |
+          WORKSPACE=$(ls -d *.xcworkspace | head -1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package the simulator app
+        working-directory: apps/customer/ios/build/Build/Products/Release-iphonesimulator
+        run: zip -qr "$GITHUB_WORKSPACE/customer-ios-simulator.zip" *.app
+      - uses: actions/upload-artifact@v4
+        with:
+          name: customer-ios-simulator-app
+          path: customer-ios-simulator.zip
           retention-days: 14

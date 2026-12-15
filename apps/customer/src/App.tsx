@@ -136,19 +136,24 @@ export function App() {
         return;
       }
     }
+    const open = (url: string | null | undefined) => {
+      if (!url) return;
+      const token = unsubscribeTokenFrom(url);
+      if (token) {
+        dispatch({ type: 'openUnsubscribe', token });
+        return;
+      }
+      const path = linkPathOf(url);
+      const action = path ? actionForLink(path) : null;
+      if (action) dispatch(action);
+    };
     void Linking.getInitialURL()
-      .then((url) => {
-        if (!url) return;
-        const token = unsubscribeTokenFrom(url);
-        if (token) {
-          dispatch({ type: 'openUnsubscribe', token });
-          return;
-        }
-        const path = linkPathOf(url);
-        const action = path ? actionForLink(path) : null;
-        if (action) dispatch(action);
-      })
+      .then(open)
       .catch(() => undefined);
+    // A link tapped while the native app is already open (the web app reloads instead).
+    if (Platform.OS === 'web') return;
+    const sub = Linking.addEventListener('url', (event) => open(event.url));
+    return () => sub.remove();
   }, []);
 
   // After sign-in, move the guest cart into the account cart (quantities add, capped at stock).
