@@ -74,7 +74,7 @@ export async function planPrice(
 }
 
 /** True when the plan can be bought now: live in the catalogue and priced. */
-export async function planOnSale(conn: Conn, planKey: string, at: Date) {
+export async function planOnSale(conn: Conn, planKey: string) {
   const product = await conn
     .selectFrom('billing_products')
     .select('status')

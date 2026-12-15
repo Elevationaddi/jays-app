@@ -586,7 +586,7 @@ export class SubscriptionsService {
     interval: SubscriptionInterval,
     at: Date,
   ) {
-    const price = (await planOnSale(conn, planKey, at))
+    const price = (await planOnSale(conn, planKey))
       ? await planPrice(conn, planKey, interval, at)
       : null;
     if (!price) {
