@@ -208,7 +208,8 @@ export function ProductScreen() {
                   <Pressable
                     key={v.id}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected, disabled: !v.inStock }}
+                    aria-checked={selected}
+                    aria-disabled={!v.inStock}
                     onPress={() => setVariantId(v.id)}
                     style={[
                       styles.variant,

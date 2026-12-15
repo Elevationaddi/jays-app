@@ -184,7 +184,7 @@ export function CheckoutScreen() {
                 <Pressable
                   key={a.id}
                   accessibilityRole="radio"
-                  accessibilityState={{ selected: a.id === addressId }}
+                  aria-checked={a.id === addressId}
                   onPress={() => setAddressId(a.id)}
                   style={[styles.option, a.id === addressId && styles.optionOn]}
                 >
@@ -204,7 +204,7 @@ export function CheckoutScreen() {
                   <Pressable
                     key={e.code}
                     accessibilityRole="radio"
-                    accessibilityState={{ selected: form.emirate === e.code }}
+                    aria-checked={form.emirate === e.code}
                     onPress={() => setForm({ ...form, emirate: e.code })}
                     style={[styles.chip, form.emirate === e.code && styles.optionOn]}
                   >
