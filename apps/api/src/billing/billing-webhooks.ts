@@ -166,16 +166,11 @@ export async function settleBillingRefund(
       .execute();
   }
   await releaseDeferred(trx, inv.id, now, true);
-  await recordEvent(
-    trx,
-    { id: inv.subscription_id, business_id: inv.business_id },
-    'refunded',
-    {
-      at: now,
-      actor: adminId ? { type: 'admin', id: adminId } : { type: 'provider', id: null },
-      invoiceId: inv.id,
-      reason: `Refund of ${refund.amount_fils} fils`,
-    },
-  );
+  await recordEvent(trx, { id: inv.subscription_id, business_id: inv.business_id }, 'refunded', {
+    at: now,
+    actor: adminId ? { type: 'admin', id: adminId } : { type: 'provider', id: null },
+    invoiceId: inv.id,
+    reason: `Refund of ${refund.amount_fils} fils`,
+  });
   return 'succeeded';
 }

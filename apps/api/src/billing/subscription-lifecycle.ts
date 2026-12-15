@@ -465,9 +465,10 @@ export async function settleInvoice(
     if (sub.status !== 'pending') return 'paid';
     // The period starts when the business pays; the founding offer keeps its own length.
     const length = inv.period_end.getTime() - inv.period_start.getTime();
-    const end = inv.credit_fils === inv.subtotal_fils && sub.founding_offer
-      ? new Date(at.getTime() + length)
-      : periodEnd(at, inv.billing_interval);
+    const end =
+      inv.credit_fils === inv.subtotal_fils && sub.founding_offer
+        ? new Date(at.getTime() + length)
+        : periodEnd(at, inv.billing_interval);
     await trx
       .updateTable('billing_invoices')
       .set({ period_start: at, period_end: end })

@@ -71,7 +71,9 @@ async function confirm(
 
 async function subscribed(planKey = 'plan.retail', interval: 'month' | 'year' = 'month') {
   const shop = await approvedShop(h);
-  const checkout = subscriptionCheckoutSchema.parse((await subscribe(shop, planKey, interval)).body);
+  const checkout = subscriptionCheckoutSchema.parse(
+    (await subscribe(shop, planKey, interval)).body,
+  );
   await confirm(checkout.payment!);
   return { shop, checkout };
 }
@@ -108,7 +110,12 @@ describe('checkout and activation', () => {
     expect(before.pricingModel).toBe('legacy_commission');
     expect(before.checkoutAvailable).toBe(true);
     const retail = before.plans.find((p) => p.planKey === 'plan.retail')!;
-    expect(retail).toMatchObject({ monthFils: 19_900, yearFils: 199_000, teamAccounts: 3, problems: [] });
+    expect(retail).toMatchObject({
+      monthFils: 19_900,
+      yearFils: 199_000,
+      teamAccounts: 3,
+      problems: [],
+    });
     expect(before.plans.find((p) => p.planKey === 'plan.services')!.problems).toEqual([
       'mode_not_covered',
     ]);
@@ -199,9 +206,9 @@ describe('checkout and activation', () => {
     expect(checkout.invoice.lines.map((l) => l.kind)).toEqual(['plan', 'founding_offer']);
     expect(checkout.subscription).toMatchObject({ status: 'active', foundingOffer: true });
     const s = checkout.subscription;
-    expect(new Date(s.currentPeriodEnd!).getTime() - new Date(s.currentPeriodStart!).getTime()).toBe(
-      30 * DAY,
-    );
+    expect(
+      new Date(s.currentPeriodEnd!).getTime() - new Date(s.currentPeriodStart!).getTime(),
+    ).toBe(30 * DAY);
     expect(await balance('subscription_revenue', shop.businessId)).toBe(0);
   });
 });
@@ -272,6 +279,12 @@ describe('renewal, grace and suspension', () => {
 
     // Notices render in the owner's inbox.
     const ids = (await outbox('subscription.suspended', shop.businessId)).map((o) => o.id);
+    // The run above was dated in the future; make the notice due now.
+    await h.db
+      .updateTable('outbox')
+      .set({ available_at: h.clock.now() })
+      .where('id', 'in', ids)
+      .execute();
     await h.app.get(NotificationsService).dispatch(10, ids);
     const inbox = await h.db
       .selectFrom('notifications')

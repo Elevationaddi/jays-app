@@ -477,13 +477,20 @@ export const postings = {
     deferred: boolean;
   }) =>
     balanced([
-      dr(input.via === 'psp' ? 'psp_clearing' : 'bank_receipts', null, input.netFils + input.vatFils),
+      dr(
+        input.via === 'psp' ? 'psp_clearing' : 'bank_receipts',
+        null,
+        input.netFils + input.vatFils,
+      ),
       cr(input.deferred ? 'deferred_revenue' : 'subscription_revenue', null, input.netFils),
       cr('platform_output_vat', null, input.vatFils),
     ]),
   /** One month of an annual prepayment becomes revenue. */
   subscriptionRelease: (amountFils: number) =>
-    balanced([dr('deferred_revenue', null, amountFils), cr('subscription_revenue', null, amountFils)]),
+    balanced([
+      dr('deferred_revenue', null, amountFils),
+      cr('subscription_revenue', null, amountFils),
+    ]),
   /** A subscription refund (M-08 annual window): undeferred first, then earned revenue. */
   subscriptionRefund: (input: {
     via: 'psp' | 'bank';

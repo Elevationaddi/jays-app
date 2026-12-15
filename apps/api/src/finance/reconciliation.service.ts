@@ -239,7 +239,12 @@ export class ReconciliationService {
           .executeTakeFirst();
         if (!inv) return { ...base, kind: 'unknown_locally', objectType: 'payment' };
         if (inv.total_fils !== r.amountFils) {
-          return { ...base, localAmount: inv.total_fils, kind: 'amount_mismatch', objectType: 'payment' };
+          return {
+            ...base,
+            localAmount: inv.total_fils,
+            kind: 'amount_mismatch',
+            objectType: 'payment',
+          };
         }
         if (inv.status === 'open' && r.status === 'succeeded') {
           await this.replay(event('payment_intent.succeeded'));
@@ -284,7 +289,12 @@ export class ReconciliationService {
           .executeTakeFirst();
         if (!br) return { ...base, kind: 'unknown_locally', objectType: 'refund' };
         if (br.amount_fils !== r.amountFils) {
-          return { ...base, localAmount: br.amount_fils, kind: 'amount_mismatch', objectType: 'refund' };
+          return {
+            ...base,
+            localAmount: br.amount_fils,
+            kind: 'amount_mismatch',
+            objectType: 'refund',
+          };
         }
         if (br.status === 'pending') {
           await this.replay(

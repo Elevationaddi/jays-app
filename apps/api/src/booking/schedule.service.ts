@@ -91,7 +91,9 @@ export class ScheduleService {
   async createBranch(a: Actor, body: BranchInput): Promise<Branch> {
     const id = await this.db.transaction().execute(async (trx) => {
       // M-10: a subscription's plan limits branches (ADR-0049 4.3).
-      await sql`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${a.businessId}`}))`.execute(trx);
+      await sql`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${a.businessId}`}))`.execute(
+        trx,
+      );
       await assertPlanLimit(trx, a.businessId, 'limit.branches');
       const branch = await trx
         .insertInto('branches')

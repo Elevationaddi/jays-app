@@ -188,7 +188,8 @@ export class SubscriptionsAdminService {
         .where('invoice_id', '=', inv.id)
         .where('status', '=', 'pending_approval')
         .executeTakeFirst();
-      if (pending) throw conflict('TRANSFER_PENDING', 'A transfer is already waiting for approval.');
+      if (pending)
+        throw conflict('TRANSFER_PENDING', 'A transfer is already waiting for approval.');
       const dup = await trx
         .selectFrom('billing_bank_transfers')
         .select('id')

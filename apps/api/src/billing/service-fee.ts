@@ -74,7 +74,8 @@ export async function assertSelling(conn: Conn, businessIds: readonly string[], 
   for (const id of businessIds) {
     const latest = subs.find((s) => s.business_id === id);
     if (!latest) continue;
-    const selling = (latest.status === 'active' || latest.status === 'past_due') && latest.modes.includes(mode);
+    const selling =
+      (latest.status === 'active' || latest.status === 'past_due') && latest.modes.includes(mode);
     if (!selling) {
       throw new ApiError(
         HttpStatus.CONFLICT,

@@ -88,7 +88,11 @@ export async function businessUsage(conn: Conn, businessId: string) {
       .where('status', '!=', 'rejected')
       .execute(),
   ]);
-  return { teamAccounts: team.n + invites.n, branches: branches.n, modes: modes.map((m) => m.mode) };
+  return {
+    teamAccounts: team.n + invites.n,
+    branches: branches.n,
+    modes: modes.map((m) => m.mode),
+  };
 }
 
 /** The plan limits for team accounts and branches (null: unlimited). */
@@ -686,7 +690,11 @@ export class SubscriptionsService {
         ]),
       )
       .execute();
-    return { intentId: intent.intentId, clientSecret: intent.clientSecret, amountFils: inv.total_fils };
+    return {
+      intentId: intent.intentId,
+      clientSecret: intent.clientSecret,
+      amountFils: inv.total_fils,
+    };
   }
 
   private async activeSubscription(trx: Trx, businessId: string) {
@@ -705,7 +713,9 @@ export class SubscriptionsService {
     businessId: string,
     input: { planKey: string; interval: SubscriptionInterval },
     meta: RequestMeta,
-  ): Promise<SubscriptionCheckoutView | { subscription: SubscriptionView; invoice: null; payment: null }> {
+  ): Promise<
+    SubscriptionCheckoutView | { subscription: SubscriptionView; invoice: null; payment: null }
+  > {
     this.refuseInProduction();
     const now = this.clock.now();
     const actor: Actor = { type: 'business_user', id: userId };
@@ -810,7 +820,11 @@ export class SubscriptionsService {
       .selectAll()
       .where('id', '=', outcome.subId)
       .executeTakeFirstOrThrow();
-    return { subscription: await this.subscriptionView(this.db, sub), invoice: null, payment: null };
+    return {
+      subscription: await this.subscriptionView(this.db, sub),
+      invoice: null,
+      payment: null,
+    };
   }
 
   private async auditChange(
@@ -839,7 +853,13 @@ export class SubscriptionsService {
    * window, which ends now with the unused part refunded, and a subscription that is past due or
    * suspended, which ends now. A pending checkout simply expires.
    */
-  async cancel(actor: Actor, businessId: string, reason: string | null, meta: RequestMeta, immediately = false) {
+  async cancel(
+    actor: Actor,
+    businessId: string,
+    reason: string | null,
+    meta: RequestMeta,
+    immediately = false,
+  ) {
     const now = this.clock.now();
     const done = await this.db.transaction().execute(async (trx) => {
       await this.lockBusiness(trx, businessId);
@@ -936,7 +956,10 @@ export class SubscriptionsService {
       inv.total_fils > 0 ? Math.round((inv.refunded_fils * inv.net_fils) / inv.total_fils) : 0;
     const net = Math.min(share, inv.net_fils - refundedNet);
     if (net <= 0) return null;
-    const vat = inv.net_fils > 0 ? Math.floor((inv.vat_fils * net * 2 + inv.net_fils) / (inv.net_fils * 2)) : 0;
+    const vat =
+      inv.net_fils > 0
+        ? Math.floor((inv.vat_fils * net * 2 + inv.net_fils) / (inv.net_fils * 2))
+        : 0;
     const refund = await trx
       .insertInto('billing_refunds')
       .values({
@@ -947,7 +970,10 @@ export class SubscriptionsService {
         vat_fils: vat,
         amount_fils: net + vat,
         method: inv.paid_via === 'simulated' ? 'simulated' : 'bank_transfer',
-        reason: reason && reason.trim().length >= 3 ? reason : 'Annual plan canceled within the refund window',
+        reason:
+          reason && reason.trim().length >= 3
+            ? reason
+            : 'Annual plan canceled within the refund window',
       })
       .returning('id')
       .executeTakeFirstOrThrow();
@@ -1055,7 +1081,9 @@ export class SubscriptionsService {
       .where('current_period_end', '<=', now)
       .execute();
     for (const { id } of ending) {
-      const r = await this.db.transaction().execute((trx) => this.endOfPeriod(trx, id, graceDays, now));
+      const r = await this.db
+        .transaction()
+        .execute((trx) => this.endOfPeriod(trx, id, graceDays, now));
       if (r) counts[r] += 1;
     }
 
@@ -1076,7 +1104,10 @@ export class SubscriptionsService {
               .where((x) =>
                 x.or([
                   x('i.status', '=', 'open'),
-                  x.and([x('i.status', '=', 'paid'), x('i.period_start', '=', x.ref('s.current_period_end'))]),
+                  x.and([
+                    x('i.status', '=', 'paid'),
+                    x('i.period_start', '=', x.ref('s.current_period_end')),
+                  ]),
                 ]),
               ),
           ),
@@ -1103,7 +1134,11 @@ export class SubscriptionsService {
       const sent = await this.db.transaction().execute(async (trx) => {
         const claimed = await trx
           .insertInto('subscription_notices')
-          .values({ subscription_id: r.subscription_id, notice_key: `reminder:${r.id}`, sent_at: now })
+          .values({
+            subscription_id: r.subscription_id,
+            notice_key: `reminder:${r.id}`,
+            sent_at: now,
+          })
           .onConflict((oc) => oc.doNothing())
           .returning('notice_key')
           .executeTakeFirst();
@@ -1166,7 +1201,14 @@ export class SubscriptionsService {
       await voidInvoice(trx, open, 'The period ended before the upgrade was paid', SYSTEM, now);
     }
     if (sub.cancel_at_period_end) {
-      await endSubscription(trx, sub, 'canceled', 'Canceled at the period end', SYSTEM, sub.current_period_end);
+      await endSubscription(
+        trx,
+        sub,
+        'canceled',
+        'Canceled at the period end',
+        SYSTEM,
+        sub.current_period_end,
+      );
       return 'ended';
     }
     const paid = await trx

@@ -82,7 +82,9 @@ export class InvitationsService {
     const token = randomToken(32);
     const row = await this.db.transaction().execute(async (trx) => {
       // M-10: a subscription's plan limits team accounts (ADR-0049 4.3).
-      await sql`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${ctx.businessId}`}))`.execute(trx);
+      await sql`SELECT pg_advisory_xact_lock(hashtext(${`subscription:${ctx.businessId}`}))`.execute(
+        trx,
+      );
       await assertPlanLimit(trx, ctx.businessId, 'limit.team_accounts');
       const created = await trx
         .insertInto('business_invitations')

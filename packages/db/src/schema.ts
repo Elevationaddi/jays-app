@@ -3060,11 +3060,7 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'occurred_at',
     'created_at',
   ],
-  subscription_notices: [
-    'subscription_id',
-    'notice_key',
-    'sent_at',
-  ],
+  subscription_notices: ['subscription_id', 'notice_key', 'sent_at'],
   fee_rules: [
     'id',
     'mode',

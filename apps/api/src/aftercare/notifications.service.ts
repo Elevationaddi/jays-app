@@ -503,7 +503,7 @@ export class NotificationsService {
           'finance.view',
           `/business/${businessId}/billing`,
         );
-        const locale = recipients[0]?.locale ?? 'en';
+        const locale = forLocale ?? recipients[0]?.locale ?? 'en';
         const plan = await this.db
           .selectFrom('billing_products')
           .select(['name_en', 'name_ar'])

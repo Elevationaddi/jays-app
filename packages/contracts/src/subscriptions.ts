@@ -80,9 +80,31 @@ export const billingInvoiceSchema = z.object({
 });
 export type BillingInvoiceView = z.infer<typeof billingInvoiceSchema>;
 
+export const SUBSCRIPTION_EVENT_KINDS = [
+  'checkout_started',
+  'activated',
+  'renewal_invoiced',
+  'renewed',
+  'payment_failed',
+  'past_due',
+  'suspended',
+  'reactivated',
+  'upgrade_started',
+  'upgraded',
+  'change_scheduled',
+  'change_canceled',
+  'changed',
+  'cancel_scheduled',
+  'cancel_reverted',
+  'canceled',
+  'expired',
+  'refunded',
+  'invoice_voided',
+] as const;
+
 export const subscriptionEventSchema = z.object({
   id: z.string().uuid(),
-  kind: z.string(),
+  kind: z.enum(SUBSCRIPTION_EVENT_KINDS),
   fromStatus: z.string().nullable(),
   toStatus: z.string().nullable(),
   planKey: z.string().nullable(),
