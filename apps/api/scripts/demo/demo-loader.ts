@@ -107,6 +107,9 @@ export async function runDemoLoad(input: DemoLoadInput): Promise<DemoLoadResult>
   }
 }
 
+/** Founder decision D2: 10% default commission on products and services. */
+export const DEFAULT_COMMISSION_BPS = 1_000;
+
 async function load(
   env: DemoLoadInput,
   onHarness: (close: () => Promise<void>) => void,
@@ -167,6 +170,30 @@ async function load(
     throw new DemoLoadRefused(
       'Refusing: demonstration accounts already exist. Reset the database to reload.',
     );
+  }
+
+  // Default commission (founder decision D2: 10% on products and services). A fresh database has
+  // no fee rule, and with none every earning records 0% commission. Rules are append-only, so a
+  // database that already has a platform-wide rule for a mode keeps it.
+  for (const mode of ['shop', 'services'] as const) {
+    const existing = await h.db
+      .selectFrom('fee_rules')
+      .select('id')
+      .where('mode', '=', mode)
+      .where('business_id', 'is', null)
+      .where('category_id', 'is', null)
+      .executeTakeFirst();
+    if (!existing) {
+      await h.db
+        .insertInto('fee_rules')
+        .values({
+          mode,
+          commission_bps: DEFAULT_COMMISSION_BPS,
+          effective_at: new Date('2026-01-01T00:00:00Z'),
+          reason: 'Default 10% commission (founder decision D2), demonstration data',
+        })
+        .execute();
+    }
   }
 
   // --- Small helpers ---------------------------------------------------------------------------
