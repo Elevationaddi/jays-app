@@ -1,5 +1,6 @@
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type {
+  AddonOptionView,
   BillingInvoiceView,
   BusinessBillingView,
   SubscriptionCheckoutView,
@@ -17,6 +18,7 @@ import {
   plusDays,
   resolveEntitlements,
   SUBSCRIPTION_CUTOVER_APPROVED,
+  unusedShare,
   upgradeCharge,
   type PlanFitProblem,
   type SubscriptionInterval,
@@ -32,6 +34,8 @@ import { setting } from '../finance/ledger.js';
 import { PAYMENT_PROVIDER, type PaymentProvider } from '../payments/provider.js';
 import { loadCatalog } from './catalog.service.js';
 import {
+  activeItems,
+  addonPrice,
   type Actor,
   type Conn,
   currentPeriodInvoice,
@@ -39,6 +43,7 @@ import {
   type InvoiceRow,
   issueInvoice,
   lockSubscription,
+  nextNumber,
   notFound,
   notify,
   openSubscription,
@@ -47,11 +52,13 @@ import {
   recordEvent,
   refundNumber,
   releaseDeferred,
+  renewalAddonLines,
   rollToRenewal,
   settleInvoice,
   type SubRow,
   SYSTEM,
   type Trx,
+  vatFor,
   voidInvoice,
 } from './subscription-lifecycle.js';
 
@@ -110,11 +117,48 @@ async function planLimits(conn: Conn, planKey: string) {
   return { teamAccounts: get('limit.team_accounts'), branches: get('limit.branches') };
 }
 
-async function fitProblems(conn: Conn, businessId: string, planKey: string, modes: string[]) {
-  const [usage, limits] = await Promise.all([
+/**
+ * Team accounts and branches that the subscription's add-ons add to the plan (extra team account,
+ * extra branch). With `renewing`, the quantities that renew at the period end.
+ */
+export async function addonLimits(conn: Conn, subscriptionId: string | null, renewing = false) {
+  const out = { teamAccounts: 0, branches: 0 };
+  if (!subscriptionId) return out;
+  const rows = await conn
+    .selectFrom('subscription_items as i')
+    .innerJoin('billing_product_features as f', 'f.product_key', 'i.product_key')
+    .select(['f.feature_key', 'f.limit_value', 'i.quantity', 'i.next_quantity'])
+    .where('i.subscription_id', '=', subscriptionId)
+    .where('i.status', '=', 'active')
+    .where('f.feature_key', 'in', ['limit.team_accounts', 'limit.branches'])
+    .execute();
+  for (const r of rows) {
+    const units = renewing ? (r.next_quantity ?? r.quantity) : r.quantity;
+    const add = (r.limit_value ?? 0) * units;
+    if (r.feature_key === 'limit.team_accounts') out.teamAccounts += add;
+    else out.branches += add;
+  }
+  return out;
+}
+
+const plus = (limit: number | null, add: number) => (limit === null ? null : limit + add);
+
+async function fitProblems(
+  conn: Conn,
+  businessId: string,
+  planKey: string,
+  modes: string[],
+  subscriptionId: string | null = null,
+) {
+  const [usage, plan, extra] = await Promise.all([
     businessUsage(conn, businessId),
     planLimits(conn, planKey),
+    addonLimits(conn, subscriptionId, true),
   ]);
+  const limits = {
+    teamAccounts: plus(plan.teamAccounts, extra.teamAccounts),
+    branches: plus(plan.branches, extra.branches),
+  };
   return planFitProblems({
     planModes: modes,
     businessModes: usage.modes,
@@ -137,8 +181,14 @@ export async function assertPlanLimit(
 ) {
   const sub = await openSubscription(conn, businessId);
   if (!sub || sub.status === 'pending') return;
-  const limits = await planLimits(conn, sub.plan_key);
-  const limit = feature === 'limit.team_accounts' ? limits.teamAccounts : limits.branches;
+  const [plan, extra] = await Promise.all([
+    planLimits(conn, sub.plan_key),
+    addonLimits(conn, sub.id),
+  ]);
+  const limit =
+    feature === 'limit.team_accounts'
+      ? plus(plan.teamAccounts, extra.teamAccounts)
+      : plus(plan.branches, extra.branches);
   if (limit === null) return;
   const usage = await businessUsage(conn, businessId);
   const used = feature === 'limit.team_accounts' ? usage.teamAccounts : usage.branches;
@@ -322,13 +372,19 @@ export class SubscriptionsService {
     if (!sub) return null;
     const catalog = await loadCatalog(this.db);
     const entitled = sub.status === 'active' || sub.status === 'past_due';
+    const items = entitled ? await activeItems(conn, sub.id) : [];
     return {
       sub,
       entitled,
       features: resolveEntitlements({
         products: catalog.products,
         features: catalog.features,
-        sources: entitled ? [{ productKey: sub.plan_key, quantity: 1 }] : [],
+        sources: entitled
+          ? [
+              { productKey: sub.plan_key, quantity: 1 },
+              ...items.map((i) => ({ productKey: i.product_key, quantity: i.quantity })),
+            ]
+          : [],
         liveAiApproved: LIVE_AI_APPROVED,
       }),
       catalog,
@@ -374,6 +430,8 @@ export class SubscriptionsService {
           .executeTakeFirst()
       : undefined;
     const ent = await this.entitlements(this.db, businessId);
+    const live = sub && !['canceled', 'expired'].includes(sub.status) ? sub : null;
+    const extra = await addonLimits(this.db, live?.id ?? null, true);
     const options = await Promise.all(
       plans.map(async (p) => {
         const [month, year, limits] = await Promise.all([
@@ -395,8 +453,8 @@ export class SubscriptionsService {
           problems: planFitProblems({
             planModes: p.modes,
             businessModes: usage.modes,
-            teamAccounts: limits.teamAccounts,
-            branches: limits.branches,
+            teamAccounts: plus(limits.teamAccounts, extra.teamAccounts),
+            branches: plus(limits.branches, extra.branches),
             activeTeamAccounts: usage.teamAccounts,
             activeBranches: usage.branches,
           }),
@@ -420,10 +478,58 @@ export class SubscriptionsService {
         : [],
       usage: { teamAccounts: usage.teamAccounts, branches: usage.branches },
       plans: options,
+      addons: await this.addonOptions(live, ent),
+      addonsAvailable:
+        !!live &&
+        live.status === 'active' &&
+        live.billing_interval === 'month' &&
+        live.next_interval !== 'year',
       foundingOfferEligible: eligible,
       foundingOfferDays: offerDays,
       checkoutAvailable: this.checkoutAvailable(),
     };
+  }
+
+  /** Live add-ons for the plan's modes, with what the business holds of each. */
+  private async addonOptions(
+    sub: SubRow | null,
+    ent: Awaited<ReturnType<SubscriptionsService['entitlements']>>,
+  ) {
+    const now = this.clock.now();
+    const catalog = ent?.catalog ?? (await loadCatalog(this.db));
+    const planModes = sub ? (catalog.products.get(sub.plan_key)?.modes ?? []) : [];
+    const items = sub ? await activeItems(this.db, sub.id) : [];
+    const out: AddonOptionView[] = [];
+    for (const product of catalog.products.values()) {
+      if (product.kind !== 'addon' || product.audience !== 'business') continue;
+      const held = items.find((i) => i.product_key === product.key);
+      if (product.status !== 'live' && !held) continue;
+      if (product.modes.length > 0 && !product.modes.some((m) => planModes.includes(m)) && !held) {
+        continue;
+      }
+      const price = await addonPrice(this.db, product.key, now);
+      if (!price) continue;
+      const stackable = product.grants.some(
+        (g) => catalog.features.get(g.feature)?.kind === 'quantity',
+      );
+      const included =
+        !stackable &&
+        product.grants.length > 0 &&
+        product.grants.every((g) => ent?.features.has(g.feature) ?? false) &&
+        !held;
+      out.push({
+        productKey: product.key,
+        name: product.name,
+        group: product.group,
+        unitFils: price.unitFils,
+        unit: price.unit,
+        stackable,
+        quantity: held?.quantity ?? 0,
+        nextQuantity: held ? (held.next_quantity ?? held.quantity) : 0,
+        included,
+      });
+    }
+    return out;
   }
 
   async invoices(businessId: string): Promise<BillingInvoiceView[]> {
@@ -447,7 +553,12 @@ export class SubscriptionsService {
       .leftJoin('billing_invoices as i', 'i.id', 'e.invoice_id')
       .leftJoin('admin_accounts as a', 'a.id', 'e.actor_id')
       .leftJoin('users as u', 'u.id', 'e.actor_id')
+      .leftJoin('billing_products as p', 'p.key', 'e.product_key')
       .select([
+        'e.product_key',
+        'e.quantity',
+        'p.name_en as product_en',
+        'p.name_ar as product_ar',
         'e.id',
         'e.kind',
         'e.from_status',
@@ -475,6 +586,9 @@ export class SubscriptionsService {
       planKey: r.plan_key,
       interval: r.billing_interval,
       invoiceNumber: r.invoice_number,
+      productKey: r.product_key,
+      productName: r.product_en && r.product_ar ? { en: r.product_en, ar: r.product_ar } : null,
+      quantity: r.quantity,
       actorType: r.actor_type,
       actorName:
         r.actor_type === 'admin'
@@ -767,7 +881,13 @@ export class SubscriptionsService {
         });
         return { subId: sub.id, invoiceId: null };
       }
-      const problems = await fitProblems(trx, businessId, next.planKey, next.modes);
+      if (next.interval === 'year' && (await activeItems(trx, sub.id)).length > 0) {
+        throw conflict(
+          'ADDONS_MONTHLY_ONLY',
+          'Add-ons are billed monthly. Remove them before moving to an annual plan.',
+        );
+      }
+      const problems = await fitProblems(trx, businessId, next.planKey, next.modes, sub.id);
       if (problems.length > 0) throw doesNotFit(problems);
       if (open) await voidInvoice(trx, open, 'Superseded by a plan change', actor, now);
       if (kind === 'downgrade') {
@@ -1062,6 +1182,280 @@ export class SubscriptionsService {
    * The hourly billing run (ADR-0049 4.1). Each step works one subscription per transaction and
    * re-checks it under its lock, so overlapping runs and API instances are safe.
    */
+  // Add-ons ---------------------------------------------------------------------------------
+
+  /**
+   * Adds units of an add-on (ADR-0049 2.3, M-08): invoiced now for the rest of the current
+   * monthly period at its monthly price, applied when paid, then renewed with the plan. Only
+   * live add-ons whose mode the plan covers; an add-on that grants nothing new is refused.
+   */
+  async buyAddon(
+    userId: string,
+    businessId: string,
+    input: { productKey: string; quantity: number },
+    meta: RequestMeta,
+  ): Promise<SubscriptionCheckoutView> {
+    this.refuseInProduction();
+    const now = this.clock.now();
+    const actor: Actor = { type: 'business_user', id: userId };
+    const result = await this.db.transaction().execute(async (trx) => {
+      await this.lockBusiness(trx, businessId);
+      const sub = await this.activeSubscription(trx, businessId);
+      if (sub.status !== 'active' || !sub.current_period_start || !sub.current_period_end) {
+        throw conflict(
+          'SUBSCRIPTION_NOT_ACTIVE',
+          'Add-ons can be added while the subscription is active and paid up.',
+        );
+      }
+      if (sub.billing_interval !== 'month' || sub.next_interval === 'year') {
+        throw conflict(
+          'ADDONS_MONTHLY_ONLY',
+          'Add-ons are billed monthly and can be added to monthly plans only.',
+        );
+      }
+      const price = await addonPrice(trx, input.productKey, now);
+      if (!price || price.status !== 'live') {
+        throw new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'ADDON_NOT_AVAILABLE',
+          'This add-on is not on sale.',
+        );
+      }
+      const plan = await planPrice(trx, sub.plan_key, sub.billing_interval, now);
+      if (price.modes.length > 0 && !price.modes.some((m) => plan?.modes.includes(m))) {
+        throw new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'ADDON_NOT_FOR_PLAN',
+          'This add-on is for a mode the plan does not cover.',
+        );
+      }
+      const ent = await this.entitlements(trx, businessId);
+      const product = ent?.catalog.products.get(input.productKey);
+      const grants = product?.grants ?? [];
+      const redundant =
+        grants.length > 0 &&
+        grants.every(
+          (g) =>
+            ent?.catalog.features.get(g.feature)?.kind === 'access' && ent.features.has(g.feature),
+        );
+      if (redundant) {
+        throw conflict('ALREADY_INCLUDED', 'The plan or another add-on already includes this.');
+      }
+      const held = (await activeItems(trx, sub.id)).find((i) => i.product_key === input.productKey);
+      if ((held?.quantity ?? 0) + input.quantity > 100) {
+        throw new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'VALIDATION_FAILED',
+          'At most 100 units of an add-on.',
+        );
+      }
+      const open = await trx
+        .selectFrom('billing_invoices')
+        .select('id')
+        .where('subscription_id', '=', sub.id)
+        .where((eb) =>
+          eb.or([
+            eb('status', '=', 'open'),
+            eb.and([eb('status', '=', 'paid'), eb('period_start', '=', sub.current_period_end!)]),
+          ]),
+        )
+        .executeTakeFirst();
+      if (open) {
+        throw conflict(
+          'INVOICE_OPEN',
+          'Pay the open invoice first. Once the renewal is invoiced, add-ons can be added again from the next period.',
+        );
+      }
+      const amount = unusedShare(
+        price.unitFils * input.quantity,
+        sub.current_period_start,
+        sub.current_period_end,
+        now,
+      );
+      const number = await nextNumber(trx, 'JSI', now);
+      const { vatBps, vatFils } = await vatFor(trx, amount, now);
+      const invoice = await trx
+        .insertInto('billing_invoices')
+        .values({
+          number,
+          business_id: businessId,
+          subscription_id: sub.id,
+          kind: 'addon',
+          plan_key: sub.plan_key,
+          billing_interval: 'month',
+          price_id: null,
+          period_start: now,
+          period_end: sub.current_period_end,
+          subtotal_fils: amount,
+          credit_fils: 0,
+          net_fils: amount,
+          vat_bps: vatBps,
+          vat_fils: vatFils,
+          total_fils: amount + vatFils,
+          due_at: now,
+          issued_at: now,
+        })
+        .returningAll()
+        .executeTakeFirstOrThrow();
+      await trx
+        .insertInto('billing_invoice_lines')
+        .values({
+          invoice_id: invoice.id,
+          line_no: 1,
+          kind: 'addon',
+          product_key: input.productKey,
+          description_en: `${price.name.en}${input.quantity > 1 ? ` × ${input.quantity}` : ''}, rest of the current month`,
+          description_ar: `${price.name.ar}${input.quantity > 1 ? ` × ${input.quantity}` : ''}، لبقية الشهر الحالي`,
+          quantity: input.quantity,
+          amount_fils: amount,
+        })
+        .execute();
+      await recordEvent(trx, sub, 'addon_invoiced', {
+        at: now,
+        actor,
+        from: sub.status,
+        to: sub.status,
+        invoiceId: invoice.id,
+        productKey: input.productKey,
+        quantity: input.quantity,
+      });
+      if (invoice.total_fils === 0) await settleInvoice(trx, invoice.id, 'none', actor, now);
+      await writeAudit(trx, {
+        actorType: 'user',
+        actorId: userId,
+        action: 'billing.addon_buy',
+        targetType: 'business_subscription',
+        targetId: sub.id,
+        businessId,
+        diff: { productKey: input.productKey, quantity: input.quantity, invoice: invoice.number },
+        requestId: meta.requestId,
+      });
+      return { subId: sub.id, invoiceId: invoice.id };
+    });
+    return this.checkoutView(businessId, result.subId, result.invoiceId);
+  }
+
+  /**
+   * Sets how many units of an add-on renew at the period end (M-08: fewer units and removal wait
+   * for the period end; more units are bought with buyAddon). The current quantity cancels a
+   * scheduled change. An open renewal invoice is reissued on the next run.
+   */
+  async scheduleAddon(
+    userId: string,
+    businessId: string,
+    productKey: string,
+    quantity: number,
+    meta: RequestMeta,
+  ) {
+    const now = this.clock.now();
+    const actor: Actor = { type: 'business_user', id: userId };
+    await this.db.transaction().execute(async (trx) => {
+      await this.lockBusiness(trx, businessId);
+      const sub = await this.activeSubscription(trx, businessId);
+      if (sub.status !== 'active' || !sub.current_period_end) {
+        throw conflict(
+          'SUBSCRIPTION_NOT_ACTIVE',
+          'Add-ons can be changed while the subscription is active and paid up.',
+        );
+      }
+      const item = (await activeItems(trx, sub.id)).find((i) => i.product_key === productKey);
+      if (!item) throw notFound();
+      if (quantity > item.quantity) {
+        throw new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'VALIDATION_FAILED',
+          'To add units, buy them: they are invoiced for the rest of the period.',
+        );
+      }
+      const next = quantity === item.quantity ? null : quantity;
+      if (next === item.next_quantity) throw conflict('NO_CHANGE', 'Nothing to change.');
+      const renewal = await trx
+        .selectFrom('billing_invoices')
+        .selectAll()
+        .where('subscription_id', '=', sub.id)
+        .where('period_start', '=', sub.current_period_end)
+        .where('status', 'in', ['open', 'paid'])
+        .executeTakeFirst();
+      if (renewal?.status === 'paid') {
+        throw conflict(
+          'RENEWAL_PAID',
+          'The next period is already paid with these add-ons. Change them during the next period.',
+        );
+      }
+      if (next !== null && next < item.quantity) {
+        const usage = await businessUsage(trx, businessId);
+        const fit = await this.fitAfter(trx, sub, productKey, next, usage);
+        if (fit.length > 0) throw doesNotFit(fit);
+      }
+      await trx
+        .updateTable('subscription_items')
+        .set({ next_quantity: next })
+        .where('id', '=', item.id)
+        .execute();
+      if (renewal) {
+        await voidInvoice(trx, renewal, 'Add-ons changed; reissued', actor, now);
+      }
+      await recordEvent(
+        trx,
+        sub,
+        next === null ? 'addon_change_canceled' : 'addon_change_scheduled',
+        {
+          at: now,
+          actor,
+          from: sub.status,
+          to: sub.status,
+          productKey,
+          quantity: next ?? item.quantity,
+        },
+      );
+      await writeAudit(trx, {
+        actorType: 'user',
+        actorId: userId,
+        action: 'billing.addon_schedule',
+        targetType: 'business_subscription',
+        targetId: sub.id,
+        businessId,
+        diff: { productKey, from: item.quantity, next },
+        requestId: meta.requestId,
+      });
+    });
+    return this.billing(businessId);
+  }
+
+  /** Whether the business still fits its plan once an add-on renews with fewer units. */
+  private async fitAfter(
+    trx: Trx,
+    sub: SubRow,
+    productKey: string,
+    quantity: number,
+    usage: { teamAccounts: number; branches: number },
+  ) {
+    const [plan, extra, grants] = await Promise.all([
+      planLimits(trx, sub.next_plan_key ?? sub.plan_key),
+      addonLimits(trx, sub.id, true),
+      trx
+        .selectFrom('billing_product_features')
+        .select(['feature_key', 'limit_value'])
+        .where('product_key', '=', productKey)
+        .execute(),
+    ]);
+    const item = (await activeItems(trx, sub.id)).find((i) => i.product_key === productKey)!;
+    const before = item.next_quantity ?? item.quantity;
+    const problems: PlanFitProblem[] = [];
+    for (const g of grants) {
+      const delta = (g.limit_value ?? 0) * (before - quantity);
+      if (g.feature_key === 'limit.team_accounts') {
+        const limit = plus(plan.teamAccounts, extra.teamAccounts - delta);
+        if (limit !== null && usage.teamAccounts > limit) problems.push('too_many_team_accounts');
+      }
+      if (g.feature_key === 'limit.branches') {
+        const limit = plus(plan.branches, extra.branches - delta);
+        if (limit !== null && usage.branches > limit) problems.push('too_many_branches');
+      }
+    }
+    return problems;
+  }
+
   async runSchedule(now = this.clock.now()) {
     const counts = {
       invoiced: 0,
@@ -1200,8 +1594,14 @@ export class SubscriptionsService {
       .where('subscription_id', '=', sub.id)
       .where('status', '=', 'open')
       .executeTakeFirst();
-    if (open?.kind === 'upgrade') {
-      await voidInvoice(trx, open, 'The period ended before the upgrade was paid', SYSTEM, now);
+    if (open?.kind === 'upgrade' || open?.kind === 'addon') {
+      await voidInvoice(
+        trx,
+        open,
+        `The period ended before the ${open.kind} was paid`,
+        SYSTEM,
+        now,
+      );
     }
     if (sub.cancel_at_period_end) {
       await endSubscription(
@@ -1248,6 +1648,23 @@ export class SubscriptionsService {
     const sub = await lockSubscription(trx, id);
     if (!sub.current_period_end || sub.cancel_at_period_end) return false;
     if (!['active', 'past_due'].includes(sub.status)) return false;
+    // An unpaid add-on invoice gives way to the renewal (its units were for this period only).
+    const addonOpen = await trx
+      .selectFrom('billing_invoices')
+      .select(['id', 'subscription_id', 'status', 'kind'])
+      .where('subscription_id', '=', sub.id)
+      .where('status', '=', 'open')
+      .where('kind', '=', 'addon')
+      .executeTakeFirst();
+    if (addonOpen) {
+      await voidInvoice(
+        trx,
+        addonOpen,
+        'Unpaid add-on replaced by the renewal invoice',
+        SYSTEM,
+        now,
+      );
+    }
     const existing = await trx
       .selectFrom('billing_invoices')
       .select('id')
@@ -1267,10 +1684,14 @@ export class SubscriptionsService {
       this.log.error({ subscriptionId: sub.id, planKey, interval }, 'no price for the renewal');
       return false;
     }
+    // Add-ons are monthly (an annual add-on price is not approved): they renew with monthly plans.
+    const addons =
+      interval === 'month' ? await renewalAddonLines(trx, sub.id, sub.current_period_end) : [];
     const invoice = await issueInvoice(trx, {
       sub,
       kind: 'renewal',
       price,
+      addons,
       periodStart: sub.current_period_end,
       periodEnd: periodEnd(sub.current_period_end, interval),
       dueAt: sub.current_period_end,

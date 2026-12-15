@@ -1492,6 +1492,20 @@ export function createApiClient(options: ApiClientOptions) {
         subscriptionSchema,
         {},
       ),
+    buyAddon: (businessId: string, body: { productKey: string; quantity: number }) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/addons`,
+        subscriptionCheckoutSchema,
+        body,
+      ),
+    scheduleAddon: (businessId: string, body: { productKey: string; quantity: number }) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/billing/addons/schedule`,
+        businessBillingSchema,
+        body,
+      ),
     payBillingInvoice: (businessId: string, invoiceId: string) =>
       call(
         'POST',

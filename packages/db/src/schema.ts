@@ -1167,7 +1167,7 @@ export interface BusinessSubscriptionsTable {
   updated_at: UpdatedAt;
 }
 
-export type BillingInvoiceKind = 'initial' | 'renewal' | 'upgrade';
+export type BillingInvoiceKind = 'initial' | 'renewal' | 'upgrade' | 'addon';
 export type BillingInvoiceStatus = 'open' | 'paid' | 'void';
 export type BillingPaidVia = 'simulated' | 'bank_transfer' | 'none';
 
@@ -1210,7 +1210,7 @@ export interface BillingInvoiceLinesTable {
   id: Id;
   invoice_id: string;
   line_no: number;
-  kind: 'plan' | 'upgrade_credit' | 'founding_offer';
+  kind: 'plan' | 'addon' | 'upgrade_credit' | 'founding_offer';
   product_key: string | null;
   description_en: string;
   description_ar: string;
@@ -1270,7 +1270,13 @@ export type SubscriptionEventKind =
   | 'canceled'
   | 'expired'
   | 'refunded'
-  | 'invoice_voided';
+  | 'invoice_voided'
+  | 'addon_invoiced'
+  | 'addon_added'
+  | 'addon_change_scheduled'
+  | 'addon_change_canceled'
+  | 'addon_changed'
+  | 'addon_removed';
 
 export interface SubscriptionEventsTable {
   id: Id;
@@ -1287,6 +1293,24 @@ export interface SubscriptionEventsTable {
   reason: string | null;
   occurred_at: Timestamp;
   created_at: CreatedAt;
+  product_key: string | null;
+  quantity: number | null;
+}
+
+/** Add-ons on a subscription (migration 0036); quantity add-ons add up. */
+export interface SubscriptionItemsTable {
+  id: Id;
+  subscription_id: string;
+  business_id: string;
+  product_key: string;
+  status: 'active' | 'ended';
+  quantity: number;
+  /** Null keeps the quantity at renewal; 0 removes the add-on at the period end. */
+  next_quantity: number | null;
+  started_at: Timestamp;
+  ended_at: Timestamp | null;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
 }
 
 export interface SubscriptionNoticesTable {
@@ -2178,6 +2202,7 @@ export interface Database {
   billing_bank_transfers: BillingBankTransfersTable;
   billing_refunds: BillingRefundsTable;
   subscription_events: SubscriptionEventsTable;
+  subscription_items: SubscriptionItemsTable;
   subscription_notices: SubscriptionNoticesTable;
   finance_settings: FinanceSettingsTable;
   payouts: PayoutsTable;
@@ -3059,6 +3084,21 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'reason',
     'occurred_at',
     'created_at',
+    'product_key',
+    'quantity',
+  ],
+  subscription_items: [
+    'id',
+    'subscription_id',
+    'business_id',
+    'product_key',
+    'status',
+    'quantity',
+    'next_quantity',
+    'started_at',
+    'ended_at',
+    'created_at',
+    'updated_at',
   ],
   subscription_notices: ['subscription_id', 'notice_key', 'sent_at'],
   fee_rules: [

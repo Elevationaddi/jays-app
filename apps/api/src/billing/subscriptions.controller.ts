@@ -23,6 +23,8 @@ import {
   changePlanInputSchema,
   settleRefundInputSchema,
   subscribeInputSchema,
+  buyAddonInputSchema,
+  scheduleAddonInputSchema,
   subscriptionCheckoutSchema,
   subscriptionEventSchema,
   subscriptionSchema,
@@ -190,6 +192,54 @@ export class BusinessBillingController {
     @Req() req: Request,
   ) {
     return this.subs.resume(user.userId, ctx.businessId, requestMeta(req));
+  }
+
+  @Post('addons')
+  @HttpCode(HttpStatus.CREATED)
+  @RequireBusinessCapability('billing.manage')
+  @businessParam
+  @ApiOperation({
+    summary: 'Owner: add units of an add-on (invoiced for the rest of the month)',
+    description:
+      'Monthly plans only. Applies when the invoice is paid and then renews with the plan. 422 ADDON_NOT_AVAILABLE, ADDON_NOT_FOR_PLAN; 409 SUBSCRIPTION_NOT_ACTIVE, ADDONS_MONTHLY_ONLY, ALREADY_INCLUDED, INVOICE_OPEN, CUTOVER_NOT_APPROVED.',
+  })
+  @ApiZodBody(buyAddonInputSchema)
+  @ApiZodResponse(201, subscriptionCheckoutSchema, 'The subscription, invoice and payment.')
+  @ApiErrors(400, 401, 403, 404, 409, 422, 503)
+  buyAddon(
+    @CurrentBusiness() ctx: BusinessContext,
+    @CurrentUser() user: UserPrincipal,
+    @ZodBody(buyAddonInputSchema) body: z.output<typeof buyAddonInputSchema>,
+    @Req() req: Request,
+  ) {
+    return this.subs.buyAddon(user.userId, ctx.businessId, body, requestMeta(req));
+  }
+
+  @Post('addons/schedule')
+  @HttpCode(HttpStatus.OK)
+  @RequireBusinessCapability('billing.manage')
+  @businessParam
+  @ApiOperation({
+    summary: 'Owner: set how many units of an add-on renew at the period end',
+    description:
+      'Fewer units or 0 (remove) apply at the period end (M-08); the current quantity cancels a scheduled change. 409 NO_CHANGE, RENEWAL_PAID, PLAN_DOES_NOT_FIT.',
+  })
+  @ApiZodBody(scheduleAddonInputSchema)
+  @ApiZodResponse(200, businessBillingSchema, 'The billing view.')
+  @ApiErrors(400, 401, 403, 404, 409, 422)
+  scheduleAddon(
+    @CurrentBusiness() ctx: BusinessContext,
+    @CurrentUser() user: UserPrincipal,
+    @ZodBody(scheduleAddonInputSchema) body: z.infer<typeof scheduleAddonInputSchema>,
+    @Req() req: Request,
+  ) {
+    return this.subs.scheduleAddon(
+      user.userId,
+      ctx.businessId,
+      body.productKey,
+      body.quantity,
+      requestMeta(req),
+    );
   }
 
   @Post('invoices/:invoiceId/pay')

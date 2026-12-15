@@ -182,6 +182,17 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'billing.error.stale';
     case 'NO_CHANGE':
       return 'billing.error.noChange';
+    case 'ADDONS_MONTHLY_ONLY':
+      return 'billing.addons.monthlyOnly';
+    case 'ADDON_NOT_AVAILABLE':
+    case 'ADDON_NOT_FOR_PLAN':
+      return 'billing.error.addonNotAvailable';
+    case 'ALREADY_INCLUDED':
+      return 'billing.addons.included';
+    case 'INVOICE_OPEN':
+      return 'billing.error.invoiceOpen';
+    case 'RENEWAL_PAID':
+      return 'billing.error.renewalPaid';
     case 'BANK_TRANSFER_PENDING':
       return 'billing.transferPending';
     case 'CUTOVER_NOT_APPROVED':

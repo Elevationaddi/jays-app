@@ -647,6 +647,8 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'فرع إضافي',
     [g('limit.branches', 1)],
     [monthly(99, 'branch')],
+    // Live since C5 (migration 0036): the limit it raises is enforced.
+    { status: 'live' },
   ),
   p(
     'addon.additional_staff',
@@ -656,6 +658,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'حساب موظف إضافي',
     [g('limit.team_accounts', 1)],
     [monthly(19, 'seat')],
+    { status: 'live' },
   ),
   addon('mgmt.staff_reporting', 59, ['services']),
   addon('mgmt.financial_reporting', 79),

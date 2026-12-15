@@ -2,7 +2,15 @@ import type { MessageKey } from '@jays/i18n';
 import { Workspace, loadBusiness, money } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
-import { cancelPlan, changePlan, choosePlan, payInvoice, resumePlan } from '../billing-actions';
+import {
+  buyAddon,
+  cancelPlan,
+  changePlan,
+  choosePlan,
+  payInvoice,
+  resumePlan,
+  scheduleAddon,
+} from '../billing-actions';
 
 type Search = Promise<Record<string, string | undefined>>;
 const DONE = [
@@ -15,6 +23,9 @@ const DONE = [
   'resumed',
   'paymentSent',
   'paymentFailed',
+  'addonInvoiced',
+  'addonAdded',
+  'addonScheduled',
 ] as const;
 
 /**
@@ -62,6 +73,8 @@ export default async function BillingPage({
     ? tr(`billing.done.${query['done'] as (typeof DONE)[number]}`)
     : undefined;
   const canBuy = manage && billing.checkoutAvailable;
+  // Add-ons bill monthly: with add-ons running, annual billing is not offered.
+  const hasAddons = billing.addons.some((a) => a.quantity > 0);
   const badge = (status: string) =>
     ({ active: 'active', pending: 'onboarding', past_due: 'onboarding' })[status] ??
     'not_activated';
@@ -257,7 +270,9 @@ export default async function BillingPage({
                             {p.monthFils !== null && !(current && live?.interval === 'month') ? (
                               <option value="month">{tr('subscription.interval.month')}</option>
                             ) : null}
-                            {p.yearFils !== null && !(current && live?.interval === 'year') ? (
+                            {p.yearFils !== null &&
+                            !(current && live?.interval === 'year') &&
+                            !hasAddons ? (
                               <option value="year">{tr('subscription.interval.year')}</option>
                             ) : null}
                           </select>
@@ -277,6 +292,98 @@ export default async function BillingPage({
           {tr('billing.pricesExVat')}
         </p>
       </section>
+
+      {live && billing.addons.length ? (
+        <section className="card" aria-labelledby="addons" style={{ marginBottom: 16 }}>
+          <h2 id="addons">{tr('billing.addons.title')}</h2>
+          <p className="muted">
+            {tr(billing.addonsAvailable ? 'billing.addons.hint' : 'billing.addons.monthlyOnly')}
+          </p>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>{tr('billing.addons.name')}</th>
+                  <th>{tr('billing.addons.price')}</th>
+                  <th>{tr('billing.addons.held')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {billing.addons.map((a) => (
+                  <tr key={a.productKey}>
+                    <td>
+                      <strong>{a.name[locale]}</strong>
+                      {a.included ? (
+                        <div className="muted" style={{ fontSize: 13 }}>
+                          {tr('billing.addons.included')}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td>
+                      {tr(a.stackable ? 'billing.addons.perUnit' : 'billing.addons.perMonth', {
+                        amount: money(a.unitFils, locale),
+                      })}
+                    </td>
+                    <td>
+                      {a.quantity}
+                      {a.nextQuantity !== a.quantity ? (
+                        <div className="muted" style={{ fontSize: 13 }}>
+                          {tr('billing.addons.next', { quantity: a.nextQuantity })}
+                        </div>
+                      ) : null}
+                    </td>
+                    <td>
+                      {canBuy &&
+                      billing.addonsAvailable &&
+                      !open &&
+                      !a.included &&
+                      (a.stackable || a.quantity === 0) ? (
+                        <form action={buyAddon} className="inline-form">
+                          <input type="hidden" name="businessId" value={businessId} />
+                          <input type="hidden" name="productKey" value={a.productKey} />
+                          {a.stackable ? (
+                            <select name="quantity" aria-label={tr('billing.addons.quantity')}>
+                              {[1, 2, 3, 4, 5].map((n) => (
+                                <option key={n} value={n}>
+                                  {n}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input type="hidden" name="quantity" value="1" />
+                          )}
+                          <button type="submit" className="primary">
+                            {tr('billing.addons.add')}
+                          </button>
+                        </form>
+                      ) : null}
+                      {manage && a.quantity > 0 ? (
+                        <form action={scheduleAddon} className="inline-form">
+                          <input type="hidden" name="businessId" value={businessId} />
+                          <input type="hidden" name="productKey" value={a.productKey} />
+                          <select
+                            name="quantity"
+                            defaultValue={a.nextQuantity}
+                            aria-label={tr('billing.addons.renewWith')}
+                          >
+                            {Array.from({ length: a.quantity + 1 }, (_, n) => (
+                              <option key={n} value={n}>
+                                {n === 0 ? tr('billing.addons.remove') : n}
+                              </option>
+                            ))}
+                          </select>
+                          <button type="submit">{tr('billing.addons.renewWith')}</button>
+                        </form>
+                      ) : null}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
 
       {billing.entitlements.length ? (
         <section className="card" aria-labelledby="included" style={{ marginBottom: 16 }}>
@@ -349,7 +456,10 @@ export default async function BillingPage({
           <ol className="timeline">
             {history.map((e) => (
               <li key={e.id}>
-                <strong>{tr(`subscription.event.${e.kind}`)}</strong>{' '}
+                <strong>{tr(`subscription.event.${e.kind}`)}</strong>
+                {e.productName
+                  ? ` · ${e.productName[locale]}${e.quantity !== null ? ` (${e.quantity})` : ''}`
+                  : ''}{' '}
                 <span className="muted">
                   {when(e.occurredAt)} · {tr(`subscription.actor.${e.actorType}`)}
                   {e.invoiceNumber ? ` · ${e.invoiceNumber}` : ''}

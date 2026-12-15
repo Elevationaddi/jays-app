@@ -87,3 +87,38 @@ export async function payInvoice(f: FormData) {
     return outcome === 'fail' ? 'paymentFailed' : 'paymentSent';
   });
 }
+
+const ADDON_KEY = /^addon\.[a-z0-9._-]{2,70}$/;
+
+function addon(f: FormData) {
+  const productKey = String(f.get('productKey') ?? '');
+  const quantity = Number(f.get('quantity') ?? '1');
+  return ADDON_KEY.test(productKey) &&
+    Number.isInteger(quantity) &&
+    quantity >= 0 &&
+    quantity <= 100
+    ? { productKey, quantity }
+    : null;
+}
+
+/** Buys add-on units: invoiced for the rest of the month, applied once paid. */
+export async function buyAddon(f: FormData) {
+  const { id, path } = target(f);
+  const input = addon(f);
+  if (!input || input.quantity < 1) redirect(`${path}?error=VALIDATION_FAILED`);
+  await run(path, async () => {
+    const result = await (await serverApi()).buyAddon(id, input);
+    return result.payment ? 'addonInvoiced' : 'addonAdded';
+  });
+}
+
+/** Sets how many units renew at the period end (0 removes the add-on). */
+export async function scheduleAddon(f: FormData) {
+  const { id, path } = target(f);
+  const input = addon(f);
+  if (!input) redirect(`${path}?error=VALIDATION_FAILED`);
+  await run(path, async () => {
+    await (await serverApi()).scheduleAddon(id, input);
+    return 'addonScheduled';
+  });
+}
