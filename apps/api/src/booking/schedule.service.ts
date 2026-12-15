@@ -837,6 +837,7 @@ export class ScheduleService {
       .where('business_id', '=', businessId)
       .where('ends_at', '>', query.from ? new Date(query.from) : this.clock.now());
     if (query.staffId) q = q.where('staff_id', '=', query.staffId);
+    if (query.to) q = q.where('starts_at', '<', new Date(query.to));
     if (key) {
       q = q.where((eb) =>
         eb.or([

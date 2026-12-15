@@ -1689,6 +1689,9 @@ export interface NotificationsTable {
   event_type: string;
   title: string;
   body: string;
+  /** English and Arabic text ({ en, ar }); null on rows stored before translations existed. */
+  title_i18n: Json | null;
+  body_i18n: Json | null;
   link: string | null;
   read_at: Timestamp | null;
   created_at: CreatedAt;
@@ -3370,6 +3373,8 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'link',
     'read_at',
     'created_at',
+    'title_i18n',
+    'body_i18n',
   ],
   notification_deliveries: ['id', 'outbox_id', 'user_id', 'channel', 'sent_at'],
   email_usage: ['day', 'essential', 'other', 'updated_at'],

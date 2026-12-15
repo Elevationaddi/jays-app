@@ -953,7 +953,13 @@ export function createApiClient(options: ApiClientOptions) {
       call('PUT', `${biz(id)}/staff/${encodeURIComponent(staffId)}/shifts`, staffSchema, body),
     blocks: (
       id: string,
-      params: { staffId?: string; from?: string; cursor?: string; limit?: number } = {},
+      params: {
+        staffId?: string;
+        from?: string;
+        to?: string;
+        cursor?: string;
+        limit?: number;
+      } = {},
     ) => call('GET', `${biz(id)}/blocks${query(params)}`, pageSchema(blockSchema)),
     addBlock: (id: string, body: z.input<typeof blockInputSchema>) =>
       call('POST', `${biz(id)}/blocks`, blockSchema, body),

@@ -563,6 +563,29 @@ describe('schedule changes protect upcoming bookings', () => {
       })
       .expect(201);
     const list = await starts(v, day.date);
+    // A date range (calendar week or month view) finds the block; a range before it does not.
+    const inRange = await h
+      .http()
+      .get(biz(v, '/blocks'))
+      .query({ from: day.at('00:00'), to: day.at('23:59') })
+      .set('Authorization', auth)
+      .expect(200);
+    expect(inRange.body.items.map((b: { startsAt: string }) => b.startsAt)).toContain(
+      new Date(day.at('14:00')).toISOString(),
+    );
+    const before = await h
+      .http()
+      .get(biz(v, '/blocks'))
+      .query({ from: day.at('00:00'), to: day.at('13:00') })
+      .set('Authorization', auth)
+      .expect(200);
+    expect(before.body.items).toHaveLength(0);
+    await h
+      .http()
+      .get(biz(v, '/blocks'))
+      .query({ from: day.at('13:00'), to: day.at('12:00') })
+      .set('Authorization', auth)
+      .expect(400);
     expect(list).not.toContain(day.at('14:00'));
     expect(list).toContain(day.at('15:00'));
     // The refused shift edit (from 12:00) was rolled back as a whole.
