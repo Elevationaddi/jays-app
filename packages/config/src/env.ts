@@ -227,6 +227,13 @@ const apiShape = {
   DEMO_PORTAL: z.enum(['off', 'on']).default('off'),
   /** Server-to-server secret shared by the portal host and the API. Required with DEMO_PORTAL=on. */
   DEMO_PORTAL_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
+  /**
+   * First-admin set-up from the admin console (audit 15 Dec 2026), instead of the admin:bootstrap
+   * command. Server-to-server secret shared by the admin console and the API; while it is set and
+   * no superadmin exists, the console's /setup page can create the first superadmin invitation.
+   * Remove it once the first admin has signed in (it does nothing after that anyway).
+   */
+  ADMIN_SETUP_SECRET: z.string().min(32, 'must be at least 32 characters').optional(),
 };
 
 type Issue = { path: string; message: string };
@@ -366,6 +373,39 @@ function stagingIssues(env: Record<string, unknown>, shape: z.ZodRawShape): Issu
   return issues;
 }
 
+/**
+ * Hosted databases are reached over the internet (Render accepts connections from any address,
+ * because Vercel Hobby functions and GitHub runners have no fixed IP addresses), so staging and
+ * production must require TLS on the connection. Local and private-network hosts are exempt.
+ */
+export function databaseTlsIssue(env: Record<string, unknown>): string | null {
+  if (env['APP_ENV'] !== 'staging' && env['APP_ENV'] !== 'production') return null;
+  const raw = env['DATABASE_URL'];
+  if (typeof raw !== 'string') return null;
+  // Parsed by hand: this package runs in browsers and servers without the URL global's types.
+  const match = /^[a-z][a-z0-9+.-]*:\/\/(?:[^@/?#]*@)?(\[[^\]]+\]|[^:/?#]*)/i.exec(raw);
+  if (!match) return null; // The URL format itself is checked elsewhere.
+  const host = (match[1] ?? '').toLowerCase();
+  const local =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '[::1]' ||
+    !host.includes('.') || // Docker or private service names (for example "postgres", "db")
+    host.endsWith('.internal');
+  if (local) return null;
+  const query = raw.includes('?') ? (raw.slice(raw.indexOf('?') + 1).split('#')[0] ?? '') : '';
+  const params = Object.fromEntries(
+    query
+      .split('&')
+      .filter(Boolean)
+      .map((pair) => [pair.split('=')[0] ?? '', pair.split('=')[1] ?? '']),
+  );
+  const mode = params['sslmode'];
+  return mode === 'require' || mode === 'verify-ca' || mode === 'verify-full'
+    ? null
+    : 'must end with ?sslmode=require (or verify-full) in staging and production: the database is reached over the internet';
+}
+
 function withProductionGuards<T extends z.ZodRawShape>(shape: T) {
   return z.object(shape).superRefine((env, ctx) => {
     for (const issue of [
@@ -375,6 +415,8 @@ function withProductionGuards<T extends z.ZodRawShape>(shape: T) {
       ctx.addIssue({ code: 'custom', path: [issue.path], message: issue.message });
     }
     const record = env as Record<string, unknown>;
+    const dbIssue = databaseTlsIssue(record);
+    if (dbIssue) ctx.addIssue({ code: 'custom', path: ['DATABASE_URL'], message: dbIssue });
     if (record['DEMO_PORTAL'] === 'on' && !record['DEMO_PORTAL_SECRET']) {
       ctx.addIssue({
         code: 'custom',

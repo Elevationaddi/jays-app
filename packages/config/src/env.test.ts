@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { apiEnvSchema, EnvValidationError, parseEnv, workerEnvSchema } from './env.js';
+import {
+  apiEnvSchema,
+  databaseTlsIssue,
+  EnvValidationError,
+  parseEnv,
+  workerEnvSchema,
+} from './env.js';
 
 const local = {
   APP_ENV: 'local',
@@ -405,5 +411,29 @@ describe('demonstration portal (ADR-0049)', () => {
         }),
       ),
     ).toContain('DEMO_PORTAL');
+  });
+});
+
+describe('database TLS on hosted environments', () => {
+  const render = 'postgresql://u:p@dpg-x-a.singapore-postgres.render.com/db';
+  it('requires sslmode=require or stronger for internet-reachable hosts in staging and production', () => {
+    for (const APP_ENV of ['staging', 'production']) {
+      expect(databaseTlsIssue({ APP_ENV, DATABASE_URL: render })).toContain('sslmode=require');
+      expect(databaseTlsIssue({ APP_ENV, DATABASE_URL: `${render}?sslmode=disable` })).not.toBe(
+        null,
+      );
+      expect(databaseTlsIssue({ APP_ENV, DATABASE_URL: `${render}?sslmode=require` })).toBe(null);
+      expect(databaseTlsIssue({ APP_ENV, DATABASE_URL: `${render}?sslmode=verify-full` })).toBe(
+        null,
+      );
+    }
+  });
+  it('leaves local development and private-network hosts alone', () => {
+    expect(databaseTlsIssue({ APP_ENV: 'local', DATABASE_URL: render })).toBe(null);
+    for (const host of ['localhost', '127.0.0.1', 'postgres', 'db.internal']) {
+      expect(
+        databaseTlsIssue({ APP_ENV: 'production', DATABASE_URL: `postgresql://u:p@${host}/db` }),
+      ).toBe(null);
+    }
   });
 });

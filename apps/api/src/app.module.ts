@@ -123,6 +123,7 @@ import {
   type ObjectStorage,
 } from './storage/storage.js';
 import { AdminAuthController, AdminController } from './admin/admin.controller.js';
+import { AdminSetupController } from './admin/admin-setup.controller.js';
 import { AdminService } from './admin/admin.service.js';
 import { demoPortalEnabled } from '@jays/contracts';
 import { DemoPortalController } from './staging/demo-portal.controller.js';
@@ -294,6 +295,7 @@ export class AppModule {
       imports: [LoggerModule.forRoot(loggerParams(env))],
       controllers: [
         HealthController,
+        AdminSetupController,
         MetricsController,
         CronController,
         AdminSettingsController,

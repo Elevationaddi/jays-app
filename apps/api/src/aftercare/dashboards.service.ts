@@ -1,5 +1,10 @@
 import { HttpStatus, Inject, Injectable } from '@nestjs/common';
-import type { AdminDashboard, BusinessDashboard, DashboardRange } from '@jays/contracts';
+import type {
+  AdminAnalytics,
+  AdminDashboard,
+  BusinessDashboard,
+  DashboardRange,
+} from '@jays/contracts';
 import type { Db } from '@jays/db';
 import { sql } from 'kysely';
 import { CLOCK, type Clock } from '../common/clock.js';
@@ -308,6 +313,126 @@ export class DashboardsService {
         shop: day('order', date),
         services: day('booking', date),
       })),
+    };
+  }
+
+  /**
+   * Platform analytics (audit of 15 Dec 2026) from the operational tables. Definitions are in the
+   * response schema (adminAnalyticsSchema). Holds and expired holds never count.
+   */
+  async analytics(query: DashboardRange): Promise<AdminAnalytics> {
+    const r = resolveRange(query, this.clock.now());
+    const [people, shop, services, top, emirates, signups] = await Promise.all([
+      sql<{ signups: string; buyers: string; repeat: string }>`
+        WITH purchases AS (
+          SELECT user_id FROM orders WHERE paid_at >= ${r.start} AND paid_at < ${r.end}
+          UNION ALL
+          SELECT user_id FROM bookings
+          WHERE start_at >= ${r.start} AND start_at < ${r.end} AND user_id IS NOT NULL
+            AND status IN ('confirmed', 'checked_in', 'completed', 'no_show')
+        ), per AS (SELECT user_id, count(*) AS n FROM purchases GROUP BY user_id)
+        SELECT
+          (SELECT count(*) FROM users WHERE created_at >= ${r.start} AND created_at < ${r.end}) AS signups,
+          (SELECT count(*) FROM per) AS buyers,
+          (SELECT count(*) FROM per WHERE n >= 2) AS repeat`.execute(this.db),
+      sql<{ orders: string; total: string; delivered: string; closed: string }>`
+        SELECT
+          (SELECT count(*) FROM orders WHERE paid_at >= ${r.start} AND paid_at < ${r.end}) AS orders,
+          (SELECT coalesce(sum(total_fils), 0) FROM orders
+             WHERE paid_at >= ${r.start} AND paid_at < ${r.end}) AS total,
+          (SELECT count(*) FROM merchant_orders mo JOIN orders o ON o.id = mo.order_id
+             WHERE o.paid_at >= ${r.start} AND o.paid_at < ${r.end} AND mo.status = 'delivered') AS delivered,
+          (SELECT count(*) FROM merchant_orders mo JOIN orders o ON o.id = mo.order_id
+             WHERE o.paid_at >= ${r.start} AND o.paid_at < ${r.end}
+               AND mo.status IN ('delivered', 'canceled')) AS closed`.execute(this.db),
+      sql<{ status: string; n: string; fils: string }>`
+        SELECT status, count(*) AS n, coalesce(sum(price_fils), 0) AS fils FROM bookings
+        WHERE start_at >= ${r.start} AND start_at < ${r.end}
+          AND status IN ('confirmed', 'checked_in', 'completed', 'no_show', 'canceled')
+          AND (status <> 'canceled' OR confirmed_at IS NOT NULL)
+        GROUP BY status`.execute(this.db),
+      sql<{ business_id: string; name: Localized; fils: string; n: string }>`
+        WITH sales AS (
+          SELECT mo.business_id, mo.total_fils AS fils FROM merchant_orders mo
+          JOIN orders o ON o.id = mo.order_id
+          WHERE o.paid_at >= ${r.start} AND o.paid_at < ${r.end}
+          UNION ALL
+          SELECT b.business_id, b.price_fils FROM bookings b
+          WHERE b.start_at >= ${r.start} AND b.start_at < ${r.end}
+            AND b.status IN ('confirmed', 'checked_in', 'completed', 'no_show')
+        )
+        SELECT s.business_id, bz.display_name AS name, sum(s.fils) AS fils, count(*) AS n
+        FROM sales s JOIN businesses bz ON bz.id = s.business_id
+        GROUP BY s.business_id, bz.display_name
+        ORDER BY sum(s.fils) DESC, s.business_id
+        LIMIT 10`.execute(this.db),
+      sql<{ emirate: string; name: Localized | null; orders: string; appointments: string }>`
+        WITH o AS (
+          SELECT coalesce(address_snapshot->>'emirate', 'unknown') AS emirate,
+                 count(*) AS n
+          FROM orders WHERE paid_at >= ${r.start} AND paid_at < ${r.end} GROUP BY 1
+        ), a AS (
+          SELECT br.emirate_code AS emirate, count(*) AS n FROM bookings b
+          JOIN branches br ON br.id = b.branch_id
+          WHERE b.start_at >= ${r.start} AND b.start_at < ${r.end}
+            AND b.status IN ('confirmed', 'checked_in', 'completed', 'no_show')
+          GROUP BY 1
+        )
+        SELECT coalesce(o.emirate, a.emirate) AS emirate, e.name, coalesce(o.n, 0) AS orders,
+               coalesce(a.n, 0) AS appointments
+        FROM o FULL JOIN a ON a.emirate = o.emirate
+        LEFT JOIN emirates e ON e.code = coalesce(o.emirate, a.emirate)
+        ORDER BY coalesce(o.n, 0) + coalesce(a.n, 0) DESC, 1`.execute(this.db),
+      this.db
+        .selectFrom('users')
+        .select([local('created_at').as('day'), (eb) => eb.fn.countAll<string>().as('n')])
+        .where('created_at', '>=', r.start)
+        .where('created_at', '<', r.end)
+        .groupBy('day')
+        .execute(),
+    ]);
+    const p = people.rows[0];
+    const s = shop.rows[0];
+    const by = (st: string) => services.rows.find((x) => x.status === st);
+    const appointments = services.rows.reduce((t, x) => t + num(x.n), 0);
+    const went = ['confirmed', 'checked_in', 'completed', 'no_show'];
+    const wentCount = services.rows
+      .filter((x) => went.includes(x.status))
+      .reduce((t, x) => t + num(x.n), 0);
+    const wentFils = services.rows
+      .filter((x) => went.includes(x.status))
+      .reduce((t, x) => t + num(x.fils), 0);
+    const share = (n: number, d: number) => (d > 0 ? Math.round((n / d) * 1000) / 1000 : null);
+    const perDay = new Map(signups.map((x) => [x.day, num(x.n)]));
+    return {
+      from: r.from,
+      to: r.to,
+      customers: { signups: num(p?.signups), buyers: num(p?.buyers), repeatBuyers: num(p?.repeat) },
+      shop: {
+        paidOrders: num(s?.orders),
+        averageOrderFils: num(s?.orders) > 0 ? Math.round(num(s?.total) / num(s?.orders)) : 0,
+        deliveredShare: share(num(s?.delivered), num(s?.closed)),
+      },
+      services: {
+        appointments,
+        completed: num(by('completed')?.n),
+        cancellationRate: share(num(by('canceled')?.n), appointments),
+        noShowRate: share(num(by('no_show')?.n), appointments),
+        averageBookingFils: wentCount > 0 ? Math.round(wentFils / wentCount) : 0,
+      },
+      topBusinesses: top.rows.map((t) => ({
+        businessId: t.business_id,
+        name: t.name,
+        grossFils: num(t.fils),
+        sales: num(t.n),
+      })),
+      byEmirate: emirates.rows.map((e) => ({
+        emirate: e.emirate,
+        name: e.name,
+        orders: num(e.orders),
+        appointments: num(e.appointments),
+      })),
+      signupsDaily: r.dates.map((date) => ({ date, value: perDay.get(date) ?? 0 })),
     };
   }
 }

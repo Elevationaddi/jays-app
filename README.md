@@ -66,7 +66,7 @@ Uploaded files are stored on disk under `STORAGE_LOCAL_DIR` (default `.local-sto
 
 Verification codes are not sent anywhere locally. The mock notifier writes them to the API log (lines starting `[mock email]` or `[mock sms]`, with the code in the JSON).
 
-To create the first real superadmin on an empty database, run `pnpm --filter @jays/api admin:bootstrap -- ops@company.example "Display Name"`. It prints a one-time invitation link, and it refuses to run once a superadmin exists.
+To create the first real superadmin on an empty database, run `pnpm --filter @jays/api admin:bootstrap -- ops@company.example "Display Name"`. It prints a one-time invitation link, and it refuses to run once a superadmin exists. Without a terminal, set the same `ADMIN_SETUP_SECRET` on the API and the admin console and open `/setup` in the admin console (ADR-0051); remove the secret afterwards.
 
 | Path                  | What it is                                                             | Run                                                                                 | Local URL                       |
 | --------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ------------------------------- |

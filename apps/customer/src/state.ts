@@ -1,5 +1,6 @@
 import type { Challenge, Me, ProductSort, ServiceSort, TokenPair } from '@jays/contracts';
 import type { PaymentLink } from './payment-link';
+import { applySnapshot, type NavSnapshot } from './web-history';
 import type { Mode } from '@jays/domain';
 import type { Locale } from '@jays/i18n';
 
@@ -161,7 +162,9 @@ export type Action =
   | { type: 'signedIn'; user: Me; tokens: TokenPair }
   | { type: 'tokens'; tokens: TokenPair }
   | { type: 'profile'; user: Me }
-  | { type: 'signedOut' };
+  | { type: 'signedOut' }
+  /** Back, forward, reload or a shared address on the web (web-history.ts). */
+  | { type: 'restoreNav'; nav: NavSnapshot };
 
 export const RECENT_MAX = 10;
 
@@ -393,6 +396,8 @@ export function reducer(state: AppState, action: Action): AppState {
         : state;
     case 'profile':
       return state.session ? { ...state, session: { ...state.session, user: action.user } } : state;
+    case 'restoreNav':
+      return applySnapshot(state, action.nav);
     case 'signedOut':
       // The account cart stays on the server; the device starts a fresh guest cart.
       return {

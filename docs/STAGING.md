@@ -99,6 +99,7 @@ Add every value under **Settings → Environment Variables**, environment **Prod
 | `PSP_PROVIDER` / `PSP_WEBHOOK_SECRET`                                         | `mock` / generated                                                                                 |
 | `MOCK_PAYMENT_OUTCOMES`                                                       | `true` (lets testers choose a decline or a timeout; production refuses it)                         |
 | `DELIVERY_PARTNER`                                                            | `none`                                                                                             |
+| `ADMIN_SETUP_SECRET`                                                          | leave unset; set (generated, 32+ characters) only while creating a first superadmin from `/setup`  |
 
 Do **not** add `EMAIL_KEY`, `MAPS_KEY`, Supabase, Stripe or Firebase values: those adapters are inactive.
 
@@ -109,6 +110,7 @@ Do **not** add `EMAIL_KEY`, `MAPS_KEY`, Supabase, Stripe or Firebase values: tho
 | `APP_ENV`              | `staging` (shows the demonstration-data notice)                             |
 | `API_URL`              | `https://jays-staging-api.vercel.app/v1`                                    |
 | `STAGING_ACCESS_TOKEN` | the same value as the API's. Server-side only: it never reaches the browser |
+| `ADMIN_SETUP_SECRET`   | admin project only, and only with the API's value (see above)               |
 
 ### `jays-staging-web`
 

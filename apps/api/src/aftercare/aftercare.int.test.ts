@@ -1,4 +1,5 @@
 import {
+  adminAnalyticsSchema,
   adminDashboardSchema,
   adminOrderSchema,
   adminReviewSchema,
@@ -886,6 +887,35 @@ describe('dashboards and exports', () => {
       .get(`/v1/businesses/${o.shop.businessId}/dashboard?from=2027-01-10&to=2026-01-01`)
       .set('Authorization', bearer(o.shop.owner))
       .expect(400);
+  });
+
+  it('computes platform analytics from the records, for admins with orders.view', async () => {
+    const o = await paidOrder(1);
+    const res = await h
+      .http()
+      .get('/v1/admin/analytics')
+      .set('Authorization', await as('analyst'))
+      .expect(200);
+    const a = adminAnalyticsSchema.parse(res.body);
+    expect(a.signupsDaily).toHaveLength(30);
+    expect(a.shop.paidOrders).toBeGreaterThanOrEqual(1);
+    expect(a.shop.averageOrderFils).toBeGreaterThan(0);
+    expect(a.customers.buyers).toBeGreaterThanOrEqual(1);
+    expect(a.customers.repeatBuyers).toBeLessThanOrEqual(a.customers.buyers);
+    expect(a.byEmirate.reduce((t, e) => t + e.orders, 0)).toBe(a.shop.paidOrders);
+    const top = a.topBusinesses.map((b) => b.businessId);
+    expect(top.length).toBeLessThanOrEqual(10);
+    if (top.length < 10) expect(top).toContain(o.shop.businessId);
+    await h
+      .http()
+      .get('/v1/admin/analytics?from=2027-01-10&to=2026-01-01')
+      .set('Authorization', await as('analyst'))
+      .expect(400);
+    await h
+      .http()
+      .get('/v1/admin/analytics')
+      .set('Authorization', await as('catalog'))
+      .expect(403);
   });
 
   it('shows the platform dashboard to admins with orders.view', async () => {

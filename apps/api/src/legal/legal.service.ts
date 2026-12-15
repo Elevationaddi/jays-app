@@ -21,6 +21,7 @@ import {
 import { sql, type Selectable, type Transaction } from 'kysely';
 import type { BusinessContext } from '../businesses/business-access.guard.js';
 import { writeAudit } from '../common/audit.js';
+import { importLegalDrafts } from './import-drafts.js';
 import { CLOCK, type Clock } from '../common/clock.js';
 import { ApiError } from '../common/error.filter.js';
 import type { RequestMeta } from '../common/request-context.js';
@@ -401,6 +402,33 @@ export class LegalService {
       });
     });
     return this.adminGet(id);
+  }
+
+  /**
+   * Loads the draft documents shipped with the API (docs/legal/drafts) as version 1 drafts for
+   * every kind that has no version yet, so a new database needs no developer (audit 15 Dec 2026).
+   * Nothing is published here: each draft goes through the normal publish step, which production
+   * refuses until a UAE lawyer has reviewed the documents.
+   */
+  async importDrafts(adminId: string, root: string, meta: RequestMeta) {
+    const lines = await importLegalDrafts(this.db, root, false);
+    const imported: string[] = [];
+    const skipped: string[] = [];
+    for (const line of lines) {
+      const [kind] = line.split(':');
+      if (!kind) continue;
+      (line.includes('skipped') ? skipped : imported).push(kind);
+    }
+    await writeAudit(this.db, {
+      actorType: 'admin',
+      actorId: adminId,
+      action: 'legal.drafts_imported',
+      targetType: 'legal_document',
+      targetId: null,
+      diff: { imported },
+      requestId: meta.requestId,
+    });
+    return { imported, skipped };
   }
 
   /**

@@ -506,6 +506,56 @@ export const adminDashboardSchema = z.object({
 });
 export type AdminDashboard = z.infer<typeof adminDashboardSchema>;
 
+/**
+ * Platform analytics (audit of 15 Dec 2026): computed from the marketplace's own records at query
+ * time. No analytics service, cookie or tracker is used (five approved platforms, ADR-0041).
+ */
+export const adminAnalyticsSchema = z.object({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  customers: z.object({
+    /** Accounts created in the range. */
+    signups: z.number().int(),
+    /** People with at least one paid order or one booking that went ahead (not canceled). */
+    buyers: z.number().int(),
+    /** Buyers with two or more such purchases in the range. */
+    repeatBuyers: z.number().int(),
+  }),
+  shop: z.object({
+    paidOrders: z.number().int(),
+    /** Total paid by customers, divided by paid orders; 0 without orders. */
+    averageOrderFils: fils,
+    /** Delivered suborders over suborders that left the paid state (delivered or canceled). */
+    deliveredShare: z.number().min(0).max(1).nullable(),
+  }),
+  services: z.object({
+    /** Appointments starting in the range that were confirmed at some point. */
+    appointments: z.number().int(),
+    completed: z.number().int(),
+    /** Shares of appointments; null without appointments. */
+    cancellationRate: z.number().min(0).max(1).nullable(),
+    noShowRate: z.number().min(0).max(1).nullable(),
+    averageBookingFils: fils,
+  }),
+  /** Ten businesses with the most paid sales in the range (orders and appointments). */
+  topBusinesses: z.array(
+    z.object({ businessId: z.uuid(), name: localized, grossFils: fils, sales: z.number().int() }),
+  ),
+  /** Paid orders by delivery emirate and appointments by branch emirate. */
+  byEmirate: z.array(
+    z.object({
+      emirate: z.string(),
+      /** Null when the code is unknown (for example an address saved without an emirate). */
+      name: localized.nullable(),
+      orders: z.number().int(),
+      appointments: z.number().int(),
+    }),
+  ),
+  /** New accounts per local day. */
+  signupsDaily: z.array(z.object({ date: z.iso.date(), value: z.number().int() })),
+});
+export type AdminAnalytics = z.infer<typeof adminAnalyticsSchema>;
+
 export const EXPORT_KINDS = ['payments', 'refunds', 'payouts', 'orders', 'bookings'] as const;
 export const exportKindSchema = z.enum(EXPORT_KINDS);
 export const exportQuerySchema = z.strictObject({

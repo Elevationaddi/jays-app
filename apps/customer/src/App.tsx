@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
 import { ApiClientError } from '@jays/api-client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Linking, Platform } from 'react-native';
+import { Linking, Platform, View } from 'react-native';
 import { makeApi } from './api';
 import { FONT_ASSETS } from './fonts';
 import { AppContext } from './context';
@@ -40,8 +40,10 @@ import { WishlistScreen } from './screens/WishlistScreen';
 import { loadRefreshToken, saveRefreshToken } from './secure-session';
 import { DEMO_ENABLED, DEMO_PORTAL_URL, parseDemoFragment, redeemDemoCode } from './demo';
 import { DemoSwitcher } from './components/DemoSwitcher';
+import { AppStatus } from './components/AppStatus';
 import { linkPathOf, parsePaymentFragment } from './payment-link';
 import { actionForLink, initialState, reducer, unsubscribeTokenFrom } from './state';
+import { useWebHistory } from './use-web-history';
 
 export function App() {
   // Bundled fonts (ADR-0047). A load failure falls back to system fonts rather than blocking.
@@ -53,6 +55,7 @@ export function App() {
   );
   const stateRef = useRef(state);
   stateRef.current = state;
+
   const api = useMemo(
     () =>
       makeApi(
@@ -133,19 +136,24 @@ export function App() {
         return;
       }
     }
+    const open = (url: string | null | undefined) => {
+      if (!url) return;
+      const token = unsubscribeTokenFrom(url);
+      if (token) {
+        dispatch({ type: 'openUnsubscribe', token });
+        return;
+      }
+      const path = linkPathOf(url);
+      const action = path ? actionForLink(path) : null;
+      if (action) dispatch(action);
+    };
     void Linking.getInitialURL()
-      .then((url) => {
-        if (!url) return;
-        const token = unsubscribeTokenFrom(url);
-        if (token) {
-          dispatch({ type: 'openUnsubscribe', token });
-          return;
-        }
-        const path = linkPathOf(url);
-        const action = path ? actionForLink(path) : null;
-        if (action) dispatch(action);
-      })
+      .then(open)
       .catch(() => undefined);
+    // A link tapped while the native app is already open (the web app reloads instead).
+    if (Platform.OS === 'web') return;
+    const sub = Linking.addEventListener('url', (event) => open(event.url));
+    return () => sub.remove();
   }, []);
 
   // After sign-in, move the guest cart into the account cart (quantities add, capped at stock).
@@ -218,6 +226,10 @@ export function App() {
     await saveRefreshToken(null);
     dispatch({ type: 'signedOut' });
   }, [api]);
+
+  // Browser back and forward, reload and shareable addresses on the web. Declared after the
+  // entry-link effects above, so those read /pay, /demo-enter and /unsubscribe first.
+  useWebHistory(state, dispatch);
 
   const screen = (() => {
     switch (state.route) {
@@ -304,7 +316,10 @@ export function App() {
         push: { permission: pushPermission, enable: enablePush },
       }}
     >
-      {screen}
+      <View style={{ flex: 1 }}>
+        <AppStatus />
+        <View style={{ flex: 1 }}>{screen}</View>
+      </View>
       <DemoSwitcher />
       <StatusBar style="dark" />
     </AppContext.Provider>
