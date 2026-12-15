@@ -34,6 +34,16 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'auth.error.rateLimited';
     case 'VALIDATION_FAILED':
       return 'auth.error.validation';
+    case 'FEATURES_NOT_LIVE':
+      return 'admin.monetization.error.featuresNotLive';
+    case 'NOT_IMPLEMENTED':
+      return 'admin.monetization.error.notImplemented';
+    case 'LIVE_AI_NOT_APPROVED':
+      return 'admin.monetization.error.liveAi';
+    case 'PRICE_EXISTS':
+      return 'admin.monetization.error.priceExists';
+    case 'NO_PRICE':
+      return 'admin.monetization.error.noPrice';
     case 'CONFIRMATION_REQUIRED':
       return 'admin.settings.confirmMissing';
     case 'INCIDENT_RESOLVED':
