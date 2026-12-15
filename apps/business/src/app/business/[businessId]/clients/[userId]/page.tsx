@@ -1,4 +1,5 @@
 import { ApiClientError } from '@jays/api-client';
+import type { BookingStatus, MerchantOrderStatus } from '@jays/domain';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Workspace, loadBusiness, money } from '../../../../../components/Workspace';
@@ -94,7 +95,11 @@ export default async function ClientPage({
                       </Link>
                     </td>
                     <td>
-                      <span className={`badge ${h.status}`}>{h.status.replace(/_/g, ' ')}</span>
+                      <span className={`badge ${h.status}`}>
+                        {h.kind === 'booking'
+                          ? tr(`bookingStatus.${h.status as BookingStatus}`)
+                          : tr(`merchantOrderStatus.${h.status as MerchantOrderStatus}`)}
+                      </span>
                     </td>
                     <td>{money(h.amountFils, locale)}</td>
                   </tr>

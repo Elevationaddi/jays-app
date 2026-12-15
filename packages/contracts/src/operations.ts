@@ -30,13 +30,21 @@ const usageMeter = z.object({ used: z.number().int(), limit: z.number().int() })
 
 /** Free-tier usage against the plan limits (ADR-0024, ADR-0033), for the admin dashboard. */
 export const platformUsageSchema = z.object({
-  /** PostgreSQL database size in bytes (Supabase Free: 500 MB). */
+  /** PostgreSQL database size in bytes (Render Free PostgreSQL: 1 GB). */
   databaseBytes: usageMeter,
-  /** Accepted files in bytes, from the API's own records (Supabase Free: 1 GB). */
+  /** Accepted files in bytes, from the API's own records (Vercel Blob: 1 GB). */
   storageBytes: usageMeter,
-  /** Emails today (UTC) and this month (Resend Free: 100 a day, 3,000 a month). */
+  /**
+   * Whether an email provider is switched on. With none (the approved set-up, ADR-0041), people
+   * get in-app notifications only and the email meters below stay at zero.
+   */
+  emailActive: z.boolean(),
+  /** Emails today (UTC) and this month, against EMAIL_DAILY_LIMIT and EMAIL_MONTHLY_LIMIT. */
   emailsToday: usageMeter,
   emailsThisMonth: usageMeter,
+  /** In-app notifications stored today (UTC) and this month: the channel actually in use. */
+  inAppToday: z.number().int(),
+  inAppThisMonth: z.number().int(),
   /** Share of a limit at which the dashboard warns. */
   warnAt: z.number(),
   checkedAt: isoDateTime,

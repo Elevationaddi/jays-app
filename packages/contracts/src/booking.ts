@@ -296,11 +296,18 @@ export const blockSchema = z.object({
   reason: z.string().nullable(),
 });
 
-export const blockListQuerySchema = z.strictObject({
-  staffId: z.uuid().optional(),
-  from: isoDateTime.optional(),
-  ...cursorQuery,
-});
+export const blockListQuerySchema = z
+  .strictObject({
+    staffId: z.uuid().optional(),
+    from: isoDateTime.optional(),
+    /** Only blocks starting before this time (calendar week and month views). */
+    to: isoDateTime.optional(),
+    ...cursorQuery,
+  })
+  .refine((q) => !q.from || !q.to || q.to > q.from, {
+    message: 'must be after from',
+    path: ['to'],
+  });
 export type BlockListQuery = z.infer<typeof blockListQuerySchema>;
 
 // ---------------------------------------------------------------------------------------------

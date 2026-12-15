@@ -268,7 +268,7 @@ export default async function CalendarPage({
                 <select id="m-service" name="serviceId">
                   {activeServices.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.title[locale]} ({s.durationMin} min)
+                      {s.title[locale]} ({tr('common.minutes', { n: s.durationMin })})
                     </option>
                   ))}
                 </select>

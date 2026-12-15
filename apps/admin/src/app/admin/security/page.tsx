@@ -57,7 +57,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Sea
                   <td>{a.displayName}</td>
                   <td className="ltr">{a.email}</td>
                   <td>{a.roles.map((r) => tr(`role.${r}`)).join(sep)}</td>
-                  <td>{a.mfaEnabled ? '✓ TOTP' : '—'}</td>
+                  <td>{a.mfaEnabled ? `✓ ${tr('admin.security.mfaApp')}` : '—'}</td>
                   <td>
                     <span className={`badge ${a.status === 'active' ? 'active' : a.status}`}>
                       {tr(`admin.security.status.${a.status}`)}

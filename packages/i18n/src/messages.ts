@@ -36,6 +36,7 @@ const en = {
   'common.error': 'Something went wrong. Please try again.',
   'common.required': 'Required',
   'common.later': 'Coming in a later release',
+  'common.minutes': '{n} min',
 
   'welcome.title': 'Welcome',
   'welcome.subtitle': 'Choose how you want to start. You can switch at any time.',
@@ -286,6 +287,7 @@ const en = {
   'admin.signIn.title': 'Admin sign in',
   'admin.signIn.mfaNote': 'An authenticator code is required for every admin sign-in.',
   'admin.totp': 'Authenticator code',
+  'admin.security.mfaApp': 'Authenticator app',
   'admin.invite.title': 'Set up your admin account',
   'admin.invite.passwordStep': 'Choose a password',
   'admin.invite.mfaStep':
@@ -422,10 +424,14 @@ const en = {
   'admin.usage.title': 'Free-plan usage',
   'admin.usage.intro':
     'Usage against the free plans. Cards turn amber at 80%. Upgrading any plan needs the founder’s approval.',
-  'admin.usage.database': 'Database (Supabase)',
-  'admin.usage.storage': 'Stored files (Supabase)',
-  'admin.usage.emailsToday': 'Emails today (Resend)',
-  'admin.usage.emailsMonth': 'Emails this month (Resend)',
+  'admin.usage.database': 'Database (Render PostgreSQL)',
+  'admin.usage.storage': 'Stored files (Vercel Blob)',
+  'admin.usage.emailsToday': 'Emails today',
+  'admin.usage.emailsMonth': 'Emails this month',
+  'admin.usage.inAppToday': 'In-app notifications today',
+  'admin.usage.inAppMonth': 'In-app notifications this month',
+  'admin.usage.noEmail':
+    'No email service is switched on (approved platforms only), so people receive in-app notifications.',
   'admin.usage.mb': 'MB',
   'admin.dashboard.note':
     'Marketplace metrics (GMV by mode, merchants, orders, bookings) arrive with phase 6. Nothing here is estimated or simulated.',
@@ -2511,6 +2517,7 @@ const ar: Record<MessageKey, string> = {
   'common.error': 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
   'common.required': 'مطلوب',
   'common.later': 'سيتوفر في إصدار لاحق',
+  'common.minutes': '{n} دقيقة',
 
   'welcome.title': 'أهلاً بك',
   'welcome.subtitle': 'اختر كيف تريد أن تبدأ. يمكنك التبديل في أي وقت.',
@@ -2753,6 +2760,7 @@ const ar: Record<MessageKey, string> = {
   'admin.signIn.title': 'دخول المسؤول',
   'admin.signIn.mfaNote': 'رمز تطبيق المصادقة مطلوب في كل دخول للمسؤول.',
   'admin.totp': 'رمز تطبيق المصادقة',
+  'admin.security.mfaApp': 'تطبيق المصادقة',
   'admin.invite.title': 'إعداد حساب المسؤول',
   'admin.invite.passwordStep': 'اختر كلمة مرور',
   'admin.invite.mfaStep': 'أضف هذا الحساب إلى تطبيق المصادقة، ثم أدخل الرمز المكوّن من 6 أرقام.',
@@ -2888,10 +2896,14 @@ const ar: Record<MessageKey, string> = {
   'admin.usage.title': 'استخدام الخطط المجانية',
   'admin.usage.intro':
     'الاستخدام مقارنة بحدود الخطط المجانية. تتحول البطاقات إلى اللون الكهرماني عند 80%. ترقية أي خطة تتطلب موافقة المؤسس.',
-  'admin.usage.database': 'قاعدة البيانات (Supabase)',
-  'admin.usage.storage': 'الملفات المخزنة (Supabase)',
-  'admin.usage.emailsToday': 'رسائل البريد اليوم (Resend)',
-  'admin.usage.emailsMonth': 'رسائل البريد هذا الشهر (Resend)',
+  'admin.usage.database': 'قاعدة البيانات (Render PostgreSQL)',
+  'admin.usage.storage': 'الملفات المخزنة (Vercel Blob)',
+  'admin.usage.emailsToday': 'رسائل البريد اليوم',
+  'admin.usage.emailsMonth': 'رسائل البريد هذا الشهر',
+  'admin.usage.inAppToday': 'إشعارات التطبيق اليوم',
+  'admin.usage.inAppMonth': 'إشعارات التطبيق هذا الشهر',
+  'admin.usage.noEmail':
+    'لا توجد خدمة بريد مفعّلة (المنصات المعتمدة فقط)، لذا يتلقى المستخدمون الإشعارات داخل التطبيق.',
   'admin.usage.mb': 'ميغابايت',
   'admin.dashboard.note':
     'تتوفر مؤشرات السوق (إجمالي المبيعات حسب الوضع، التجار، الطلبات، الحجوزات) في المرحلة السادسة. لا توجد هنا أي أرقام تقديرية أو محاكاة.',

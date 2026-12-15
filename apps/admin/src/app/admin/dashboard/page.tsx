@@ -120,8 +120,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
               [
                 ['admin.usage.database', usage.databaseBytes, mb, 'admin.usage.mb'],
                 ['admin.usage.storage', usage.storageBytes, mb, 'admin.usage.mb'],
-                ['admin.usage.emailsToday', usage.emailsToday, num, null],
-                ['admin.usage.emailsMonth', usage.emailsThisMonth, num, null],
+                ...(usage.emailActive
+                  ? [
+                      ['admin.usage.emailsToday', usage.emailsToday, num, null],
+                      ['admin.usage.emailsMonth', usage.emailsThisMonth, num, null],
+                    ]
+                  : []),
               ] as [
                 MessageKey,
                 { used: number; limit: number },
@@ -141,7 +145,20 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                 </div>
               );
             })}
+            {usage.emailActive ? null : (
+              <>
+                <div className="card stat">
+                  <span className="muted">{tr('admin.usage.inAppToday')}</span>
+                  <strong>{num(usage.inAppToday)}</strong>
+                </div>
+                <div className="card stat">
+                  <span className="muted">{tr('admin.usage.inAppMonth')}</span>
+                  <strong>{num(usage.inAppThisMonth)}</strong>
+                </div>
+              </>
+            )}
           </div>
+          {usage.emailActive ? null : <p className="muted">{tr('admin.usage.noEmail')}</p>}
         </section>
       ) : null}
       {can('exports.run') ? (
