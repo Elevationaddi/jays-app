@@ -166,6 +166,8 @@ export const PLATFORM_CAPABILITIES = [
   'promotions.manage',
   // Phase 18 (ADR-0045): the security incident register.
   'incidents.manage',
+  // Monetization (ADR-0049): schedule plan, add-on and bundle prices and change catalogue statuses.
+  'monetization.manage',
 ] as const;
 export type PlatformCapability = (typeof PLATFORM_CAPABILITIES)[number];
 
@@ -221,6 +223,7 @@ export const PLATFORM_GRANTS: Record<PlatformRole, readonly PlatformCapability[]
     'finance.view',
     'finance.refund',
     'finance.manage',
+    'monetization.manage',
     'orders.view',
     'exports.run',
   ],

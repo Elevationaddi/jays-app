@@ -1799,6 +1799,62 @@ export interface EnvironmentMarkerTable {
   marked_at: Generated<Timestamp>;
 }
 
+// Subscription monetization catalogue (migration 0032; ADR-0049).
+export type BillingStatus = 'live' | 'coming_soon' | 'disabled';
+export type BillingGroup =
+  'core' | 'limits' | 'advertising' | 'intelligence' | 'loyalty' | 'management' | 'shopper';
+
+export interface BillingFeaturesTable {
+  key: string;
+  feature_group: BillingGroup;
+  kind: 'access' | 'quantity';
+  generative_ai: Generated<boolean>;
+  status: Generated<BillingStatus>;
+  name_en: string;
+  name_ar: string;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface BillingProductsTable {
+  key: string;
+  kind: 'plan' | 'addon' | 'bundle' | 'credit_pack';
+  audience: Generated<'business' | 'shopper'>;
+  product_group: BillingGroup;
+  status: Generated<BillingStatus>;
+  modes: Generated<FinanceMode[]>;
+  name_en: string;
+  name_ar: string;
+  sort_order: Generated<number>;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface BillingProductFeaturesTable {
+  product_key: string;
+  feature_key: string;
+  limit_value: number | null;
+  limit_period: 'month' | 'lifetime' | null;
+}
+
+export interface BillingBundleComponentsTable {
+  bundle_key: string;
+  component_key: string;
+}
+
+export interface BillingPricesTable {
+  id: Id;
+  product_key: string;
+  billing_interval: 'month' | 'year' | 'week' | 'campaign' | 'one_time';
+  unit: Generated<'business' | 'seat' | 'branch' | 'area' | 'city'>;
+  amount_fils: number;
+  from_price: Generated<boolean>;
+  effective_at: Timestamp;
+  reason: string;
+  created_by: string | null;
+  created_at: CreatedAt;
+}
+
 export interface Database {
   environment_marker: EnvironmentMarkerTable;
   emirates: EmiratesTable;
@@ -1848,6 +1904,11 @@ export interface Database {
   schedule_blocks: ScheduleBlocksTable;
   bookings: BookingsTable;
   fee_rules: FeeRulesTable;
+  billing_features: BillingFeaturesTable;
+  billing_products: BillingProductsTable;
+  billing_product_features: BillingProductFeaturesTable;
+  billing_bundle_components: BillingBundleComponentsTable;
+  billing_prices: BillingPricesTable;
   finance_settings: FinanceSettingsTable;
   payouts: PayoutsTable;
   merchant_earnings: MerchantEarningsTable;
@@ -2534,6 +2595,44 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'reminder_sent_at',
     'travel_status',
     'discount_fils',
+  ],
+  billing_features: [
+    'key',
+    'feature_group',
+    'kind',
+    'generative_ai',
+    'status',
+    'name_en',
+    'name_ar',
+    'created_at',
+    'updated_at',
+  ],
+  billing_products: [
+    'key',
+    'kind',
+    'audience',
+    'product_group',
+    'status',
+    'modes',
+    'name_en',
+    'name_ar',
+    'sort_order',
+    'created_at',
+    'updated_at',
+  ],
+  billing_product_features: ['product_key', 'feature_key', 'limit_value', 'limit_period'],
+  billing_bundle_components: ['bundle_key', 'component_key'],
+  billing_prices: [
+    'id',
+    'product_key',
+    'billing_interval',
+    'unit',
+    'amount_fils',
+    'from_price',
+    'effective_at',
+    'reason',
+    'created_by',
+    'created_at',
   ],
   fee_rules: [
     'id',

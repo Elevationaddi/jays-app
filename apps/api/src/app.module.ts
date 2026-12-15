@@ -178,6 +178,11 @@ import { CronController } from './cron/cron.controller.js';
 import { CronRunner } from './cron/cron-runner.js';
 import { RequestTicker } from './cron/request-ticker.js';
 import { AdminSettingsService } from './platform/admin-settings.service.js';
+import {
+  AdminBillingCatalogController,
+  BillingCatalogController,
+} from './billing/catalog.controller.js';
+import { BillingCatalogService } from './billing/catalog.service.js';
 import { FeatureSwitchGuard } from './platform/feature-switch.guard.js';
 import { MaintenanceGate } from './platform/maintenance-gate.js';
 import {
@@ -282,6 +287,8 @@ export class AppModule {
         CronController,
         AdminSettingsController,
         PlatformStatusController,
+        BillingCatalogController,
+        AdminBillingCatalogController,
         AdminOperationsRegisterController,
         ClientErrorsController,
         AdminPilotController,
@@ -494,6 +501,7 @@ export class AppModule {
         RequestTicker,
         PlatformSettingsService,
         AdminSettingsService,
+        BillingCatalogService,
         MaintenanceGate,
         FeatureSwitchGuard,
         OperationsRegisterService,
