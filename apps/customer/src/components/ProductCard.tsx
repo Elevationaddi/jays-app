@@ -132,7 +132,7 @@ export function ProductCard({
 }
 
 const styles = StyleSheet.create({
-  card: { width: '47%', flexGrow: 1, maxWidth: 260 },
+  card: { width: '47.5%', maxWidth: 260 },
   brand: {
     color: colors.textMuted,
     fontSize: 11,

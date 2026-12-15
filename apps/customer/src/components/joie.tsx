@@ -256,6 +256,32 @@ export function ChipRow<K extends string>({
   );
 }
 
+/** The design's 44 x 26 switch with a label on the start side. */
+export function Toggle({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      accessibilityLabel={label}
+      onPress={() => onChange(!value)}
+      style={s.toggleRow}
+    >
+      <Text style={s.toggleLabel}>{label}</Text>
+      <View style={[s.track, { backgroundColor: value ? colors.accent : colors.borderStrong }]}>
+        <View style={[s.knob, value ? { end: 3 } : { start: 3 }]} />
+      </View>
+    </Pressable>
+  );
+}
+
 /** An image slot: the photo when there is one, otherwise the warm placeholder the design keeps. */
 export function ImageSlot({
   uri,
@@ -703,15 +729,32 @@ const s = StyleSheet.create({
   chipRow: { paddingHorizontal: G, gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
-    height: 36,
+    height: 40,
     paddingHorizontal: 14,
-    borderRadius: 999,
+    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.borderStrong,
     justifyContent: 'center',
   },
   chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: { fontSize: 14, color: colors.text },
+  chipText: { fontSize: 14, fontWeight: '500', color: colors.text },
+  toggleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 44,
+    gap: 12,
+  },
+  toggleLabel: { flex: 1, fontSize: 14, color: colors.text },
+  track: { width: 44, height: 26, borderRadius: 13 },
+  knob: {
+    position: 'absolute',
+    top: 3,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: '#FFFFFF',
+  },
   heroWrap: { marginHorizontal: G, marginTop: 16 },
   hero: { justifyContent: 'flex-end' },
   heroScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(45,18,13,0.32)' },

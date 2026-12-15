@@ -5,7 +5,7 @@
 //   node scripts/design-rebuild/capture-customer.mjs apps/api/demo-credentials.json [C-02 C-05 …]
 // Env: OUT_DIR (default /tmp/joie-capture), APP_URL (http://localhost:8081), LANG_CODE (en|ar),
 //      CUSTOMER_EMAIL (customer.nina@demo.jays.example).
-import { mkdirSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createApiClient } from '../../packages/api-client/dist/index.js';
 
@@ -24,8 +24,21 @@ mkdirSync(OUT, { recursive: true });
 
 let token;
 const api = createApiClient({ baseUrl: API, accessToken: () => token });
-const login = await api.login(cust.email, cust.password);
-const tokens = login.tokens ?? login.session?.tokens ?? login;
+// Sign in once and keep the refresh token between runs (sign-in is rate limited).
+const cache = `${OUT}/.session-${cust.email}.json`;
+let tokens = null;
+if (existsSync(cache)) {
+  try {
+    tokens = await api.refresh(JSON.parse(readFileSync(cache, 'utf8')).refreshToken);
+  } catch {
+    tokens = null;
+  }
+}
+if (!tokens) {
+  const login = await api.login(cust.email, cust.password);
+  tokens = login.tokens ?? login.session?.tokens ?? login;
+}
+writeFileSync(cache, JSON.stringify({ refreshToken: tokens.refreshToken }), { mode: 0o600 });
 token = tokens.accessToken;
 const user = await api.me();
 const products = (await api.products({ limit: 20 })).items;
