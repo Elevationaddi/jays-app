@@ -2386,7 +2386,7 @@ a.table-row:hover strong {
 .shift-row input {
   width: 100%;
 }
-.panel-foot {
+.form-foot {
   margin: 16px 0 0;
   display: flex;
   gap: 8px;
@@ -2475,4 +2475,12 @@ a.table-row:hover strong {
 }
 .kpi-grid.dense .kpi-value {
   font-size: 22px;
+}
+.form-foot.end {
+  justify-content: flex-end;
+}
+.sticky-aside {
+  position: sticky;
+  top: 24px;
+  align-self: start;
 }

@@ -158,7 +158,7 @@ export default async function StaffMemberPage({
                 services={services.filter((sv) => sv.status === 'active')}
               />
               {staff.status === 'active' ? (
-                <p className="panel-foot">
+                <p className="form-foot">
                   <button className="btn secondary danger" type="submit" name="archive" value="1">
                     {tr('staff.archive')}
                   </button>

@@ -48,9 +48,15 @@ export default async function StorefrontPage({
         <div className="page-head">
           <div>
             <h1>{tr('storefront.title')}</h1>
-            <p className="muted">{business.displayName[locale]}</p>
-            <p className="muted page-intro">{tr('storefront.intro')}</p>
+            <p className="muted">{tr('storefront.intro')}</p>
           </div>
+          {!locked ? (
+            <div className="page-actions">
+              <button className="btn compact" type="submit" form="storefront-form">
+                {tr('storefront.save')}
+              </button>
+            </div>
+          ) : null}
         </div>
         <ErrorAlert locale={locale} code={query['error']} />
         {query['saved'] ? (
@@ -59,25 +65,41 @@ export default async function StorefrontPage({
           </div>
         ) : null}
         {locked ? (
-          <div className="alert info">{tr('storefront.locked')}</div>
+          <div className="status-banner warm">{tr('storefront.locked')}</div>
         ) : view.changesPending ? (
-          <div className="alert info">{tr('storefront.pending')}</div>
+          <div className="status-banner warm">{tr('storefront.pending')}</div>
         ) : view.changesReviewReason ? (
-          <div className="alert error">
+          <div className="status-banner error">
             {tr('storefront.changesRejected', { reason: view.changesReviewReason })}
           </div>
         ) : !view.publishedAt ? (
-          <div className="alert info">{tr('storefront.notPublished')}</div>
+          <div className="status-banner warm">{tr('storefront.notPublished')}</div>
         ) : null}
 
-        <div className="split">
-          <div className="stack">
-            <section className="card" aria-labelledby="text-title">
-              <h2 id="text-title">{tr('storefront.title')}</h2>
-              <form action={saveStorefront}>
+        <div className="panel-grid">
+          <div className="panel-stack">
+            <ImageCard
+              tr={tr}
+              businessId={businessId}
+              purpose="storefront_logo"
+              media={draft.logo}
+              locked={locked}
+            />
+            <ImageCard
+              tr={tr}
+              businessId={businessId}
+              purpose="storefront_banner"
+              media={draft.banner}
+              locked={locked}
+            />
+            <section className="panel" aria-labelledby="text-title">
+              <h2 id="text-title" className="panel-title">
+                {tr('storefront.title')}
+              </h2>
+              <form id="storefront-form" action={saveStorefront}>
                 <input type="hidden" name="businessId" value={businessId} />
                 <fieldset disabled={locked} className="plain">
-                  <div className="grid2">
+                  <div className="form-grid2">
                     <div className="field">
                       <label htmlFor="nameEn">{tr('storefront.name.en')}</label>
                       <input
@@ -141,29 +163,19 @@ export default async function StorefrontPage({
                 </fieldset>
               </form>
             </section>
-            <ImageCard
-              tr={tr}
-              businessId={businessId}
-              purpose="storefront_logo"
-              media={draft.logo}
-              locked={locked}
-            />
-            <ImageCard
-              tr={tr}
-              businessId={businessId}
-              purpose="storefront_banner"
-              media={draft.banner}
-              locked={locked}
-            />
           </div>
-          <aside className="stack">
-            <section className="card" aria-labelledby="preview-title">
-              <h2 id="preview-title">{tr('storefront.preview')}</h2>
+          <aside className="panel-stack sticky-aside">
+            <section className="panel" aria-labelledby="preview-title">
+              <h2 id="preview-title" className="panel-title">
+                {tr('storefront.preview')}
+              </h2>
               <Preview content={draft} locale={locale} tr={tr} />
             </section>
             {view.live && view.changesPending ? (
-              <section className="card" aria-labelledby="live-title">
-                <h2 id="live-title">{tr('storefront.live')}</h2>
+              <section className="panel" aria-labelledby="live-title">
+                <h2 id="live-title" className="panel-title">
+                  {tr('storefront.live')}
+                </h2>
                 <Preview content={view.live} locale={locale} tr={tr} />
               </section>
             ) : null}
@@ -189,8 +201,10 @@ function ImageCard({
 }) {
   const key = purpose === 'storefront_logo' ? 'logo' : 'banner';
   return (
-    <section className="card" aria-labelledby={`${key}-title`}>
-      <h2 id={`${key}-title`}>{tr(`storefront.${key}`)}</h2>
+    <section className="panel" aria-labelledby={`${key}-title`}>
+      <h2 id={`${key}-title`} className="panel-title">
+        {tr(`storefront.${key}`)}
+      </h2>
       <p className="muted" style={{ margin: 0 }} id={`${key}-hint`}>
         {tr(`storefront.${key}.hint`)}
       </p>
