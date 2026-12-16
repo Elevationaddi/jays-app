@@ -392,7 +392,6 @@ function ServiceRow({ service: s }: { service: PublicServiceListItem }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${s.title[state.locale]}, ${s.venue.name[state.locale]}, ${money(s.priceFils, state.locale)}`}
       onPress={() => dispatch({ type: 'openService', venueId: s.venue.id, serviceId: s.id })}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
     >
