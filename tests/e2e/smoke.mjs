@@ -194,7 +194,11 @@ try {
       await page.waitForURL(/done=|error=/, { timeout: 20000 });
       assert(/done=(chosen|activated)/.test(page.url()), `choosing a plan ended at ${page.url()}`);
       if (page.url().includes('done=chosen')) {
-        await page.locator('section:has(#open-invoice) form button.primary').click();
+        await page
+          .locator(
+            'section:has(#open-invoice) form:not(:has(input[name="outcome"])) button[type="submit"]',
+          )
+          .click();
         await page.waitForURL(/done=payment|error=/, { timeout: 20000 });
         assert(page.url().includes('done=paymentSent'), `paying ended at ${page.url()}`);
       }

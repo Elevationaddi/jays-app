@@ -143,7 +143,7 @@ export default async function ShopperPage({
                   defaultValue={view.profile?.bio.ar ?? ''}
                 />
               </label>
-              <button type="submit" className="primary">
+              <button type="submit" className="btn">
                 {tr('shopper.submit')}
               </button>
             </form>
@@ -192,7 +192,9 @@ export default async function ShopperPage({
                     defaultValue={view.giftPartner?.note.ar ?? ''}
                   />
                 </label>
-                <button type="submit">{tr('shopper.submit')}</button>
+                <button type="submit" className="btn secondary">
+                  {tr('shopper.submit')}
+                </button>
               </form>
             ) : null}
           </>
@@ -242,7 +244,9 @@ export default async function ShopperPage({
                         <form action={withdrawQuote}>
                           <input type="hidden" name="businessId" value={businessId} />
                           <input type="hidden" name="quoteId" value={r.myQuote.id} />
-                          <button type="submit">{tr('shopper.withdraw')}</button>
+                          <button type="submit" className="btn secondary">
+                            {tr('shopper.withdraw')}
+                          </button>
                         </form>
                       ) : null}
                     </div>
@@ -306,7 +310,7 @@ export default async function ShopperPage({
                           <span>{tr('shopper.note')}</span>
                           <textarea name="note" maxLength={1000} />
                         </label>
-                        <button type="submit" className="primary">
+                        <button type="submit" className="btn">
                           {tr('shopper.sendQuote')}
                         </button>
                       </form>

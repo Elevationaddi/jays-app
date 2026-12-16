@@ -809,8 +809,8 @@ export class NotificationsService {
               }
             : {
                 en: {
-                  title: `Booking ${ref(b.id)} canceled`,
-                  body: `The customer canceled ${when.en}.`,
+                  title: `Booking ${ref(b.id)} cancelled`,
+                  body: `The customer cancelled ${when.en}.`,
                 },
                 ar: { title: `إلغاء الحجز ${ref(b.id)}`, body: `ألغى العميل موعد ${when.ar}.` },
               },
