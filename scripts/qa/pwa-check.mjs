@@ -20,13 +20,15 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require('playwright');
+import { HOSTED, URLS, enterPersona, hostedContext, removeTester } from './hosted-auth.mjs';
 const OUT = process.argv[2] ?? '/tmp/pwa-check.json';
-const WEB = process.env.WEB_URL ?? 'http://localhost:8081';
+const WEB = HOSTED ? URLS.web : (process.env.WEB_URL ?? 'http://localhost:8081');
 const API = process.env.API_URL ?? 'http://localhost:3000/v1';
 const EXTRA = process.env.EXTRA_HEADERS ? JSON.parse(process.env.EXTRA_HEADERS) : {};
-const CREDS = JSON.parse(
-  readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'),
-).accounts;
+const CREDS = HOSTED
+  ? []
+  : JSON.parse(readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'))
+      .accounts;
 // CUSTOMER_EMAIL picks the demo customer (sign-ins are limited to 5 per account per 15 minutes).
 const customer =
   CREDS.find((c) => c.email === process.env.CUSTOMER_EMAIL) ??
@@ -61,12 +63,10 @@ const waitText = async (page, re, ms = 15_000) => {
 };
 
 const browser = await chromium.launch();
-const context = await browser.newContext({
-  ...devices['Pixel 7'],
-  viewport: { width: 390, height: 844 },
-  locale: 'en-AE',
-  extraHTTPHeaders: EXTRA,
-});
+const phone = { ...devices['Pixel 7'], viewport: { width: 390, height: 844 }, locale: 'en-AE' };
+const context = HOSTED
+  ? await hostedContext(browser, phone)
+  : await browser.newContext({ ...phone, extraHTTPHeaders: EXTRA });
 const page = await context.newPage();
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
@@ -113,14 +113,21 @@ await check('PWA-03', 'Chromium finds no installability errors', async () => {
   return 'installable';
 });
 
-// Sign in through the API and hand the session to the app the way it keeps it (ADR-0042).
-const login = await (
-  await page.request.post(`${API}/auth/login`, {
-    data: { identifier: customer.email, password: customer.password },
-  })
-).json();
-const refresh = login?.refreshToken ?? login?.tokens?.refreshToken;
-await page.evaluate((t) => sessionStorage.setItem('jays.refreshToken', t), refresh);
+// Signed in: hosted through the demo portal tile, locally through the API, then handed to the
+// app the way it keeps a session (sessionStorage, ADR-0042).
+let refresh = null;
+if (HOSTED) {
+  await enterPersona(page, 'customer');
+  refresh = await page.evaluate(() => sessionStorage.getItem('jays.refreshToken'));
+} else {
+  const login = await (
+    await page.request.post(`${API}/auth/login`, {
+      data: { identifier: customer.email, password: customer.password },
+    })
+  ).json();
+  refresh = login?.refreshToken ?? login?.tokens?.refreshToken;
+  await page.evaluate((t) => sessionStorage.setItem('jays.refreshToken', t), refresh);
+}
 
 await check(
   'PWA-04',
@@ -128,9 +135,9 @@ await check(
   async () => {
     assert(refresh, 'sign-in failed');
     await page.goto(WEB + '/account', { waitUntil: 'networkidle' });
-    await waitText(page, new RegExp(customer.email.replace(/[.]/g, '\\.')));
+    await waitText(page, /@demo\.jays\.example/);
     await page.reload({ waitUntil: 'networkidle' });
-    await waitText(page, new RegExp(customer.email.replace(/[.]/g, '\\.')));
+    await waitText(page, /@demo\.jays\.example/);
     return 'still signed in after reload';
   },
 );
@@ -147,49 +154,64 @@ await check('PWA-05', 'A shared order link opens the order directly', async () =
   await page.waitForURL(/\/orders\/detail\?order=/, { timeout: 10_000 });
   const url = page.url();
   await page.reload({ waitUntil: 'networkidle' });
-  await waitText(page, /Placed/);
+  await waitText(page, /Placed|تاريخ الطلب/);
   assert(page.url() === url, `address changed to ${page.url()}`);
   return new URL(url).pathname;
 });
 
 await check('PWA-06', 'Browser back returns to the previous screen', async () => {
   await page.goto(WEB + '/shop', { waitUntil: 'networkidle' });
-  await waitText(page, /Shop/);
+  await waitText(page, /Shop|تسوّق/);
   await page.goto(WEB + '/cart', { waitUntil: 'networkidle' });
   await page.goBack({ waitUntil: 'networkidle' });
   assert(/\/shop$/.test(page.url()), `back went to ${page.url()}`);
-  await waitText(page, /Search products and stores/);
+  await waitText(page, /Search products and stores|ابحثي عن منتج أو متجر/);
   return 'cart -> back -> shop';
 });
 
 await check('PWA-07', 'Phone journey: product to basket to checkout', async () => {
-  await page.goto(WEB + '/shop', { waitUntil: 'networkidle' });
-  const products = await (await page.request.get(`${API}/products?limit=20`)).json();
-  const p = products.items.find((x) => (x.stock ?? x.available ?? 1) > 0) ?? products.items[0];
-  await page.goto(`${WEB}/shop/product?product=${p.id}`, { waitUntil: 'networkidle' });
-  const add = page.getByText(/^Add to basket/).first();
+  // The first product in search results, opened as a shopper would.
+  await page.goto(WEB + '/shop/search', { waitUntil: 'networkidle' });
+  await page
+    .getByText(/^AED \d|د\.إ/)
+    .first()
+    .click({ timeout: 15_000 });
+  await page.waitForURL(/\/shop\/product\?product=/, { timeout: 15_000 });
+  const add = page.getByText(/^Add to basket|^أضيفي إلى السلة/).first();
   await add.waitFor({ timeout: 15_000 });
   await add.click();
   await page.waitForTimeout(1500);
   await page.goto(WEB + '/cart', { waitUntil: 'networkidle' });
-  const checkout = page.getByText(/^Checkout ·/).first();
+  const checkout = page.getByText(/^Checkout ·|^إتمام الشراء ·/).first();
   await checkout.waitFor({ timeout: 15_000 });
   await checkout.click();
-  await waitText(page, /Checkout/);
+  await waitText(page, /Checkout|إتمام الشراء/);
   await page.waitForTimeout(800);
   return `basket checkout opened at ${new URL(page.url()).pathname}`;
 });
 
 await check('PWA-08', 'Phone journey: service to booking times', async () => {
-  const list = await (await page.request.get(`${API}/services?limit=1`)).json();
-  const s = list.items?.[0];
-  assert(s, 'no services');
-  await page.goto(`${WEB}/services/book?service=${s.id}&store=${s.venue.id}`, {
-    waitUntil: 'networkidle',
-  });
-  await waitText(page, /Date & time|Staff/);
-  await waitText(page, /\d{1,2}:\d{2}|First free time|Next available/, 20_000);
-  return `${s.title.en} at ${s.venue.name.en}: booking steps and times shown`;
+  // The first service in search results, then its booking steps.
+  await page.goto(WEB + '/services/search', { waitUntil: 'networkidle' });
+  await page
+    .getByText(/\d+ min|\d+ دقيقة/)
+    .first()
+    .click({ timeout: 15_000 });
+  await page.waitForTimeout(2000);
+  if (!/\/services\/book/.test(page.url())) {
+    await page
+      .getByText(/^Book|^احجز/)
+      .first()
+      .click({ timeout: 15_000 });
+  }
+  await page.waitForURL(/\/services\/book\?/, { timeout: 15_000 });
+  await waitText(page, /Date & time|Staff|التاريخ والوقت|المختص/);
+  await waitText(
+    page,
+    /\d{1,2}:\d{2}|First free time|Next available|أول وقت متاح|أقرب موعد/,
+    20_000,
+  );
+  return `${new URL(page.url()).pathname}: booking steps and times shown`;
 });
 
 await check(
@@ -199,7 +221,7 @@ await check(
     await page.goto(WEB + '/shop', { waitUntil: 'networkidle' });
     await context.setOffline(true);
     await page.reload({ waitUntil: 'domcontentloaded' });
-    await waitText(page, /offline/i, 15_000);
+    await waitText(page, /offline|غير متصل/i, 15_000);
     const text = await rootText(page);
     assert(text.length > 20, 'blank screen offline');
     return 'shell and offline notice shown';
@@ -209,10 +231,11 @@ await check(
 await check('PWA-10', 'Recovers when the network returns', async () => {
   await context.setOffline(false);
   const end = Date.now() + 15_000;
-  while (Date.now() < end && /offline/i.test(await rootText(page))) await page.waitForTimeout(300);
-  assert(!/You are offline|offline/i.test(await rootText(page)), 'offline notice stayed');
+  while (Date.now() < end && /offline|غير متصل/i.test(await rootText(page)))
+    await page.waitForTimeout(300);
+  assert(!/offline|غير متصل/i.test(await rootText(page)), 'offline notice stayed');
   await page.reload({ waitUntil: 'networkidle' });
-  await waitText(page, /Search products and stores/);
+  await waitText(page, /Search products and stores|ابحثي عن منتج أو متجر/);
   return 'notice cleared, content reloads';
 });
 
@@ -222,7 +245,7 @@ if (process.env.UPDATE_SW) {
     try {
       appendFileSync(process.env.UPDATE_SW, `\n// qa-update ${Date.now()}\n`);
       await page.evaluate(() => navigator.serviceWorker.getRegistration().then((r) => r?.update()));
-      await waitText(page, /new version/i, 20_000);
+      await waitText(page, /new version|إصدار جديد/i, 20_000);
     } finally {
       writeFileSync(process.env.UPDATE_SW, original);
     }
@@ -236,4 +259,5 @@ await check('PWA-12', 'No uncaught script errors during the run', async () => {
 });
 
 writeFileSync(OUT, JSON.stringify({ web: WEB, at: new Date().toISOString(), results }, null, 2));
+if (HOSTED && process.env.REMOVE_TESTER === '1') await removeTester(context);
 await browser.close();

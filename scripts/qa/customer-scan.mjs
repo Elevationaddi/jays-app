@@ -12,13 +12,15 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
+import { HOSTED, URLS, enterPersona, hostedContext, removeTester } from './hosted-auth.mjs';
 
 const OUT = process.argv[2] ?? '/tmp/qa-customer';
-const WEB = process.env.WEB_URL ?? 'http://localhost:8081';
+const WEB = HOSTED ? URLS.web : (process.env.WEB_URL ?? 'http://localhost:8081');
 const API = process.env.API_URL ?? 'http://localhost:3000/v1';
-const CREDS = JSON.parse(
-  readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'),
-).accounts;
+const CREDS = HOSTED
+  ? []
+  : JSON.parse(readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'))
+      .accounts;
 const AXE = readFileSync(process.env.AXE, 'utf8');
 const EXTRA = process.env.EXTRA_HEADERS ? JSON.parse(process.env.EXTRA_HEADERS) : {};
 const WIDTHS = [320, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
@@ -41,23 +43,55 @@ async function api(path, token, init = {}) {
   return res.ok ? res.json() : null;
 }
 
-const login = await api('/auth/login', null, {
-  method: 'POST',
-  body: JSON.stringify({ identifier: customer.email, password: customer.password }),
-});
-const access = login?.accessToken ?? login?.tokens?.accessToken;
-if (!access) throw new Error('customer sign-in failed (rate limited?): wait a few minutes');
-const first = (x) => (Array.isArray(x) ? x[0] : (x?.items?.[0] ?? x?.data?.[0]));
-const order = first(await api('/orders', access));
-const booking = first(await api('/bookings', access));
-const ticket = first(await api('/support/tickets', access));
-const product = first(await api('/products?limit=1', null));
-const ids = {
-  order: order?.orderId ?? order?.id,
-  booking: booking?.bookingId ?? booking?.id,
-  ticket: ticket?.ticketId ?? ticket?.id,
-  product: product?.productId ?? product?.id,
-};
+const browser = await chromium.launch();
+let login = null;
+let ids = {};
+// Hosted (scripts/qa/hosted-auth.mjs): one tab, signed in as the demo customer through the
+// portal; the ids come from the screens themselves (no demo passwords on hosted staging).
+let shared = null;
+if (HOSTED) {
+  const context = await hostedContext(browser, { locale: 'en-AE', serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await enterPersona(page, 'customer');
+  const openFirst = async (route, pattern, param) => {
+    await page.goto(WEB + route, { waitUntil: 'networkidle' }).catch(() => null);
+    await page.waitForTimeout(1500);
+    const el = page.getByText(pattern).first();
+    if (!(await el.count())) return null;
+    await el.click().catch(() => null);
+    await page.waitForTimeout(1500);
+    return new URL(page.url()).searchParams.get(param);
+  };
+  ids = {
+    order: await openFirst('/orders', /#[0-9A-F]{8}/, 'order'),
+    booking: await openFirst(
+      '/appointments',
+      /^(JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC)\b/,
+      'booking',
+    ),
+    ticket: await openFirst('/support', /· \d{1,2} [A-Z][a-z]{2} \d{4}/, 'ticket'),
+    product: await openFirst('/shop/search', /^AED \d|د\.إ/, 'product'),
+  };
+  shared = { context, page };
+} else {
+  login = await api('/auth/login', null, {
+    method: 'POST',
+    body: JSON.stringify({ identifier: customer.email, password: customer.password }),
+  });
+  const access = login?.accessToken ?? login?.tokens?.accessToken;
+  if (!access) throw new Error('customer sign-in failed (rate limited?): wait a few minutes');
+  const first = (x) => (Array.isArray(x) ? x[0] : (x?.items?.[0] ?? x?.data?.[0]));
+  const order = first(await api('/orders', access));
+  const booking = first(await api('/bookings', access));
+  const ticket = first(await api('/support/tickets', access));
+  const product = first(await api('/products?limit=1', null));
+  ids = {
+    order: order?.orderId ?? order?.id,
+    booking: booking?.bookingId ?? booking?.id,
+    ticket: ticket?.ticketId ?? ticket?.id,
+    product: product?.productId ?? product?.id,
+  };
+}
 
 const ROUTES = [
   ['/', false],
@@ -140,7 +174,6 @@ function latinProbe() {
   };
 }
 
-const browser = await chromium.launch();
 const results = [];
 // The first sign-in also opens the browser session (the API rate-limits sign-ins).
 let carried = login?.refreshToken ?? login?.tokens?.refreshToken ?? null;
@@ -161,14 +194,19 @@ async function switchLanguage(page, want) {
   await page.waitForTimeout(1500);
 }
 for (const lang of ['en', 'ar']) {
-  const context = await browser.newContext({
-    locale: lang === 'ar' ? 'ar-AE' : 'en-AE',
-    serviceWorkers: 'block',
-    extraHTTPHeaders: EXTRA,
-  });
-  const page = await context.newPage();
+  const context =
+    shared?.context ??
+    (await browser.newContext({
+      locale: lang === 'ar' ? 'ar-AE' : 'en-AE',
+      serviceWorkers: 'block',
+      extraHTTPHeaders: EXTRA,
+    }));
+  const page = shared?.page ?? (await context.newPage());
   const consoleErrors = [];
   const failed = [];
+  page.removeAllListeners('console');
+  page.removeAllListeners('pageerror');
+  page.removeAllListeners('response');
   page.on('console', (m) => m.type() === 'error' && consoleErrors.push(m.text().slice(0, 200)));
   page.on('pageerror', (e) => consoleErrors.push(`pageerror: ${e.message.slice(0, 200)}`));
   page.on(
@@ -178,6 +216,10 @@ for (const lang of ['en', 'ar']) {
   // Signed-in pages: the refresh token goes where the web app keeps it (sessionStorage, ADR-0042).
   let signedIn = false;
   for (const [route, needsAuth] of ROUTES) {
+    if (needsAuth && !signedIn && HOSTED) {
+      signedIn = true;
+      if (lang === 'ar') await switchLanguage(page, 'ar');
+    }
     if (needsAuth && !signedIn) {
       // Sign in once per run (the API rate-limits sign-ins); the next language reuses the session.
       let refresh = carried;
@@ -256,8 +298,9 @@ for (const lang of ['en', 'ar']) {
   carried = await page
     .evaluate(() => sessionStorage.getItem('jays.refreshToken'))
     .catch(() => null);
-  await context.close();
+  if (!shared) await context.close();
 }
+if (shared && process.env.REMOVE_TESTER === '1') await removeTester(shared.context);
 await browser.close();
 writeFileSync(`${OUT}/results.json`, JSON.stringify({ ids, results }, null, 1));
 console.log(`routes scanned: ${results.length}`, JSON.stringify(ids));
