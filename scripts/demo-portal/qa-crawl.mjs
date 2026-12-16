@@ -219,6 +219,13 @@ async function newContext(opts) {
 }
 
 // Portal operator sign-in (tester invite on the first run, kept secret afterwards).
+// Testers do not see the operator list, so "Signed in as" marks a portal session.
+const signedIn = () =>
+  op
+    .getByText('Signed in as')
+    .first()
+    .isVisible()
+    .catch(() => false);
 const opCtx = await newContext({ viewport: { width: 1366, height: 900 } });
 const op = await opCtx.newPage();
 let secret =
@@ -235,25 +242,19 @@ if (process.env.ENROLL_URL && !secret) {
   console.log(`enrolled ${LABEL}`);
 } else {
   await op.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
-  if (
-    !(await op
-      .locator('#operators')
-      .isVisible()
-      .catch(() => false))
-  ) {
+  if (!(await signedIn())) {
     if (!secret) throw new Error('no operator secret and no ENROLL_URL');
     await op.fill('#label', LABEL);
     await op.fill('#code', await freshTotp(secret.trim()));
     await op.getByRole('button', { name: 'Sign in' }).click();
-    await op.waitForLoadState('networkidle');
+    await op
+      .getByText('Signed in as')
+      .first()
+      .waitFor({ timeout: 20_000 })
+      .catch(() => null);
   }
 }
-if (
-  !(await op
-    .locator('#operators')
-    .isVisible()
-    .catch(() => false))
-) {
+if (!(await signedIn())) {
   throw new Error('portal sign-in failed');
 }
 const portalCookies = await opCtx.cookies(PORTAL);
