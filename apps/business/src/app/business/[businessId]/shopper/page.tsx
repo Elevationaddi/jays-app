@@ -1,6 +1,7 @@
 import { Workspace, loadBusiness, money } from '../../../../components/Workspace';
 import { serverApi } from '../../../../lib/api';
 import { translator } from '../../../../lib/i18n';
+import { choosePlan } from '../billing-actions';
 import {
   applyGiftPartner,
   quoteRequest,
@@ -93,7 +94,19 @@ export default async function ShopperPage({
           <p className="muted">{tr('shopper.notApplied')}</p>
         )}
         {shopperApproved && !view.subscribed ? (
-          <div className="alert warn">{tr('shopper.needsPlan')}</div>
+          <div className="alert warning">
+            <p style={{ margin: 0 }}>{tr('shopper.needsPlan')}</p>
+            {business.myCapabilities.includes('billing.manage') ? (
+              <form action={choosePlan} style={{ marginTop: 8 }}>
+                <input type="hidden" name="businessId" value={businessId} />
+                <input type="hidden" name="planKey" value="plan.personal_shopper" />
+                <input type="hidden" name="interval" value="month" />
+                <button type="submit" className="btn">
+                  {tr('shopper.subscribe')}
+                </button>
+              </form>
+            ) : null}
+          </div>
         ) : null}
         {owner && view.profile?.status !== 'suspended' ? (
           <details open={!view.profile}>
@@ -250,7 +263,10 @@ export default async function ShopperPage({
                         </form>
                       ) : null}
                     </div>
-                  ) : (
+                  ) : null}
+                  {!r.myQuote ||
+                  r.myQuote.status === 'withdrawn' ||
+                  r.myQuote.status === 'declined' ? (
                     <details>
                       <summary>{tr('shopper.quoteAction')}</summary>
                       <form action={quoteRequest} className="stack" style={{ marginTop: 8 }}>
@@ -315,7 +331,7 @@ export default async function ShopperPage({
                         </button>
                       </form>
                     </details>
-                  )}
+                  ) : null}
                 </article>
               ))}
             </div>

@@ -85,7 +85,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
       <Notice locale={locale} params={params} />
 
       {/* A-14: headline balances as tiles, then open work and the full ledger side by side. */}
-      <div className="kpi-grid six">
+      <div className="kpi-grid six money">
         {balances.slice(0, 6).map(([key, value]) => (
           <div key={key} className="kpi">
             <div className="kpi-label">{tr(key)}</div>

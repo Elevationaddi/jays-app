@@ -65,6 +65,10 @@ describe('private staging gate (ADR-0035)', () => {
     expect(isOpenPath('/v1/healthcheck')).toBe(false);
     expect(isOpenPath('/v1/webhooks/payments')).toBe(true);
     expect(isOpenPath('/v1/storage/objects/abc')).toBe(true);
+    // Public images: <img> tags cannot send the staging header (hosted QA, 16 Dec 2026).
+    expect(isOpenPath('/v1/media/3ed8c6b3-546e-44fe-a085-1d1452f4a1b2')).toBe(true);
+    expect(isOpenPath('/v1/mediakit')).toBe(false);
+    expect(isOpenPath('/v1/businesses/x/media')).toBe(false);
     expect(isOpenPath('/v1/me')).toBe(false);
     expect(isOpenPath('/v1/admin/health')).toBe(false);
   });

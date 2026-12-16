@@ -25,6 +25,14 @@ const SEQUENTIAL = [
   // Marks the fixed demo accounts is_demo while it runs, which the production database guard in
   // health.int.test.ts must not see (ADR-0050).
   'src/staging/demo-portal.int.test.ts',
+  // Run the subscription and placement schedules with clocks weeks ahead: each run renews,
+  // suspends or ends every subscription and booking in the database, other files' included.
+  'src/billing/subscriptions.int.test.ts',
+  'src/billing/subscription-addons.int.test.ts',
+  'src/billing/ads.int.test.ts',
+  'src/billing/revenue.int.test.ts',
+  // Turns the personal_shopper switches on, which platform-settings.int.test.ts clears.
+  'src/shopping/shopping.int.test.ts',
 ];
 
 export default defineConfig({

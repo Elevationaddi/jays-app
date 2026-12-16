@@ -75,6 +75,39 @@ export default async function BillingPage({
   const canBuy = manage && billing.checkoutAvailable;
   // Add-ons bill monthly: with add-ons running, annual billing is not offered.
   const hasAddons = billing.addons.some((a) => a.quantity > 0);
+  // Billing periods a plan can be chosen or switched to: not the one already running, and no
+  // annual period while add-ons run (they are monthly).
+  const intervalsFor = (p: (typeof billing.plans)[number], current: boolean) =>
+    (['month', 'year'] as const).filter(
+      (i) =>
+        (i === 'month' ? p.monthFils : p.yearFils) !== null &&
+        !(current && live?.interval === i) &&
+        !(i === 'year' && hasAddons),
+    );
+  // A first plan that only lacks branches or team accounts can be bought with add-ons for them.
+  const ADDON_FOR = {
+    too_many_branches: 'addon.additional_branch',
+    too_many_team_accounts: 'addon.additional_staff',
+  } as const;
+  const neededAddons = (p: (typeof billing.plans)[number]) => {
+    if (live || p.problems.length === 0) return null;
+    const out: { productKey: string; quantity: number; unitFils: number; name: string }[] = [];
+    for (const problem of p.problems) {
+      if (problem === 'mode_not_covered') return null;
+      const option = billing.addons.find((a) => a.productKey === ADDON_FOR[problem]);
+      const limit = problem === 'too_many_branches' ? p.branches : p.teamAccounts;
+      const used =
+        problem === 'too_many_branches' ? billing.usage.branches : billing.usage.teamAccounts;
+      if (!option || limit === null) return null;
+      out.push({
+        productKey: option.productKey,
+        quantity: used - limit,
+        unitFils: option.unitFils,
+        name: option.name[locale],
+      });
+    }
+    return out.length > 0 && p.monthFils !== null ? out : null;
+  };
   const badge = (status: string) =>
     ({ active: 'active', pending: 'onboarding', past_due: 'onboarding' })[status] ??
     'not_activated';
@@ -225,7 +258,7 @@ export default async function BillingPage({
         <h2 id="plans">{live ? tr('billing.changePlan') : tr('billing.choosePlan')}</h2>
         {live ? <p className="muted">{tr('billing.changeHint')}</p> : null}
         <div className="table-wrap">
-          <table>
+          <table className="cards">
             <thead>
               <tr>
                 <th>{tr('admin.subscriptions.plan')}</th>
@@ -245,7 +278,7 @@ export default async function BillingPage({
                 const action = live ? changePlan : choosePlan;
                 return (
                   <tr key={p.planKey}>
-                    <td>
+                    <td data-label={tr('admin.subscriptions.plan')}>
                       <strong>{p.name[locale]}</strong>
                       {current ? (
                         <>
@@ -261,26 +294,57 @@ export default async function BillingPage({
                         </ul>
                       ) : null}
                     </td>
-                    <td>{p.monthFils === null ? '—' : money(p.monthFils, locale)}</td>
-                    <td>{p.yearFils === null ? '—' : money(p.yearFils, locale)}</td>
-                    <td>{soon ? '—' : (p.teamAccounts ?? tr('billing.unlimited'))}</td>
-                    <td>{soon ? '—' : (p.branches ?? tr('billing.unlimited'))}</td>
+                    <td data-label={tr('subscription.interval.month')}>
+                      {p.monthFils === null ? '—' : money(p.monthFils, locale)}
+                    </td>
+                    <td data-label={tr('subscription.interval.year')}>
+                      {p.yearFils === null ? '—' : money(p.yearFils, locale)}
+                    </td>
+                    <td data-label={tr('billing.teamAccounts')}>
+                      {soon ? '—' : (p.teamAccounts ?? tr('billing.unlimited'))}
+                    </td>
+                    <td data-label={tr('billing.branches')}>
+                      {soon ? '—' : (p.branches ?? tr('billing.unlimited'))}
+                    </td>
                     <td>
                       {soon ? (
                         <span className="badge not_activated">{tr('billing.comingSoon')}</span>
-                      ) : canBuy && !p.problems.length && live?.status !== 'pending' ? (
+                      ) : canBuy && neededAddons(p) ? (
+                        <form action={choosePlan} className="stack" style={{ gap: 4 }}>
+                          <input type="hidden" name="businessId" value={businessId} />
+                          <input type="hidden" name="planKey" value={p.planKey} />
+                          <input type="hidden" name="interval" value="month" />
+                          {neededAddons(p)!.map((a) => (
+                            <span key={a.productKey} className="muted" style={{ fontSize: 13 }}>
+                              <input
+                                type="hidden"
+                                name={`addon:${a.productKey}`}
+                                value={a.quantity}
+                              />
+                              {tr('billing.withAddon', {
+                                quantity: a.quantity,
+                                name: a.name,
+                                price: money(a.unitFils * a.quantity, locale),
+                              })}
+                            </span>
+                          ))}
+                          <button type="submit" className="btn">
+                            {tr('billing.chooseWithAddons')}
+                          </button>
+                        </form>
+                      ) : canBuy &&
+                        !p.problems.length &&
+                        live?.status !== 'pending' &&
+                        intervalsFor(p, current).length > 0 ? (
                         <form action={action} className="inline-form">
                           <input type="hidden" name="businessId" value={businessId} />
                           <input type="hidden" name="planKey" value={p.planKey} />
                           <select name="interval" aria-label={tr('billing.interval')}>
-                            {p.monthFils !== null && !(current && live?.interval === 'month') ? (
-                              <option value="month">{tr('subscription.interval.month')}</option>
-                            ) : null}
-                            {p.yearFils !== null &&
-                            !(current && live?.interval === 'year') &&
-                            !hasAddons ? (
-                              <option value="year">{tr('subscription.interval.year')}</option>
-                            ) : null}
+                            {intervalsFor(p, current).map((i) => (
+                              <option key={i} value={i}>
+                                {tr(`subscription.interval.${i}`)}
+                              </option>
+                            ))}
                           </select>
                           <button type="submit" className={current ? 'btn secondary' : 'btn'}>
                             {tr(live ? 'billing.switch' : 'billing.choose')}
@@ -306,7 +370,7 @@ export default async function BillingPage({
             {tr(billing.addonsAvailable ? 'billing.addons.hint' : 'billing.addons.monthlyOnly')}
           </p>
           <div className="table-wrap">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th>{tr('billing.addons.name')}</th>
@@ -320,7 +384,7 @@ export default async function BillingPage({
               <tbody>
                 {billing.addons.map((a) => (
                   <tr key={a.productKey}>
-                    <td>
+                    <td data-label={tr('billing.addons.name')}>
                       <strong>{a.name[locale]}</strong>
                       {a.included ? (
                         <div className="muted" style={{ fontSize: 13 }}>
@@ -328,12 +392,12 @@ export default async function BillingPage({
                         </div>
                       ) : null}
                     </td>
-                    <td>
+                    <td data-label={tr('billing.addons.price')}>
                       {tr(a.stackable ? 'billing.addons.perUnit' : 'billing.addons.perMonth', {
                         amount: money(a.unitFils, locale),
                       })}
                     </td>
-                    <td>
+                    <td data-label={tr('billing.addons.held')}>
                       {a.quantity}
                       {a.nextQuantity !== a.quantity ? (
                         <div className="muted" style={{ fontSize: 13 }}>
@@ -419,7 +483,7 @@ export default async function BillingPage({
         <h2 id="invoices">{tr('admin.subscriptions.invoices')}</h2>
         {invoices.length ? (
           <div className="table-wrap">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th>{tr('subscription.invoice.number')}</th>
@@ -432,21 +496,23 @@ export default async function BillingPage({
               <tbody>
                 {invoices.map((inv) => (
                   <tr key={inv.id}>
-                    <td className="ltr-inline">
+                    <td data-label={tr('subscription.invoice.number')} className="ltr-inline">
                       {inv.number}
                       {inv.draft ? ` (${tr('billing.draft')})` : ''}
                     </td>
-                    <td>{tr(`subscription.invoice.kind.${inv.kind}`)}</td>
-                    <td>
+                    <td data-label={tr('subscription.invoice.kind')}>
+                      {tr(`subscription.invoice.kind.${inv.kind}`)}
+                    </td>
+                    <td data-label={tr('admin.subscriptions.period')}>
                       {when(inv.periodStart)} – {when(inv.periodEnd)}
                     </td>
-                    <td>
+                    <td data-label={tr('subscription.invoice.total')}>
                       {money(inv.totalFils, locale)}
                       {inv.refundedFils > 0
                         ? ` · ${tr('subscription.invoice.refunded')} ${money(inv.refundedFils, locale)}`
                         : ''}
                     </td>
-                    <td>
+                    <td data-label={tr('admin.subscriptions.status')}>
                       {tr(`subscription.invoice.status.${inv.status}`)}
                       {inv.paidVia ? ` · ${tr(`subscription.invoice.via.${inv.paidVia}`)}` : ''}
                     </td>

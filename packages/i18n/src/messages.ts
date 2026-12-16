@@ -21,6 +21,7 @@ const en = {
   'surface.admin': 'Admin console',
   'staging.notice':
     'Private staging. Every business, person, order, booking, review and payment here is fictional demonstration data. Payments are simulated: no card is charged and no money moves.',
+  'staging.noticeLabel': 'Staging notice',
   'language.switch': 'العربية',
   'language.label': 'Language',
 
@@ -1487,6 +1488,8 @@ const en = {
   'billing.comingSoon': 'Coming soon',
   'billing.interval': 'Billing period',
   'billing.choose': 'Choose',
+  'billing.withAddon': 'With {quantity} × {name}: {price} a month',
+  'billing.chooseWithAddons': 'Choose monthly with add-ons',
   'billing.switch': 'Switch',
   'billing.pricesExVat':
     'Prices are in AED before VAT. VAT is added only once the platform is VAT registered.',
@@ -1612,6 +1615,7 @@ const en = {
   'shopper.needsPlan':
     'Approved. You need an active Personal Shopper plan to see requests and quote.',
   'shopper.apply': 'Apply as a personal shopper',
+  'shopper.subscribe': 'Subscribe to the Personal Shopper plan (invoice on Plan and billing)',
   'shopper.update': 'Update your application',
   'shopper.emirates': 'Emirates you shop in',
   'shopper.specialties': 'Specialties (comma separated)',
@@ -1716,7 +1720,7 @@ const en = {
   'admin.revenue.subscription': 'Subscription',
   'admin.revenue.daily': 'Earned per day',
   'admin.revenue.date': 'Date',
-  'billing.usage': 'In use today: {team} team accounts and {branches} branches.',
+  'billing.usage': 'In use today: team accounts {team}, branches {branches}.',
   'billing.draft': 'draft',
   'billing.vat': 'VAT',
   'billing.noInvoices': 'No invoices yet.',
@@ -3063,6 +3067,7 @@ const ar: Record<MessageKey, string> = {
   'surface.admin': 'لوحة الإدارة',
   'staging.notice':
     'بيئة اختبار خاصة. جميع الأنشطة التجارية والأشخاص والطلبات والحجوزات والتقييمات والمدفوعات هنا بيانات تجريبية وهمية. المدفوعات تجريبية: لا يتم خصم أي بطاقة ولا تُحوَّل أي أموال.',
+  'staging.noticeLabel': 'تنبيه بيئة الاختبار',
   'language.switch': 'English',
   'language.label': 'اللغة',
 
@@ -4313,7 +4318,7 @@ const ar: Record<MessageKey, string> = {
   'admin.finance.value': 'القيمة',
   'admin.finance.valueHint':
     'المبالغ بالدرهم (مثل 500.00)، ومهلة النزاع بالأيام، ويوم الدفعات من 1 (الاثنين) إلى 7، وضريبة العمولة نسبةً مئوية، والتسجيل 1 أو 0.',
-  'admin.finance.days': '{n} يوم',
+  'admin.finance.days': 'الأيام: {n}',
   'admin.finance.default': 'القيمة الافتراضية',
   'admin.finance.effectiveAt': 'يسري من',
   'admin.finance.effectiveHint': 'بتوقيت دبي. اتركه فارغًا ليسري الآن.',
@@ -4487,6 +4492,8 @@ const ar: Record<MessageKey, string> = {
   'billing.comingSoon': 'قريبًا',
   'billing.interval': 'فترة الفوترة',
   'billing.choose': 'اختيار',
+  'billing.withAddon': 'مع {quantity} × {name}: {price} شهرياً',
+  'billing.chooseWithAddons': 'اختيار شهري مع الإضافات',
   'billing.switch': 'تبديل',
   'billing.pricesExVat':
     'الأسعار بالدرهم الإماراتي قبل ضريبة القيمة المضافة. تُضاف الضريبة فقط بعد تسجيل المنصة ضريبيًا.',
@@ -4607,6 +4614,7 @@ const ar: Record<MessageKey, string> = {
   'shopper.needsPlan':
     'تمت الموافقة. تحتاج إلى خطة المتسوق الشخصي النشطة لرؤية الطلبات وتقديم العروض.',
   'shopper.apply': 'قدّم كمتسوق شخصي',
+  'shopper.subscribe': 'اشترك في خطة المتسوق الشخصي (الفاتورة في الخطة والفوترة)',
   'shopper.update': 'حدّث طلبك',
   'shopper.emirates': 'الإمارات التي تتسوق فيها',
   'shopper.specialties': 'التخصصات (افصل بينها بفواصل)',

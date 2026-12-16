@@ -1,4 +1,5 @@
 import {
+  subscriptionCheckoutSchema,
   adminShopperApplicationsSchema,
   businessShopperSchema,
   shopperRequestSchema,
@@ -181,7 +182,7 @@ describe('personal shopper (ADR-0049 section 7)', () => {
       .expect(422);
     expect(tooMuch.body.error.code).toBe('GOODS_LIMIT');
     // The 6% fee is on goods plus labour (2,850 → 171); delivery is outside it.
-    const quote = shoppingQuoteSchema.parse(
+    let quote = shoppingQuoteSchema.parse(
       (
         await h
           .http()
@@ -202,6 +203,34 @@ describe('personal shopper (ADR-0049 section 7)', () => {
           .expect(409)
       ).body.error.code,
     ).toBe('ALREADY_QUOTED');
+
+    // After withdrawing, the shopper can quote again, and their request list shows the new
+    // quote rather than the withdrawn one (the page offers the form only after a withdrawal).
+    await h
+      .http()
+      .post(`/v1/businesses/${shopper.businessId}/shopper/quotes/${quote.id}/withdraw`)
+      .set('Authorization', bearer(shopper.owner))
+      .expect(204);
+    const myQuote = async () =>
+      (
+        await h
+          .http()
+          .get(`/v1/businesses/${shopper.businessId}/shopper/requests`)
+          .set('Authorization', bearer(shopper.owner))
+          .expect(200)
+      ).body.find((r: { id: string }) => r.id === created.id).myQuote;
+    expect((await myQuote()).status).toBe('withdrawn');
+    quote = shoppingQuoteSchema.parse(
+      (
+        await h
+          .http()
+          .post(quoteUrl)
+          .set('Authorization', bearer(shopper.owner))
+          .send({ goodsFils: 250_000, labourFils: 35_000, deliveryFils: 2_000 })
+          .expect(201)
+      ).body,
+    );
+    expect(await myQuote()).toMatchObject({ id: quote.id, status: 'submitted' });
 
     const accepted = shoppingRequestSchema.parse(
       (
@@ -232,6 +261,57 @@ describe('personal shopper (ADR-0049 section 7)', () => {
       .get(`/v1/me/shopping-requests/${created.id}`)
       .set('Authorization', bearer(other))
       .expect(404);
+  });
+
+  it('sells the Personal Shopper plan only to an approved shopper while the switch is on', async () => {
+    const shop = await approvedShop(h);
+    const subscribe = () =>
+      h
+        .http()
+        .post(`/v1/businesses/${shop.businessId}/billing/subscription`)
+        .set('Authorization', bearer(shop.owner))
+        .send({ planKey: SHOPPER_PLAN_KEY, interval: 'month' });
+    expect((await subscribe().expect(503)).body.error.code).toBe('FEATURE_PAUSED');
+    await toggle('personal_shopper', true).expect(200);
+    expect((await subscribe().expect(403)).body.error.code).toBe('SHOPPER_NOT_APPROVED');
+    await h
+      .http()
+      .put(`/v1/businesses/${shop.businessId}/shopper/profile`)
+      .set('Authorization', bearer(shop.owner))
+      .send({ emirates: ['DXB'], bio })
+      .expect(200);
+    await h
+      .http()
+      .post(`/v1/admin/shopper/profiles/${shop.businessId}/decision`)
+      .set('Authorization', ops)
+      .send({ decision: 'approve', reason: 'Fictional checks passed' })
+      .expect(200);
+    const checkout = subscriptionCheckoutSchema.parse((await subscribe().expect(201)).body);
+    expect(checkout.invoice.subtotalFils).toBe(29_900);
+    await h
+      .http()
+      .post(`/v1/mock-psp/intents/${checkout.payment!.intentId}/confirm`)
+      .send({ clientSecret: checkout.payment!.clientSecret, outcome: 'success' })
+      .expect(200);
+    await h.deliverWebhooks();
+    const view = businessShopperSchema.parse(
+      (
+        await h
+          .http()
+          .get(`/v1/businesses/${shop.businessId}/shopper`)
+          .set('Authorization', bearer(shop.owner))
+          .expect(200)
+      ).body,
+    );
+    expect(view.subscribed).toBe(true);
+    // Not a target for a plan change from another plan.
+    const retail = await approvedShop(h);
+    await h
+      .http()
+      .post(`/v1/businesses/${retail.businessId}/billing/subscription/change`)
+      .set('Authorization', bearer(retail.owner))
+      .send({ planKey: SHOPPER_PLAN_KEY, interval: 'month' })
+      .expect((r) => expect(r.status).toBeGreaterThanOrEqual(400));
   });
 
   it('gift quotes name an approved florist and keep a 10% arrangement commission', async () => {

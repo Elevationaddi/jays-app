@@ -31,6 +31,7 @@ import {
 } from 'react-native';
 import { useApp } from '../context';
 import { DISPLAY, Text } from './Text';
+import { heroLabel } from '../a11y-labels';
 
 const G = gutter.phone;
 
@@ -382,7 +383,7 @@ export function Hero({
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={[kicker, title, link].filter(Boolean).join(', ')}
+      accessibilityLabel={heroLabel({ kicker, title, line, link })}
       onPress={onPress}
       style={({ pressed }) => [s.heroWrap, pressed && { opacity: 0.85 }]}
     >

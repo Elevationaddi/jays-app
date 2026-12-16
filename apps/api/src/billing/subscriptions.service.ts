@@ -1,3 +1,4 @@
+import { PlatformSettingsService } from '../platform/platform-settings.service.js';
 import { HttpStatus, Inject, Injectable, Logger } from '@nestjs/common';
 import type {
   AddonOptionView,
@@ -17,6 +18,7 @@ import {
   planFitProblems,
   plusDays,
   resolveEntitlements,
+  SHOPPER_PLAN_KEY,
   SUBSCRIPTION_CUTOVER_APPROVED,
   unusedShare,
   upgradeCharge,
@@ -37,6 +39,7 @@ import {
   activeItems,
   addonPrice,
   type Actor,
+  type AddonLine,
   type Conn,
   currentPeriodInvoice,
   endSubscription,
@@ -141,6 +144,29 @@ export async function addonLimits(conn: Conn, subscriptionId: string | null, ren
   return out;
 }
 
+/** Extra team accounts and branches that add-on lines grant (bought at checkout). */
+async function limitsOf(conn: Conn, lines: readonly AddonLine[]) {
+  const out = { teamAccounts: 0, branches: 0 };
+  if (lines.length === 0) return out;
+  const rows = await conn
+    .selectFrom('billing_product_features')
+    .select(['product_key', 'feature_key', 'limit_value'])
+    .where(
+      'product_key',
+      'in',
+      lines.map((l) => l.productKey),
+    )
+    .where('feature_key', 'in', ['limit.team_accounts', 'limit.branches'])
+    .execute();
+  for (const r of rows) {
+    const units = lines.find((l) => l.productKey === r.product_key)?.quantity ?? 0;
+    const add = (r.limit_value ?? 0) * units;
+    if (r.feature_key === 'limit.team_accounts') out.teamAccounts += add;
+    else out.branches += add;
+  }
+  return out;
+}
+
 const plus = (limit: number | null, add: number) => (limit === null ? null : limit + add);
 
 async function fitProblems(
@@ -149,6 +175,7 @@ async function fitProblems(
   planKey: string,
   modes: string[],
   subscriptionId: string | null = null,
+  bought: { teamAccounts: number; branches: number } = { teamAccounts: 0, branches: 0 },
 ) {
   const [usage, plan, extra] = await Promise.all([
     businessUsage(conn, businessId),
@@ -156,8 +183,8 @@ async function fitProblems(
     addonLimits(conn, subscriptionId, true),
   ]);
   const limits = {
-    teamAccounts: plus(plan.teamAccounts, extra.teamAccounts),
-    branches: plus(plan.branches, extra.branches),
+    teamAccounts: plus(plan.teamAccounts, extra.teamAccounts + bought.teamAccounts),
+    branches: plus(plan.branches, extra.branches + bought.branches),
   };
   return planFitProblems({
     planModes: modes,
@@ -227,6 +254,7 @@ export class SubscriptionsService {
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(API_ENV) private readonly env: ApiEnv,
     @Inject(PAYMENT_PROVIDER) private readonly provider: PaymentProvider,
+    @Inject(PlatformSettingsService) private readonly settings: PlatformSettingsService,
   ) {}
 
   private checkoutAvailable() {
@@ -617,7 +645,11 @@ export class SubscriptionsService {
   async subscribe(
     userId: string,
     businessId: string,
-    input: { planKey: string; interval: SubscriptionInterval },
+    input: {
+      planKey: string;
+      interval: SubscriptionInterval;
+      addons?: { productKey: string; quantity: number }[];
+    },
     meta: RequestMeta,
   ): Promise<SubscriptionCheckoutView> {
     this.refuseInProduction();
@@ -637,8 +669,23 @@ export class SubscriptionsService {
           'A plan can be chosen once the business is approved.',
         );
       }
-      const price = await this.purchasablePrice(trx, input.planKey, input.interval, now);
-      const problems = await fitProblems(trx, businessId, input.planKey, price.modes);
+      // The Personal Shopper plan is not in the catalogue's sale list: it is sold only to an
+      // approved shopper while the personal_shopper switch is on (staging until launch).
+      const shopperPlan = input.planKey === SHOPPER_PLAN_KEY;
+      const price = shopperPlan
+        ? await this.shopperPlanPrice(trx, businessId, input.interval, now)
+        : await this.purchasablePrice(trx, input.planKey, input.interval, now);
+      const addons = shopperPlan ? [] : await this.checkoutAddons(trx, input, price.modes, now);
+      const problems = shopperPlan
+        ? []
+        : await fitProblems(
+            trx,
+            businessId,
+            input.planKey,
+            price.modes,
+            null,
+            await limitsOf(trx, addons),
+          );
       if (problems.length > 0) throw doesNotFit(problems);
       const existing = await openSubscription(trx, businessId);
       if (existing && existing.status !== 'pending') {
@@ -672,6 +719,7 @@ export class SubscriptionsService {
         periodStart: now,
         periodEnd: end,
         foundingOffer: founding && offerDays > 0,
+        addons,
         dueAt: now,
         at: now,
       });
@@ -697,6 +745,86 @@ export class SubscriptionsService {
       return { subId: sub.id, invoiceId: invoice.id };
     });
     return this.checkoutView(businessId, result.subId, result.invoiceId);
+  }
+
+  /** Add-on lines bought with a first plan: live, for the plan's modes, monthly plans only. */
+  private async checkoutAddons(
+    conn: Conn,
+    input: { interval: SubscriptionInterval; addons?: { productKey: string; quantity: number }[] },
+    planModes: string[],
+    at: Date,
+  ): Promise<AddonLine[]> {
+    const wanted = input.addons ?? [];
+    if (wanted.length === 0) return [];
+    if (input.interval !== 'month') {
+      throw conflict(
+        'ADDONS_MONTHLY_ONLY',
+        'Add-ons are billed monthly and can be added to monthly plans only.',
+      );
+    }
+    if (new Set(wanted.map((a) => a.productKey)).size !== wanted.length) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'VALIDATION_FAILED',
+        'List each add-on once.',
+      );
+    }
+    const lines: AddonLine[] = [];
+    for (const a of wanted) {
+      const price = await addonPrice(conn, a.productKey, at);
+      if (!price || price.status !== 'live') {
+        throw new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'ADDON_NOT_AVAILABLE',
+          'This add-on is not on sale.',
+        );
+      }
+      if (price.modes.length > 0 && !price.modes.some((m) => planModes.includes(m))) {
+        throw new ApiError(
+          HttpStatus.UNPROCESSABLE_ENTITY,
+          'ADDON_NOT_FOR_PLAN',
+          'This add-on is for a mode the plan does not cover.',
+        );
+      }
+      lines.push({
+        productKey: a.productKey,
+        name: price.name,
+        quantity: a.quantity,
+        amountFils: price.unitFils * a.quantity,
+      });
+    }
+    return lines;
+  }
+
+  /** The Personal Shopper plan's price, for an approved shopper while the switch is on. */
+  private async shopperPlanPrice(
+    conn: Conn,
+    businessId: string,
+    interval: SubscriptionInterval,
+    at: Date,
+  ) {
+    await this.settings.assertEnabled('personal_shopper');
+    const profile = await conn
+      .selectFrom('shopper_profiles')
+      .select('status')
+      .where('business_id', '=', businessId)
+      .executeTakeFirst();
+    if (profile?.status !== 'approved') {
+      throw new ApiError(
+        HttpStatus.FORBIDDEN,
+        'SHOPPER_NOT_APPROVED',
+        'The Personal Shopper plan is for approved shoppers.',
+      );
+    }
+    const price = await planPrice(conn, SHOPPER_PLAN_KEY, interval, at);
+    if (!price) {
+      throw new ApiError(
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        'PLAN_NOT_AVAILABLE',
+        'This plan cannot be bought for that billing interval.',
+      );
+    }
+    return price;
   }
 
   private async purchasablePrice(
