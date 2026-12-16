@@ -40,8 +40,13 @@ fi
 # create the application's extensions (RESTORE_EXTENSIONS) first when the archive has none.
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
-decrypt | { ${PG_RESTORE:-pg_restore} --list; cat > /dev/null; } |
-  sed -E 's/^([0-9]+; [0-9]+ [0-9]+ SCHEMA - public )/;\1/' > "$work/toc"
+decrypt | { ${PG_RESTORE:-pg_restore} --list; cat > /dev/null; } > "$work/toc"
+list_args=()
+if grep -qE '^[0-9]+; [0-9]+ [0-9]+ SCHEMA - public ' "$work/toc"; then
+  # Only then is a list file needed (pg_restore must be able to read this local path).
+  sed -i -E 's/^([0-9]+; [0-9]+ [0-9]+ SCHEMA - public )/;\1/' "$work/toc"
+  list_args=(--use-list="$work/toc")
+fi
 if ! grep -qE '^[0-9]+; [0-9]+ [0-9]+ EXTENSION ' "$work/toc"; then
   for ext in ${RESTORE_EXTENSIONS:-btree_gist citext pgcrypto}; do
     $PSQL "$TARGET_DATABASE_URL" -qc "CREATE EXTENSION IF NOT EXISTS $ext"
@@ -50,5 +55,5 @@ fi
 
 decrypt |
   ${PG_RESTORE:-pg_restore} --no-owner --no-privileges --exit-on-error --single-transaction \
-    --use-list="$work/toc" --dbname="$TARGET_DATABASE_URL"
+    "${list_args[@]}" --dbname="$TARGET_DATABASE_URL"
 echo "restored $(basename "$file")"
