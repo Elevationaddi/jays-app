@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { contrastRatio } from './contrast.js';
 import { tokenCss } from './css.js';
 import { color, colors, space, spacing, statusTone, toneColors, typography } from './tokens.js';
@@ -67,5 +68,15 @@ describe('portal CSS variables', () => {
     expect(css).toContain('--color-semantic-error-bg: #FBE4E1;');
     expect(css).toContain('--font-sans: var(--font-figtree');
     expect(css).not.toContain('googleapis');
+  });
+});
+
+describe('small text contrast (F-BUG-012)', () => {
+  it('keeps the tertiary text colour for disabled states and borders only in portal.css', () => {
+    const css = readFileSync(new URL('../styles/portal.css', import.meta.url), 'utf8');
+    const rules = css
+      .split('}')
+      .filter((r) => /(^|[^-])color:\s*var\(--color-text-tertiary\)/.test(r));
+    for (const rule of rules) expect(rule).toMatch(/:disabled|::placeholder/);
   });
 });

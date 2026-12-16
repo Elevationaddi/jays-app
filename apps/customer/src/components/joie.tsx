@@ -1039,7 +1039,7 @@ const s = StyleSheet.create({
   },
   heroWrap: { marginHorizontal: G, marginTop: 16 },
   hero: { justifyContent: 'flex-end' },
-  heroScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(45,18,13,0.32)' },
+  heroScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(45,18,13,0.5)' },
   heroText: { padding: 18, gap: 4 },
   kicker: { fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase', fontWeight: '600' },
   heroTitle: { fontFamily: DISPLAY, fontSize: 30, lineHeight: 32, color: colors.text },

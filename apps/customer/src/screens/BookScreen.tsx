@@ -1235,7 +1235,7 @@ const styles = StyleSheet.create({
   },
   dayOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   dayText: { fontSize: 14, color: colors.text },
-  dayOff: { color: colors.textTertiary, textDecorationLine: 'line-through' },
+  dayOff: { color: colors.textMuted, textDecorationLine: 'line-through' },
   slotGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   slot: {
     width: '22.6%',

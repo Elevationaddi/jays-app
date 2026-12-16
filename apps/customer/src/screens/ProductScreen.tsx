@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
   },
   variantOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   variantText: { color: colors.text, fontSize: 14, fontWeight: '500' },
-  struck: { textDecorationLine: 'line-through', color: colors.textTertiary },
+  struck: { textDecorationLine: 'line-through', color: colors.textMuted },
   oos: { fontSize: 12, color: colors.textMuted },
   link: { color: colors.accent, fontWeight: '600', fontSize: 13 },
   accordions: {
