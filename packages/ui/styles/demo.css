@@ -85,6 +85,10 @@ a.demo-tile.primary:hover {
 }
 
 /* ---------- Switcher bar (every app) ---------- */
+/* Room under the last row of every page so the floating pill never hides it (P-BUG-005). */
+body:has(.demo-switcher) {
+  padding-bottom: 64px;
+}
 .demo-switcher {
   position: fixed;
   inset-inline-end: 12px;
