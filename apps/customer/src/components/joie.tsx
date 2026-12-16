@@ -22,6 +22,7 @@ import {
   Easing,
   Image,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -346,6 +347,20 @@ export function ImageSlot({
   );
 }
 
+/**
+ * Extra shade under the hero text only (P-BUG-010 follow-up): with the 50% scrim the small kicker,
+ * line and link fall to about 3.5:1 over a white part of a photo. This fade deepens the shade toward
+ * the bottom, so even with a three-line title the kicker sits on about 67% (5:1 or better over white)
+ * and the line and link on 75-78%; the top of the photo stays close to the approved 50%.
+ */
+const HERO_FADE_CSS =
+  'linear-gradient(to bottom, rgba(45,18,13,0) 0%, rgba(45,18,13,0.4) 40%, rgba(45,18,13,0.55) 100%)';
+const HERO_FADE = (
+  Platform.OS === 'web'
+    ? { backgroundImage: HERO_FADE_CSS }
+    : { experimental_backgroundImage: HERO_FADE_CSS }
+) as ViewStyle;
+
 /** Editorial hero: an image with a small kicker, a serif title, a line and an underlined link. */
 export function Hero({
   kicker,
@@ -370,6 +385,7 @@ export function Hero({
   const content = (
     <ImageSlot uri={uri} aspect={aspect} tone={tone} style={s.hero}>
       {uri ? <View style={s.heroScrim} /> : null}
+      {uri ? <View style={[s.heroFade, HERO_FADE]} /> : null}
       <View style={s.heroText}>
         {kicker ? (
           <Text style={[s.kicker, { color: uri ? '#FFF8CA' : kickerColor }]}>{kicker}</Text>
@@ -1046,6 +1062,7 @@ const s = StyleSheet.create({
   heroWrap: { marginHorizontal: G, marginTop: 16 },
   hero: { justifyContent: 'flex-end' },
   heroScrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(45,18,13,0.5)' },
+  heroFade: { ...StyleSheet.absoluteFill },
   heroText: { padding: 18, gap: 4 },
   kicker: { fontSize: 11, letterSpacing: 1.1, textTransform: 'uppercase', fontWeight: '600' },
   heroTitle: { fontFamily: DISPLAY, fontSize: 30, lineHeight: 32, color: colors.text },
