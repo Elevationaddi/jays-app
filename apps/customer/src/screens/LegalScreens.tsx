@@ -233,7 +233,7 @@ function Markdown({ text }: { text: string }) {
         const key = String(i);
         if (line.startsWith('## ')) {
           return (
-            <Text key={key} style={styles.h2} accessibilityRole="header">
+            <Text key={key} style={styles.h2} accessibilityRole="header" aria-level={2}>
               {line.slice(3)}
             </Text>
           );

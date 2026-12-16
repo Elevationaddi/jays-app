@@ -319,7 +319,7 @@ export function CheckoutScreen() {
           {step.name === 'address' ? tr('joie.cart.title') : tr('common.back')}
         </Text>
       </Pressable>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" aria-level={1} style={styles.title}>
         {tr('joie.checkout.title')}
       </Text>
       <StepBar steps={steps} index={stepIndex} />

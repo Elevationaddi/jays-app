@@ -26,7 +26,7 @@ export function Tabs() {
       <Pressable
         key={label}
         accessibilityRole="tab"
-        accessibilityState={{ selected }}
+        aria-selected={selected}
         accessibilityLabel={label}
         onPress={() => dispatch({ type: 'navigate', route })}
         style={({ pressed }) => [styles.tab, pressed && { opacity: 0.85 }]}

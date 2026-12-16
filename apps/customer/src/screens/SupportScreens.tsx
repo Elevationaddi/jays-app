@@ -13,6 +13,7 @@ import {
   PageTitle,
   Skeleton,
   SkeletonList,
+  TAP,
 } from '../components/joie';
 import { Text, TextInput } from '../components/Text';
 import { Tabs } from '../components/Tabs';
@@ -305,6 +306,7 @@ export function TicketScreen() {
           onPress={() => void attach()}
           disabled={busy}
           hitSlop={8}
+          style={TAP}
         >
           <Paperclip size={20} color={colors.textMuted} strokeWidth={1.5} />
         </Pressable>
@@ -349,7 +351,7 @@ export function TicketScreen() {
             </Text>
             <StatusBadge status={ticket.status} label={tr(`ticketStatus.${ticket.status}`)} />
           </View>
-          <Text accessibilityRole="header" style={st.ticketTitle}>
+          <Text accessibilityRole="header" aria-level={1} style={st.ticketTitle}>
             {ticket.subject}
           </Text>
           {sent ? (

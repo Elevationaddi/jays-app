@@ -72,7 +72,7 @@ export function SecurityScreen() {
       {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
       {notice ? <Banner kind="info">{notice}</Banner> : null}
 
-      <Text style={s.text} accessibilityRole="header">
+      <Text style={s.text} accessibilityRole="header" aria-level={2}>
         {tr('account.password')}
       </Text>
       <Field
@@ -109,7 +109,7 @@ export function SecurityScreen() {
         />
       </View>
 
-      <Text style={s.text} accessibilityRole="header">
+      <Text style={s.text} accessibilityRole="header" aria-level={2}>
         {tr('account.devices')}
       </Text>
       <Body muted>{tr('account.devicesHint')}</Body>
@@ -138,7 +138,7 @@ export function SecurityScreen() {
         </View>
       ))}
 
-      <Text style={s.text} accessibilityRole="header">
+      <Text style={s.text} accessibilityRole="header" aria-level={2}>
         {tr('account.notifications')}
       </Text>
       <Body muted>{tr('account.notificationsHint')}</Body>

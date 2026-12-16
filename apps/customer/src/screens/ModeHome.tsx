@@ -409,7 +409,7 @@ function ServicesHome() {
         <LoadError onRetry={retry} />
       ) : (
         <>
-          <View style={s.tiles} accessibilityRole="list">
+          <View style={s.tiles}>
             {tiles.map((t) => (
               <Pressable
                 key={t.key}
