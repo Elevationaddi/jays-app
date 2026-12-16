@@ -24,9 +24,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html lang={locale} dir={textDirection(locale)} className={fontVariables}>
       <body>
         {isStaging() ? (
-          <div role="note" className="staging-notice">
+          <aside className="staging-notice" aria-label={t(locale, 'staging.noticeLabel')}>
             {t(locale, 'staging.notice')}
-          </div>
+          </aside>
         ) : null}
         {children}
         <ScrollRegions />
