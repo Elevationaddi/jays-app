@@ -404,7 +404,7 @@ export function CheckoutScreen() {
                   <Pressable
                     key={o.method}
                     accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
+                    aria-checked={on}
                     disabled={busy || g.deliveryOptions.length < 2}
                     onPress={() => {
                       if (!on) void chooseMethod(step.quote, g.store.id, o.method);

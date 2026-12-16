@@ -210,7 +210,7 @@ export function SearchScreen() {
             <Pressable
               key={c.id}
               accessibilityRole="radio"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
               onPress={() => set({ category: c.id === 'all' ? undefined : c.id })}
               style={[styles.chip, on && styles.chipOn]}
             >

@@ -166,7 +166,7 @@ export function WelcomeScreen() {
               <Pressable
                 key={e.code}
                 accessibilityRole="radio"
-                accessibilityState={{ checked: selected }}
+                aria-checked={selected}
                 onPress={() => dispatch({ type: 'setEmirate', emirate: e.code })}
                 style={styles.option}
               >

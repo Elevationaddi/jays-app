@@ -3,6 +3,7 @@
     "name": "JOIE",
     "slug": "jays-customer",
     "version": "0.1.0",
+    "scheme": "jays",
     "orientation": "portrait",
     "userInterfaceStyle": "light",
     "ios": {
@@ -34,6 +35,12 @@
         }
       ]
     ],
-    "extra": { "supportsRTL": true }
+    "extra": {
+      "supportsRTL": true
+    },
+    "web": {
+      "backgroundColor": "#FBF9F4",
+      "themeColor": "#6B0B0C"
+    }
   }
 }

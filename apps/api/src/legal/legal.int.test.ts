@@ -4,6 +4,7 @@ import {
   merchantAgreementSchema,
   myLegalSchema,
 } from '@jays/contracts';
+import { LEGAL_DOCUMENT_KINDS } from '@jays/domain';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   adminLogin,
@@ -213,5 +214,50 @@ describe('legal documents (D13, ADR-0028)', () => {
     });
     // Leave nothing behind: publish it here so the next run can draft again.
     await publish(d.id);
+  });
+});
+
+describe('loading the bundled drafts from the console (no developer needed)', () => {
+  it('drafts every kind that has no version, publishes nothing and is safe to repeat', async () => {
+    const before = await h.db
+      .selectFrom('legal_documents')
+      .select((eb) => eb.fn.countAll<string>().as('n'))
+      .where('status', '=', 'published')
+      .executeTakeFirstOrThrow();
+    const first = await h
+      .http()
+      .post('/v1/admin/legal/import-drafts')
+      .set('Authorization', admin)
+      .send({})
+      .expect(200);
+    const kinds = [...first.body.imported, ...first.body.skipped].sort();
+    expect(kinds).toEqual([...LEGAL_DOCUMENT_KINDS].sort());
+    const again = await h
+      .http()
+      .post('/v1/admin/legal/import-drafts')
+      .set('Authorization', admin)
+      .send({})
+      .expect(200);
+    expect(again.body.imported).toEqual([]);
+    const after = await h.db
+      .selectFrom('legal_documents')
+      .select((eb) => eb.fn.countAll<string>().as('n'))
+      .where('status', '=', 'published')
+      .executeTakeFirstOrThrow();
+    expect(after.n).toBe(before.n);
+    const audit = await h.db
+      .selectFrom('audit_logs')
+      .select('id')
+      .where('action', '=', 'legal.drafts_imported')
+      .execute();
+    expect(audit.length).toBeGreaterThanOrEqual(2);
+    // Analysts cannot load legal documents.
+    const analyst = bearer(await adminLogin(h, await provisionAdmin(h, ['analyst'])));
+    await h
+      .http()
+      .post('/v1/admin/legal/import-drafts')
+      .set('Authorization', analyst)
+      .send({})
+      .expect(403);
   });
 });

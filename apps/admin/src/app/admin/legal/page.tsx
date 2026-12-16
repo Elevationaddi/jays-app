@@ -4,7 +4,7 @@ import { ErrorAlert } from '../../../components/ErrorAlert';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
-import { createLegalDraft } from './actions';
+import { createLegalDraft, importLegalDrafts } from './actions';
 
 type Search = Promise<Record<string, string | undefined>>;
 
@@ -31,6 +31,19 @@ export default async function LegalPage({ searchParams }: { searchParams: Search
       <p className="muted">{tr('admin.legal.intro')}</p>
       <div className="alert warning">{tr('admin.legal.reviewPending')}</div>
       <ErrorAlert locale={locale} code={params['error']} />
+      {params['imported'] ? (
+        <div className="alert success" role="status">
+          {tr('admin.legal.imported', { n: Number(params['imported']) || 0 })}
+        </div>
+      ) : null}
+      {LEGAL_DOCUMENT_KINDS.some((k) => !items.some((d) => d.kind === k)) ? (
+        <form action={importLegalDrafts} className="card" style={{ marginBottom: 16 }}>
+          <p>{tr('admin.legal.importHelp')}</p>
+          <button className="btn" type="submit">
+            {tr('admin.legal.import')}
+          </button>
+        </form>
+      ) : null}
       <div className="table-wrap">
         <table>
           <thead>

@@ -115,9 +115,15 @@ describe('seed catalogue (founder-approved prices, 15 December 2026)', () => {
     expect(price('plan.personal_shopper', 'year')).toBe(299_000);
   });
 
-  it('sells nothing unfinished: only the three base plans are live', () => {
+  it('sells nothing unfinished: the base plans and the extra team account and branch', () => {
     const live = SEED_PRODUCTS.filter((x) => x.status === 'live').map((x) => x.key);
-    expect(live.sort()).toEqual(['plan.complete', 'plan.retail', 'plan.services']);
+    expect(live.sort()).toEqual([
+      'addon.additional_branch',
+      'addon.additional_staff',
+      'plan.complete',
+      'plan.retail',
+      'plan.services',
+    ]);
     for (const product of SEED_PRODUCTS) {
       const granted = expandGrants(products, product.key).map((x) =>
         features.get(x.grant.feature)!,

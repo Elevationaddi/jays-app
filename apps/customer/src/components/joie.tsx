@@ -230,7 +230,7 @@ export function ChipRow<K extends string>({
       <Pressable
         key={i.key}
         accessibilityRole="radio"
-        accessibilityState={{ checked: on }}
+        aria-checked={on}
         onPress={() => onChange(i.key)}
         style={[s.chip, on && s.chipOn]}
       >
@@ -697,7 +697,8 @@ export function RadioCard({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected, disabled: Boolean(disabled) }}
+      aria-checked={selected}
+      aria-disabled={Boolean(disabled)}
       disabled={disabled}
       onPress={onPress}
       style={[

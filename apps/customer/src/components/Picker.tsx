@@ -20,7 +20,7 @@ export function Chips<T extends string>({
         <Pressable
           key={o.value}
           accessibilityRole="radio"
-          accessibilityState={{ selected: o.value === value }}
+          aria-checked={o.value === value}
           onPress={() => onChange(o.value)}
           style={[styles.chip, o.value === value && styles.on]}
         >

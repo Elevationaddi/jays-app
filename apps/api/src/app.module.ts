@@ -123,6 +123,7 @@ import {
   type ObjectStorage,
 } from './storage/storage.js';
 import { AdminAuthController, AdminController } from './admin/admin.controller.js';
+import { AdminSetupController } from './admin/admin-setup.controller.js';
 import { AdminService } from './admin/admin.service.js';
 import { demoPortalEnabled } from '@jays/contracts';
 import { DemoPortalController } from './staging/demo-portal.controller.js';
@@ -188,6 +189,12 @@ import {
 import { BillingCatalogService } from './billing/catalog.service.js';
 import { ServiceFeeAdminService } from './billing/service-fee-admin.service.js';
 import { AdminServiceFeeController } from './billing/service-fee.controller.js';
+import { SubscriptionsAdminService } from './billing/subscriptions-admin.service.js';
+import {
+  AdminSubscriptionsController,
+  BusinessBillingController,
+} from './billing/subscriptions.controller.js';
+import { SubscriptionsService } from './billing/subscriptions.service.js';
 import { FeatureSwitchGuard } from './platform/feature-switch.guard.js';
 import { MaintenanceGate } from './platform/maintenance-gate.js';
 import {
@@ -288,6 +295,7 @@ export class AppModule {
       imports: [LoggerModule.forRoot(loggerParams(env))],
       controllers: [
         HealthController,
+        AdminSetupController,
         MetricsController,
         CronController,
         AdminSettingsController,
@@ -295,6 +303,8 @@ export class AppModule {
         BillingCatalogController,
         AdminBillingCatalogController,
         AdminServiceFeeController,
+        AdminSubscriptionsController,
+        BusinessBillingController,
         AdminOperationsRegisterController,
         ClientErrorsController,
         AdminPilotController,
@@ -511,6 +521,8 @@ export class AppModule {
         AdminSettingsService,
         BillingCatalogService,
         ServiceFeeAdminService,
+        SubscriptionsService,
+        SubscriptionsAdminService,
         MaintenanceGate,
         FeatureSwitchGuard,
         OperationsRegisterService,

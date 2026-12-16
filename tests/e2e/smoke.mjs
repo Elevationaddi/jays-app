@@ -182,6 +182,24 @@ try {
     assert(page.url().includes('saved=document'), `upload ended at ${page.url()}`);
     assert(puts.length === 1, `expected one browser PUT, saw ${puts.length}`);
   });
+
+  // Last in the business checks: choosing a plan changes the business's billing state.
+  await check(
+    'an owner chooses a plan and pays its invoice with simulated money (ADR-0049)',
+    async () => {
+      await page.goto(`${BUSINESS}/business/${own}/billing`);
+      await page.locator('h1', { hasText: 'Plan and billing' }).waitFor();
+      assert(await page.getByText('Coming soon').count(), 'Enterprise is not shown as coming soon');
+      await page.locator('section:has(#plans) form button[type="submit"]').first().click();
+      await page.waitForURL(/done=|error=/, { timeout: 20000 });
+      assert(/done=(chosen|activated)/.test(page.url()), `choosing a plan ended at ${page.url()}`);
+      if (page.url().includes('done=chosen')) {
+        await page.locator('section:has(#open-invoice) form button.primary').click();
+        await page.waitForURL(/done=payment|error=/, { timeout: 20000 });
+        assert(page.url().includes('done=paymentSent'), `paying ended at ${page.url()}`);
+      }
+    },
+  );
   await context.close();
 
   await check('the admin console needs an authenticator code (T03)', async () => {

@@ -373,7 +373,7 @@ export function BookScreen() {
       <Screen bleed>
         <PayPage
           forLabel={`${tr('joie.pay.forBooking', { brand: tr('app.name') })} · ${b.service.title[state.locale]}`}
-          amountFils={b.priceFils}
+          amountFils={b.payableFils}
           windowLine={
             b.holdExpiresAt
               ? tr('book.held', { time: timeIn(b.holdExpiresAt, state.locale, b.timeZone) })
@@ -383,6 +383,13 @@ export function BookScreen() {
           waitingLine={tr('book.waiting')}
           error={error}
         >
+          {b.serviceFee ? (
+            <Text style={styles.muted}>
+              {tr('book.serviceFee', {
+                amount: money(b.serviceFee.feeFils + b.serviceFee.vatFils, state.locale),
+              })}
+            </Text>
+          ) : null}
           {payment && stripeKey === undefined ? (
             <Skeleton style={{ height: 48 }} />
           ) : payment && stripeKey && payment.paymentClientSecret ? (
@@ -398,7 +405,7 @@ export function BookScreen() {
             <>
               <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
               <Cta
-                label={tr('joie.pay.pay', { amount: money(b.priceFils, state.locale) })}
+                label={tr('joie.pay.pay', { amount: money(b.payableFils, state.locale) })}
                 onPress={() => void pay(b, payment, 'success')}
                 busy={busy}
               />
@@ -700,7 +707,7 @@ export function BookScreen() {
                     <Pressable
                       key={x.startAt}
                       accessibilityRole="radio"
-                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
                       onPress={() => setSlot(x.startAt)}
                       style={[styles.slot, on && styles.slotOn]}
                     >
@@ -748,7 +755,7 @@ export function BookScreen() {
                     <Pressable
                       key={m}
                       accessibilityRole="radio"
-                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
                       onPress={() => {
                         setLocation(m);
                         setSlot(null);
@@ -971,7 +978,7 @@ function ProCard({
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityState={{ checked: selected }}
+      aria-checked={selected}
       onPress={onPress}
       style={[styles.pro, selected && styles.proOn]}
     >

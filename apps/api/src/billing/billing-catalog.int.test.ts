@@ -83,13 +83,20 @@ describe('billing catalogue (ADR-0049)', () => {
     expect(res.body.liveAiApproved).toBe(false);
   });
 
-  it('shows businesses the price list without sign-in; only the base plans are for sale', async () => {
+  it('shows businesses the price list without sign-in; only working products are for sale', async () => {
     const res = await h.http().get('/v1/billing/catalog').expect(200);
     const forSale = res.body.products
       .filter((p: { purchasable: boolean }) => p.purchasable)
       .map((p: { key: string }) => p.key)
       .sort();
-    expect(forSale).toEqual(['plan.complete', 'plan.retail', 'plan.services']);
+    // Base plans, plus the extra branch and team account add-ons (C5, migration 0036).
+    expect(forSale).toEqual([
+      'addon.additional_branch',
+      'addon.additional_staff',
+      'plan.complete',
+      'plan.retail',
+      'plan.services',
+    ]);
     const retail = res.body.products.find((p: { key: string }) => p.key === 'plan.retail');
     expect(
       retail.prices.map((x: { interval: string; amountFils: number }) => [

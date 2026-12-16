@@ -189,7 +189,7 @@ export function AppointmentsScreen() {
                 </Text>
                 <View style={st.rowBetween}>
                   <StatusBadge status={b.status} label={tr(`bookingStatus.${b.status}`)} />
-                  <Text style={st.price}>{money(b.priceFils, state.locale)}</Text>
+                  <Text style={st.price}>{money(b.payableFils, state.locale)}</Text>
                 </View>
               </View>
             </Pressable>
@@ -423,7 +423,7 @@ export function AppointmentScreen() {
         ) : null}
         <Fact
           label={paidLike ? tr('joie.appt.paid') : tr('joie.appt.toPay')}
-          value={money(b.priceFils, state.locale)}
+          value={money(b.payableFils, state.locale)}
           strong
         />
         {b.refundFils ? (
@@ -468,7 +468,7 @@ export function AppointmentScreen() {
                   <Pressable
                     key={x.startAt}
                     accessibilityRole="radio"
-                    accessibilityState={{ checked: on }}
+                    aria-checked={on}
                     onPress={() => setSlot(x.startAt)}
                     style={[st.slot, on && st.slotOn]}
                   >

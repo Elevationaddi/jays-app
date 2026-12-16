@@ -48,6 +48,18 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'admin.serviceFee.error.cutover';
     case 'CHANGE_EXISTS':
       return 'admin.serviceFee.error.changeExists';
+    case 'AMOUNT_MISMATCH':
+      return 'admin.subscriptions.error.amountMismatch';
+    case 'SECOND_APPROVER_REQUIRED':
+      return 'admin.subscriptions.error.secondApprover';
+    case 'DUPLICATE_REFERENCE':
+      return 'admin.subscriptions.error.duplicateReference';
+    case 'TRANSFER_PENDING':
+      return 'admin.subscriptions.error.transferPending';
+    case 'INVOICE_NOT_OPEN':
+      return 'admin.subscriptions.error.invoiceNotOpen';
+    case 'SUBSCRIPTION_ENDED':
+      return 'admin.subscriptions.error.ended';
     case 'CONFIRMATION_REQUIRED':
       return 'admin.settings.confirmMissing';
     case 'INCIDENT_RESOLVED':

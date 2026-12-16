@@ -6,6 +6,8 @@
 import { access, copyFile, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+import { serviceWorkerSource } from './service-worker.mjs';
 import { webManifest } from './web-manifest.mjs';
 
 const dist = process.argv[2] ?? 'dist';
@@ -38,6 +40,22 @@ if (!html.includes('rel="manifest"')) {
   );
 }
 console.log(`Web app manifest written (${icons.length} icons).`);
+
+// Service worker: offline start and update prompts (src/web-runtime.ts). The id changes with every
+// build, so a new deployment installs a new worker that the app offers as an update.
+const scripts = [...html.matchAll(/(?:src|href)="(\/_expo\/static\/[^"]+)"/g)].map((m) => m[1]);
+const buildId = (
+  process.env['VERCEL_GIT_COMMIT_SHA'] || createHash('sha256').update(html).digest('hex')
+).slice(0, 12);
+const precache = [
+  '/',
+  '/index.html',
+  '/manifest.webmanifest',
+  ...icons.map((i) => i.src),
+  ...scripts,
+];
+await writeFile(join(dist, 'sw.js'), serviceWorkerSource(buildId, [...new Set(precache)]));
+console.log(`Service worker written (build ${buildId}, ${precache.length} files precached).`);
 
 if (staging) {
   await writeFile(join(dist, 'robots.txt'), 'User-agent: *\nDisallow: /\n');

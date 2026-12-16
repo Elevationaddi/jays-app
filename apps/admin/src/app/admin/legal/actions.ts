@@ -79,3 +79,15 @@ export async function publishLegalDraft(formData: FormData) {
   }
   redirect(`${back}?done=published`);
 }
+
+/** Loads the bundled draft documents for every kind that has none yet (no publishing). */
+export async function importLegalDrafts() {
+  let n = 0;
+  try {
+    const api = await serverApi();
+    n = (await api.adminImportLegalDrafts()).imported.length;
+  } catch (error) {
+    fail('/admin/legal', error);
+  }
+  redirect(`/admin/legal?imported=${n}`);
+}
