@@ -1,45 +1,138 @@
-import type { CategoryView, PublicProductListItem, PublicStore } from '@jays/contracts';
-import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
-import { DISPLAY, Text } from '../components/Text';
-import { ModeSwitch } from '../components/ModeSwitch';
-import { LegalPendingBanner } from './LegalScreens';
-import { CampaignStrip, FeaturedStrip } from './MarketplaceScreens';
+import type {
+  CategoryView,
+  FeaturedList,
+  PublicCampaignList,
+  PublicProductListItem,
+  PublicServiceListItem,
+  PublicStore,
+  VenueListItem,
+} from '@jays/contracts';
+import type { EmirateCode } from '@jays/domain';
+import { colors, gutter, radius } from '@jays/ui';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Band,
+  EmptyState,
+  Hero,
+  HomeHeader,
+  ImageSlot,
+  ModeSegment,
+  SearchTrigger,
+  SectionHeader,
+  SkeletonList,
+  UnderlineTabs,
+} from '../components/joie';
 import { ProductCard, gridStyle, toListItem } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
+import { Text } from '../components/Text';
+import { Banner, Button, Screen } from '../components/ui';
 import { useApp } from '../context';
+import { money } from '../format';
+import { LegalPendingBanner } from './LegalScreens';
 
-type Load =
-  | { state: 'loading' }
-  | { state: 'error' }
-  | {
-      state: 'ready';
-      categories: CategoryView[];
-      stores: PublicStore[];
-      products: PublicProductListItem[];
-    };
+const G = gutter.phone;
+
+type ShopData = {
+  categories: CategoryView[];
+  stores: PublicStore[];
+  featured: FeaturedList['items'];
+  campaigns: PublicCampaignList['items'];
+  trending: PublicProductListItem[];
+};
+type ServicesData = {
+  categories: CategoryView[];
+  stores: PublicStore[];
+  venues: VenueListItem[];
+  services: PublicServiceListItem[];
+  featured: FeaturedList['items'];
+  campaigns: PublicCampaignList['items'];
+};
+type Load<T> = { state: 'loading' } | { state: 'error' } | ({ state: 'ready' } & T);
+
+/** /shop and /services: the approved JOIE home screens (C-02 Shop Products, C-09 Book Services). */
+export function ModeHome() {
+  const { state } = useApp();
+  return state.mode === 'services' ? <ServicesHome /> : <ShopHome />;
+}
+
+function useRetry() {
+  const [attempt, setAttempt] = useState(0);
+  return [attempt, () => setAttempt((n) => n + 1)] as const;
+}
+
+function LoadError({ onRetry }: { onRetry: () => void }) {
+  const { tr } = useApp();
+  return (
+    <View style={{ paddingHorizontal: G, marginTop: 24 }}>
+      <Banner
+        kind="error"
+        action={<Button variant="secondary" label={tr('common.retry')} onPress={onRetry} />}
+      >
+        {tr('store.loadError')}
+      </Banner>
+    </View>
+  );
+}
 
 /**
- * /shop and /services home: the mode's categories and approved storefronts. Only businesses that
- * passed review and are active in this mode are listed (the API enforces it). Shop mode also lists
- * approved products; booking arrives in phase 4, so services has no placeholder listings.
+ * C-02: header with basket, mode segment, search trigger, category underline tabs, the editorial
+ * hero (the live campaign, else the first featured store), best sellers in a 2-column grid, the
+ * featured-stores band, the trending rail and the products this device opened recently.
  */
-export function ModeHome() {
-  const { state, api, dispatch, tr } = useApp();
-  const mode = state.mode === 'services' ? 'services' : 'shop';
-  const shop = mode === 'shop';
-  const name = state.session?.user.displayName;
-  const [load, setLoad] = useState<Load>({ state: 'loading' });
-  const [attempt, setAttempt] = useState(0);
-  const [query, setQuery] = useState('');
+function ShopHome() {
+  const { state, api, dispatch, tr, emirateName } = useApp();
+  const [load, setLoad] = useState<Load<ShopData>>({ state: 'loading' });
+  const [attempt, retry] = useRetry();
+  const [category, setCategory] = useState('all');
+  const [best, setBest] = useState<PublicProductListItem[] | null>(null);
   const [recent, setRecent] = useState<PublicProductListItem[]>([]);
-  const recentKey = state.recentProductIds.slice(0, 6).join(',');
+  const emirate = (state.emirate as EmirateCode | null) ?? undefined;
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoad({ state: 'loading' });
+    Promise.all([
+      api.categories('shop'),
+      api.stores({ mode: 'shop', limit: 50, ...(emirate ? { emirate } : {}) }),
+      api.featured('shop').catch(() => ({ items: [] })),
+      api.campaigns({ mode: 'shop', ...(emirate ? { emirate } : {}) }).catch(() => ({ items: [] })),
+      api.products({ sort: 'newest', limit: 10 }),
+    ])
+      .then(([categories, stores, featured, campaigns, trending]) => {
+        if (cancelled) return;
+        setLoad({
+          state: 'ready',
+          categories: categories.items.filter((c) => c.depth === 0),
+          stores: stores.items,
+          featured: featured.items.filter((f) => f.live),
+          campaigns: campaigns.items,
+          trending: trending.items,
+        });
+      })
+      .catch(() => !cancelled && setLoad({ state: 'error' }));
+    return () => {
+      cancelled = true;
+    };
+  }, [api, emirate, attempt]);
+
+  // Best sellers follow the chosen category tab.
+  useEffect(() => {
+    let cancelled = false;
+    setBest(null);
+    api
+      .products({ sort: 'popular', limit: 4, ...(category !== 'all' ? { category } : {}) })
+      .then((r) => !cancelled && setBest(r.items))
+      .catch(() => !cancelled && setBest([]));
+    return () => {
+      cancelled = true;
+    };
+  }, [api, category, attempt]);
 
   // Recently viewed products, still on sale, in the order they were opened.
+  const recentKey = state.recentProductIds.slice(0, 6).join(',');
   useEffect(() => {
-    if (!shop || !recentKey) return setRecent([]);
+    if (!recentKey) return setRecent([]);
     let cancelled = false;
     Promise.all(
       recentKey.split(',').map((id) =>
@@ -54,318 +147,445 @@ export function ModeHome() {
     return () => {
       cancelled = true;
     };
-  }, [api, shop, recentKey]);
+  }, [api, recentKey]);
+
+  const hero = useMemo(() => {
+    if (load.state !== 'ready') return null;
+    const campaign = load.campaigns[0];
+    if (campaign) {
+      const storeId = campaign.offers[0]?.businessId;
+      const store = load.stores.find((s) => s.id === storeId);
+      return {
+        title: campaign.title[state.locale],
+        line: campaign.subtitle[state.locale] || null,
+        uri: store?.bannerUrl ?? null,
+        storeId: storeId ?? null,
+      };
+    }
+    const f = load.featured.find((x) => x.kind !== 'product') ?? load.featured[0];
+    const store = load.stores.find((s) => s.id === f?.businessId) ?? load.stores[0];
+    if (!store) return null;
+    return {
+      title: store.name[state.locale],
+      line: store.description[state.locale] || null,
+      uri: store.bannerUrl,
+      storeId: store.id,
+    };
+  }, [load, state.locale]);
+
+  const featuredStores = useMemo(() => {
+    if (load.state !== 'ready') return [];
+    const ids = [...new Set(load.featured.map((f) => f.businessId))];
+    const picked = ids
+      .map((id) => load.stores.find((s) => s.id === id))
+      .filter((s): s is PublicStore => Boolean(s));
+    return (picked.length ? picked : load.stores).slice(0, 4);
+  }, [load]);
+
+  const tabs = [
+    { key: 'all', label: tr('joie.home.all') },
+    ...(load.state === 'ready'
+      ? load.categories.map((c) => ({ key: c.id, label: c.name[state.locale] }))
+      : []),
+  ];
+
+  return (
+    <Screen bleed footer={<Tabs />}>
+      <HomeHeader basket />
+      <ModeSegment />
+      <SearchTrigger
+        label={tr('joie.search.products')}
+        onPress={() => dispatch({ type: 'search', filters: {} })}
+      />
+      <View style={{ paddingHorizontal: G }}>
+        <LegalPendingBanner />
+      </View>
+      {load.state === 'loading' ? (
+        <View style={{ marginTop: 24 }}>
+          <SkeletonList />
+        </View>
+      ) : load.state === 'error' ? (
+        <LoadError onRetry={retry} />
+      ) : (
+        <>
+          <UnderlineTabs
+            label={tr('categories.title')}
+            items={tabs}
+            value={category}
+            onChange={setCategory}
+          />
+          <View style={s.tabRule} />
+          {hero ? (
+            <Hero
+              kicker={tr('joie.home.newThisWeek')}
+              title={hero.title}
+              line={hero.line}
+              link={tr('joie.home.shopCollection')}
+              uri={hero.uri}
+              onPress={
+                hero.storeId
+                  ? () => dispatch({ type: 'openStore', mode: 'shop', storeId: hero.storeId! })
+                  : undefined
+              }
+            />
+          ) : null}
+          <SectionHeader
+            title={tr('joie.home.bestSellers')}
+            action={tr('joie.home.viewAll')}
+            onAction={() =>
+              dispatch({
+                type: 'search',
+                filters: { sort: 'popular', ...(category !== 'all' ? { category } : {}) },
+              })
+            }
+          />
+          {best === null ? (
+            <View style={{ marginTop: 12 }}>
+              <SkeletonList />
+            </View>
+          ) : best.length === 0 ? (
+            <EmptyState title={tr('joie.home.bestSellers')} body={tr('shop.empty')} />
+          ) : (
+            <View style={[gridStyle, s.grid]}>
+              {best.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </View>
+          )}
+          {featuredStores.length ? (
+            <Band
+              title={
+                emirateName
+                  ? tr('joie.home.featuredStores', { emirate: emirateName })
+                  : tr('joie.home.featuredStoresAll')
+              }
+              line={featuredStores.map((x) => x.name[state.locale]).join(' · ')}
+              onPress={() =>
+                dispatch({ type: 'openStore', mode: 'shop', storeId: featuredStores[0]!.id })
+              }
+            />
+          ) : (
+            <EmptyState title={tr('shop.stores')} body={tr('joie.home.emptyShop')} />
+          )}
+          {load.trending.length ? (
+            <>
+              <SectionHeader title={tr('joie.home.trending')} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={s.rail}
+              >
+                {load.trending.map((p) => (
+                  <ProductCard key={p.id} product={p} compact />
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+          {recent.length ? (
+            <>
+              <SectionHeader title={tr('shop.recentlyViewed')} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={s.rail}
+              >
+                {recent.map((p) => (
+                  <ProductCard key={p.id} product={p} compact />
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
+        </>
+      )}
+    </Screen>
+  );
+}
+
+/**
+ * C-09: header, mode segment, search trigger, a 3-column grid of service category tiles with Home
+ * visits as the dark sixth tile, the home-visits hero, top-rated venues as rows and a rail of
+ * popular services.
+ */
+function ServicesHome() {
+  const { state, api, dispatch, tr, emirateName } = useApp();
+  const [load, setLoad] = useState<Load<ServicesData>>({ state: 'loading' });
+  const [attempt, retry] = useRetry();
+  const emirate = (state.emirate as EmirateCode | null) ?? undefined;
 
   useEffect(() => {
     let cancelled = false;
     setLoad({ state: 'loading' });
     Promise.all([
-      api.categories(mode),
-      api.stores({ mode, limit: 50 }),
-      mode === 'shop' ? api.products({ limit: 20 }) : Promise.resolve({ items: [] }),
+      api.categories('services'),
+      api.stores({ mode: 'services', limit: 50, ...(emirate ? { emirate } : {}) }),
+      api.venues({ sort: 'rating', limit: 4, ...(emirate ? { emirate } : {}) }),
+      api.searchServices({ sort: 'rating', limit: 12, ...(emirate ? { emirate } : {}) }),
+      api.featured('services').catch(() => ({ items: [] })),
+      api
+        .campaigns({ mode: 'services', ...(emirate ? { emirate } : {}) })
+        .catch(() => ({ items: [] })),
     ])
-      .then(([categories, stores, products]) => {
-        if (!cancelled)
-          setLoad({
-            state: 'ready',
-            categories: categories.items.filter((c) => c.depth === 0),
-            stores: stores.items,
-            products: products.items,
-          });
+      .then(([categories, stores, venues, services, featured, campaigns]) => {
+        if (cancelled) return;
+        setLoad({
+          state: 'ready',
+          categories: categories.items.filter((c) => c.depth === 0),
+          stores: stores.items,
+          venues: venues.items,
+          services: services.items,
+          featured: featured.items.filter((f) => f.live),
+          campaigns: campaigns.items,
+        });
       })
-      .catch(() => {
-        if (!cancelled) setLoad({ state: 'error' });
-      });
+      .catch(() => !cancelled && setLoad({ state: 'error' }));
     return () => {
       cancelled = true;
     };
-  }, [api, mode, attempt]);
+  }, [api, emirate, attempt]);
+
+  // The hero: the live campaign, else a venue that visits homes, else the top featured venue.
+  const hero = useMemo(() => {
+    if (load.state !== 'ready') return null;
+    const campaign = load.campaigns[0];
+    if (campaign) {
+      const id = campaign.offers[0]?.businessId ?? null;
+      return {
+        kicker: tr('joie.home.newThisWeek'),
+        title: campaign.title[state.locale],
+        line: campaign.subtitle[state.locale] || null,
+        id,
+        uri: load.stores.find((x) => x.id === id)?.bannerUrl ?? null,
+      };
+    }
+    const home = load.venues.find((v) => v.homeVisits);
+    const id = home?.businessId ?? load.featured[0]?.businessId ?? load.stores[0]?.id ?? null;
+    const store = load.stores.find((x) => x.id === id);
+    if (!id || !store) return null;
+    return {
+      kicker: home ? tr('joie.home.homeVisits') : tr('joie.home.newThisWeek'),
+      title: store.name[state.locale],
+      line: store.description[state.locale] || null,
+      id,
+      uri: store.bannerUrl,
+    };
+  }, [load, state.locale, tr]);
+
+  const fromPrice = (venueId: string) => {
+    if (load.state !== 'ready') return null;
+    const prices = load.services.filter((x) => x.venue.id === venueId).map((x) => x.priceFils);
+    return prices.length ? Math.min(...prices) : null;
+  };
+
+  const tiles =
+    load.state === 'ready'
+      ? load.categories.slice(0, 5).map((c, i) => ({
+          key: c.id,
+          label: c.name[state.locale],
+          bg: i < 3 ? colors.surfaceCool : '#E6F0F3',
+          onPress: () => dispatch({ type: 'searchServices', filters: { category: c.id } }),
+        }))
+      : [];
 
   return (
-    <Screen footer={<Tabs />}>
-      <ModeSwitch />
-      <LegalPendingBanner />
-      <Body muted>{name ? tr('gateway.greeting', { name }) : tr('gateway.greetingAnonymous')}</Body>
-      <Title>{tr(shop ? 'shop.home.title' : 'services.home.title')}</Title>
-      {shop ? (
-        <>
-          <Field
-            label={tr('search.query')}
-            value={query}
-            onChangeText={setQuery}
-            returnKeyType="search"
-            maxLength={100}
-            placeholder={tr('search.placeholder')}
-            onSubmitEditing={() =>
-              dispatch({ type: 'search', filters: query.trim() ? { q: query.trim() } : {} })
-            }
-          />
-          <View style={styles.chips}>
-            <Button
-              variant="secondary"
-              label={tr('search.go')}
-              onPress={() =>
-                dispatch({ type: 'search', filters: query.trim() ? { q: query.trim() } : {} })
-              }
-            />
-            <Button
-              variant="ghost"
-              label={tr('search.deals')}
-              onPress={() =>
-                dispatch({ type: 'search', filters: { onSale: true, sort: 'discount' } })
-              }
-            />
-            <Button
-              variant="ghost"
-              label={tr('search.bestSellers')}
-              onPress={() => dispatch({ type: 'search', filters: { sort: 'popular' } })}
-            />
-          </View>
-        </>
-      ) : (
-        <>
-          <Field
-            label={tr('search.query')}
-            value={query}
-            onChangeText={setQuery}
-            returnKeyType="search"
-            maxLength={100}
-            placeholder={tr('serviceSearch.placeholder')}
-            onSubmitEditing={() =>
-              dispatch({ type: 'searchServices', filters: query.trim() ? { q: query.trim() } : {} })
-            }
-          />
-          <View style={styles.chips}>
-            <Button
-              variant="secondary"
-              label={tr('search.go')}
-              onPress={() =>
-                dispatch({
-                  type: 'searchServices',
-                  filters: query.trim() ? { q: query.trim() } : {},
-                })
-              }
-            />
-            <Button
-              variant="ghost"
-              label={tr('serviceSearch.topRated')}
-              onPress={() => dispatch({ type: 'searchServices', filters: { sort: 'rating' } })}
-            />
-            <Button
-              variant="ghost"
-              label={tr('serviceSearch.atHome')}
-              onPress={() => dispatch({ type: 'searchServices', filters: { location: 'home' } })}
-            />
-          </View>
-        </>
-      )}
-      <View style={styles.chips}>
-        <Button
-          variant="secondary"
-          label={tr('categories.all')}
-          onPress={() =>
-            dispatch({
-              type: 'navigate',
-              route: shop ? '/shop/categories' : '/services/categories',
-            })
-          }
-        />
-        {shop ? (
-          <Button
-            variant="secondary"
-            label={tr('brands.title')}
-            onPress={() => dispatch({ type: 'navigate', route: '/shop/brands' })}
-          />
-        ) : (
-          <>
-            <Button
-              variant="secondary"
-              label={tr('venues.nearShort')}
-              onPress={() => dispatch({ type: 'navigate', route: '/services/venues' })}
-            />
-            {state.session ? (
-              <Button
-                variant="ghost"
-                label={tr('venues.savedTitle')}
-                onPress={() => dispatch({ type: 'navigate', route: '/saved-venues' })}
-              />
-            ) : null}
-          </>
-        )}
+    <Screen bleed footer={<Tabs />}>
+      <HomeHeader />
+      <ModeSegment />
+      <SearchTrigger
+        label={tr('joie.search.services')}
+        onPress={() => dispatch({ type: 'searchServices', filters: {} })}
+      />
+      <View style={{ paddingHorizontal: G }}>
+        <LegalPendingBanner />
       </View>
-      <FeaturedStrip />
-      <CampaignStrip />
       {load.state === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={{ marginTop: 20 }}>
+          <SkeletonList />
+        </View>
       ) : load.state === 'error' ? (
-        <Banner
-          kind="error"
-          action={
-            <Button
-              variant="secondary"
-              label={tr('common.retry')}
-              onPress={() => setAttempt((n) => n + 1)}
-            />
-          }
-        >
-          {tr('store.loadError')}
-        </Banner>
+        <LoadError onRetry={retry} />
       ) : (
         <>
-          {load.categories.length > 0 ? (
-            <>
-              <Text style={styles.section} accessibilityRole="header">
-                {tr('categories.title')}
-              </Text>
-              <View style={styles.chips}>
-                {load.categories.map((c) =>
-                  shop ? (
-                    <Pressable
-                      key={c.id}
-                      accessibilityRole="button"
-                      accessibilityHint={tr('search.categoryHint')}
-                      onPress={() => dispatch({ type: 'search', filters: { category: c.id } })}
-                      style={({ pressed }) => [styles.chip, pressed && { opacity: 0.85 }]}
-                    >
-                      <Text style={styles.chipText}>{c.name[state.locale]}</Text>
-                    </Pressable>
-                  ) : (
-                    <Pressable
-                      key={c.id}
-                      accessibilityRole="button"
-                      onPress={() =>
-                        dispatch({ type: 'searchServices', filters: { category: c.id } })
-                      }
-                      style={({ pressed }) => [styles.chip, pressed && { opacity: 0.85 }]}
-                    >
-                      <Text style={styles.chipText}>{c.name[state.locale]}</Text>
-                    </Pressable>
-                  ),
-                )}
-              </View>
-            </>
-          ) : null}
-          {load.products.length > 0 ? (
-            <>
-              <Text style={styles.section} accessibilityRole="header">
-                {tr('shop.products')}
-              </Text>
-              <View style={gridStyle}>
-                {load.products.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
-              </View>
-            </>
-          ) : null}
-          <Text style={styles.section} accessibilityRole="header">
-            {tr(shop ? 'shop.stores' : 'services.venues')}
-          </Text>
-          {load.stores.length === 0 ? (
-            <View style={styles.empty} accessibilityRole="summary">
-              <Text
-                style={{ fontSize: 40 }}
-                accessibilityElementsHidden
-                importantForAccessibility="no"
-              >
-                {shop ? '🛍' : '📅'}
-              </Text>
-              <Body muted>{tr(shop ? 'shop.empty' : 'services.empty')}</Body>
-            </View>
-          ) : (
-            load.stores.map((store) => (
+          <View style={s.tiles} accessibilityRole="list">
+            {tiles.map((t) => (
               <Pressable
-                key={store.id}
+                key={t.key}
                 accessibilityRole="button"
-                accessibilityLabel={store.name[state.locale]}
-                onPress={() => dispatch({ type: 'openStore', mode, storeId: store.id })}
-                style={({ pressed }) => [styles.store, pressed && { opacity: 0.85 }]}
+                onPress={t.onPress}
+                style={({ pressed }) => [
+                  s.tile,
+                  { backgroundColor: t.bg },
+                  pressed && { opacity: 0.85 },
+                ]}
               >
-                {store.bannerUrl ? (
-                  <Image source={{ uri: store.bannerUrl }} style={styles.banner} alt="" />
-                ) : (
-                  <View style={[styles.banner, styles.placeholder]} />
-                )}
-                <View style={styles.storeBody}>
-                  {store.logoUrl ? (
-                    <Image source={{ uri: store.logoUrl }} style={styles.logo} alt="" />
-                  ) : (
-                    <View style={[styles.logo, styles.placeholder]} />
-                  )}
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.storeName}>{store.name[state.locale]}</Text>
-                    <Text style={styles.storeText} numberOfLines={2}>
-                      {store.description[state.locale]}
-                    </Text>
-                  </View>
-                </View>
+                <Text style={s.tileText}>{t.label}</Text>
               </Pressable>
-            ))
+            ))}
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => dispatch({ type: 'searchServices', filters: { location: 'home' } })}
+              style={({ pressed }) => [
+                s.tile,
+                { backgroundColor: colors.ink },
+                pressed && { opacity: 0.85 },
+              ]}
+            >
+              <Text style={[s.tileText, { color: colors.onAccent }]}>
+                {tr('joie.home.homeVisits')}
+              </Text>
+            </Pressable>
+          </View>
+          {hero ? (
+            <Hero
+              tone="cool"
+              aspect={350 / 196}
+              kicker={hero.kicker}
+              title={hero.title}
+              line={hero.line}
+              uri={hero.uri}
+              onPress={
+                hero.id
+                  ? () => dispatch({ type: 'openStore', mode: 'services', storeId: hero.id! })
+                  : undefined
+              }
+            />
+          ) : null}
+          <SectionHeader
+            title={
+              emirateName
+                ? tr('joie.home.topRated', { emirate: emirateName })
+                : tr('joie.home.topRatedAll')
+            }
+            action={tr('joie.home.viewAll')}
+            onAction={() => dispatch({ type: 'navigate', route: '/services/venues' })}
+          />
+          {load.venues.length === 0 ? (
+            <EmptyState title={tr('services.venues')} body={tr('joie.home.emptyServices')} />
+          ) : (
+            <View style={s.venueList}>
+              {load.venues.map((v) => {
+                const store = load.stores.find((x) => x.id === v.businessId);
+                const from = fromPrice(v.businessId);
+                return (
+                  <Pressable
+                    key={v.businessId}
+                    accessibilityRole="button"
+                    accessibilityLabel={v.name[state.locale]}
+                    onPress={() =>
+                      dispatch({ type: 'openStore', mode: 'services', storeId: v.businessId })
+                    }
+                    style={({ pressed }) => [s.venueRow, pressed && { opacity: 0.85 }]}
+                  >
+                    <ImageSlot
+                      uri={store?.bannerUrl ?? store?.logoUrl}
+                      tone="cool"
+                      style={s.venueThumb}
+                    />
+                    <View style={{ flex: 1, gap: 3 }}>
+                      <Text style={s.venueName}>{v.name[state.locale]}</Text>
+                      <Text style={s.venueMeta} numberOfLines={1}>
+                        {v.branch.area} ·{' '}
+                        {v.homeVisits ? tr('joie.home.homeVisits') : tr('joie.home.atSalon')}
+                      </Text>
+                      {v.ratingAverage !== null ? (
+                        <Text style={s.venueMeta}>
+                          <Text style={s.strong}>{v.ratingAverage.toFixed(1)}</Text>{' '}
+                          {tr('joie.home.reviews', { count: v.ratingCount })}
+                        </Text>
+                      ) : null}
+                      {from !== null ? (
+                        <Text style={[s.venueMeta, s.strong]}>
+                          {tr('joie.home.from', { price: money(from, state.locale) })}
+                        </Text>
+                      ) : null}
+                    </View>
+                  </Pressable>
+                );
+              })}
+            </View>
           )}
+          {load.services.length ? (
+            <>
+              <SectionHeader title={tr('joie.home.popularServices')} />
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={s.rail}
+              >
+                {load.services.slice(0, 6).map((x) => (
+                  <Pressable
+                    key={x.id}
+                    accessibilityRole="button"
+                    onPress={() =>
+                      dispatch({ type: 'openService', venueId: x.venue.id, serviceId: x.id })
+                    }
+                    style={({ pressed }) => [s.serviceCard, pressed && { opacity: 0.85 }]}
+                  >
+                    <Text style={s.serviceTitle} numberOfLines={2}>
+                      {x.title[state.locale]}
+                    </Text>
+                    <Text style={s.venueMeta} numberOfLines={1}>
+                      {x.venue.name[state.locale]}
+                    </Text>
+                    <Text style={[s.venueMeta, { marginTop: 'auto' }]}>
+                      {tr('joie.home.min', { minutes: x.durationMin })} ·{' '}
+                      <Text style={[s.strong, s.ltr]}>{money(x.priceFils, state.locale)}</Text>
+                    </Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </>
+          ) : null}
         </>
       )}
-      {shop && recent.length > 0 ? (
-        <>
-          <Text style={styles.section} accessibilityRole="header">
-            {tr('shop.recentlyViewed')}
-          </Text>
-          <View style={gridStyle}>
-            {recent.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </View>
-        </>
-      ) : null}
-      {!shop ? (
-        <>
-          <Text style={styles.section}>{tr('gateway.recent')}</Text>
-          <Body muted>{tr('gateway.recent.empty')}</Body>
-        </>
-      ) : null}
     </Screen>
   );
 }
 
-const styles = StyleSheet.create({
-  empty: {
-    backgroundColor: colors.surfaceRaised,
+const s = StyleSheet.create({
+  tabRule: { height: 0 },
+  grid: { marginTop: 12, paddingHorizontal: G },
+  rail: { paddingHorizontal: G, gap: 12, marginTop: 12 },
+  tiles: {
+    marginTop: 20,
+    paddingHorizontal: G,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 8,
+  },
+  tile: {
+    width: '31.6%',
+    aspectRatio: 1,
+    padding: 10,
+    justifyContent: 'flex-end',
     borderRadius: radius.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing[3],
-    alignItems: 'center',
-    gap: spacing[1],
   },
-  section: {
-    marginTop: spacing[2],
-    fontFamily: DISPLAY,
-    fontSize: 22,
-    lineHeight: 26,
-    fontWeight: '500',
-    color: colors.text,
+  tileText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  venueList: {
+    marginTop: 12,
+    marginHorizontal: G,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
   },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
-  chip: {
-    minHeight: minTouchTarget,
-    paddingHorizontal: 14,
-    justifyContent: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.border,
+  venueRow: {
+    flexDirection: 'row',
+    gap: 14,
+    paddingVertical: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  venueThumb: { width: 84, height: 84 },
+  venueName: { fontSize: 16, fontWeight: '600', color: colors.text },
+  venueMeta: { fontSize: 13, color: colors.textMuted },
+  strong: { color: colors.text, fontWeight: '600' },
+  ltr: { writingDirection: 'ltr' },
+  serviceCard: {
+    width: 176,
+    minHeight: 112,
+    padding: 12,
+    gap: 4,
     backgroundColor: colors.surfaceRaised,
-  },
-  chipText: { color: colors.text, fontSize: 15 },
-  store: {
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
-    overflow: 'hidden',
-    minHeight: minTouchTarget,
   },
-  banner: { width: '100%', aspectRatio: 4, backgroundColor: colors.border },
-  placeholder: { backgroundColor: colors.surfaceSunken },
-  storeBody: { flexDirection: 'row', gap: spacing[2], padding: spacing[2], alignItems: 'center' },
-  logo: { width: 56, height: 56, borderRadius: 14, backgroundColor: colors.border },
-  storeName: { color: colors.text, fontSize: 17, fontWeight: '600' },
-  storeText: { color: colors.textMuted, fontSize: 15, lineHeight: 21 },
+  serviceTitle: { fontSize: 15, fontWeight: '600', color: colors.text, lineHeight: 20 },
 });

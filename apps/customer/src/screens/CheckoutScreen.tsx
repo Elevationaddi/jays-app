@@ -1,26 +1,38 @@
 import type { Address, CreateOrderResponse, Emirate, QuoteView } from '@jays/contracts';
-import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
+import { colors } from '@jays/ui';
+import { ArrowLeft, CreditCard, Plus } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { DISPLAY, Text } from '../components/Text';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../components/Text';
 import { CardPayment, useStripeKey } from '../components/CardPayment';
-import { Chips } from '../components/Picker';
-import { Tabs } from '../components/Tabs';
+import {
+  ChipRow,
+  Cta,
+  DirIcon,
+  Eyebrow,
+  Radio,
+  RadioCard,
+  Sheet,
+  Skeleton,
+  StepBar,
+} from '../components/joie';
+import { PayPage, PayResult } from '../components/PayPage';
 import { Totals } from '../components/Totals';
-import { Banner, Body, Button, Field, Screen, Title } from '../components/ui';
+import { Banner, Field, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey, promoReason } from '../errors';
 import { money, newIdempotencyKey, timeOfDay } from '../format';
 
 type Step =
   | { name: 'address' }
+  | { name: 'payment'; quote: QuoteView }
   | { name: 'review'; quote: QuoteView }
   | { name: 'pay'; order: CreateOrderResponse }
-  | { name: 'waiting'; orderId: string }
+  | { name: 'waiting'; orderId: string; totalFils: number }
   | { name: 'done'; orderId: string; outcome: 'paid' | 'failed' | 'expired' };
 
 /**
- * Checkout: address, server-priced quote, order, then the payment provider's page. The order is
+ * Checkout (C-08 and the C-30 card page, approved JOIE layouts): address, payment method, server-priced quote, order, then the payment provider's page. The order is
  * only marked paid when the provider's signed webhook arrives, so after paying this screen waits
  * for the order status instead of assuming success.
  */
@@ -85,7 +97,10 @@ export function CheckoutScreen() {
   const review = () =>
     run(async () => {
       if (!addressId) return;
-      setStep({ name: 'review', quote: await api.quote(addressId, undefined, promo ?? undefined) });
+      setStep({
+        name: 'payment',
+        quote: await api.quote(addressId, undefined, promo ?? undefined),
+      });
     });
 
   /** Re-quotes with a promotion code (or without, to remove it); the server checks the code. */
@@ -126,7 +141,7 @@ export function CheckoutScreen() {
     run(async () => {
       if (!order.paymentIntentId || !order.paymentClientSecret) return;
       await api.mockConfirmPayment(order.paymentIntentId, order.paymentClientSecret, outcome);
-      setStep({ name: 'waiting', orderId: order.orderId });
+      setStep({ name: 'waiting', orderId: order.orderId, totalFils: order.totalFils });
     });
 
   // Wait for the provider's webhook to settle the order (polls for up to about 30 seconds).
@@ -155,289 +170,407 @@ export function CheckoutScreen() {
     };
   }, [api, dispatch, step]);
 
-  const back = (
-    <View style={{ alignItems: 'flex-start' }}>
-      <Button
-        variant="ghost"
-        label={`${state.locale === 'ar' ? '→' : '←'} ${tr('cart.title')}`}
-        onPress={() => dispatch({ type: 'navigate', route: '/cart' })}
-      />
-    </View>
-  );
+  const [addressSheet, setAddressSheet] = useState(false);
+  const stepIndex = step.name === 'address' ? 0 : step.name === 'payment' ? 1 : 2;
+  const quote = step.name === 'payment' || step.name === 'review' ? step.quote : null;
+  const address = addresses?.find((a) => a.id === addressId) ?? null;
+  const addressLine = (a: Address) =>
+    [a.unit, a.building, a.street, a.area].filter(Boolean).join(', ');
+  const emirateLabel = (code: string) =>
+    emirates.find((e) => e.code === code)?.name[state.locale] ?? code;
 
-  return (
-    <Screen footer={<Tabs />}>
-      {step.name === 'address' || step.name === 'review' ? back : null}
-      <Title>{tr('checkout.title')}</Title>
-      {error ? <Banner kind="error">{error}</Banner> : null}
+  const goBack = () =>
+    step.name === 'review' && quote
+      ? setStep({ name: 'payment', quote })
+      : step.name === 'payment'
+        ? setStep({ name: 'address' })
+        : dispatch({ type: 'navigate', route: '/cart' });
 
-      {step.name === 'address' ? (
-        addresses === null ? (
-          <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
-        ) : (
-          <>
-            <Text style={styles.section} accessibilityRole="header">
-              {tr('checkout.address')}
+  const footer =
+    step.name === 'address' || step.name === 'payment' || step.name === 'review' ? (
+      <View style={styles.footer}>
+        {quote ? (
+          <View style={styles.sumRow}>
+            <Text style={styles.total}>
+              {tr('joie.cart.total')} <Text style={styles.vat}>{tr('joie.product.inclVat')}</Text>
             </Text>
-            <View accessibilityRole="radiogroup" style={{ gap: spacing[1] }}>
-              {addresses.map((a) => (
-                <Pressable
-                  key={a.id}
-                  accessibilityRole="radio"
-                  aria-checked={a.id === addressId}
-                  onPress={() => setAddressId(a.id)}
-                  style={[styles.option, a.id === addressId && styles.optionOn]}
-                >
-                  <Text style={styles.text}>
-                    {[a.unit, a.building, a.street, a.area].filter(Boolean).join(', ')}
-                  </Text>
-                  <Text style={styles.muted}>
-                    {emirates.find((e) => e.code === a.emirate)?.name[state.locale] ?? a.emirate}
-                  </Text>
-                </Pressable>
-              ))}
-            </View>
-            <View style={styles.card}>
-              <Text style={styles.text}>{tr('checkout.addAddress')}</Text>
-              <View style={styles.chips}>
-                {emirates.map((e) => (
-                  <Pressable
-                    key={e.code}
-                    accessibilityRole="radio"
-                    aria-checked={form.emirate === e.code}
-                    onPress={() => setForm({ ...form, emirate: e.code })}
-                    style={[styles.chip, form.emirate === e.code && styles.optionOn]}
-                  >
-                    <Text style={styles.text}>{e.name[state.locale]}</Text>
-                  </Pressable>
-                ))}
-              </View>
-              <Field
-                label={tr('checkout.area')}
-                value={form.area}
-                onChangeText={(area) => setForm({ ...form, area })}
-              />
-              <Field
-                label={tr('checkout.street')}
-                value={form.street}
-                onChangeText={(street) => setForm({ ...form, street })}
-              />
-              <Field
-                label={tr('checkout.building')}
-                value={form.building}
-                onChangeText={(building) => setForm({ ...form, building })}
-              />
-              <Button
-                variant="secondary"
-                label={tr('checkout.saveAddress')}
-                onPress={() => void saveAddress()}
-                disabled={!form.area || !form.street || !form.building}
-                busy={busy}
-              />
-            </View>
-            <Button
-              label={tr('checkout.review')}
-              onPress={() => void review()}
-              disabled={!addressId}
-              busy={busy}
-            />
-          </>
-        )
-      ) : null}
-
-      {step.name === 'review' ? (
-        <>
-          <Body muted>
-            {tr('checkout.expires', { time: timeOfDay(step.quote.expiresAt, state.locale) })}
-          </Body>
-          {step.quote.groups.map((g) => (
-            <View key={g.store.id} style={styles.card}>
-              <Text style={styles.text}>{g.store.name[state.locale]}</Text>
-              {g.lines.map((l) => (
-                <View key={l.variantId} style={styles.row}>
-                  <Text style={[styles.muted, { flex: 1 }]}>
-                    {l.qty} × {l.title[state.locale]} · {l.variantName[state.locale]}
-                  </Text>
-                  <Text style={styles.text}>{money(l.lineTotalFils, state.locale)}</Text>
-                </View>
-              ))}
-              <Text style={styles.muted}>
-                {tr('money.delivery')}:{' '}
-                {g.deliveryFils ? money(g.deliveryFils, state.locale) : tr('money.free')} ·{' '}
-                {tr('orders.deliveryWindow', { min: g.delivery.minDays, max: g.delivery.maxDays })}
-              </Text>
-              {g.deliveryOptions.length > 1 ? (
-                <Chips
-                  label={tr('checkout.deliveryMethod')}
-                  value={g.delivery.method}
-                  onChange={(m) => {
-                    if (m !== g.delivery.method) void chooseMethod(step.quote, g.store.id, m);
-                  }}
-                  options={g.deliveryOptions.map((o) => ({
-                    value: o.method,
-                    label: `${tr(`delivery.method.${o.method}`)} · ${
-                      o.feeFils ? money(o.feeFils, state.locale) : tr('money.free')
-                    } · ${tr('orders.deliveryWindow', { min: o.minDays, max: o.maxDays })}`,
-                  }))}
-                />
-              ) : null}
-            </View>
-          ))}
-          <View style={styles.card}>
-            <Text style={styles.text}>{tr('promo.title')}</Text>
-            {step.quote.groups.some((g) => g.promoCode) ? (
-              <>
-                {step.quote.groups
-                  .filter((g) => g.promoCode)
-                  .map((g) => (
-                    <Body key={g.store.id}>
-                      {tr('promo.applied', {
-                        code: g.promoCode ?? '',
-                        store: g.store.name[state.locale],
-                      })}
-                    </Body>
-                  ))}
-                <Button
-                  variant="ghost"
-                  label={tr('promo.remove')}
-                  onPress={() => {
-                    setPromoText('');
-                    void applyPromo(step.quote, null);
-                  }}
-                  disabled={busy}
-                />
-              </>
-            ) : (
-              <>
-                <Field
-                  label={tr('promo.code')}
-                  value={promoText}
-                  onChangeText={(v) => setPromoText(v.toUpperCase())}
-                  autoCapitalize="characters"
-                  maxLength={24}
-                  ltr
-                />
-                <Button
-                  variant="secondary"
-                  label={tr('promo.apply')}
-                  onPress={() => void applyPromo(step.quote, promoText.trim() || null)}
-                  disabled={busy || !promoText.trim()}
-                />
-              </>
-            )}
-            {promoError ? <Banner kind="error">{promoError}</Banner> : null}
+            <Text style={styles.total}>{money(quote.totalFils, state.locale)}</Text>
           </View>
-          <Totals t={step.quote} />
-          <Button label={tr('checkout.place')} onPress={() => void place(step.quote)} busy={busy} />
-          <Button
-            variant="ghost"
-            label={tr('common.back')}
-            onPress={() => setStep({ name: 'address' })}
+        ) : null}
+        {step.name === 'address' ? (
+          <Cta
+            label={tr('joie.checkout.continue')}
+            onPress={() => void review()}
+            disabled={!addressId}
+            busy={busy}
           />
-        </>
-      ) : null}
-
-      {step.name === 'pay' ? (
-        <View style={styles.card}>
-          <Body>
-            {tr('checkout.payWindow', {
-              time: timeOfDay(step.order.paymentExpiresAt, state.locale),
+        ) : step.name === 'payment' ? (
+          <Cta
+            label={tr('joie.checkout.continue')}
+            onPress={() => setStep({ name: 'review', quote: step.quote })}
+          />
+        ) : (
+          <Cta
+            label={tr('joie.checkout.placeOrder', {
+              price: money(step.quote.totalFils, state.locale),
             })}
-          </Body>
-          {stripeKey === undefined ? (
-            <ActivityIndicator color={colors.accent} />
-          ) : stripeKey && step.order.paymentClientSecret ? (
-            <CardPayment
-              publishableKey={stripeKey}
-              clientSecret={step.order.paymentClientSecret}
-              kind="order"
-              id={step.order.orderId}
-              amountFils={step.order.totalFils}
-              onSubmitted={() => setStep({ name: 'waiting', orderId: step.order.orderId })}
-            />
-          ) : (
-            <>
-              <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
-              <Button
-                label={tr('checkout.pay', { amount: money(step.order.totalFils, state.locale) })}
-                onPress={() => void pay(step.order, 'success')}
-                busy={busy}
-              />
-              <Button
-                variant="ghost"
-                label={tr('checkout.payFail')}
-                onPress={() => void pay(step.order, 'fail')}
-                disabled={busy}
-              />
-            </>
-          )}
-        </View>
-      ) : null}
+            onPress={() => void place(step.quote)}
+            busy={busy}
+          />
+        )}
+      </View>
+    ) : undefined;
 
-      {step.name === 'waiting' ? (
-        <View style={styles.card}>
-          <ActivityIndicator color={colors.accent} />
-          <Body>{tr('checkout.waiting')}</Body>
-        </View>
-      ) : null}
-
-      {step.name === 'done' ? (
-        <View style={styles.card}>
-          <Banner kind={step.outcome === 'paid' ? 'info' : 'error'}>
-            {tr(
+  // C-30: the simulated card page, then the waiting and confirmation states.
+  if (step.name === 'pay' || step.name === 'waiting' || step.name === 'done')
+    return (
+      <Screen bleed>
+        {step.name === 'done' ? (
+          <PayResult
+            ok={step.outcome === 'paid'}
+            title={
+              step.outcome === 'paid'
+                ? tr('joie.checkout.orderPlaced')
+                : tr('joie.checkout.payFailed')
+            }
+            body={tr(
               step.outcome === 'paid'
                 ? 'checkout.paid'
                 : step.outcome === 'failed'
                   ? 'checkout.failed'
                   : 'checkout.expired',
             )}
-          </Banner>
-          <Button
-            label={tr('myOrders.title')}
-            onPress={() => dispatch({ type: 'openOrder', orderId: step.orderId })}
+            primary={{
+              label: tr('joie.checkout.viewOrder'),
+              onPress: () => dispatch({ type: 'openOrder', orderId: step.orderId }),
+            }}
+            secondary={{
+              label: tr('joie.checkout.backHome'),
+              onPress: () => dispatch({ type: 'navigate', route: '/shop' }),
+            }}
           />
+        ) : (
+          <PayPage
+            forLabel={tr('joie.pay.forOrder', { brand: tr('app.name') })}
+            amountFils={step.name === 'pay' ? step.order.totalFils : step.totalFils}
+            windowLine={
+              step.name === 'pay'
+                ? tr('checkout.payWindow', {
+                    time: timeOfDay(step.order.paymentExpiresAt, state.locale),
+                  })
+                : null
+            }
+            waiting={step.name === 'waiting'}
+            waitingLine={tr('checkout.waiting')}
+            error={error}
+          >
+            {step.name !== 'pay' ? null : stripeKey === undefined ? (
+              <Skeleton style={{ height: 48 }} />
+            ) : stripeKey && step.order.paymentClientSecret ? (
+              <CardPayment
+                publishableKey={stripeKey}
+                clientSecret={step.order.paymentClientSecret}
+                kind="order"
+                id={step.order.orderId}
+                amountFils={step.order.totalFils}
+                onSubmitted={() =>
+                  setStep({
+                    name: 'waiting',
+                    orderId: step.order.orderId,
+                    totalFils: step.order.totalFils,
+                  })
+                }
+              />
+            ) : (
+              <>
+                <Banner kind="info">{tr('checkout.simulatedNotice')}</Banner>
+                <Cta
+                  label={tr('joie.pay.pay', {
+                    amount: money(step.order.totalFils, state.locale),
+                  })}
+                  onPress={() => void pay(step.order, 'success')}
+                  busy={busy}
+                />
+                <Cta
+                  tone="outline"
+                  label={tr('checkout.payFail')}
+                  onPress={() => void pay(step.order, 'fail')}
+                  disabled={busy}
+                />
+              </>
+            )}
+          </PayPage>
+        )}
+      </Screen>
+    );
+
+  const steps = [
+    tr('joie.checkout.stepAddress'),
+    tr('joie.checkout.stepPayment'),
+    tr('joie.checkout.stepReview'),
+  ];
+
+  return (
+    <Screen bleed footer={footer}>
+      {/* C-08: back to the basket, title, a three-part step bar, then the step. */}
+      <Pressable accessibilityRole="button" onPress={goBack} style={styles.backRow}>
+        <DirIcon Icon={ArrowLeft} size={22} />
+        <Text style={styles.backText}>
+          {step.name === 'address' ? tr('joie.cart.title') : tr('common.back')}
+        </Text>
+      </Pressable>
+      <Text accessibilityRole="header" style={styles.title}>
+        {tr('joie.checkout.title')}
+      </Text>
+      <StepBar steps={steps} index={stepIndex} />
+      {error ? (
+        <View style={styles.pad}>
+          <Banner kind="error">{error}</Banner>
         </View>
       ) : null}
+
+      {step.name === 'address' ? (
+        addresses === null ? (
+          <View style={styles.pad}>
+            <Skeleton style={{ height: 80 }} />
+          </View>
+        ) : (
+          <View style={styles.section}>
+            <Eyebrow>{tr('joie.checkout.stepAddress')}</Eyebrow>
+            <View accessibilityRole="radiogroup" style={{ gap: 12 }}>
+              {addresses.map((a) => (
+                <RadioCard
+                  key={a.id}
+                  selected={a.id === addressId}
+                  onPress={() => setAddressId(a.id)}
+                  title={a.label || addressLine(a)}
+                  lines={[a.label ? addressLine(a) : null, emirateLabel(a.emirate)]}
+                />
+              ))}
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => setAddressSheet(true)}
+              style={styles.addLink}
+            >
+              <Plus size={16} color={colors.accent} strokeWidth={1.5} />
+              <Text style={styles.link}>{tr('joie.checkout.addAddress')}</Text>
+            </Pressable>
+          </View>
+        )
+      ) : null}
+
+      {step.name === 'payment' ? (
+        <View style={styles.section}>
+          <Eyebrow>{tr('joie.checkout.stepPayment')}</Eyebrow>
+          <RadioCard
+            selected
+            onPress={() => undefined}
+            icon={<CreditCard size={22} color={colors.text} strokeWidth={1.5} />}
+            title={tr('joie.checkout.card')}
+            lines={[tr('joie.checkout.cardLine')]}
+          />
+          <RadioCard
+            disabled
+            selected={false}
+            onPress={() => undefined}
+            title={tr('joie.checkout.wallets')}
+            lines={[tr('joie.checkout.walletsOff')]}
+          />
+          <Text style={[styles.muted, { lineHeight: 20 }]}>{tr('joie.checkout.cardNote')}</Text>
+        </View>
+      ) : null}
+
+      {step.name === 'review' ? (
+        <View style={styles.section}>
+          <Eyebrow>{tr('joie.checkout.stepReview')}</Eyebrow>
+          <Text style={styles.muted}>
+            {tr('checkout.expires', { time: timeOfDay(step.quote.expiresAt, state.locale) })}
+          </Text>
+          {step.quote.groups.map((g) => (
+            <View key={g.store.id} style={styles.card}>
+              <Text style={styles.strong}>{g.store.name[state.locale]}</Text>
+              {g.lines.map((l) => (
+                <View key={l.variantId} style={styles.row}>
+                  <Text style={[styles.muted, { flex: 1 }]}>
+                    {l.qty} × {l.title[state.locale]} · {l.variantName[state.locale]}
+                  </Text>
+                  <Text style={styles.value}>{money(l.lineTotalFils, state.locale)}</Text>
+                </View>
+              ))}
+              {(g.deliveryOptions.length > 1 ? g.deliveryOptions : [g.delivery]).map((o) => {
+                const on = o.method === g.delivery.method;
+                return (
+                  <Pressable
+                    key={o.method}
+                    accessibilityRole="radio"
+                    aria-checked={on}
+                    disabled={busy || g.deliveryOptions.length < 2}
+                    onPress={() => {
+                      if (!on) void chooseMethod(step.quote, g.store.id, o.method);
+                    }}
+                    style={styles.method}
+                  >
+                    <Radio on={on} />
+                    <Text style={[styles.muted, { flex: 1 }, on && { color: colors.text }]}>
+                      {tr(`delivery.method.${o.method}`)} ·{' '}
+                      {tr('orders.deliveryWindow', { min: o.minDays, max: o.maxDays })}
+                    </Text>
+                    <Text style={styles.value}>
+                      {o.feeFils ? money(o.feeFils, state.locale) : tr('money.free')}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          ))}
+          {address ? (
+            <View style={styles.row}>
+              <Text style={[styles.muted, { flex: 1 }]}>{tr('joie.checkout.deliverTo')}</Text>
+              <Text style={[styles.value, { textAlign: 'right', flexShrink: 1 }]}>
+                {addressLine(address)}
+              </Text>
+            </View>
+          ) : null}
+          <View style={styles.row}>
+            <Text style={[styles.muted, { flex: 1 }]}>{tr('joie.checkout.payWith')}</Text>
+            <Text style={styles.value}>{tr('joie.checkout.card')}</Text>
+          </View>
+          <View style={styles.card}>
+            <Text style={styles.strong}>{tr('promo.title')}</Text>
+            {step.quote.groups.some((g) => g.promoCode) ? (
+              <>
+                {step.quote.groups
+                  .filter((g) => g.promoCode)
+                  .map((g) => (
+                    <Text key={g.store.id} style={styles.muted}>
+                      {tr('promo.applied', {
+                        code: g.promoCode ?? '',
+                        store: g.store.name[state.locale],
+                      })}
+                    </Text>
+                  ))}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setPromoText('');
+                    void applyPromo(step.quote, null);
+                  }}
+                  disabled={busy}
+                >
+                  <Text style={styles.link}>{tr('promo.remove')}</Text>
+                </Pressable>
+              </>
+            ) : (
+              <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
+                <View style={{ flex: 1 }}>
+                  <Field
+                    label={tr('promo.code')}
+                    value={promoText}
+                    onChangeText={(v) => setPromoText(v.toUpperCase())}
+                    autoCapitalize="characters"
+                    maxLength={24}
+                    ltr
+                  />
+                </View>
+                <Cta
+                  tone="outline"
+                  label={tr('promo.apply')}
+                  onPress={() => void applyPromo(step.quote, promoText.trim() || null)}
+                  disabled={busy || !promoText.trim()}
+                />
+              </View>
+            )}
+            {promoError ? <Banner kind="error">{promoError}</Banner> : null}
+          </View>
+          <Totals t={step.quote} />
+        </View>
+      ) : null}
+
+      <Sheet
+        open={addressSheet}
+        onClose={() => setAddressSheet(false)}
+        title={tr('joie.checkout.newAddress')}
+        footer={
+          <Cta
+            label={tr('checkout.saveAddress')}
+            onPress={() => void saveAddress().then(() => setAddressSheet(false))}
+            disabled={!form.area || !form.street || !form.building}
+            busy={busy}
+          />
+        }
+      >
+        <ChipRow
+          wrap
+          label={tr('welcome.emirate.choose')}
+          value={form.emirate}
+          onChange={(emirate) => setForm({ ...form, emirate })}
+          items={emirates.map((e) => ({ key: e.code as string, label: e.name[state.locale] }))}
+        />
+        <Field
+          label={tr('checkout.area')}
+          value={form.area}
+          onChangeText={(area) => setForm({ ...form, area })}
+        />
+        <Field
+          label={tr('checkout.street')}
+          value={form.street}
+          onChangeText={(street) => setForm({ ...form, street })}
+        />
+        <Field
+          label={tr('checkout.building')}
+          value={form.building}
+          onChangeText={(building) => setForm({ ...form, building })}
+        />
+      </Sheet>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    marginTop: spacing[1],
-    fontFamily: DISPLAY,
-    fontSize: 22,
-    lineHeight: 26,
-    fontWeight: '500',
+  pad: { paddingHorizontal: 20, marginTop: 12 },
+  backRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    minHeight: 44,
+  },
+  backText: { fontSize: 15, color: colors.textMuted },
+  title: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '600',
     color: colors.text,
   },
+  section: { paddingHorizontal: 20, paddingTop: 22, gap: 12 },
+  addLink: { flexDirection: 'row', gap: 6, alignItems: 'center', minHeight: 44 },
+  link: { fontSize: 14, color: colors.accent, fontWeight: '600' },
   card: {
     backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.xs,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing[2],
-    gap: spacing[1],
+    padding: 14,
+    gap: 8,
   },
-  option: {
-    minHeight: minTouchTarget,
-    padding: spacing[2],
-    borderRadius: radius.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
-  },
-  optionOn: { borderColor: colors.accent, borderWidth: 2 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 12,
-    justifyContent: 'center',
-    borderRadius: 999,
-    borderWidth: 1,
-    borderColor: colors.border,
-  },
-  row: { flexDirection: 'row', gap: spacing[1] },
-  text: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  method: { flexDirection: 'row', gap: 10, alignItems: 'center', minHeight: 36 },
+  row: { flexDirection: 'row', gap: 8, justifyContent: 'space-between' },
+  strong: { color: colors.text, fontSize: 14, fontWeight: '600' },
+  value: { color: colors.text, fontSize: 14, fontVariant: ['tabular-nums'] },
   muted: { color: colors.textMuted, fontSize: 14 },
+  footer: {
+    backgroundColor: colors.surfaceRaised,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 20,
+    gap: 8,
+  },
+  sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  total: { fontSize: 16, fontWeight: '600', color: colors.text },
+  vat: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
 });

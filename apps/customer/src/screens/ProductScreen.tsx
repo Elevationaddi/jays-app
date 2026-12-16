@@ -1,27 +1,20 @@
 import type { PublicProduct, PublicProductListItem, ReviewSummary } from '@jays/contracts';
-import { colors, gutter, minTouchTarget, radius, spacing } from '@jays/ui';
-import { useEffect, useState } from 'react';
-import {
-  ActivityIndicator,
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  useWindowDimensions,
-  View,
-} from 'react-native';
+import { colors, radius } from '@jays/ui';
+import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DISPLAY, Text } from '../components/Text';
 import { Heart } from '../components/Heart';
-import { ModeSwitch } from '../components/ModeSwitch';
-import { gridStyle, ProductCard, RatingLine } from '../components/ProductCard';
-import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { BackHeader, Cta, DirIcon, Eyebrow, ImageSlot, Skeleton } from '../components/joie';
+import { ProductCard } from '../components/ProductCard';
+import { Banner, Screen } from '../components/ui';
+import { FALLBACK_EMIRATES } from '../location';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import { money } from '../format';
 
 /**
- * Product detail: live, approved content only. Stock shown is a yes/no (plus "only a few left"):
+ * Product detail (C-05, approved JOIE layout): live, approved content only. Stock shown is a yes/no (plus "only a few left"):
  * nothing is held until the order is placed, so the screen never promises a count.
  */
 export function ProductScreen() {
@@ -30,7 +23,6 @@ export function ProductScreen() {
   const [variantId, setVariantId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const { width: windowWidth } = useWindowDimensions();
-  const imageWidth = Math.min(windowWidth - gutter.phone * 2, 560);
   const [notice, setNotice] = useState<{ kind: 'info' | 'error'; text: string } | null>(null);
   const [related, setRelated] = useState<PublicProductListItem[]>([]);
   const [reviews, setReviews] = useState<ReviewSummary | null>(null);
@@ -132,226 +124,520 @@ export function ProductScreen() {
     }
   }
 
-  return (
-    <Screen footer={<Tabs />}>
-      <ModeSwitch />
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          variant="ghost"
-          label={`${state.locale === 'ar' ? '→' : '←'} ${tr('store.back')}`}
-          onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
-        />
+  const [page, setPage] = useState(0);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [more, setMore] = useState<PublicProductListItem[]>([]);
+  const storeId = typeof product === 'object' ? product.store.id : null;
+  useEffect(() => {
+    if (!storeId) return setMore([]);
+    let cancelled = false;
+    api
+      .products({ store: storeId, limit: 10 })
+      .then((r) => !cancelled && setMore(r.items.filter((p) => p.id !== state.productId)))
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [api, storeId, state.productId]);
+
+  const back = () => dispatch({ type: 'navigate', route: '/shop' });
+  const toggle = (k: string) => setOpen((o) => ({ ...o, [k]: !o[k] }));
+  const alertOn = variant ? alerts.includes(variant.id) : false;
+
+  const footer =
+    typeof product === 'object' && variant ? (
+      <View style={styles.footer}>
+        {notice ? <Banner kind={notice.kind}>{notice.text}</Banner> : null}
+        {notice?.kind === 'info' && notice.text === tr('shop.added') ? (
+          <Cta
+            tone="outline"
+            label={tr('joie.product.viewBasket')}
+            onPress={() => dispatch({ type: 'navigate', route: '/cart' })}
+          />
+        ) : null}
+        {variant.inStock ? (
+          <Cta
+            label={tr('joie.product.addToBasket', {
+              price: money(variant.priceFils, state.locale),
+            })}
+            onPress={() => void add()}
+            busy={adding}
+          />
+        ) : (
+          <Cta
+            tone={alertOn ? 'outline' : 'dark'}
+            label={tr(alertOn ? 'alert.cancel' : 'alert.notifyMe')}
+            onPress={() => void toggleAlert()}
+            busy={alerting}
+          />
+        )}
       </View>
-      {product === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
-      ) : product === 'error' ? (
-        <Banner kind="error">{tr('store.loadError')}</Banner>
-      ) : (
-        <>
-          <ScrollView
-            horizontal
-            contentContainerStyle={{ gap: spacing[1] }}
-            showsHorizontalScrollIndicator={false}
+    ) : undefined;
+
+  if (product === 'loading' || product === 'error')
+    return (
+      <Screen bleed>
+        <BackHeader onBack={back} />
+        {product === 'loading' ? (
+          <View accessibilityLabel={tr('common.loading')}>
+            <Skeleton style={{ width: '100%', aspectRatio: 390 / 420 }} />
+            <View style={{ padding: 20, gap: 10 }}>
+              <Skeleton style={{ height: 14, width: '40%' }} />
+              <Skeleton style={{ height: 28, width: '80%' }} />
+              <Skeleton style={{ height: 20, width: '30%' }} />
+            </View>
+          </View>
+        ) : (
+          <View style={{ padding: 20 }}>
+            <Banner kind="error">{tr('store.loadError')}</Banner>
+          </View>
+        )}
+      </Screen>
+    );
+
+  const images = product.images.length ? product.images : [null];
+  const zone =
+    product.delivery.find((z) => z.emirate === state.emirate) ?? product.delivery[0] ?? null;
+  const emirateLabel = (code: string) =>
+    FALLBACK_EMIRATES.find((e) => e.code === code)?.name[state.locale] ?? code;
+
+  return (
+    <Screen bleed footer={footer}>
+      {/* C-05: full-bleed gallery with floating back and wishlist buttons and page marks. */}
+      <View>
+        <ScrollView
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          onMomentumScrollEnd={(e) =>
+            setPage(Math.round(e.nativeEvent.contentOffset.x / Math.max(1, windowWidth)))
+          }
+          scrollEventThrottle={16}
+        >
+          {images.map((uri, i) => (
+            <ImageSlot
+              key={uri ?? i}
+              uri={uri}
+              tone="sunken"
+              style={{ width: windowWidth, aspectRatio: 390 / 420 }}
+            />
+          ))}
+        </ScrollView>
+        <View style={styles.floating}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={tr('store.back')}
+            onPress={back}
+            style={styles.disc}
           >
-            {product.images.map((uri) => (
-              <Image
-                key={uri}
-                source={{ uri }}
-                style={[styles.image, { width: imageWidth, height: imageWidth * 1.25 }]}
-                alt=""
+            <DirIcon Icon={ArrowLeft} size={20} />
+          </Pressable>
+          <Heart
+            productId={product.id}
+            title={product.title[state.locale]}
+            size="large"
+            onError={(text) => setNotice({ kind: 'error', text })}
+          />
+        </View>
+        {images.length > 1 ? (
+          <View
+            style={styles.dots}
+            accessibilityLabel={tr('joie.product.gallery', {
+              index: page + 1,
+              count: images.length,
+            })}
+          >
+            {images.map((_, i) => (
+              <View
+                key={i}
+                style={[
+                  styles.dot,
+                  {
+                    width: i === page ? 16 : 8,
+                    backgroundColor: i === page ? colors.ink : colors.borderStrong,
+                  },
+                ]}
               />
             ))}
-          </ScrollView>
-          <View style={styles.headRow}>
-            <View style={{ flex: 1, gap: 4 }}>
-              {product.brand ? (
-                <Text style={styles.brand}>{product.brand.name[state.locale]}</Text>
-              ) : null}
-              <Body muted>{tr('shop.by', { store: product.store.name[state.locale] })}</Body>
-            </View>
-            <Heart
-              productId={product.id}
-              title={product.title[state.locale]}
-              size="large"
-              onError={(text) => setNotice({ kind: 'error', text })}
-            />
           </View>
-          <Title>{product.title[state.locale]}</Title>
-          <RatingLine rating={product.rating} large />
+        ) : null}
+      </View>
+
+      <View style={styles.head}>
+        <View style={styles.storeRow}>
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => dispatch({ type: 'openStore', mode: 'shop', storeId: product.store.id })}
+            hitSlop={8}
+            style={{ flexShrink: 1 }}
+          >
+            <Text style={styles.storeName} numberOfLines={1}>
+              {(product.brand?.name ?? product.store.name)[state.locale]}
+            </Text>
+          </Pressable>
           {variant ? (
-            <View style={styles.priceRow}>
-              <Text style={[styles.price, variant.compareAtFils ? { color: colors.danger } : null]}>
-                {money(variant.priceFils, state.locale)}
-              </Text>
-              {variant.compareAtFils ? (
-                <>
-                  <Text
-                    style={styles.was}
-                    accessibilityLabel={tr('sale.wasLabel', {
-                      price: money(variant.compareAtFils, state.locale),
-                    })}
-                  >
-                    {money(variant.compareAtFils, state.locale)}
-                  </Text>
-                  <Text style={styles.save}>
-                    {tr('sale.badge', { percent: variant.discountPercent ?? 0 })}
-                  </Text>
-                </>
-              ) : null}
-            </View>
+            <Text
+              style={[
+                styles.stock,
+                {
+                  color: !variant.inStock
+                    ? colors.danger
+                    : variant.lowStock
+                      ? colors.warning
+                      : colors.success,
+                },
+              ]}
+            >
+              {!variant.inStock
+                ? tr('joie.product.soldOut')
+                : variant.lowStock
+                  ? tr('shop.lowStock')
+                  : tr('joie.product.inStock')}
+            </Text>
           ) : null}
-          {product.variants.length > 1 ? (
-            <View style={styles.variants} accessibilityRole="radiogroup">
-              {product.variants.map((v) => {
-                const selected = v.id === variantId;
-                return (
-                  <Pressable
-                    key={v.id}
-                    accessibilityRole="radio"
-                    aria-checked={selected}
-                    aria-disabled={!v.inStock}
-                    onPress={() => setVariantId(v.id)}
+        </View>
+        <Text accessibilityRole="header" style={styles.title}>
+          {product.title[state.locale]}
+        </Text>
+        {product.brand ? (
+          <Text style={styles.meta}>
+            {tr('shop.by', { store: product.store.name[state.locale] })}
+          </Text>
+        ) : null}
+        {product.rating ? (
+          <Text style={styles.meta}>
+            <Text style={styles.strong}>{product.rating.average.toFixed(1)}</Text> ·{' '}
+            {tr('joie.product.reviewsCount', { count: product.rating.count })}
+          </Text>
+        ) : null}
+        {variant ? (
+          <Text style={styles.price}>
+            <Text style={variant.compareAtFils ? { color: colors.danger } : null}>
+              {money(variant.priceFils, state.locale)}
+            </Text>
+            {variant.compareAtFils ? (
+              <Text
+                style={styles.was}
+                accessibilityLabel={tr('sale.wasLabel', {
+                  price: money(variant.compareAtFils, state.locale),
+                })}
+              >
+                {' '}
+                {money(variant.compareAtFils, state.locale)}
+              </Text>
+            ) : null}
+            <Text style={styles.vat}> {tr('joie.product.inclVat')}</Text>
+          </Text>
+        ) : null}
+      </View>
+
+      {product.variants.length > 1 ? (
+        <View style={styles.variantsBlock}>
+          <Eyebrow>{tr('joie.product.option')}</Eyebrow>
+          <View style={styles.variants} accessibilityRole="radiogroup">
+            {product.variants.map((v) => {
+              const selected = v.id === variantId;
+              return (
+                <Pressable
+                  key={v.id}
+                  accessibilityRole="radio"
+                  aria-checked={selected}
+                  aria-disabled={!v.inStock}
+                  onPress={() => setVariantId(v.id)}
+                  style={[styles.variant, selected && styles.variantOn]}
+                >
+                  <Text
                     style={[
-                      styles.variant,
-                      selected && styles.variantOn,
-                      !v.inStock && { opacity: 0.5 },
+                      styles.variantText,
+                      selected && { color: colors.onAccent },
+                      !v.inStock && !selected && styles.struck,
                     ]}
                   >
-                    <Text style={[styles.variantText, selected && { color: colors.accent }]}>
-                      {v.name[state.locale]}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
-          ) : null}
+                    {v.name[state.locale]}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
           {variant && !variant.inStock ? (
-            <Banner kind="error">{tr('shop.outOfStock')}</Banner>
-          ) : variant?.lowStock ? (
-            <Body muted>{tr('shop.lowStock')}</Body>
+            <Text style={styles.oos}>
+              {tr('joie.product.oos', { option: variant.name[state.locale] })} ·{' '}
+              <Text style={styles.link} onPress={() => void toggleAlert()}>
+                {alertOn ? tr('alert.cancel') : tr('joie.product.notifyBack')}
+              </Text>
+            </Text>
           ) : null}
-          {notice ? <Banner kind={notice.kind}>{notice.text}</Banner> : null}
-          {variant && !variant.inStock ? (
-            <Button
-              variant={alerts.includes(variant.id) ? 'secondary' : 'primary'}
-              label={tr(alerts.includes(variant.id) ? 'alert.cancel' : 'alert.notifyMe')}
-              accessibilityHint={tr('alert.hint')}
-              onPress={() => void toggleAlert()}
-              busy={alerting}
-            />
-          ) : (
-            <Button
-              label={tr('shop.addToCart')}
-              onPress={() => void add()}
-              busy={adding}
-              disabled={!variant?.inStock}
-            />
-          )}
-          {notice?.kind === 'info' && notice.text === tr('shop.added') ? (
-            <Button
-              variant="secondary"
-              label={tr('cart.title')}
-              onPress={() => dispatch({ type: 'navigate', route: '/cart' })}
-            />
-          ) : null}
-          <Body muted>{tr('shop.stockNote')}</Body>
-          <Body>{product.description[state.locale]}</Body>
-          <Text style={styles.section} accessibilityRole="header">
-            {tr('shop.delivery')}
-          </Text>
+        </View>
+      ) : null}
+
+      <View style={styles.accordions}>
+        <Accordion
+          label={tr('joie.product.description')}
+          open={open.desc !== false}
+          onToggle={() => setOpen((o) => ({ ...o, desc: o.desc === false }))}
+        >
+          <Text style={styles.body}>{product.description[state.locale]}</Text>
+          <Text style={[styles.body, { marginTop: 8 }]}>{tr('shop.stockNote')}</Text>
+        </Accordion>
+        <Accordion
+          label={
+            zone
+              ? tr('joie.product.deliveryRow', {
+                  emirate: emirateLabel(zone.emirate),
+                  min: zone.minDays,
+                  max: zone.maxDays,
+                  fee: zone.feeFils ? money(zone.feeFils, state.locale) : tr('money.free'),
+                })
+              : tr('shop.delivery')
+          }
+          open={Boolean(open.delivery)}
+          onToggle={() => toggle('delivery')}
+        >
           {product.delivery.map((z) => (
-            <Body key={z.emirate} muted>
+            <Text key={z.emirate} style={styles.body}>
               {tr('shop.deliveryTo', {
-                emirate: z.emirate,
+                emirate: emirateLabel(z.emirate),
                 fee: z.feeFils ? money(z.feeFils, state.locale) : tr('money.free'),
                 min: z.minDays,
                 max: z.maxDays,
               })}
-            </Body>
+            </Text>
           ))}
-          <Body muted>
+        </Accordion>
+        <Accordion
+          label={
+            product.returns.returnable
+              ? tr('joie.product.returnsRow', { days: product.returns.windowDays })
+              : tr('joie.product.noReturns')
+          }
+          open={Boolean(open.returns)}
+          onToggle={() => toggle('returns')}
+        >
+          <Text style={styles.body}>
             {product.returns.returnable
               ? tr('returns.policy', { days: product.returns.windowDays })
               : tr('returns.notReturnable')}
-          </Body>
+          </Text>
           {product.returns.note?.[state.locale] ? (
-            <Body muted>{product.returns.note[state.locale]}</Body>
+            <Text style={styles.body}>{product.returns.note[state.locale]}</Text>
           ) : null}
-          {reviews && reviews.count > 0 ? (
-            <>
-              <Text style={styles.section} accessibilityRole="header">
-                {tr('product.reviewsTitle', { count: reviews.count })}
-              </Text>
-              {reviews.items.map((r) => (
-                <View key={r.id} style={styles.review}>
-                  <Text
-                    style={styles.stars}
-                    accessibilityLabel={tr('rating.stars', { rating: r.rating })}
-                  >
-                    {'★'.repeat(r.rating)}
-                    {'☆'.repeat(5 - r.rating)}
-                  </Text>
-                  {r.body ? <Body>{r.body}</Body> : null}
-                  {r.author ? <Body muted>{r.author}</Body> : null}
-                  {r.reply ? (
-                    <Body muted>{tr('product.reviewReply', { reply: r.reply.body })}</Body>
-                  ) : null}
-                </View>
-              ))}
-            </>
+        </Accordion>
+      </View>
+
+      <View style={styles.block}>
+        <View style={styles.sectionRow}>
+          <Text accessibilityRole="header" style={styles.section}>
+            {reviews && reviews.count
+              ? tr('product.reviewsTitle', { count: reviews.count })
+              : tr('joie.product.reviews')}
+          </Text>
+          {state.session ? (
+            <Pressable
+              accessibilityRole="link"
+              onPress={() => dispatch({ type: 'navigate', route: '/orders' })}
+              hitSlop={8}
+            >
+              <Text style={styles.link}>{tr('joie.product.writeReview')}</Text>
+            </Pressable>
           ) : null}
-          {related.length > 0 ? (
-            <>
-              <Text style={styles.section} accessibilityRole="header">
-                {tr('shop.related')}
-              </Text>
-              <View style={gridStyle}>
-                {related.map((p) => (
-                  <ProductCard key={p.id} product={p} />
-                ))}
+        </View>
+        {reviews && reviews.count > 0 ? (
+          reviews.items.map((r) => (
+            <View key={r.id} style={styles.review}>
+              <View style={styles.reviewHead}>
+                <Text style={styles.strong}>{r.author ?? ''}</Text>
               </View>
-            </>
-          ) : null}
-        </>
-      )}
+              <Text
+                style={styles.stars}
+                accessibilityLabel={tr('rating.stars', { rating: r.rating })}
+              >
+                {'★'.repeat(r.rating)}
+                {'☆'.repeat(5 - r.rating)}
+              </Text>
+              {r.body ? <Text style={styles.reviewBody}>{r.body}</Text> : null}
+              {r.reply ? (
+                <View style={styles.reply}>
+                  <Text style={styles.replyText}>
+                    <Text style={styles.strong}>{product.store.name[state.locale]}: </Text>
+                    {r.reply.body}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ))
+        ) : (
+          <Text style={styles.meta}>{tr('joie.product.reviewsCount', { count: 0 })}</Text>
+        )}
+      </View>
+
+      {more.length ? (
+        <View style={styles.block}>
+          <Text accessibilityRole="header" style={styles.section}>
+            {tr('joie.product.moreFrom', { store: product.store.name[state.locale] })}
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12 }}
+          >
+            {more.map((p) => (
+              <ProductCard key={p.id} product={p} compact />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
+      {related.length ? (
+        <View style={styles.block}>
+          <Text accessibilityRole="header" style={styles.section}>
+            {tr('shop.related')}
+          </Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12 }}
+          >
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} compact />
+            ))}
+          </ScrollView>
+        </View>
+      ) : null}
     </Screen>
   );
 }
 
+/** A disclosure row with a plus / minus, as the design's description, delivery and returns rows. */
+function Accordion({
+  label,
+  open,
+  onToggle,
+  children,
+}: {
+  label: string;
+  open: boolean;
+  onToggle: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <View style={styles.acc}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: open }}
+        onPress={onToggle}
+        style={styles.accHead}
+      >
+        <Text style={styles.accLabel}>{label}</Text>
+        {open ? (
+          <Minus size={18} color={colors.text} strokeWidth={1.5} />
+        ) : (
+          <Plus size={18} color={colors.text} strokeWidth={1.5} />
+        )}
+      </Pressable>
+      {open ? <View style={styles.accBody}>{children}</View> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  // Full content width at 4:5, as in the approved product detail design.
-  image: { borderRadius: radius.xs, backgroundColor: colors.surfaceSunken },
-  price: { fontSize: 22, fontWeight: '600', color: colors.text },
-  priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing[1], flexWrap: 'wrap' },
-  was: { fontSize: 16, color: colors.textMuted, textDecorationLine: 'line-through' },
-  save: { fontSize: 14, fontWeight: '600', color: colors.danger },
-  headRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[1] },
-  brand: { color: colors.textMuted, fontSize: 13, fontWeight: '600', textTransform: 'uppercase' },
-  review: {
-    gap: 4,
-    paddingVertical: spacing[1],
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+  floating: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    right: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
   },
-  stars: { color: colors.accent, fontSize: 16 },
-  section: {
-    marginTop: spacing[2],
+  disc: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: '#FFFFFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dots: { position: 'absolute', bottom: 16, end: 20, flexDirection: 'row', gap: 5 },
+  dot: { height: 2 },
+  head: { paddingHorizontal: 20, paddingTop: 18, gap: 6 },
+  storeRow: { flexDirection: 'row', justifyContent: 'space-between', gap: 8, alignItems: 'center' },
+  storeName: {
+    fontSize: 12,
+    color: colors.textMuted,
+    letterSpacing: 0.72,
+    textTransform: 'uppercase',
+    textDecorationLine: 'underline',
+  },
+  stock: { fontSize: 12, fontWeight: '600' },
+  title: {
     fontFamily: DISPLAY,
-    fontSize: 22,
-    lineHeight: 26,
+    fontSize: 28,
+    lineHeight: 31,
     fontWeight: '500',
     color: colors.text,
   },
-  variants: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] },
+  meta: { fontSize: 13, color: colors.textMuted },
+  strong: { color: colors.text, fontWeight: '600' },
+  price: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: colors.text,
+    marginTop: 6,
+    fontVariant: ['tabular-nums'],
+  },
+  was: {
+    fontSize: 14,
+    fontWeight: '400',
+    color: colors.textMuted,
+    textDecorationLine: 'line-through',
+  },
+  vat: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
+  variantsBlock: { paddingHorizontal: 20, paddingTop: 18, gap: 10 },
+  variants: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   variant: {
-    minHeight: minTouchTarget,
+    minHeight: 42,
     paddingHorizontal: 16,
     justifyContent: 'center',
     borderRadius: radius.xs,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surfaceRaised,
+    borderColor: colors.borderStrong,
   },
-  variantOn: { borderColor: colors.accent, borderWidth: 2 },
-  variantText: { color: colors.text, fontSize: 15, fontWeight: '600' },
+  variantOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  variantText: { color: colors.text, fontSize: 14, fontWeight: '500' },
+  struck: { textDecorationLine: 'line-through', color: colors.textTertiary },
+  oos: { fontSize: 12, color: colors.textMuted },
+  link: { color: colors.accent, fontWeight: '600', fontSize: 13 },
+  accordions: {
+    marginHorizontal: 20,
+    marginTop: 20,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  acc: { borderBottomWidth: 1, borderBottomColor: colors.border },
+  accHead: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 50,
+  },
+  accLabel: { flex: 1, fontSize: 15, color: colors.text },
+  accBody: { paddingBottom: 14, gap: 6 },
+  body: { fontSize: 14, lineHeight: 21, color: colors.textMuted },
+  block: { paddingHorizontal: 20, paddingTop: 22, gap: 12 },
+  sectionRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
+  section: { fontFamily: DISPLAY, fontSize: 22, fontWeight: '500', color: colors.text },
+  review: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 12, gap: 4 },
+  reviewHead: { flexDirection: 'row', justifyContent: 'space-between' },
+  stars: { color: colors.accent, letterSpacing: 2, fontSize: 13 },
+  reviewBody: { fontSize: 14, lineHeight: 21, color: colors.text },
+  reply: { marginTop: 6, padding: 12, backgroundColor: colors.surfaceSunken },
+  replyText: { fontSize: 13, lineHeight: 19, color: colors.text },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 12,
+    paddingBottom: 16,
+    gap: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    backgroundColor: colors.surface,
+  },
 });

@@ -1,17 +1,18 @@
 import type { CartView } from '@jays/contracts';
-import { colors, minTouchTarget, radius, spacing } from '@jays/ui';
+import { colors, radius } from '@jays/ui';
+import { ArrowLeft } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Cta, DirIcon, EmptyState, ImageSlot, SkeletonList } from '../components/joie';
 import { Text } from '../components/Text';
-import { ModeSwitch } from '../components/ModeSwitch';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { Banner, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
 import { money } from '../format';
 
 /**
- * The cart, grouped by store. Prices here are current list prices; the binding price is the
+ * The basket (C-07, approved JOIE layout), grouped by store. Prices here are current list prices; the binding price is the
  * checkout quote. Lines that cannot be bought are marked and block checkout.
  */
 export function CartScreen() {
@@ -65,46 +66,105 @@ export function CartScreen() {
       ? dispatch({ type: 'navigate', route: '/checkout' })
       : dispatch({ type: 'requireSignIn', returnTo: '/checkout' });
 
+  const ready = typeof cart === 'object' && cart.groups.length > 0;
   return (
-    <Screen footer={<Tabs />}>
-      <ModeSwitch />
-      <Title>{tr('cart.title')}</Title>
+    <Screen
+      bleed
+      footer={
+        ready ? (
+          <View style={styles.footer}>
+            <View style={styles.sumRow}>
+              <Text style={styles.sumLabel}>{tr('money.subtotal')}</Text>
+              <Text style={styles.sumValue}>{money(cart.subtotalFils, state.locale)}</Text>
+            </View>
+            <View style={styles.sumRow}>
+              <Text style={styles.sumLabel}>{tr('joie.checkout.delivery')}</Text>
+              <Text style={styles.sumLabel}>{tr('joie.cart.deliveryAtCheckout')}</Text>
+            </View>
+            <View style={[styles.sumRow, styles.totalRow]}>
+              <Text style={styles.total}>
+                {tr('joie.cart.total')} <Text style={styles.vat}>{tr('joie.product.inclVat')}</Text>
+              </Text>
+              <Text style={styles.total}>{money(cart.subtotalFils, state.locale)}</Text>
+            </View>
+            {!state.session ? <Text style={styles.sumLabel}>{tr('cart.signIn')}</Text> : null}
+            <Cta
+              label={tr('joie.cart.checkout', { price: money(cart.subtotalFils, state.locale) })}
+              onPress={checkout}
+              disabled={!cart.checkoutReady}
+            />
+          </View>
+        ) : (
+          <Tabs />
+        )
+      }
+    >
+      {/* C-07: "Continue shopping", the serif-free 28 pt title, store groups, notice, sticky total. */}
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
+        style={styles.backRow}
+      >
+        <DirIcon Icon={ArrowLeft} size={22} />
+        <Text style={styles.backText}>{tr('joie.cart.continue')}</Text>
+      </Pressable>
+      <Text accessibilityRole="header" style={styles.title}>
+        {tr('joie.cart.title')}
+      </Text>
       {cart === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={{ marginTop: 16 }}>
+          <SkeletonList />
+        </View>
       ) : cart === 'error' ? (
-        <Banner kind="error">{tr('common.error')}</Banner>
+        <View style={styles.pad}>
+          <Banner kind="error">{tr('common.error')}</Banner>
+        </View>
       ) : cart.groups.length === 0 ? (
-        <View style={styles.empty}>
-          <Text style={{ fontSize: 40 }} accessibilityElementsHidden importantForAccessibility="no">
-            🛍
-          </Text>
-          <Body muted>{tr('cart.empty')}</Body>
-          <Button
-            variant="secondary"
-            label={tr('shop.products')}
-            onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
+        <View style={styles.emptyBox}>
+          <EmptyState
+            title={tr('joie.cart.emptyTitle')}
+            body={tr('joie.cart.emptyBody')}
+            action={
+              <Cta
+                style={{ alignSelf: 'stretch', marginTop: 8 }}
+                label={tr('joie.cart.browse')}
+                onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
+              />
+            }
           />
         </View>
       ) : (
         <>
-          {error ? <Banner kind="error">{error}</Banner> : null}
-          {!cart.checkoutReady ? <Banner kind="error">{tr('cart.notReady')}</Banner> : null}
+          {error ? (
+            <View style={styles.pad}>
+              <Banner kind="error">{error}</Banner>
+            </View>
+          ) : null}
+          {!cart.checkoutReady ? (
+            <View style={styles.pad}>
+              <Banner kind="error">{tr('cart.notReady')}</Banner>
+            </View>
+          ) : null}
           {cart.groups.map((g) => (
             <View key={g.store.id} style={styles.group}>
-              <Text style={styles.store} accessibilityRole="header">
-                {g.store.name[state.locale]}
-              </Text>
+              <View style={styles.groupHead}>
+                <Text style={styles.store} accessibilityRole="header">
+                  {g.store.name[state.locale]}
+                </Text>
+                <Text style={styles.muted}>{money(g.subtotalFils, state.locale)}</Text>
+              </View>
               {g.lines.map((l) => (
                 <View key={l.variantId} style={styles.line}>
-                  {l.imageUrl ? (
-                    <Image source={{ uri: l.imageUrl }} style={styles.thumb} alt="" />
-                  ) : (
-                    <View style={styles.thumb} />
-                  )}
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Text style={styles.title}>{l.title[state.locale]}</Text>
+                  <Pressable
+                    accessibilityRole="link"
+                    accessibilityLabel={l.title[state.locale]}
+                    onPress={() => dispatch({ type: 'openProduct', productId: l.productId })}
+                  >
+                    <ImageSlot uri={l.imageUrl} tone="sunken" style={styles.thumb} />
+                  </Pressable>
+                  <View style={{ flex: 1, gap: 4 }}>
+                    <Text style={styles.name}>{l.title[state.locale]}</Text>
                     <Text style={styles.muted}>{l.variantName[state.locale]}</Text>
-                    <Text style={styles.title}>{money(l.lineTotalFils, state.locale)}</Text>
                     {l.priceSeenFils !== l.unitPriceFils ? (
                       <Text style={styles.muted}>
                         {tr('cart.priceChanged', { price: money(l.priceSeenFils, state.locale) })}
@@ -118,39 +178,42 @@ export function CartScreen() {
                         </Text>
                       ))}
                     <View style={styles.qtyRow}>
-                      <Stepper
-                        label="−"
-                        a11y={`${tr('cart.qty')} −`}
-                        disabled={busy !== null}
-                        onPress={() => void change(l.variantId, l.qty - 1)}
-                      />
-                      <Text style={styles.qty} accessibilityLabel={`${tr('cart.qty')}: ${l.qty}`}>
-                        {l.qty}
-                      </Text>
-                      <Stepper
-                        label="+"
-                        a11y={`${tr('cart.qty')} +`}
-                        disabled={busy !== null}
-                        onPress={() => void change(l.variantId, l.qty + 1)}
-                      />
-                      <Button
-                        variant="ghost"
-                        label={tr('cart.remove')}
-                        onPress={() => void change(l.variantId, 0)}
-                        disabled={busy !== null}
-                      />
+                      <View style={styles.stepperBox}>
+                        <Stepper
+                          label="−"
+                          a11y={`${tr('cart.qty')} −`}
+                          disabled={busy !== null}
+                          onPress={() => void change(l.variantId, l.qty - 1)}
+                        />
+                        <Text style={styles.qty} accessibilityLabel={`${tr('cart.qty')}: ${l.qty}`}>
+                          {l.qty}
+                        </Text>
+                        <Stepper
+                          label="+"
+                          a11y={`${tr('cart.qty')} +`}
+                          disabled={busy !== null}
+                          onPress={() => void change(l.variantId, l.qty + 1)}
+                        />
+                      </View>
+                      <Text style={styles.lineTotal}>{money(l.lineTotalFils, state.locale)}</Text>
                     </View>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={() => void change(l.variantId, 0)}
+                      disabled={busy !== null}
+                      hitSlop={8}
+                      style={{ alignSelf: 'flex-start' }}
+                    >
+                      <Text style={styles.remove}>{tr('cart.remove')}</Text>
+                    </Pressable>
                   </View>
                 </View>
               ))}
             </View>
           ))}
-          <View style={styles.total}>
-            <Text style={styles.title}>{tr('money.subtotal')}</Text>
-            <Text style={styles.title}>{money(cart.subtotalFils, state.locale)}</Text>
+          <View style={styles.notice}>
+            <Text style={styles.noticeText}>{tr('joie.cart.notice')}</Text>
           </View>
-          {!state.session ? <Body muted>{tr('cart.signIn')}</Body> : null}
-          <Button label={tr('cart.checkout')} onPress={checkout} disabled={!cart.checkoutReady} />
         </>
       )}
     </Screen>
@@ -182,40 +245,73 @@ function Stepper({
 }
 
 const styles = StyleSheet.create({
-  empty: {
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing[3],
+  pad: { paddingHorizontal: 20, marginTop: 12 },
+  backRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing[1],
+    gap: 12,
+    paddingHorizontal: 20,
+    paddingTop: 10,
+    minHeight: 44,
   },
-  group: {
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing[2],
-    gap: spacing[2],
+  backText: { fontSize: 15, color: colors.textMuted },
+  title: {
+    paddingHorizontal: 20,
+    paddingTop: 8,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: '600',
+    color: colors.text,
   },
-  store: { fontSize: 16, fontWeight: '600', color: colors.text },
-  line: { flexDirection: 'row', gap: spacing[2] },
-  thumb: { width: 72, height: 72, borderRadius: radius.xs, backgroundColor: colors.border },
-  title: { color: colors.text, fontSize: 15, fontWeight: '600' },
-  muted: { color: colors.textMuted, fontSize: 14 },
-  issue: { color: colors.danger, fontSize: 14 },
-  qtyRow: { flexDirection: 'row', alignItems: 'center', gap: spacing[1], flexWrap: 'wrap' },
-  qty: { minWidth: 28, textAlign: 'center', fontSize: 16, color: colors.text },
-  stepper: {
-    width: minTouchTarget,
-    height: minTouchTarget,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
+  emptyBox: { margin: 20, marginTop: 32, borderWidth: 1, borderColor: colors.border },
+  group: { paddingHorizontal: 20, paddingTop: 20 },
+  groupHead: { flexDirection: 'row', justifyContent: 'space-between', paddingBottom: 8 },
+  store: { fontSize: 13, fontWeight: '600', color: colors.text },
+  line: {
+    flexDirection: 'row',
+    gap: 14,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  thumb: { width: 84, height: 100 },
+  name: { color: colors.text, fontSize: 15, fontWeight: '500', lineHeight: 20 },
+  muted: { color: colors.textMuted, fontSize: 13 },
+  issue: { color: colors.danger, fontSize: 13 },
+  qtyRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    justifyContent: 'center',
+    marginTop: 6,
   },
-  stepperText: { fontSize: 20, color: colors.accent, fontWeight: '600' },
-  total: { flexDirection: 'row', justifyContent: 'space-between' },
+  stepperBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: 36,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+  },
+  qty: { minWidth: 24, textAlign: 'center', fontSize: 15, fontWeight: '600', color: colors.text },
+  stepper: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
+  stepperText: { fontSize: 18, color: colors.text, fontWeight: '600' },
+  lineTotal: { fontSize: 15, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
+  remove: { fontSize: 13, color: colors.textMuted, textDecorationLine: 'underline' },
+  notice: { marginHorizontal: 20, marginTop: 20, padding: 14, backgroundColor: colors.surfaceWarm },
+  noticeText: { fontSize: 13, color: colors.warning, lineHeight: 19 },
+  footer: {
+    backgroundColor: colors.surfaceRaised,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    paddingBottom: 20,
+    gap: 8,
+  },
+  sumRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  sumLabel: { fontSize: 14, color: colors.textMuted },
+  sumValue: { fontSize: 14, color: colors.text, fontVariant: ['tabular-nums'] },
+  totalRow: { borderTopWidth: 1, borderTopColor: colors.border, paddingTop: 8 },
+  total: { fontSize: 16, fontWeight: '600', color: colors.text },
+  vat: { fontSize: 12, fontWeight: '400', color: colors.textMuted },
 });

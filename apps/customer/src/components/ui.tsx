@@ -24,7 +24,16 @@ import { DISPLAY, Text, TextInput } from './Text';
 import { IS_STAGING } from '../api';
 import { useApp } from '../context';
 
-export function Screen({ children, footer }: { children: ReactNode; footer?: ReactNode }) {
+export function Screen({
+  children,
+  footer,
+  bleed,
+}: {
+  children: ReactNode;
+  footer?: ReactNode;
+  /** Edge-to-edge content (JOIE home and detail screens set their own gutters). */
+  bleed?: boolean;
+}) {
   const { rtl, tr } = useApp();
   return (
     <SafeAreaView style={[styles.screen, { direction: rtl ? 'rtl' : 'ltr' }]}>
@@ -33,7 +42,10 @@ export function Screen({ children, footer }: { children: ReactNode; footer?: Rea
           {tr('staging.notice')}
         </Text>
       ) : null}
-      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <ScrollView
+        contentContainerStyle={bleed ? styles.bleed : styles.content}
+        keyboardShouldPersistTaps="handled"
+      >
         {children}
       </ScrollView>
       {footer}
@@ -106,6 +118,7 @@ export function Field({
   label,
   hint,
   ltr,
+  style,
   ...input
 }: TextInputProps & { label: string; hint?: string; ltr?: boolean }) {
   const { rtl } = useApp();
@@ -122,6 +135,7 @@ export function Field({
             textAlign: ltr || !rtl ? 'left' : 'right',
             writingDirection: ltr ? 'ltr' : rtl ? 'rtl' : 'ltr',
           },
+          style,
         ]}
         {...input}
       />
@@ -208,6 +222,7 @@ export const styles = StyleSheet.create({
     paddingBottom: space[7],
     gap: space[4],
   },
+  bleed: { paddingBottom: space[6] },
   title: {
     color: colors.text,
     fontSize: typeScale.title.size,
@@ -240,13 +255,14 @@ export const styles = StyleSheet.create({
   buttonGhost: { backgroundColor: 'transparent', borderColor: 'transparent', paddingHorizontal: 0 },
   buttonDisabled: { backgroundColor: colors.disabledBg, borderColor: colors.disabledBg },
   buttonText: { color: colors.onAccent, fontSize: typeScale.button.size, fontWeight: '600' },
+  // JOIE status tag (C-17 to C-20): square, 2 pt radius, 12/600.
   badge: {
     alignSelf: 'flex-start',
-    borderRadius: radius.full,
-    paddingHorizontal: space[3],
-    paddingVertical: space[1],
+    borderRadius: radius.xs,
+    paddingHorizontal: 8,
+    paddingVertical: 2,
   },
-  badgeText: { fontSize: typeScale.caption.size, fontWeight: '500' },
+  badgeText: { fontSize: 12, fontWeight: '600' },
   field: { gap: 6 },
   label: { color: colors.text, fontSize: 14, fontWeight: '500' },
   input: {

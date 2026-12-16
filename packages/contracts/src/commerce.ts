@@ -669,6 +669,12 @@ export const orderListItemSchema = z.object({
   /** Where each store's part of the order is (distinct, in lifecycle order), for the order list. */
   fulfilmentStatuses: z.array(merchantOrderStatusSchema),
   createdAt: isoDateTime,
+  /** For the order list row (C-17): the first two item titles, the first store and a photo. */
+  preview: z.object({
+    titles: z.array(localized),
+    storeName: localized.nullable(),
+    imageUrl: z.string().nullable(),
+  }),
 });
 export const orderListQuerySchema = z.strictObject({ ...cursorQuery });
 

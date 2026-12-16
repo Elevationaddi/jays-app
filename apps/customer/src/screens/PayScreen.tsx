@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Linking } from 'react-native';
+import { Linking, View } from 'react-native';
 import { CardPayment } from '../components/CardPayment';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { Cta, Skeleton } from '../components/joie';
+import { PayPage } from '../components/PayPage';
+import { Banner, Screen } from '../components/ui';
 import { useApp } from '../context';
-import { money } from '../format';
 import { paymentReturnPath } from '../payment-link';
 import { actionForLink } from '../state';
 
@@ -29,9 +30,10 @@ export function PayScreen() {
 
   if (!link) {
     return (
-      <Screen>
-        <Title>{tr('payment.title')}</Title>
-        <Banner kind="error">{tr('payment.invalidLink')}</Banner>
+      <Screen bleed>
+        <View style={{ padding: 20 }}>
+          <Banner kind="error">{tr('payment.invalidLink')}</Banner>
+        </View>
       </Screen>
     );
   }
@@ -44,36 +46,40 @@ export function PayScreen() {
     }
   };
 
+  // C-30: the white card page shared with checkout and booking.
   return (
-    <Screen>
-      <Title>{tr('payment.title')}</Title>
-      <Body>
-        {tr(link.kind === 'order' ? 'payment.forOrder' : 'payment.forBooking', {
-          amount: money(link.amountFils, state.locale),
+    <Screen bleed>
+      <PayPage
+        forLabel={tr(link.kind === 'order' ? 'joie.pay.forOrder' : 'joie.pay.forBooking', {
+          brand: tr('app.name'),
         })}
-      </Body>
-      {submitted ? (
-        <>
-          <Banner kind="info">{tr('payment.submitted')}</Banner>
-          <Button
-            label={tr(link.fromApp ? 'payment.backToApp' : 'payment.viewStatus')}
-            onPress={back}
+        amountFils={link.amountFils}
+        waiting={false}
+        waitingLine=""
+      >
+        {submitted ? (
+          <>
+            <Banner kind="info">{tr('payment.submitted')}</Banner>
+            <Cta
+              label={tr(link.fromApp ? 'payment.backToApp' : 'payment.viewStatus')}
+              onPress={back}
+            />
+          </>
+        ) : key === undefined ? (
+          <Skeleton style={{ height: 48 }} />
+        ) : key ? (
+          <CardPayment
+            publishableKey={key}
+            clientSecret={link.clientSecret}
+            kind={link.kind}
+            id={link.id}
+            amountFils={link.amountFils}
+            onSubmitted={() => setSubmitted(true)}
           />
-        </>
-      ) : key === undefined ? (
-        <ActivityIndicator />
-      ) : key ? (
-        <CardPayment
-          publishableKey={key}
-          clientSecret={link.clientSecret}
-          kind={link.kind}
-          id={link.id}
-          amountFils={link.amountFils}
-          onSubmitted={() => setSubmitted(true)}
-        />
-      ) : (
-        <Banner kind="error">{tr('payment.unavailable')}</Banner>
-      )}
+        ) : (
+          <Banner kind="error">{tr('payment.unavailable')}</Banner>
+        )}
+      </PayPage>
     </Screen>
   );
 }

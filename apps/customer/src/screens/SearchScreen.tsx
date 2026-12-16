@@ -5,15 +5,25 @@ import type {
   ProductSort,
   PublicProductListItem,
 } from '@jays/contracts';
-import { colors, spacing } from '@jays/ui';
+import { colors, radius } from '@jays/ui';
+import { ArrowLeft, ChevronDown, Search, SlidersHorizontal } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { DISPLAY, Text } from '../components/Text';
-import { Chips } from '../components/Picker';
-import { ModeSwitch } from '../components/ModeSwitch';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ChipRow,
+  Cta,
+  DirIcon,
+  EmptyState,
+  Eyebrow,
+  ListRow,
+  Sheet,
+  SkeletonList,
+  Toggle,
+} from '../components/joie';
+import { Text, TextInput } from '../components/Text';
 import { gridStyle, ProductCard } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Checkbox, Field, Screen, Title } from '../components/ui';
+import { Banner, Button, Field, Screen } from '../components/ui';
 import { useApp } from '../context';
 import type { SearchFilters } from '../state';
 
@@ -29,11 +39,11 @@ function toFils(text: string): number | undefined {
 const toAed = (fils: number | undefined) => (fils === undefined ? '' : String(fils / 100));
 
 /**
- * /shop/search: text search over product titles and brands, with category, brand, price, stock,
- * sale and rating filters, and six sorts. Counts come from the server for the same filters.
+ * /shop/search (C-03, approved JOIE layout): text search over product titles and brands, with category, brand, price, stock,
+ * sale and rating filters in a bottom sheet, and six sorts. Counts come from the server.
  */
 export function SearchScreen() {
-  const { state, api, dispatch, tr } = useApp();
+  const { state, api, dispatch, tr, rtl, emirateName } = useApp();
   const f = state.search;
   const [text, setText] = useState(f.q ?? '');
   const [min, setMin] = useState(toAed(f.minPriceFils));
@@ -120,197 +130,330 @@ export function SearchScreen() {
   }
 
   const applyText = () => set({ q: text.trim() || undefined });
-  const applyPrice = () => set({ minPriceFils: toFils(min), maxPriceFils: toFils(max) });
-  const filtered =
-    Boolean(f.q || f.category || f.brand || f.onSale || f.inStock || f.minRating) ||
-    f.minPriceFils !== undefined ||
-    f.maxPriceFils !== undefined;
+  const [sheet, setSheet] = useState<'filters' | 'sort' | null>(null);
+  const activeFilters =
+    [f.brand, f.onSale, f.inStock, f.minRating].filter(Boolean).length +
+    (f.minPriceFils !== undefined || f.maxPriceFils !== undefined ? 1 : 0);
+  const clearFilters = () => {
+    setMin('');
+    setMax('');
+    dispatch({
+      type: 'search',
+      filters: { q: f.q, category: f.category, ...(f.sort ? { sort: f.sort } : {}) },
+    });
+  };
+  const count = facets?.total ?? (typeof items === 'object' ? items.length : 0);
 
   return (
-    <Screen footer={<Tabs />}>
-      <ModeSwitch />
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          variant="ghost"
-          label={`${state.locale === 'ar' ? '→' : '←'} ${tr('store.back')}`}
+    <Screen bleed footer={<Tabs />}>
+      {/* C-03: back arrow and the live search field outlined in rosewood. */}
+      <View style={styles.top}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('store.back')}
           onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
-        />
-      </View>
-      <Title>{heading}</Title>
-      {current?.parentId && parent ? (
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button
-            variant="ghost"
-            label={`${tr('categories.in')} ${parent.name[state.locale]}`}
-            onPress={() => set({ category: parent.id })}
+          hitSlop={10}
+        >
+          <DirIcon Icon={ArrowLeft} size={22} />
+        </Pressable>
+        <View style={styles.field}>
+          <Search size={18} color={colors.textMuted} strokeWidth={1.5} />
+          <TextInput
+            accessibilityLabel={tr('search.query')}
+            value={text}
+            onChangeText={setText}
+            onSubmitEditing={applyText}
+            returnKeyType="search"
+            maxLength={100}
+            placeholder={heading === tr('search.title') ? tr('joie.search.allProducts') : heading}
+            placeholderTextColor={colors.text}
+            style={[styles.input, { textAlign: rtl ? 'right' : 'left' }]}
           />
+          {text || f.q ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setText('');
+                set({ q: undefined });
+              }}
+              hitSlop={10}
+            >
+              <Text style={styles.clear}>{tr('joie.search.clear')}</Text>
+            </Pressable>
+          ) : null}
         </View>
-      ) : null}
+      </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+      >
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSheet('filters')}
+          style={({ pressed }) => [styles.filterChip, pressed && { opacity: 0.85 }]}
+        >
+          <SlidersHorizontal size={16} color={colors.text} strokeWidth={1.5} />
+          <Text style={styles.chipText}>
+            {activeFilters
+              ? tr('joie.search.filtersCount', { count: activeFilters })
+              : tr('search.filters')}
+          </Text>
+        </Pressable>
+        {[
+          { id: 'all', label: tr('joie.home.all') },
+          ...categories.map((c) => ({ id: c.id, label: c.name[state.locale] })),
+        ].map((c) => {
+          const on = (parent?.id ?? 'all') === c.id;
+          return (
+            <Pressable
+              key={c.id}
+              accessibilityRole="radio"
+              aria-checked={on}
+              onPress={() => set({ category: c.id === 'all' ? undefined : c.id })}
+              style={[styles.chip, on && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, on && { color: colors.onAccent }]}>{c.label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
       {subcategories.length > 0 && parent ? (
-        <Chips
-          label={tr('categories.sub')}
-          value={f.category ?? parent.id}
-          onChange={(c) => set({ category: c })}
-          options={[
-            {
-              value: parent.id,
-              label: tr('categories.allIn', { name: parent.name[state.locale] }),
-            },
-            ...subcategories.map((c) => ({ value: c.id, label: c.name[state.locale] })),
-          ]}
-        />
-      ) : null}
-      <Field
-        label={tr('search.query')}
-        value={text}
-        onChangeText={setText}
-        onSubmitEditing={applyText}
-        returnKeyType="search"
-        maxLength={100}
-        placeholder={tr('search.placeholder')}
-      />
-      <Button variant="secondary" label={tr('search.go')} onPress={applyText} />
-
-      <Text style={styles.section} accessibilityRole="header">
-        {tr('search.sort')}
-      </Text>
-      <Chips
-        label={tr('search.sort')}
-        value={f.sort ?? 'newest'}
-        onChange={(sort) => set({ sort })}
-        options={SORTS.map((s) => ({ value: s, label: tr(`search.sort.${s}`) }))}
-      />
-
-      <Text style={styles.section} accessibilityRole="header">
-        {tr('search.filters')}
-      </Text>
-      {categories.length > 0 ? (
-        <Chips
-          label={tr('categories.title')}
-          value={parent?.id ?? 'all'}
-          onChange={(c) => set({ category: c === 'all' ? undefined : c })}
-          options={[
-            { value: 'all', label: tr('search.allCategories') },
-            ...categories.map((c) => ({ value: c.id, label: c.name[state.locale] })),
-          ]}
-        />
-      ) : null}
-      {facets && (facets.brands.length > 0 || f.brand) ? (
-        <Chips
-          label={tr('search.brand')}
-          value={f.brand ?? 'all'}
-          onChange={(b) => set({ brand: b === 'all' ? undefined : b })}
-          options={[
-            { value: 'all', label: tr('search.allBrands') },
-            ...(facets?.brands ?? []).map((b) => ({
-              value: b.id,
-              label: `${b.name[state.locale]} (${b.count})`,
-            })),
-          ]}
-        />
-      ) : null}
-      <Checkbox
-        label={tr('search.inStock')}
-        value={Boolean(f.inStock)}
-        onChange={(v) => set({ inStock: v || undefined })}
-      />
-      <Checkbox
-        label={facets ? `${tr('search.onSale')} (${facets.onSaleCount})` : tr('search.onSale')}
-        value={Boolean(f.onSale)}
-        onChange={(v) => set({ onSale: v || undefined })}
-      />
-      <Checkbox
-        label={tr('search.fourStars')}
-        value={f.minRating === 4}
-        onChange={(v) => set({ minRating: v ? 4 : undefined })}
-      />
-      <View style={styles.priceRow}>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={tr('search.minPrice')}
-            value={min}
-            onChangeText={setMin}
-            keyboardType="decimal-pad"
-            ltr
-            placeholder={facets && facets.priceMinFils !== null ? toAed(facets.priceMinFils) : ''}
+        <View style={{ marginTop: 10 }}>
+          <ChipRow
+            label={tr('categories.sub')}
+            value={f.category ?? parent.id}
+            onChange={(c) => set({ category: c })}
+            items={[
+              {
+                key: parent.id,
+                label: tr('categories.allIn', { name: parent.name[state.locale] }),
+              },
+              ...subcategories.map((c) => ({ key: c.id, label: c.name[state.locale] })),
+            ]}
           />
         </View>
-        <View style={{ flex: 1 }}>
-          <Field
-            label={tr('search.maxPrice')}
-            value={max}
-            onChangeText={setMax}
-            keyboardType="decimal-pad"
-            ltr
-            placeholder={facets && facets.priceMaxFils !== null ? toAed(facets.priceMaxFils) : ''}
-          />
-        </View>
+      ) : null}
+
+      <View style={styles.meta}>
+        <Text style={styles.metaText} accessibilityLiveRegion="polite">
+          {[tr('joie.search.results', { count }), emirateName].filter(Boolean).join(' · ')}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityHint={tr('search.sort')}
+          onPress={() => setSheet('sort')}
+          style={styles.sort}
+          hitSlop={8}
+        >
+          <Text style={styles.sortText}>{tr(`search.sort.${f.sort ?? 'newest'}`)}</Text>
+          <ChevronDown size={14} color={colors.text} strokeWidth={1.5} />
+        </Pressable>
       </View>
-      <Button variant="secondary" label={tr('search.applyPrice')} onPress={applyPrice} />
-      {filtered ? (
-        <Button
-          variant="ghost"
-          label={tr('search.clear')}
-          onPress={() => {
-            setText('');
-            setMin('');
-            setMax('');
-            dispatch({ type: 'search', filters: f.sort ? { sort: f.sort } : {} });
-          }}
-        />
-      ) : null}
 
       {items === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={{ marginTop: 14 }}>
+          <SkeletonList />
+        </View>
       ) : items === 'error' ? (
-        <Banner
-          kind="error"
+        <View style={{ paddingHorizontal: 20, marginTop: 14 }}>
+          <Banner
+            kind="error"
+            action={
+              <Button
+                variant="secondary"
+                label={tr('common.retry')}
+                onPress={() => setAttempt((n) => n + 1)}
+              />
+            }
+          >
+            {tr('store.loadError')}
+          </Banner>
+        </View>
+      ) : items.length === 0 ? (
+        <EmptyState
+          title={tr('search.empty')}
           action={
-            <Button
-              variant="secondary"
-              label={tr('common.retry')}
-              onPress={() => setAttempt((n) => n + 1)}
-            />
+            activeFilters ? (
+              <Cta tone="outline" label={tr('joie.search.clearAll')} onPress={clearFilters} />
+            ) : undefined
           }
-        >
-          {tr('store.loadError')}
-        </Banner>
+        />
       ) : (
         <>
-          <Text style={styles.section} accessibilityRole="header" accessibilityLiveRegion="polite">
-            {tr('search.results', { count: facets?.total ?? items.length })}
-          </Text>
-          {items.length === 0 ? (
-            <Body muted>{tr('search.empty')}</Body>
-          ) : (
-            <View style={gridStyle}>
-              {items.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </View>
-          )}
+          <View style={[gridStyle, styles.grid]}>
+            {items.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </View>
           {cursor ? (
-            <Button
-              variant="secondary"
-              label={tr('search.more')}
-              busy={more}
-              onPress={() => void loadMore()}
-            />
+            <View style={{ paddingHorizontal: 20, marginTop: 20 }}>
+              <Cta
+                tone="outline"
+                label={tr('search.more')}
+                busy={more}
+                onPress={() => void loadMore()}
+              />
+            </View>
           ) : null}
         </>
       )}
+
+      <Sheet open={sheet === 'sort'} onClose={() => setSheet(null)} title={tr('search.sort')}>
+        <View accessibilityRole="radiogroup">
+          {SORTS.map((x) => (
+            <ListRow
+              key={x}
+              label={tr(`search.sort.${x}`)}
+              value={(f.sort ?? 'newest') === x ? '✓' : undefined}
+              onPress={() => {
+                set({ sort: x });
+                setSheet(null);
+              }}
+            />
+          ))}
+        </View>
+      </Sheet>
+
+      <Sheet
+        open={sheet === 'filters'}
+        onClose={() => setSheet(null)}
+        title={tr('search.filters')}
+        footer={
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <Cta
+              tone="outline"
+              style={{ flex: 1 }}
+              label={tr('joie.search.clearAll')}
+              onPress={clearFilters}
+            />
+            <Cta
+              style={{ flex: 1 }}
+              label={tr('joie.search.showResults')}
+              onPress={() => {
+                set({ minPriceFils: toFils(min), maxPriceFils: toFils(max) });
+                setSheet(null);
+              }}
+            />
+          </View>
+        }
+      >
+        <Eyebrow>{tr('joie.search.price')}</Eyebrow>
+        <View style={styles.priceRow}>
+          <View style={{ flex: 1 }}>
+            <Field
+              label={tr('search.minPrice')}
+              value={min}
+              onChangeText={setMin}
+              keyboardType="decimal-pad"
+              ltr
+              placeholder={facets && facets.priceMinFils !== null ? toAed(facets.priceMinFils) : ''}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Field
+              label={tr('search.maxPrice')}
+              value={max}
+              onChangeText={setMax}
+              keyboardType="decimal-pad"
+              ltr
+              placeholder={facets && facets.priceMaxFils !== null ? toAed(facets.priceMaxFils) : ''}
+            />
+          </View>
+        </View>
+        <Toggle
+          label={tr('search.inStock')}
+          value={Boolean(f.inStock)}
+          onChange={(v) => set({ inStock: v || undefined })}
+        />
+        <Toggle
+          label={facets ? `${tr('search.onSale')} (${facets.onSaleCount})` : tr('search.onSale')}
+          value={Boolean(f.onSale)}
+          onChange={(v) => set({ onSale: v || undefined })}
+        />
+        <Toggle
+          label={tr('search.fourStars')}
+          value={f.minRating === 4}
+          onChange={(v) => set({ minRating: v ? 4 : undefined })}
+        />
+        {facets && (facets.brands.length > 0 || f.brand) ? (
+          <>
+            <Eyebrow>{tr('joie.search.store')}</Eyebrow>
+            <ChipRow
+              wrap
+              label={tr('search.brand')}
+              value={f.brand ?? 'all'}
+              onChange={(b) => set({ brand: b === 'all' ? undefined : b })}
+              items={[
+                { key: 'all', label: tr('search.allBrands') },
+                ...facets.brands.map((b) => ({
+                  key: b.id,
+                  label: `${b.name[state.locale]} (${b.count})`,
+                })),
+              ]}
+            />
+          </>
+        ) : null}
+      </Sheet>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    marginTop: spacing[1],
-    fontFamily: DISPLAY,
-    fontSize: 22,
-    lineHeight: 26,
-    fontWeight: '500',
-    color: colors.text,
+  top: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingTop: 8,
   },
-  priceRow: { flexDirection: 'row', gap: spacing[1] },
+  field: {
+    flex: 1,
+    height: 44,
+    borderWidth: 2,
+    borderColor: colors.accent,
+    borderRadius: radius.xs,
+    backgroundColor: colors.surfaceRaised,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+  },
+  input: { flex: 1, fontSize: 15, color: colors.text, height: 40 },
+  clear: { fontSize: 13, color: colors.textMuted },
+  chips: { paddingHorizontal: 20, gap: 8, marginTop: 14 },
+  filterChip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.ink,
+    borderRadius: radius.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  chip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+    justifyContent: 'center',
+  },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 14, fontWeight: '500', color: colors.text },
+  meta: {
+    marginHorizontal: 20,
+    marginTop: 16,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  metaText: { fontSize: 13, color: colors.textMuted },
+  sort: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 32 },
+  sortText: { fontSize: 13, fontWeight: '600', color: colors.text },
+  grid: { marginTop: 14, paddingHorizontal: 20 },
+  priceRow: { flexDirection: 'row', gap: 12 },
 });

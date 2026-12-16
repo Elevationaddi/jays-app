@@ -1,13 +1,23 @@
-import type { PublicServiceListItem, ServiceSort } from '@jays/contracts';
-import { colors, radius, spacing } from '@jays/ui';
+import type { CategoryView, PublicServiceListItem, ServiceSort } from '@jays/contracts';
+import { colors, radius } from '@jays/ui';
+import { ArrowLeft, Search, SlidersHorizontal } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Image, Pressable, StyleSheet, View } from 'react-native';
-import { DISPLAY, Text } from '../components/Text';
-import { Chips } from '../components/Picker';
-import { ModeSwitch } from '../components/ModeSwitch';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ChipRow,
+  Cta,
+  DirIcon,
+  EmptyState,
+  Eyebrow,
+  ImageSlot,
+  Sheet,
+  SkeletonList,
+  Toggle,
+} from '../components/joie';
+import { Text, TextInput } from '../components/Text';
 import { RatingLine } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Checkbox, Field, Screen, Title } from '../components/ui';
+import { Banner, Button, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { money } from '../format';
 import { currentPosition, distanceLabel } from '../position';
@@ -18,11 +28,11 @@ const NEAR_SORTS: ServiceSort[] = ['distance', ...SORTS];
 const PAGE = 20;
 
 /**
- * /services/search (phase 8.7): bookable services across venues in the customer's emirate, by
+ * /services/search (C-10, approved JOIE layout; phase 8.7): bookable services across venues in the customer's emirate, by
  * text, at the venue or at home, rating, and five sorts. Tapping a result opens its booking page.
  */
 export function ServiceSearchScreen() {
-  const { state, api, dispatch, tr } = useApp();
+  const { state, api, dispatch, tr, rtl, emirateName } = useApp();
   const f = state.serviceSearch;
   const [text, setText] = useState(f.q ?? '');
   const [items, setItems] = useState<PublicServiceListItem[] | 'loading' | 'error'>('loading');
@@ -34,21 +44,18 @@ export function ServiceSearchScreen() {
     dispatch({ type: 'searchServices', filters: { ...f, ...patch } });
   const near = f.lat !== undefined && f.lng !== undefined;
   const [locating, setLocating] = useState(false);
-  const [categoryName, setCategoryName] = useState<string | null>(null);
+  const [categories, setCategories] = useState<CategoryView[]>([]);
   useEffect(() => {
-    if (!f.category) return setCategoryName(null);
     let cancelled = false;
     api
       .categories('services')
-      .then((c) => {
-        const found = c.items.find((i) => i.id === f.category);
-        if (!cancelled) setCategoryName(found ? found.name[state.locale] : null);
-      })
+      .then((c) => !cancelled && setCategories(c.items.filter((i) => i.depth === 0)))
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [api, f.category, state.locale]);
+  }, [api]);
+  const categoryName = categories.find((c) => c.id === f.category)?.name[state.locale] ?? null;
   const [locationNote, setLocationNote] = useState<'denied' | 'unavailable' | null>(null);
   const params = {
     q: f.q,
@@ -105,208 +112,359 @@ export function ServiceSearchScreen() {
     else setLocationNote(r.status);
   }
 
+  const [sheet, setSheet] = useState(false);
+  const filterCount =
+    [f.minRating, near ? 1 : null].filter(Boolean).length +
+    (f.sort && f.sort !== 'relevance' ? 1 : 0);
+  const sortLabel = tr(`serviceSearch.sort.${params.sort}`);
+
   return (
-    <Screen footer={<Tabs />}>
-      <ModeSwitch />
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          variant="ghost"
-          label={`${state.locale === 'ar' ? '→' : '←'} ${tr('store.back')}`}
+    <Screen bleed footer={<Tabs />}>
+      {/* C-10: back arrow and the live search field. */}
+      <View style={styles.top}>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={tr('store.back')}
           onPress={() => dispatch({ type: 'navigate', route: '/services' })}
-        />
+          hitSlop={10}
+        >
+          <DirIcon Icon={ArrowLeft} size={22} />
+        </Pressable>
+        <View style={styles.field}>
+          <Search size={18} color={colors.textMuted} strokeWidth={1.5} />
+          <TextInput
+            accessibilityLabel={tr('search.query')}
+            value={text}
+            onChangeText={setText}
+            onSubmitEditing={applyText}
+            returnKeyType="search"
+            maxLength={100}
+            placeholder={categoryName ?? tr('joie.search.allServices')}
+            placeholderTextColor={colors.text}
+            style={[styles.input, { textAlign: rtl ? 'right' : 'left' }]}
+          />
+          {text || f.q ? (
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                setText('');
+                set({ q: undefined });
+              }}
+              hitSlop={10}
+            >
+              <Text style={styles.clear}>{tr('joie.search.clear')}</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
-      <Title>{categoryName ?? tr('serviceSearch.title')}</Title>
-      {f.category ? (
-        <View style={{ alignItems: 'flex-start' }}>
-          <Button
-            variant="ghost"
-            label={tr('categories.clear')}
-            onPress={() => set({ category: undefined })}
-          />
-        </View>
-      ) : null}
-      <Field
-        label={tr('search.query')}
-        value={text}
-        onChangeText={setText}
-        onSubmitEditing={applyText}
-        returnKeyType="search"
-        maxLength={100}
-        placeholder={tr('serviceSearch.placeholder')}
-      />
-      <Button variant="secondary" label={tr('search.go')} onPress={applyText} />
-      {near ? (
-        <View style={{ gap: spacing[1] }}>
-          <Body muted>{tr('near.using')}</Body>
-          <Chips
-            label={tr('near.radius')}
-            value={String(f.radiusKm ?? 0)}
-            onChange={(v) => set({ radiusKm: v === '0' ? undefined : Number(v) })}
-            options={[
-              { value: '0', label: tr('near.anyDistance') },
-              { value: '5', label: tr('near.withinKm', { km: 5 }) },
-              { value: '10', label: tr('near.withinKm', { km: 10 }) },
-              { value: '25', label: tr('near.withinKm', { km: 25 }) },
-            ]}
-          />
-          <Button
-            variant="ghost"
-            label={tr('near.stop')}
-            onPress={() =>
-              set({
-                lat: undefined,
-                lng: undefined,
-                radiusKm: undefined,
-                sort: f.sort === 'distance' ? undefined : f.sort,
-              })
-            }
-          />
-        </View>
-      ) : (
-        <Button
-          variant="ghost"
-          label={tr('near.use')}
-          busy={locating}
-          onPress={() => void useMyLocation()}
-        />
-      )}
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.chips}
+      >
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => setSheet(true)}
+          style={({ pressed }) => [styles.filterChip, pressed && { opacity: 0.85 }]}
+        >
+          <SlidersHorizontal size={16} color={colors.text} strokeWidth={1.5} />
+          <Text style={styles.chipText}>
+            {filterCount
+              ? tr('joie.search.filtersCount', { count: filterCount })
+              : tr('search.filters')}
+          </Text>
+        </Pressable>
+        {[
+          { id: 'all', label: tr('joie.home.all') },
+          ...categories.map((c) => ({ id: c.id, label: c.name[state.locale] })),
+        ].map((c) => {
+          const on = (f.category ?? 'all') === c.id;
+          return (
+            <Pressable
+              key={c.id}
+              accessibilityRole="radio"
+              aria-checked={on}
+              onPress={() => set({ category: c.id === 'all' ? undefined : c.id })}
+              style={[styles.chip, on && styles.chipOn]}
+            >
+              <Text style={[styles.chipText, on && { color: colors.onAccent }]}>{c.label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      {/* Quick filters: where, nearby and rating, as the small tags of the design. */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.tags}
+      >
+        {(
+          [
+            ['venue', tr('joie.search.atVenue')],
+            ['home', tr('joie.search.atHome')],
+          ] as const
+        ).map(([key, label]) => {
+          const on = f.location === key;
+          return (
+            <Pressable
+              key={key}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: on }}
+              onPress={() => set({ location: on ? undefined : key })}
+              style={[styles.tag, on && styles.tagOn]}
+            >
+              <Text style={[styles.tagText, on && { color: colors.info }]}>{label}</Text>
+            </Pressable>
+          );
+        })}
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: near, busy: locating }}
+          onPress={() =>
+            near
+              ? set({
+                  lat: undefined,
+                  lng: undefined,
+                  radiusKm: undefined,
+                  sort: f.sort === 'distance' ? undefined : f.sort,
+                })
+              : void useMyLocation()
+          }
+          style={[styles.tag, near && styles.tagOn]}
+        >
+          <Text style={[styles.tagText, near && { color: colors.info }]}>
+            {tr('joie.search.nearMe')}
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityState={{ checked: f.minRating === 4 }}
+          onPress={() => set({ minRating: f.minRating === 4 ? undefined : 4 })}
+          style={[styles.tag, f.minRating === 4 && styles.tagOn]}
+        >
+          <Text style={[styles.tagText, f.minRating === 4 && { color: colors.info }]}>4+ ★</Text>
+        </Pressable>
+      </ScrollView>
       {locationNote ? (
-        <Banner kind="info">
-          {tr(locationNote === 'denied' ? 'near.denied' : 'near.unavailable')}
-        </Banner>
+        <View style={{ paddingHorizontal: 20, marginTop: 12 }}>
+          <Banner kind="info">
+            {tr(locationNote === 'denied' ? 'near.denied' : 'near.unavailable')}
+          </Banner>
+        </View>
       ) : null}
 
-      <Text style={styles.section} accessibilityRole="header">
-        {tr('search.sort')}
+      <Text style={styles.meta} accessibilityLiveRegion="polite">
+        {[
+          typeof items === 'object' ? tr('joie.search.results', { count: items.length }) : null,
+          emirateName,
+          tr('joie.search.sortedBy', { sort: sortLabel }),
+        ]
+          .filter(Boolean)
+          .join(' · ')}
       </Text>
-      <Chips
-        label={tr('search.sort')}
-        value={f.sort ?? 'relevance'}
-        onChange={(sort) => set({ sort })}
-        options={(near ? NEAR_SORTS : SORTS).map((s) => ({
-          value: s,
-          label: tr(`serviceSearch.sort.${s}`),
-        }))}
-      />
-      <Text style={styles.section} accessibilityRole="header">
-        {tr('search.filters')}
-      </Text>
-      <Chips
-        label={tr('book.where')}
-        value={f.location ?? 'any'}
-        onChange={(v) => set({ location: v === 'any' ? undefined : v })}
-        options={[
-          { value: 'any', label: tr('serviceSearch.anywhere') },
-          { value: 'venue', label: tr('book.atVenue') },
-          { value: 'home', label: tr('book.atHome') },
-        ]}
-      />
-      <Checkbox
-        label={tr('search.fourStars')}
-        value={f.minRating === 4}
-        onChange={(v) => set({ minRating: v ? 4 : undefined })}
-      />
 
       {items === 'loading' ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={{ marginTop: 12 }}>
+          <SkeletonList />
+        </View>
       ) : items === 'error' ? (
-        <Banner
-          kind="error"
-          action={
-            <Button
-              variant="secondary"
-              label={tr('common.retry')}
-              onPress={() => setAttempt((n) => n + 1)}
-            />
-          }
-        >
-          {tr('store.loadError')}
-        </Banner>
+        <View style={{ paddingHorizontal: 20, marginTop: 12 }}>
+          <Banner
+            kind="error"
+            action={
+              <Button
+                variant="secondary"
+                label={tr('common.retry')}
+                onPress={() => setAttempt((n) => n + 1)}
+              />
+            }
+          >
+            {tr('store.loadError')}
+          </Banner>
+        </View>
+      ) : items.length === 0 ? (
+        <EmptyState title={tr('serviceSearch.empty')} />
       ) : (
-        <>
-          {items.length === 0 ? (
-            <Body muted>{tr('serviceSearch.empty')}</Body>
-          ) : (
-            <View style={{ gap: spacing[1] }} accessibilityLiveRegion="polite">
-              {items.map((s) => (
-                <ServiceCard key={s.id} service={s} />
-              ))}
-            </View>
-          )}
+        <View style={styles.list}>
+          {items.map((x) => (
+            <ServiceRow key={x.id} service={x} />
+          ))}
           {cursor ? (
-            <Button
-              variant="secondary"
+            <Cta
+              tone="outline"
+              style={{ marginTop: 16 }}
               label={tr('search.more')}
               busy={more}
               onPress={() => void loadMore()}
             />
           ) : null}
-        </>
+        </View>
       )}
+
+      <Sheet open={sheet} onClose={() => setSheet(false)} title={tr('search.filters')}>
+        <Eyebrow>{tr('search.sort')}</Eyebrow>
+        <ChipRow
+          wrap
+          label={tr('search.sort')}
+          value={params.sort}
+          onChange={(sort) => set({ sort })}
+          items={(near ? NEAR_SORTS : SORTS).map((x) => ({
+            key: x,
+            label: tr(`serviceSearch.sort.${x}`),
+          }))}
+        />
+        {near ? (
+          <>
+            <Eyebrow>{tr('near.radius')}</Eyebrow>
+            <ChipRow
+              wrap
+              label={tr('near.radius')}
+              value={String(f.radiusKm ?? 0)}
+              onChange={(v) => set({ radiusKm: v === '0' ? undefined : Number(v) })}
+              items={[
+                { key: '0', label: tr('near.anyDistance') },
+                { key: '5', label: tr('near.withinKm', { km: 5 }) },
+                { key: '10', label: tr('near.withinKm', { km: 10 }) },
+                { key: '25', label: tr('near.withinKm', { km: 25 }) },
+              ]}
+            />
+          </>
+        ) : null}
+        <Eyebrow>{tr('book.where')}</Eyebrow>
+        <ChipRow
+          wrap
+          label={tr('book.where')}
+          value={f.location ?? 'any'}
+          onChange={(v) => set({ location: v === 'any' ? undefined : v })}
+          items={[
+            { key: 'any', label: tr('serviceSearch.anywhere') },
+            { key: 'venue', label: tr('book.atVenue') },
+            { key: 'home', label: tr('book.atHome') },
+          ]}
+        />
+        <Toggle
+          label={tr('search.fourStars')}
+          value={f.minRating === 4}
+          onChange={(v) => set({ minRating: v ? 4 : undefined })}
+        />
+        <Cta label={tr('joie.search.showResults')} onPress={() => setSheet(false)} />
+      </Sheet>
     </Screen>
   );
 }
 
-function ServiceCard({ service: s }: { service: PublicServiceListItem }) {
+/** A result row (C-10): thumbnail, service, venue and area, duration and where; price and Book. */
+function ServiceRow({ service: s }: { service: PublicServiceListItem }) {
   const { state, dispatch, tr } = useApp();
+  const where =
+    s.locationMode === 'home'
+      ? tr('joie.search.atHome')
+      : s.locationMode === 'in_venue'
+        ? tr('joie.search.atVenue')
+        : tr('joie.search.salonOrHome');
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${s.title[state.locale]}, ${s.venue.name[state.locale]}`}
+      accessibilityLabel={`${s.title[state.locale]}, ${s.venue.name[state.locale]}, ${money(s.priceFils, state.locale)}`}
       onPress={() => dispatch({ type: 'openService', venueId: s.venue.id, serviceId: s.id })}
-      style={styles.card}
+      style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
     >
-      {s.imageUrl ? (
-        <Image source={{ uri: s.imageUrl }} style={styles.image} accessibilityIgnoresInvertColors />
-      ) : null}
-      <View style={{ flex: 1, gap: 2 }}>
+      <ImageSlot uri={s.imageUrl ?? s.venue.logoUrl} tone="cool" style={styles.thumb} />
+      <View style={{ flex: 1, gap: 3 }}>
         <Text style={styles.title}>{s.title[state.locale]}</Text>
         <Text style={styles.muted}>
           {s.distanceMetres !== null && s.distanceMetres !== undefined
             ? `${s.venue.name[state.locale]} · ${distanceLabel(s.distanceMetres, state.locale)}`
             : s.venue.name[state.locale]}
         </Text>
-        <RatingLine rating={s.rating} />
-        <Text style={styles.text}>
-          {tr('service.summary', {
-            duration: s.durationMin,
-            price: money(s.priceFils, state.locale),
-          })}
-        </Text>
         <Text style={styles.muted}>
           {[
-            s.locationMode !== 'home' ? tr('book.atVenue') : null,
-            s.locationMode !== 'in_venue' ? tr('book.atHome') : null,
+            tr('joie.home.min', { minutes: s.durationMin }),
+            where,
             s.addonCount > 0 ? tr('serviceSearch.addons', { count: s.addonCount }) : null,
           ]
             .filter(Boolean)
             .join(' · ')}
         </Text>
+        <RatingLine rating={s.rating} />
+      </View>
+      <View style={styles.end}>
+        <Text style={styles.price}>{money(s.priceFils, state.locale)}</Text>
+        <Text style={styles.book}>{tr('joie.search.book')}</Text>
       </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    marginTop: spacing[1],
-    fontFamily: DISPLAY,
-    fontSize: 22,
-    lineHeight: 26,
-    fontWeight: '500',
-    color: colors.text,
-  },
-  card: {
+  top: {
     flexDirection: 'row',
-    gap: spacing[1],
-    backgroundColor: colors.surfaceRaised,
-    borderRadius: radius.xs,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: spacing[2],
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 20,
+    paddingTop: 8,
   },
-  image: { width: 72, height: 72, borderRadius: radius.xs },
-  title: { color: colors.text, fontSize: 16, fontWeight: '600' },
-  text: { color: colors.text, fontSize: 15 },
-  muted: { color: colors.textMuted, fontSize: 14 },
+  field: {
+    flex: 1,
+    height: 44,
+    borderWidth: 2,
+    borderColor: colors.accent,
+    borderRadius: radius.xs,
+    backgroundColor: colors.surfaceRaised,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 12,
+  },
+  input: { flex: 1, fontSize: 15, color: colors.text, height: 40 },
+  clear: { fontSize: 13, color: colors.textMuted },
+  chips: { paddingHorizontal: 20, gap: 8, marginTop: 14 },
+  filterChip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.ink,
+    borderRadius: radius.xs,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  chip: {
+    height: 40,
+    paddingHorizontal: 14,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+    justifyContent: 'center',
+  },
+  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  chipText: { fontSize: 14, fontWeight: '500', color: colors.text },
+  tags: { paddingHorizontal: 20, gap: 8, marginTop: 14 },
+  tag: {
+    minHeight: 34,
+    paddingHorizontal: 12,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radius.xs,
+    justifyContent: 'center',
+  },
+  tagOn: { backgroundColor: colors.surfaceCool, borderColor: colors.surfaceCool },
+  tagText: { fontSize: 13, fontWeight: '500', color: colors.text },
+  meta: { marginHorizontal: 20, marginTop: 16, fontSize: 13, color: colors.textMuted },
+  list: { marginHorizontal: 20, marginTop: 8 },
+  row: {
+    flexDirection: 'row',
+    gap: 14,
+    paddingVertical: 14,
+    borderTopWidth: 1,
+    borderTopColor: colors.border,
+  },
+  thumb: { width: 72, height: 72 },
+  title: { color: colors.text, fontSize: 15, fontWeight: '600', lineHeight: 20 },
+  muted: { color: colors.textMuted, fontSize: 13 },
+  end: { alignItems: 'flex-end', justifyContent: 'space-between' },
+  price: { fontSize: 16, fontWeight: '600', color: colors.text, fontVariant: ['tabular-nums'] },
+  book: { fontSize: 13, fontWeight: '600', color: colors.accent },
 });

@@ -1,11 +1,13 @@
 import type { LegalDocument, LegalDocumentSummary, MyLegal } from '@jays/contracts';
 import { colors, spacing } from '@jays/ui';
 import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { ChevronRight } from 'lucide-react-native';
+import { BackRow, DirIcon, PageTitle, Skeleton } from '../components/joie';
 import { Text } from '../components/Text';
 import { cardStyles as s } from '../components/Picker';
 import { Tabs } from '../components/Tabs';
-import { Banner, Body, Button, Screen, Title } from '../components/ui';
+import { Banner, Button, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { actionForLink } from '../state';
 
@@ -85,18 +87,17 @@ export function LegalScreen() {
     }).format(new Date(iso));
 
   return (
-    <Screen footer={<Tabs />}>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          variant="ghost"
-          label={`${L === 'ar' ? '→' : '←'} ${tr('common.back')}`}
-          onPress={() => dispatch({ type: 'navigate', route: '/account' })}
-        />
+    <Screen bleed footer={<Tabs />}>
+      <BackRow
+        label={tr('account.title')}
+        onPress={() => dispatch({ type: 'navigate', route: '/account' })}
+      />
+      <PageTitle>{tr('legal.title')}</PageTitle>
+      <View style={styles.draft}>
+        <Text style={styles.draftText}>{tr('legal.draftNotice')}</Text>
       </View>
-      <Title>{tr('legal.title')}</Title>
-      <Banner kind="info">{tr('legal.draftNotice')}</Banner>
       {pending.length > 0 ? (
-        <View style={s.card}>
+        <View style={[s.card, { marginHorizontal: 20, marginTop: 16 }]}>
           <Text style={s.section}>{tr('legal.newVersions')}</Text>
           {pending.map((p) => (
             <Pressable
@@ -114,13 +115,17 @@ export function LegalScreen() {
         </View>
       ) : null}
       {docs === null ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={styles.pad}>
+          <Skeleton style={{ height: 160 }} />
+        </View>
       ) : docs === 'error' ? (
-        <Banner kind="error">{tr('store.loadError')}</Banner>
+        <View style={styles.pad}>
+          <Banner kind="error">{tr('store.loadError')}</Banner>
+        </View>
       ) : docs.length === 0 ? (
-        <Body muted>{tr('legal.none')}</Body>
+        <Text style={[styles.meta, styles.pad]}>{tr('legal.none')}</Text>
       ) : (
-        <View style={{ gap: spacing[1] }}>
+        <View style={styles.list}>
           {docs.map((d) => {
             const a = accepted(d.kind, d.version);
             return (
@@ -128,18 +133,17 @@ export function LegalScreen() {
                 key={d.id}
                 accessibilityRole="button"
                 onPress={() => dispatch({ type: 'openLegal', kind: d.kind })}
-                style={s.card}
+                style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
               >
-                <Text style={s.section}>{d.title[L]}</Text>
-                <Text style={s.muted}>
-                  {tr('legal.version', { version: d.version })} ·{' '}
-                  {tr('legal.effective', { date: date(d.effectiveAt) })}
-                </Text>
-                {a ? (
-                  <Text style={s.muted}>
-                    {tr('legal.acceptedOn', { date: date(a.acceptedAt) })}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={styles.rowTitle}>{d.title[L]}</Text>
+                  <Text style={styles.meta}>
+                    {tr('legal.version', { version: d.version })} ·{' '}
+                    {tr('legal.effective', { date: date(d.effectiveAt) })}
+                    {a ? ` · ${tr('legal.acceptedOn', { date: date(a.acceptedAt) })}` : ''}
                   </Text>
-                ) : null}
+                </View>
+                <DirIcon Icon={ChevronRight} size={16} color={colors.textTertiary} />
               </Pressable>
             );
           })}
@@ -162,24 +166,33 @@ export function LegalDocumentScreen() {
       .then(setDoc)
       .catch(() => setDoc('error'));
   }, [api, state.legalKind]);
+  // C-28: back to the list, title, version line, the draft notice and the text.
   return (
-    <Screen footer={<Tabs />}>
-      <View style={{ alignItems: 'flex-start' }}>
-        <Button
-          variant="ghost"
-          label={`${L === 'ar' ? '→' : '←'} ${tr('legal.title')}`}
-          onPress={() => dispatch({ type: 'navigate', route: '/legal' })}
-        />
-      </View>
+    <Screen bleed footer={<Tabs />}>
+      <BackRow
+        label={tr('legal.title')}
+        onPress={() => dispatch({ type: 'navigate', route: '/legal' })}
+      />
       {doc === null ? (
-        <ActivityIndicator color={colors.accent} accessibilityLabel={tr('common.loading')} />
+        <View style={styles.pad}>
+          <Skeleton style={{ height: 240 }} />
+        </View>
       ) : doc === 'error' ? (
-        <Banner kind="error">{tr('legal.notFound')}</Banner>
+        <View style={styles.pad}>
+          <Banner kind="error">{tr('legal.notFound')}</Banner>
+        </View>
       ) : (
         <>
-          <Title>{doc.title[L]}</Title>
-          <Body muted>{tr('legal.version', { version: doc.version })}</Body>
-          <Markdown text={doc.body[L]} />
+          <PageTitle>{doc.title[L]}</PageTitle>
+          <Text style={[styles.meta, { paddingHorizontal: 20, paddingTop: 4 }]}>
+            {tr('legal.version', { version: doc.version })}
+          </Text>
+          <View style={styles.draft}>
+            <Text style={styles.draftText}>{tr('legal.draftNotice')}</Text>
+          </View>
+          <View style={[styles.pad, { marginTop: 16 }]}>
+            <Markdown text={doc.body[L]} />
+          </View>
         </>
       )}
     </Screen>
@@ -251,8 +264,22 @@ function Markdown({ text }: { text: string }) {
 }
 
 const styles = StyleSheet.create({
-  h2: { color: colors.text, fontSize: 18, fontWeight: '600', marginTop: spacing[1] },
-  text: { color: colors.text, fontSize: 15, lineHeight: 22 },
+  pad: { paddingHorizontal: 20, marginTop: 12 },
+  draft: { marginHorizontal: 20, marginTop: 16, padding: 12, backgroundColor: colors.surfaceWarm },
+  draftText: { fontSize: 13, color: colors.warning, lineHeight: 19 },
+  list: { marginHorizontal: 20, marginTop: 16, borderTopWidth: 1, borderTopColor: colors.border },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingVertical: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  rowTitle: { fontSize: 15, fontWeight: '500', color: colors.text },
+  meta: { fontSize: 12, color: colors.textMuted, lineHeight: 17 },
+  h2: { color: colors.text, fontSize: 15, fontWeight: '600', marginTop: spacing[1] },
+  text: { color: colors.text, fontSize: 14, lineHeight: 22 },
   quote: {
     color: colors.textMuted,
     fontSize: 14,

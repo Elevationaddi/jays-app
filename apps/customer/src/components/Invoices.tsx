@@ -1,9 +1,10 @@
 import type { TaxDocumentSummary } from '@jays/contracts';
 import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { colors } from '@jays/ui';
+import { FileText } from 'lucide-react-native';
+import { Pressable, View } from 'react-native';
 import { Text } from './Text';
-import { cardStyles as s } from './Picker';
-import { Button } from './ui';
+import { Eyebrow } from './joie';
 import { useApp } from '../context';
 import { money } from '../format';
 import type { Route } from '../state';
@@ -27,16 +28,34 @@ export function Invoices({
       .catch(() => setDocs([]));
   }, [api, orderId, bookingId]);
   if (!docs || docs.length === 0) return null;
+  // JOIE: an eyebrow and underlined document links (C-18, C-20 "Tax invoice").
   return (
-    <View style={s.card}>
-      <Text style={s.section}>{tr('tax.documents')}</Text>
+    <View style={{ gap: 4, marginTop: 8 }}>
+      <Eyebrow>{tr('tax.documents')}</Eyebrow>
       {docs.map((d) => (
-        <Button
+        <Pressable
           key={d.id}
-          variant="secondary"
-          label={`${tr(d.kind === 'customer_credit_note' ? 'tax.title.creditNote' : 'tax.title.invoice')} ${d.number} · ${money(d.totalFils, state.locale)}`}
+          accessibilityRole="link"
           onPress={() => dispatch({ type: 'openDocument', documentId: d.id, back })}
-        />
+          style={{ flexDirection: 'row', gap: 8, alignItems: 'center', minHeight: 44 }}
+        >
+          <FileText size={18} color={colors.text} strokeWidth={1.5} />
+          <Text
+            style={{
+              flex: 1,
+              fontSize: 14,
+              fontWeight: '600',
+              color: colors.text,
+              textDecorationLine: 'underline',
+            }}
+          >
+            {tr(d.kind === 'customer_credit_note' ? 'tax.title.creditNote' : 'tax.title.invoice')}{' '}
+            {d.number}
+          </Text>
+          <Text style={{ fontSize: 14, color: colors.textMuted, writingDirection: 'ltr' }}>
+            {money(d.totalFils, state.locale)}
+          </Text>
+        </Pressable>
       ))}
     </View>
   );

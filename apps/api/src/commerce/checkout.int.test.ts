@@ -155,7 +155,11 @@ describe('T05: multi-seller checkout', () => {
       itemCount: 5,
       merchantCount: 2,
       fulfilmentStatuses: ['paid'],
+      preview: { storeName: expect.any(Object) },
     });
+    expect(
+      list.body.items.find((o: { id: string }) => o.id === first.orderId).preview.titles,
+    ).toHaveLength(2);
     expect(await stockOf(h, a.variantIds[0] as string)).toEqual({
       stock_on_hand: 3,
       stock_reserved: 0,
