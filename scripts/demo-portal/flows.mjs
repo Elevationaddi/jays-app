@@ -574,8 +574,10 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     });
     // Notifications are written by the outbox, which runs on later requests (request ticker).
     let fresh = [];
-    for (let i = 0; i < 12 && fresh.length === 0; i += 1) {
-      await sleep(2500);
+    // On Hobby staging the outbox runs on the next request after a minute tick (ADR-0044), so
+    // keep the site busy and allow up to three minutes.
+    for (let i = 0; i < 36 && fresh.length === 0; i += 1) {
+      await sleep(5000);
       fresh = (await notes()).filter((n) => !seenBefore.has(n.id));
     }
     if (fresh.length === 0) throw new Error('the customer got no new notification for the order');
