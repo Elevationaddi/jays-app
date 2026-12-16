@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
     marginTop: 12,
     marginHorizontal: 20,
     fontSize: 12,
-    color: colors.textTertiary,
+    color: colors.textMuted,
     textAlign: 'center',
   },
 });

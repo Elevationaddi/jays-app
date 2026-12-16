@@ -180,7 +180,7 @@ export function ProductScreen() {
         <BackHeader onBack={back} />
         {product === 'loading' ? (
           <View accessibilityLabel={tr('common.loading')}>
-            <Skeleton style={{ width: '100%', aspectRatio: 390 / 420 }} />
+            <Skeleton style={{ width: '100%', aspectRatio: 390 / 420, maxHeight: 560 }} />
             <View style={{ padding: 20, gap: 10 }}>
               <Skeleton style={{ height: 14, width: '40%' }} />
               <Skeleton style={{ height: 28, width: '80%' }} />
@@ -219,7 +219,7 @@ export function ProductScreen() {
               key={uri ?? i}
               uri={uri}
               tone="sunken"
-              style={{ width: windowWidth, aspectRatio: 390 / 420 }}
+              style={{ width: windowWidth, aspectRatio: 390 / 420, maxHeight: 560 }}
             />
           ))}
         </ScrollView>
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
   },
   variantOn: { backgroundColor: colors.ink, borderColor: colors.ink },
   variantText: { color: colors.text, fontSize: 14, fontWeight: '500' },
-  struck: { textDecorationLine: 'line-through', color: colors.textTertiary },
+  struck: { textDecorationLine: 'line-through', color: colors.textMuted },
   oos: { fontSize: 12, color: colors.textMuted },
   link: { color: colors.accent, fontWeight: '600', fontSize: 13 },
   accordions: {

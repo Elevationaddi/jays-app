@@ -157,5 +157,5 @@ const st = StyleSheet.create({
   dot: { width: 6, height: 6, borderRadius: 3, marginTop: 7 },
   title: { fontSize: 14, fontWeight: '500', color: colors.text },
   body: { fontSize: 13, color: colors.textMuted, lineHeight: 18 },
-  small: { fontSize: 11, color: colors.textTertiary, marginTop: 2 },
+  small: { fontSize: 11, color: colors.textMuted, marginTop: 2 },
 });
