@@ -785,6 +785,8 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
         if (list.items.some((i) => i.sponsored !== true))
           throw new Error('an item is not labelled sponsored');
       }
+      if (b.phase === 'running' && !shown)
+        throw new Error('a running placement is missing from the customer home');
       const adminAds = await call(admin.token, 'GET', '/admin/billing/ads');
       if (!JSON.stringify(adminAds).includes(b.id)) throw new Error('admin ads do not list it');
       await call(admin.token, 'GET', '/admin/billing/revenue');
