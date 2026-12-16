@@ -27,7 +27,10 @@ const EXTRA = process.env.EXTRA_HEADERS ? JSON.parse(process.env.EXTRA_HEADERS) 
 const CREDS = JSON.parse(
   readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'),
 ).accounts;
-const customer = CREDS.find((c) => c.role === 'customer');
+// CUSTOMER_EMAIL picks the demo customer (sign-ins are limited to 5 per account per 15 minutes).
+const customer =
+  CREDS.find((c) => c.email === process.env.CUSTOMER_EMAIL) ??
+  CREDS.find((c) => c.role === 'customer');
 const results = [];
 const check = async (id, name, fn) => {
   try {

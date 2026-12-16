@@ -22,7 +22,10 @@ const CREDS = JSON.parse(
 const AXE = readFileSync(process.env.AXE, 'utf8');
 const EXTRA = process.env.EXTRA_HEADERS ? JSON.parse(process.env.EXTRA_HEADERS) : {};
 const WIDTHS = [320, 375, 390, 414, 430, 768, 820, 1024, 1280, 1440, 1920];
-const customer = CREDS.find((c) => c.role === 'customer');
+// CUSTOMER_EMAIL picks the demo customer (sign-ins are limited to 5 per account per 15 minutes).
+const customer =
+  CREDS.find((c) => c.email === process.env.CUSTOMER_EMAIL) ??
+  CREDS.find((c) => c.role === 'customer');
 mkdirSync(OUT, { recursive: true });
 
 async function api(path, token, init = {}) {
@@ -43,6 +46,7 @@ const login = await api('/auth/login', null, {
   body: JSON.stringify({ identifier: customer.email, password: customer.password }),
 });
 const access = login?.accessToken ?? login?.tokens?.accessToken;
+if (!access) throw new Error('customer sign-in failed (rate limited?): wait a few minutes');
 const first = (x) => (Array.isArray(x) ? x[0] : (x?.items?.[0] ?? x?.data?.[0]));
 const order = first(await api('/orders', access));
 const booking = first(await api('/bookings', access));
@@ -138,7 +142,8 @@ function latinProbe() {
 
 const browser = await chromium.launch();
 const results = [];
-let carried = null;
+// The first sign-in also opens the browser session (the API rate-limits sign-ins).
+let carried = login?.refreshToken ?? login?.tokens?.refreshToken ?? null;
 async function switchLanguage(page, want) {
   await page
     .goto(WEB + '/account', { waitUntil: 'networkidle', timeout: 30_000 })
@@ -202,7 +207,9 @@ for (const lang of ['en', 'ar']) {
     await page.waitForTimeout(800);
     row.loadMs = Date.now() - t0;
     // Signed-in users get their profile language; switch with the header button when needed.
-    if (lang === 'ar') {
+    // Signed-out screens: the welcome header's language button (signed-in screens follow the
+    // account language chosen above; the account page shows "العربية" as the current value).
+    if (lang === 'ar' && !needsAuth) {
       const toggle = page.getByText('العربية', { exact: true }).first();
       if (await toggle.isVisible().catch(() => false)) {
         await toggle.click().catch(() => null);
