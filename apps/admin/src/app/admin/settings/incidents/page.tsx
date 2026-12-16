@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -30,13 +31,13 @@ export default async function IncidentsPage({ searchParams }: { searchParams: Se
       <p>
         <Link href="/admin/settings">{tr('admin.settings.title')}</Link>
       </p>
-      <h1>{tr('admin.incidents.title')}</h1>
+      <PageHead title={tr('admin.incidents.title')} />
       <p className="muted">{tr('admin.incidents.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {incidents.length === 0 ? (
         <p className="muted">{tr('admin.incidents.none')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

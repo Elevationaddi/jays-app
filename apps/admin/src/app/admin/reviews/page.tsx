@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -35,7 +36,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Sear
   });
   return (
     <Shell locale={locale} admin={admin} current="reviews">
-      <h1>{tr('admin.reviews.title')}</h1>
+      <PageHead title={tr('admin.reviews.title')} />
       <p className="muted">{tr('admin.reviews.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (
@@ -43,7 +44,7 @@ export default async function ReviewsPage({ searchParams }: { searchParams: Sear
           {tr('admin.reviews.saved')}
         </div>
       ) : null}
-      <nav className="tabs filters" aria-label={tr('admin.reviews.filter')}>
+      <nav className="seg-chips" aria-label={tr('admin.reviews.filter')}>
         {FILTERS.map((f) => (
           <Link
             key={f}

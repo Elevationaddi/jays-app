@@ -8,9 +8,9 @@ import {
   type BusinessReviewAction,
   type Mode,
 } from '@jays/domain';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -83,14 +83,16 @@ export default async function BusinessReviewPage({
 
   return (
     <Shell locale={locale} admin={admin} current="businesses">
-      <p style={{ margin: 0 }}>
-        <Link href="/admin/businesses">← {tr('admin.business.back')}</Link>
-      </p>
-      <h1 style={{ marginTop: 8 }}>{b.displayName[locale]}</h1>
-      <p className="muted" style={{ marginTop: 0 }}>
-        <span className={`badge ${b.status}`}>{tr(`business.status.${b.status}`)}</span>{' '}
-        {tr('admin.business.version', { version: String(b.version) })}
-      </p>
+      <PageHead
+        back={{ href: '/admin/businesses', label: tr('admin.business.back') }}
+        title={b.displayName[locale]}
+        subtitle={[b.legalName, tr('admin.business.version', { version: String(b.version) })]
+          .filter(Boolean)
+          .join(' · ')}
+        actions={
+          <span className={`badge lg ${b.status}`}>{tr(`business.status.${b.status}`)}</span>
+        }
+      />
       <ErrorAlert locale={locale} code={query['error']} />
       {done ? (
         <div className="alert info" role="status">

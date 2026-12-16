@@ -1,5 +1,6 @@
 import { fils, formatAed } from '@jays/domain';
 import Link from 'next/link';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -37,9 +38,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
   const at = (iso: string | null) => (iso ? when.format(new Date(iso)) : '—');
   return (
     <Shell locale={locale} admin={admin} current="orders">
-      <h1>{tr('admin.orders.title')}</h1>
+      <PageHead title={tr('admin.orders.title')} />
       <p className="muted">{tr('admin.orders.intro')}</p>
-      <nav className="tabs filters" aria-label={tr('admin.orders.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.orders.status')}>
         <Link href="/admin/orders" aria-current={!status && !stuck ? 'page' : undefined}>
           {tr('admin.bookings.all')}
         </Link>
@@ -59,7 +60,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.orders.empty')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

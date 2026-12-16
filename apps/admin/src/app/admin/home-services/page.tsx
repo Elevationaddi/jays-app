@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -33,10 +34,10 @@ export default async function HomeServicesPage({ searchParams }: { searchParams:
   });
   return (
     <Shell locale={locale} admin={admin} current="homeServices">
-      <h1>{tr('admin.home.title')}</h1>
+      <PageHead title={tr('admin.home.title')} />
       <p className="muted">{tr('admin.home.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
-      <nav className="tabs filters" aria-label={tr('admin.bookings.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.bookings.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -50,7 +51,7 @@ export default async function HomeServicesPage({ searchParams }: { searchParams:
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.home.empty')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

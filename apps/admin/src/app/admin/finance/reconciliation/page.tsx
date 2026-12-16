@@ -1,4 +1,5 @@
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -36,7 +37,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
   const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.finance.reconciliation')}</h1>
+      <PageHead title={tr('admin.finance.reconciliation')} />
       <p className="muted">{tr('admin.finance.reconIntro')}</p>
       <FinanceTabs locale={locale} current="reconciliation" />
       <ErrorAlert locale={locale} code={params['error']} />
@@ -76,7 +77,7 @@ export default async function ReconciliationPage({ searchParams }: { searchParam
             </div>
             {run.failure ? <div className="alert error">{run.failure}</div> : null}
             {run.items.length > 0 ? (
-              <div className="table-wrap">
+              <div className="table-wrap panel flush">
                 <table>
                   <thead>
                     <tr>

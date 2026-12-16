@@ -2,6 +2,7 @@ import type { AdminProductListQuery } from '@jays/contracts';
 import { PRODUCT_STATUSES } from '@jays/domain';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -38,9 +39,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
 
   return (
     <Shell locale={locale} admin={admin} current="products">
-      <h1>{tr('admin.products.title')}</h1>
+      <PageHead title={tr('admin.products.title')} />
       <ErrorAlert locale={locale} code={params['error']} />
-      <nav className="tabs filters" aria-label={tr('admin.businesses.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.businesses.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -54,7 +55,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.products.empty')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

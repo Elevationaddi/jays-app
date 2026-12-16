@@ -1,7 +1,7 @@
 import { ApiClientError } from '@jays/api-client';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../../components/ErrorAlert';
+import { PageHead } from '../../../../../components/PageHead';
 import { Shell } from '../../../../../components/Shell';
 import { requireAdmin } from '../../../../../lib/admin';
 import { translator } from '../../../../../lib/i18n';
@@ -68,10 +68,10 @@ export default async function SubscriptionPage({
 
   return (
     <Shell locale={locale} admin={admin} current="monetization">
-      <p>
-        <Link href="/admin/monetization/subscriptions">{tr('admin.subscriptions.title')}</Link>
-      </p>
-      <h1>{s.business.name[locale]}</h1>
+      <PageHead
+        back={{ href: '/admin/monetization/subscriptions', label: tr('admin.subscriptions.title') }}
+        title={s.business.name[locale]}
+      />
       {query['saved'] ? (
         <div className="alert info" role="status">
           {tr('common.saved')}
@@ -116,7 +116,7 @@ export default async function SubscriptionPage({
 
       <section style={{ marginTop: 24 }}>
         <h2>{tr('admin.subscriptions.invoices')}</h2>
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>
@@ -214,7 +214,7 @@ export default async function SubscriptionPage({
       {d.bankTransfers.length > 0 ? (
         <section style={{ marginTop: 24 }}>
           <h2>{tr('admin.subscriptions.transfers')}</h2>
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>
@@ -266,7 +266,7 @@ export default async function SubscriptionPage({
       {d.refunds.length > 0 ? (
         <section style={{ marginTop: 24 }}>
           <h2>{tr('admin.subscriptions.refunds')}</h2>
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>

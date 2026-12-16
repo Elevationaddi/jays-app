@@ -1,6 +1,7 @@
 import { ADMIN_ALERT_CAPABILITY, ADMIN_ALERT_TYPES } from '@jays/domain';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -32,7 +33,7 @@ export default async function AlertsPage({ searchParams }: { searchParams: Searc
   });
   return (
     <Shell locale={locale} admin={admin} current="alerts">
-      <h1>{tr('admin.alerts.title')}</h1>
+      <PageHead title={tr('admin.alerts.title')} />
       <p className="muted">{tr('admin.alerts.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (

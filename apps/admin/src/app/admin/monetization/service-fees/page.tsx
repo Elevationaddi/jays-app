@@ -1,5 +1,6 @@
 import { ApiClientError } from '@jays/api-client';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -60,7 +61,7 @@ export default async function ServiceFeesPage({ searchParams }: { searchParams: 
 
   return (
     <Shell locale={locale} admin={admin} current="monetization">
-      <h1>{tr('admin.serviceFee.title')}</h1>
+      <PageHead title={tr('admin.serviceFee.title')} />
       <div className="alert info">{tr('admin.serviceFee.intro')}</div>
       {params['saved'] ? (
         <div className="alert info" role="status">
@@ -96,7 +97,7 @@ export default async function ServiceFeesPage({ searchParams }: { searchParams: 
               <p className="muted">{tr('admin.serviceFee.cutoverPending')}</p>
             )}
             {model.history.length > 0 ? (
-              <div className="table-wrap">
+              <div className="table-wrap panel flush">
                 <table>
                   <thead>
                     <tr>
@@ -155,7 +156,7 @@ export default async function ServiceFeesPage({ searchParams }: { searchParams: 
       <section style={{ marginTop: 24 }}>
         <h2>{tr('admin.serviceFee.rules')}</h2>
         <p className="muted">{tr('admin.serviceFee.precedence')}</p>
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

@@ -1,6 +1,7 @@
 import type { MessageKey } from '@jays/i18n';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -76,7 +77,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
   ];
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.finance.title')}</h1>
+      <PageHead title={tr('admin.finance.title')} />
       <p className="muted">{tr('admin.finance.intro')}</p>
       <FinanceTabs locale={locale} current="overview" />
       <ErrorAlert locale={locale} code={params['error']} />
@@ -141,7 +142,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
 
       <h2>{tr('admin.finance.settings')}</h2>
       <p className="muted">{tr('admin.finance.settingsIntro')}</p>
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <thead>
             <tr>
@@ -211,7 +212,7 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
       {o.feeRules.length === 0 ? (
         <div className="alert info">{tr('admin.finance.noRules')}</div>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

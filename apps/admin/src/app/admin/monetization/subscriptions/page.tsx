@@ -1,5 +1,6 @@
 import { SUBSCRIPTION_STATUSES } from '@jays/domain';
 import Link from 'next/link';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -36,7 +37,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
     }).format(fils / 100);
   return (
     <Shell locale={locale} admin={admin} current="monetization">
-      <h1>{tr('admin.subscriptions.title')}</h1>
+      <PageHead title={tr('admin.subscriptions.title')} />
       <div className="alert info">{tr('admin.subscriptions.intro')}</div>
       <form method="get" className="inline-form">
         <label htmlFor="sub-status">{tr('admin.subscriptions.status')}</label>
@@ -55,7 +56,7 @@ export default async function SubscriptionsPage({ searchParams }: { searchParams
       {rows.length === 0 ? (
         <p className="muted">{tr('admin.subscriptions.none')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

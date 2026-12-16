@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -45,12 +46,12 @@ export default async function EarningsPage({ searchParams }: { searchParams: Sea
   const base = `/admin/finance/earnings?status=${status}${businessId ? `&businessId=${businessId}` : ''}`;
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.finance.earnings')}</h1>
+      <PageHead title={tr('admin.finance.earnings')} />
       <p className="muted">{tr('admin.finance.earningsIntro')}</p>
       <FinanceTabs locale={locale} current="earnings" />
       <ErrorAlert locale={locale} code={params['error']} />
       <Notice locale={locale} params={params} />
-      <nav className="tabs filters" aria-label={tr('admin.bookings.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.bookings.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -64,7 +65,7 @@ export default async function EarningsPage({ searchParams }: { searchParams: Sea
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.finance.noEarnings')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

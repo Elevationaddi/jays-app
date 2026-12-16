@@ -1,6 +1,6 @@
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../../components/ErrorAlert';
+import { PageHead } from '../../../../../components/PageHead';
 import { Shell } from '../../../../../components/Shell';
 import { requireAdmin } from '../../../../../lib/admin';
 import { translator } from '../../../../../lib/i18n';
@@ -40,10 +40,10 @@ export default async function IncidentPage({
   });
   return (
     <Shell locale={locale} admin={admin} current="settings">
-      <p>
-        <Link href="/admin/settings/incidents">{tr('admin.incidents.title')}</Link>
-      </p>
-      <h1>{incident.title}</h1>
+      <PageHead
+        back={{ href: '/admin/settings/incidents', label: tr('admin.incidents.title') }}
+        title={incident.title}
+      />
       {query['saved'] ? (
         <div className="alert info" role="status">
           {tr('common.saved')}

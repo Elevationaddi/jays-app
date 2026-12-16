@@ -1,6 +1,7 @@
 import { fils, formatAed } from '@jays/domain';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -32,7 +33,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Sea
     f === 'all' ? tr('admin.bookings.all') : tr(`service.status.${f}`);
   return (
     <Shell locale={locale} admin={admin} current="services">
-      <h1>{tr('admin.services.title')}</h1>
+      <PageHead title={tr('admin.services.title')} />
       <p className="muted">{tr('admin.services.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['done'] ? (
@@ -40,7 +41,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Sea
           {tr('common.saved')}
         </div>
       ) : null}
-      <nav className="tabs filters" aria-label={tr('admin.bookings.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.bookings.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -54,7 +55,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Sea
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.services.empty')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

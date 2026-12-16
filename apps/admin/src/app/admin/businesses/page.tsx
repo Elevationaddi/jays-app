@@ -2,6 +2,7 @@ import type { AdminBusinessListQuery } from '@jays/contracts';
 import { BUSINESS_STATUSES } from '@jays/domain';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -40,9 +41,9 @@ export default async function BusinessesPage({ searchParams }: { searchParams: S
 
   return (
     <Shell locale={locale} admin={admin} current="businesses">
-      <h1>{tr('admin.businesses.title')}</h1>
+      <PageHead title={tr('admin.businesses.title')} />
       <ErrorAlert locale={locale} code={params['error']} />
-      <nav className="tabs filters" aria-label={tr('admin.businesses.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.businesses.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -56,7 +57,7 @@ export default async function BusinessesPage({ searchParams }: { searchParams: S
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.businesses.empty')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

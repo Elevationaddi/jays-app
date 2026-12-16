@@ -1,6 +1,7 @@
 import type { CategoryView } from '@jays/contracts';
 import { MODES } from '@jays/domain';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -39,7 +40,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Sear
 
   return (
     <Shell locale={locale} admin={admin} current="content">
-      <h1>{tr('admin.content.title')}</h1>
+      <PageHead title={tr('admin.content.title')} />
       <p className="muted">{tr('admin.content.note')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (
@@ -53,7 +54,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Sear
           <h2 id={`cat-${mode}`}>
             {tr('admin.content.categories')} · {tr(`business.mode.${mode}`)}
           </h2>
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>
@@ -194,7 +195,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Sear
 
       <section id="brands" aria-labelledby="brands-title">
         <h2 id="brands-title">{tr('admin.content.brands')}</h2>
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

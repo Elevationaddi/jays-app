@@ -1,5 +1,6 @@
 import { fils, formatAed } from '@jays/domain';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -32,7 +33,7 @@ export default async function PilotPage({ searchParams }: { searchParams: Search
   const m = (n: number) => formatAed(fils(n), locale);
   return (
     <Shell locale={locale} admin={admin} current="pilot">
-      <h1>{tr('admin.pilot.title')}</h1>
+      <PageHead title={tr('admin.pilot.title')} />
       <div className="alert info">{tr('admin.pilot.notLaunched')}</div>
       {params['saved'] ? (
         <div className="alert info" role="status">
@@ -58,7 +59,7 @@ export default async function PilotPage({ searchParams }: { searchParams: Search
           <strong>{tr('admin.pilot.offerValue')}</strong>
         </div>
       </div>
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <thead>
             <tr>

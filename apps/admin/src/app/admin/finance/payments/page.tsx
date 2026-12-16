@@ -1,6 +1,7 @@
 import type { MessageKey } from '@jays/i18n';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -55,10 +56,10 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
         : `/admin/finance/payments?status=${f}`;
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.finance.payments')}</h1>
+      <PageHead title={tr('admin.finance.payments')} />
       <FinanceTabs locale={locale} current="payments" />
       <ErrorAlert locale={locale} code={params['error']} />
-      <nav className="tabs filters" aria-label={tr('admin.bookings.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.bookings.status')}>
         {FILTERS.map((f) => (
           <Link key={f} href={hrefOf(f)} aria-current={filter === f ? 'page' : undefined}>
             {f === 'all'
@@ -72,7 +73,7 @@ export default async function PaymentsPage({ searchParams }: { searchParams: Sea
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.finance.noPayments')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

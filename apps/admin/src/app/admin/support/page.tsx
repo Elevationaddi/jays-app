@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -33,9 +34,9 @@ export default async function SupportPage({ searchParams }: { searchParams: Sear
   });
   return (
     <Shell locale={locale} admin={admin} current="support">
-      <h1>{tr('admin.support.title')}</h1>
+      <PageHead title={tr('admin.support.title')} />
       <p className="muted">{tr('admin.support.intro')}</p>
-      <nav className="tabs filters" aria-label={tr('admin.support.queue')}>
+      <nav className="seg-chips" aria-label={tr('admin.support.queue')}>
         {QUEUES.map((q) => (
           <Link
             key={q}
@@ -49,7 +50,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Sear
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.support.empty')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

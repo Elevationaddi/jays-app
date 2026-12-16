@@ -1,3 +1,4 @@
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { ErrorAlert } from '../../../components/ErrorAlert';
 import { requireAdmin } from '../../../lib/admin';
@@ -24,7 +25,7 @@ export default async function OperationsPage({ searchParams }: { searchParams: S
   const { items } = await api.adminEmirates();
   return (
     <Shell locale={locale} admin={admin} current="operations">
-      <h1>{tr('admin.operations.title')}</h1>
+      <PageHead title={tr('admin.operations.title')} />
       <p className="muted">{tr('admin.operations.intro')}</p>
       {params['saved'] ? (
         <div className="alert info" role="status">
@@ -32,7 +33,7 @@ export default async function OperationsPage({ searchParams }: { searchParams: S
         </div>
       ) : null}
       <ErrorAlert locale={locale} code={params['error']} />
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <thead>
             <tr>

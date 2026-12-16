@@ -1,7 +1,7 @@
 import { ApiClientError } from '@jays/api-client';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -47,16 +47,22 @@ export default async function TicketPage({
   const resolved = t.status === 'resolved';
   return (
     <Shell locale={locale} admin={admin} current="support">
-      <p className="meta">
-        <Link href="/admin/support">{tr('admin.support.back')}</Link>
-        <span className={`badge ticket-${t.status}`}>{tr(`ticketStatus.${t.status}`)}</span>
-        {t.overdue ? <span className="badge failed">{tr('admin.support.overdue')}</span> : null}
-        <span className={`badge priority-${t.priority}`}>{tr(`ticketPriority.${t.priority}`)}</span>
-        {t.escalation ? (
-          <span className="badge failed">{tr(`ticketEscalation.${t.escalation}`)}</span>
-        ) : null}
-      </p>
-      <h1>{t.subject}</h1>
+      <PageHead
+        back={{ href: '/admin/support', label: tr('admin.nav.support') }}
+        title={t.subject}
+        actions={
+          <>
+            {t.escalation ? (
+              <span className="badge failed">{tr(`ticketEscalation.${t.escalation}`)}</span>
+            ) : null}
+            {t.overdue ? <span className="badge failed">{tr('admin.support.overdue')}</span> : null}
+            <span className={`badge priority-${t.priority}`}>
+              {tr(`ticketPriority.${t.priority}`)}
+            </span>
+            <span className={`badge lg ticket-${t.status}`}>{tr(`ticketStatus.${t.status}`)}</span>
+          </>
+        }
+      />
       <ErrorAlert locale={locale} code={query['error']} />
       <div className="split">
         <section className="card">
