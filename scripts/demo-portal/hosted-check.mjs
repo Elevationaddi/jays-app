@@ -5,6 +5,13 @@
 //                                              (created for the run, revoked afterwards)
 //   OPERATOR_LABEL                             portal operator to create (default "Claude verification")
 //   REMOVE_OPERATOR=1                          remove that operator at the end (default on)
+//   OPERATOR_SECRET_FILE                       keep the operator's authenticator secret in this
+//                                              file (mode 0600, never committed) and sign in with
+//                                              it on later runs instead of first-time set-up
+//   INVITE_LABEL                               after signing in, add a tester with this name and
+//                                              print their one-time enrolment link
+//   RESET=1                                    run the protected reset even when data exists
+//   SETUP_ONLY=1                               stop after sign-in, invite and reset
 //
 // It needs an empty operator list (first-time set-up), enrols an operator with a computed TOTP
 // code, loads demo data if the database has none, opens every persona on a laptop and a phone
@@ -131,6 +138,9 @@ const page = await ctx.newPage();
 await page.goto(`${PORTAL}/`);
 check('Portal address opens the portal', /\/demo-portal/.test(page.url()), page.url());
 let secret;
+const SECRET_FILE = process.env.OPERATOR_SECRET_FILE ?? null;
+const { readFile, writeFile } = await import('node:fs/promises');
+const saved = SECRET_FILE ? await readFile(SECRET_FILE, 'utf8').catch(() => null) : null;
 if (
   await page
     .getByRole('heading', { name: 'First-time set-up' })
@@ -144,7 +154,23 @@ if (
   await page.fill('#code', await freshTotp(secret));
   await page.getByRole('button', { name: 'Confirm and sign in' }).click();
   await page.waitForURL(/\/demo-portal(\?|$)/);
+  if (SECRET_FILE) await writeFile(SECRET_FILE, secret, { mode: 0o600 });
   check('First-time set-up and authenticator enrolment', true, LABEL);
+} else if (saved) {
+  secret = saved.trim();
+  await page.fill('#label', LABEL);
+  await page.fill('#code', await freshTotp(secret));
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForLoadState('networkidle');
+  const inPortal = await page
+    .locator('#operators')
+    .isVisible()
+    .catch(() => false);
+  check('Sign-in with the authenticator code of the kept verification operator', inPortal);
+  if (!inPortal) {
+    console.log(JSON.stringify(report));
+    process.exit(1);
+  }
 } else {
   check(
     'First-time set-up available',
@@ -153,6 +179,16 @@ if (
   );
   console.log(JSON.stringify(report));
   process.exit(1);
+}
+
+if (process.env.INVITE_LABEL) {
+  await page.goto(`${PORTAL}/demo-portal#operators`, { waitUntil: 'networkidle' });
+  await page.fill('#new-label', process.env.INVITE_LABEL);
+  await page.getByRole('button', { name: 'Add tester' }).click();
+  await page.waitForURL(/invite=/);
+  const link = (await page.locator('#operators .secret').textContent())?.trim();
+  console.log(`INVITE ${link}`);
+  check('Tester invited with a one-time enrolment link', Boolean(link), process.env.INVITE_LABEL);
 }
 
 // A wrong code is refused (and the right one, already used, is not replayed).
@@ -175,11 +211,13 @@ if (
 
 // 4. Demo data.
 if (
-  await page
+  process.env.RESET === '1' ||
+  (await page
     .getByText('The staging database has no demo data yet')
     .isVisible()
-    .catch(() => false)
+    .catch(() => false))
 ) {
+  await page.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
   await page.fill('#confirm', 'reset-demo-data');
   const started = Date.now();
   await page.getByRole('button', { name: 'Reset demo data' }).click();
@@ -206,6 +244,11 @@ if (
   check('Demo data already loaded', true);
 }
 await shot(page, 'portal-home');
+if (process.env.SETUP_ONLY === '1') {
+  console.log(JSON.stringify(report));
+  await browser.close();
+  process.exit(0);
+}
 
 // 5. Every persona, on a laptop and a phone.
 async function visit(p, url) {
