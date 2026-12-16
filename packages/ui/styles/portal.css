@@ -1631,3 +1631,111 @@ a.lrow:hover .lrow-main > :first-child {
   flex-direction: column;
   gap: 8px;
 }
+
+/* ---------- Workspace gateway (prototype B-04) ---------- */
+.page.gateway {
+  max-width: 560px;
+  margin: 40px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.page.gateway h1 {
+  font-size: 24px;
+}
+.page.gateway > div > .muted {
+  margin: 0;
+  font-size: 14px;
+}
+.gw-card {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-default);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.gw-card.warm {
+  background: var(--color-surface-warm);
+  border-color: transparent;
+  gap: 12px;
+}
+.gw-card p {
+  margin: 0;
+}
+.gw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.gw-head h2 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+.gw-head .muted {
+  font-size: 13px;
+}
+.gw-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+.gw-mode {
+  border: 1px solid var(--color-border-default);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gw-mode.off {
+  background: var(--color-surface-page);
+}
+.gw-mode-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.gw-mode h3 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+.gw-mode.off h3 {
+  color: var(--color-text-secondary);
+}
+.gw-mode .muted {
+  font-size: 13px;
+  margin: 0;
+  flex: 1;
+}
+.gw-mode .btn {
+  width: 100%;
+  justify-content: center;
+}
+.gw-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  font-size: 14px;
+  flex-wrap: wrap;
+}
+.gw-foot > a {
+  color: var(--color-brand-rosewood);
+  font-weight: 600;
+  text-decoration: none;
+}
+.gw-foot summary {
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.gw-leave {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 360px;
+}

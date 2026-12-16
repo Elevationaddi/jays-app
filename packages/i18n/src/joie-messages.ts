@@ -317,6 +317,14 @@ export const joieEn = {
   'joie.appt.who.system': "system",
   'joie.appt.minutes': "{n} min",
   'joie.appt.travelTitle': "Travel",
+  'joie.gw.title': "Your workspaces",
+  'joie.gw.add': "Add another business",
+  'joie.gw.leave': "Leave a business",
+  'joie.gw.open': "Open workspace",
+  'joie.gw.checklist': "View checklist",
+  'joie.gw.activate': "Activate this mode",
+  'joie.gw.ownerOnly': "Only owners can activate a mode.",
+  'joie.gw.invited': "Invitation",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -631,4 +639,12 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.appt.who.system': "النظام",
   'joie.appt.minutes': "{n} دقيقة",
   'joie.appt.travelTitle': "التنقل",
+  'joie.gw.title': "مساحات العمل الخاصة بك",
+  'joie.gw.add': "إضافة نشاط آخر",
+  'joie.gw.leave': "مغادرة نشاط",
+  'joie.gw.open': "فتح مساحة العمل",
+  'joie.gw.checklist': "عرض قائمة التحقق",
+  'joie.gw.activate': "تفعيل هذا القسم",
+  'joie.gw.ownerOnly': "يمكن للمالكين فقط تفعيل قسم.",
+  'joie.gw.invited': "دعوة",
 };
