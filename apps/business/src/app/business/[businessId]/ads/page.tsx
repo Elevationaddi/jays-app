@@ -66,7 +66,7 @@ export default async function AdsPage({
       <section className="card" aria-labelledby="ads-offer" style={{ marginBottom: 16 }}>
         <h2 id="ads-offer">{tr('ads.placements')}</h2>
         <div className="table-wrap">
-          <table>
+          <table className="cards">
             <thead>
               <tr>
                 <th>{tr('ads.placement')}</th>
@@ -80,7 +80,7 @@ export default async function AdsPage({
             <tbody>
               {ads.placements.map((p) => (
                 <tr key={p.key}>
-                  <td>
+                  <td data-label={tr('ads.placement')}>
                     <strong>{p.name[locale]}</strong>
                     {p.blockers.length > 0 ? (
                       <ul className="muted" style={{ fontSize: 13, margin: '4px 0 0' }}>
@@ -90,12 +90,14 @@ export default async function AdsPage({
                       </ul>
                     ) : null}
                   </td>
-                  <td>
+                  <td data-label={tr('ads.price')}>
                     {tr(p.unit === 'week' ? 'ads.perWeek' : 'ads.perMonth', {
                       price: money(p.unitFils, locale),
                     })}
                   </td>
-                  <td>{tr('ads.slots', { n: p.capacity })}</td>
+                  <td data-label={tr('admin.ads.capacity')}>
+                    {tr('ads.slots', { n: p.capacity })}
+                  </td>
                   <td>
                     {canBook && p.blockers.length === 0 ? (
                       <details>
@@ -197,7 +199,7 @@ export default async function AdsPage({
           <p className="muted">{tr('ads.none')}</p>
         ) : (
           <div className="table-wrap">
-            <table>
+            <table className="cards">
               <thead>
                 <tr>
                   <th>{tr('ads.placement')}</th>
@@ -212,7 +214,7 @@ export default async function AdsPage({
               <tbody>
                 {ads.bookings.map((b) => (
                   <tr key={b.id}>
-                    <td>
+                    <td data-label={tr('ads.placement')}>
                       <strong>{b.placementName[locale]}</strong>
                       <div className="muted" style={{ fontSize: 13 }}>
                         {b.targetTitle[locale]}
@@ -225,13 +227,13 @@ export default async function AdsPage({
                         {tr(`ads.phase.${b.phase}`)}
                       </span>
                     </td>
-                    <td>
+                    <td data-label={tr('ads.dates')}>
                       {date.format(new Date(b.startsAt))} – {lastDay(b.endsAt)}
                     </td>
-                    <td>
+                    <td data-label={tr('ads.invoice')}>
                       {b.invoiceNumber} · {money(b.totalFils, locale)}
                     </td>
-                    <td>
+                    <td data-label={tr('ads.results')}>
                       {b.impressions} / {b.clicks}
                     </td>
                     <td>

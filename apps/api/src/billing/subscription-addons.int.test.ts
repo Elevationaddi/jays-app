@@ -127,6 +127,44 @@ describe('add-ons', () => {
     expect(await unbalanced()).toBe(0);
   });
 
+  it('lets a business that needs more than the plan includes buy add-ons with its first plan', async () => {
+    const shop = await approvedShop(h);
+    // On the legacy commission model nothing limits the team: the owner plus 3 invitations.
+    for (let i = 0; i < 3; i += 1) expect((await invite(shop)).status).toBe(201);
+    const choose = (body: Record<string, unknown>) =>
+      h
+        .http()
+        .post(`${base(shop)}/subscription`)
+        .set('Authorization', bearer(shop.owner))
+        .send({ planKey: 'plan.retail', interval: 'month', ...body });
+    expect((await choose({})).body.error.code).toBe('PLAN_DOES_NOT_FIT');
+    const yearly = await choose({
+      interval: 'year',
+      addons: [{ productKey: 'addon.additional_staff', quantity: 1 }],
+    });
+    expect(yearly.body.error.code).toBe('ADDONS_MONTHLY_ONLY');
+    const notSold = await choose({
+      addons: [{ productKey: 'addon.local_area_boost', quantity: 1 }],
+    });
+    expect(notSold.body.error.code).toBe('ADDON_NOT_AVAILABLE');
+
+    const res = await choose({ addons: [{ productKey: 'addon.additional_staff', quantity: 1 }] });
+    expect(res.status).toBe(201);
+    const checkout = subscriptionCheckoutSchema.parse(res.body);
+    expect(checkout.invoice).toMatchObject({ kind: 'initial', subtotalFils: 19_900 + 1_900 });
+    expect(checkout.invoice.lines.map((l) => [l.kind, l.productKey, l.amountFils])).toEqual([
+      ['plan', 'plan.retail', 19_900],
+      ['addon', 'addon.additional_staff', 1_900],
+    ]);
+    await confirm(checkout.payment!);
+    const after = await billing(shop);
+    expect(after.subscription?.status).toBe('active');
+    expect(after.addons.find((a) => a.productKey === 'addon.additional_staff')?.quantity).toBe(1);
+    expect(after.entitlements.find((e) => e.feature === 'limit.team_accounts')?.limit).toBe(4);
+    expect((await invite(shop)).status).toBe(402);
+    expect(await unbalanced()).toBe(0);
+  });
+
   it('renews add-ons with the plan, and removes them at the period end', async () => {
     const shop = await subscribed();
     const first = await buy(shop, 'addon.additional_branch').expect(201);

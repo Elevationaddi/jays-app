@@ -185,13 +185,28 @@ export const businessBillingSchema = z.object({
 });
 export type BusinessBillingView = z.infer<typeof businessBillingSchema>;
 
-export const subscribeInputSchema = z.strictObject({
+export const changePlanInputSchema = z.strictObject({
   planKey: z.string().min(3).max(60),
   interval: subscriptionIntervalSchema,
 });
+
+export const subscribeInputSchema = changePlanInputSchema.extend({
+  /**
+   * Add-on units bought with the plan (monthly plans only), so a business with more branches or
+   * team accounts than the plan includes can still choose it. They join the first invoice.
+   */
+  addons: z
+    .array(
+      z.strictObject({
+        productKey: z.string().min(3).max(80),
+        quantity: z.number().int().min(1).max(100),
+      }),
+    )
+    .max(5)
+    .optional(),
+});
 export type SubscribeInput = z.infer<typeof subscribeInputSchema>;
 
-export const changePlanInputSchema = subscribeInputSchema;
 export type ChangePlanInput = z.infer<typeof changePlanInputSchema>;
 
 export const cancelSubscriptionInputSchema = z.strictObject({

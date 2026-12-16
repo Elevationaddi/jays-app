@@ -812,3 +812,48 @@ textarea {
 table {
   position: relative;
 }
+
+/* Tables that turn into one card per row on phones, so no column (or its action) is hidden in a
+   sideways scroll. Each cell names its column with data-label. */
+@media (max-width: 640px) {
+  table.cards,
+  table.cards tbody,
+  table.cards tr,
+  table.cards td {
+    display: block;
+    width: 100%;
+  }
+  table.cards {
+    overflow: visible;
+  }
+  table.cards thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  table.cards tr {
+    padding: 8px 12px;
+    border-block-end: 1px solid var(--border);
+  }
+  table.cards tr:last-child {
+    border-block-end: 0;
+  }
+  table.cards td {
+    border: 0;
+    padding: 6px 0;
+  }
+  table.cards td:empty {
+    display: none;
+  }
+  table.cards td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-block-end: 2px;
+  }
+}

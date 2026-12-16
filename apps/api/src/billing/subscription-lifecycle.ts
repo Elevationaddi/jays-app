@@ -52,7 +52,12 @@ export async function planPrice(
     .select(['key', 'kind', 'audience', 'status', 'name_en', 'name_ar', 'modes'])
     .where('key', '=', planKey)
     .executeTakeFirst();
-  if (!product || product.kind !== 'plan' || product.audience !== 'business') return null;
+  if (
+    !product ||
+    product.kind !== 'plan' ||
+    (product.audience !== 'business' && product.audience !== 'shopper')
+  )
+    return null;
   const price = await conn
     .selectFrom('billing_prices')
     .select(['id', 'amount_fils', 'from_price', 'unit'])
@@ -220,7 +225,7 @@ export async function issueInvoice(
     periodEnd: Date;
     creditFils?: number;
     foundingOffer?: boolean;
-    /** Add-ons renewing with the plan (renewal invoices only). */
+    /** Add-ons renewing with the plan, or bought with a first plan. */
     addons?: readonly AddonLine[];
     dueAt: Date;
     at: Date;
@@ -503,6 +508,8 @@ export async function settleInvoice(
       .where('id', '=', inv.id)
       .execute();
     await startPeriod(trx, sub, { ...paid, period_start: at, period_end: end }, at, end, at, actor);
+    // Add-ons bought with the plan start with it.
+    await applyAddonInvoice(trx, { ...sub, status: 'active' }, paid, actor, at);
     await recordEvent(trx, sub, 'activated', {
       at,
       actor,

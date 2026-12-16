@@ -373,7 +373,17 @@ export class ShoppingService {
     const views = await this.quoteViews(this.db, mine);
     return rows.map((r) => ({
       ...this.requestBase(r),
-      myQuote: views.find((v) => v.requestId === r.id) ?? null,
+      // Newest first; a quote that still holds the shopper's one slot (submitted, accepted
+      // or lapsed) wins over withdrawn and declined ones, so the page offers a new quote only
+      // when the API would take one.
+      myQuote:
+        views.find(
+          (v) =>
+            v.requestId === r.id &&
+            (v.status === 'submitted' || v.status === 'accepted' || v.status === 'expired'),
+        ) ??
+        views.find((v) => v.requestId === r.id) ??
+        null,
     }));
   }
 
