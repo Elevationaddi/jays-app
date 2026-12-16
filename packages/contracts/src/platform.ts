@@ -12,6 +12,9 @@ export const PLATFORM_SETTING_KEYS = [
   'home_services',
   'promo_codes',
   'reviews',
+  // Off by default; production refuses to switch them on before the founder authorizes launch.
+  'personal_shopper',
+  'luxury_gifting',
 ] as const;
 export const platformSettingKeySchema = z.enum(PLATFORM_SETTING_KEYS);
 export type PlatformSettingKeyName = z.infer<typeof platformSettingKeySchema>;

@@ -20,3 +20,4 @@ export * from './billing.js';
 export * from './service-fees.js';
 export * from './subscriptions.js';
 export * from './ads.js';
+export * from './shopping.js';

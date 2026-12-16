@@ -994,7 +994,11 @@ export type FinanceSettingKey =
   | 'subscription_grace_days'
   | 'subscription_invoice_lead_days'
   | 'founding_offer_days'
-  | 'annual_refund_window_days';
+  | 'annual_refund_window_days'
+  | 'shopper_service_fee_bps'
+  | 'shopper_goods_limit_fils'
+  | 'gift_arrangement_commission_bps'
+  | 'shopper_labour_commission_bps';
 
 export interface FinanceSettingsTable {
   id: Id;
@@ -1945,7 +1949,9 @@ export type PlatformSettingKey =
   | 'new_bookings'
   | 'home_services'
   | 'promo_codes'
-  | 'reviews';
+  | 'reviews'
+  | 'personal_shopper'
+  | 'luxury_gifting';
 
 /** Maintenance mode and feature switches (ADR-0045). A missing row means the default. */
 export interface PlatformSettingsTable {
@@ -2195,6 +2201,95 @@ export interface BillingPricesTable {
   created_at: CreatedAt;
 }
 
+/** Personal shopper and luxury gifting (migration 0038, ADR-0049 section 7). */
+export type PartnerStatus = 'submitted' | 'approved' | 'rejected' | 'suspended';
+
+export interface ShopperProfilesTable {
+  business_id: string;
+  emirates: string[];
+  specialties: ColumnType<string[], string[] | undefined, string[]>;
+  bio: Localized;
+  status: PartnerStatus;
+  submitted_at: Generated<Date>;
+  reviewed_at: Timestamp | null;
+  reviewed_by: string | null;
+  review_reason: string | null;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface GiftPartnersTable {
+  business_id: string;
+  note: Localized;
+  status: PartnerStatus;
+  submitted_at: Generated<Date>;
+  reviewed_at: Timestamp | null;
+  reviewed_by: string | null;
+  review_reason: string | null;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface ShoppingRequestsTable {
+  id: Id;
+  user_id: string;
+  kind: 'shopping' | 'gift';
+  emirate_code: string;
+  title: string;
+  details: string;
+  budget_fils: number;
+  needed_by: ColumnType<Date | null, string | null | undefined, string | null>;
+  gift_message: string | null;
+  status: Generated<'open' | 'accepted' | 'canceled' | 'expired'>;
+  accepted_quote_id: string | null;
+  expires_at: Timestamp;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+  canceled_at: Timestamp | null;
+}
+
+export interface ShoppingQuotesTable {
+  id: Id;
+  request_id: string;
+  shopper_business_id: string;
+  florist_business_id: string | null;
+  goods_fils: number;
+  labour_fils: number;
+  arrangement_fils: Generated<number>;
+  delivery_fils: Generated<number>;
+  fee_bps: number;
+  fee_fils: number;
+  arrangement_commission_bps: number;
+  arrangement_commission_fils: number;
+  labour_commission_bps: number;
+  labour_commission_fils: number;
+  total_fils: number;
+  note: string | null;
+  valid_until: Timestamp;
+  status: Generated<'submitted' | 'accepted' | 'declined' | 'withdrawn' | 'expired'>;
+  created_by: string;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+}
+
+export interface ShoppingEventsTable {
+  id: Id;
+  request_id: string;
+  kind:
+    | 'requested'
+    | 'quoted'
+    | 'quote_withdrawn'
+    | 'quote_declined'
+    | 'accepted'
+    | 'canceled'
+    | 'expired';
+  actor_type: 'customer' | 'business_user' | 'admin' | 'system';
+  actor_id: string | null;
+  quote_id: string | null;
+  note: string | null;
+  created_at: CreatedAt;
+}
+
 export interface Database {
   environment_marker: EnvironmentMarkerTable;
   emirates: EmiratesTable;
@@ -2261,6 +2356,11 @@ export interface Database {
   ad_placements: AdPlacementsTable;
   ad_bookings: AdBookingsTable;
   ad_daily_stats: AdDailyStatsTable;
+  shopper_profiles: ShopperProfilesTable;
+  gift_partners: GiftPartnersTable;
+  shopping_requests: ShoppingRequestsTable;
+  shopping_quotes: ShoppingQuotesTable;
+  shopping_events: ShoppingEventsTable;
   subscription_notices: SubscriptionNoticesTable;
   finance_settings: FinanceSettingsTable;
   payouts: PayoutsTable;
@@ -3179,6 +3279,80 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'cancel_reason',
   ],
   ad_daily_stats: ['booking_id', 'day', 'impressions', 'clicks'],
+  shopper_profiles: [
+    'business_id',
+    'emirates',
+    'specialties',
+    'bio',
+    'status',
+    'submitted_at',
+    'reviewed_at',
+    'reviewed_by',
+    'review_reason',
+    'created_at',
+    'updated_at',
+  ],
+  gift_partners: [
+    'business_id',
+    'note',
+    'status',
+    'submitted_at',
+    'reviewed_at',
+    'reviewed_by',
+    'review_reason',
+    'created_at',
+    'updated_at',
+  ],
+  shopping_requests: [
+    'id',
+    'user_id',
+    'kind',
+    'emirate_code',
+    'title',
+    'details',
+    'budget_fils',
+    'needed_by',
+    'gift_message',
+    'status',
+    'accepted_quote_id',
+    'expires_at',
+    'created_at',
+    'updated_at',
+    'canceled_at',
+  ],
+  shopping_quotes: [
+    'id',
+    'request_id',
+    'shopper_business_id',
+    'florist_business_id',
+    'goods_fils',
+    'labour_fils',
+    'arrangement_fils',
+    'delivery_fils',
+    'fee_bps',
+    'fee_fils',
+    'arrangement_commission_bps',
+    'arrangement_commission_fils',
+    'labour_commission_bps',
+    'labour_commission_fils',
+    'total_fils',
+    'note',
+    'valid_until',
+    'status',
+    'created_by',
+    'created_at',
+    'updated_at',
+  ],
+  shopping_events: [
+    'id',
+    'request_id',
+    'kind',
+    'actor_type',
+    'actor_id',
+    'quote_id',
+    'note',
+    'created_at',
+  ],
   subscription_items: [
     'id',
     'subscription_id',
