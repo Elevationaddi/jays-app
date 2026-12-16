@@ -67,6 +67,13 @@ const booking =
   cal?.items?.[0];
 
 const b = `/business/${id}`;
+// CAPTURE_DATE picks the calendar day (default: the first day with a confirmed appointment).
+const calDate =
+  process.env.CAPTURE_DATE ??
+  (booking
+    ? new Date(Date.parse(booking.startAt) + 4 * 3_600_000).toISOString().slice(0, 10)
+    : today);
+const day = `?date=${calDate}`;
 const SCREENS = {
   'B-01': { path: '/sign-in', signedIn: false },
   'B-02': { path: '/register', signedIn: false },
@@ -85,7 +92,37 @@ const SCREENS = {
   'B-16': { path: `${b}/orders/${order?.id}` },
   'B-17': { path: `${b}/returns` },
   'B-18': { path: `${b}/reviews` },
-  'B-19': { path: `${b}/calendar` },
+  'B-19': { path: `${b}/calendar${day}` },
+  'B-19w': { path: `${b}/calendar${day}&view=week` },
+  'B-19m': { path: `${b}/calendar${day}&view=month` },
+  // Functional check: block an hour from the calendar, see it, then remove it again.
+  'B-19b': {
+    path: `${b}/calendar${day}&panel=block`,
+    run: async (page) => {
+      await page.fill('#b-from', `${calDate}T13:00`);
+      await page.fill('#b-to', `${calDate}T14:00`);
+      await page.fill('#b-reason', 'Design check');
+      await Promise.all([
+        page.waitForURL(/saved=1|error=/, { timeout: 30000 }),
+        page.click('form.cal-form button[type=submit]'),
+      ]);
+      await page.waitForLoadState('networkidle');
+      console.log('after add:', new URL(page.url()).search);
+      const added = await page.locator('.cal-block', { hasText: 'Design check' }).count();
+      await page.screenshot({ path: `${OUT}/B-19b-added.png`, fullPage: true });
+      if (added) {
+        await page.goto(page.url().replace(/[?&]saved=1/, ''), { waitUntil: 'networkidle' });
+        await Promise.all([
+          page.waitForURL(/saved=1|error=/, { timeout: 30000 }),
+          page.locator('.cal-block', { hasText: 'Design check' }).locator('button').click(),
+        ]);
+        await page.waitForLoadState('networkidle');
+      }
+      const left = await page.locator('.cal-block', { hasText: 'Design check' }).count();
+      console.log(`block added: ${added}, after remove: ${left}`);
+      if (added !== 1 || left !== 0) process.exitCode = 1;
+    },
+  },
   'B-20': { path: `${b}/calendar/${booking?.id}` },
   'B-21': { path: `${b}/services` },
   'B-22': { path: `${b}/services/${services[0]?.id}` },
@@ -116,6 +153,7 @@ for (const sid of ids) {
   const page = await ctx.newPage();
   await page.goto(`${BASE}${s.path}`, { waitUntil: 'networkidle', timeout: 90000 });
   await page.waitForTimeout(1500);
+  if (s.run) await s.run(page);
   await page.screenshot({ path: `${OUT}/${sid}.png` });
   await page.screenshot({ path: `${OUT}/${sid}-full.png`, fullPage: true });
   console.log(sid, 'ok', s.path);

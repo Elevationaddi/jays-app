@@ -2,6 +2,7 @@ import { ApiClientError } from '@jays/api-client';
 import type { BusinessView } from '@jays/contracts';
 import { fils, formatAed } from '@jays/domain';
 import { t, type Locale } from '@jays/i18n';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { serverApi } from '../lib/api';
@@ -31,6 +32,7 @@ export function Workspace({
   notice,
   subtitle,
   actions,
+  back,
   children,
 }: {
   locale: Locale;
@@ -42,6 +44,8 @@ export function Workspace({
   subtitle?: string | undefined;
   /** Shown at the end of the title row (prototype: primary action or date range). */
   actions?: ReactNode;
+  /** A back link above the title (prototype detail pages). */
+  back?: { href: string; label: string } | undefined;
   intro?: string | undefined;
   error?: string | undefined;
   notice?: string | undefined;
@@ -50,6 +54,13 @@ export function Workspace({
   return (
     <WorkspaceShell locale={locale} business={business} tab={tab} returnTo={path}>
       <main className="page" id="main">
+        {back ? (
+          <p className="back-row">
+            <Link href={back.href}>
+              <span aria-hidden="true" className="chev prev" /> {back.label}
+            </Link>
+          </p>
+        ) : null}
         <div className="page-head">
           <div>
             <h1>{title}</h1>
