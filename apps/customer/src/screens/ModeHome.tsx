@@ -17,6 +17,7 @@ import {
   Hero,
   HomeHeader,
   ImageSlot,
+  LinkRow,
   ModeSegment,
   SearchTrigger,
   SectionHeader,
@@ -216,6 +217,20 @@ function ShopHome() {
             onChange={setCategory}
           />
           <View style={s.tabRule} />
+          <LinkRow
+            links={[
+              {
+                key: 'categories',
+                label: tr('categories.all'),
+                onPress: () => dispatch({ type: 'navigate', route: '/shop/categories' }),
+              },
+              {
+                key: 'brands',
+                label: tr('brands.title'),
+                onPress: () => dispatch({ type: 'navigate', route: '/shop/brands' }),
+              },
+            ]}
+          />
           {hero ? (
             <Hero
               kicker={tr('joie.home.newThisWeek')}
@@ -438,6 +453,15 @@ function ServicesHome() {
               </Text>
             </Pressable>
           </View>
+          <LinkRow
+            links={[
+              {
+                key: 'categories',
+                label: tr('categories.all'),
+                onPress: () => dispatch({ type: 'navigate', route: '/services/categories' }),
+              },
+            ]}
+          />
           {hero ? (
             <Hero
               tone="cool"

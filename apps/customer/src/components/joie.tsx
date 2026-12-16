@@ -423,6 +423,32 @@ export function SectionHeader({
   );
 }
 
+/**
+ * A quiet row of text links under a home header, e.g. "All categories · Brands". These are the only
+ * entry points to the full category and brand indexes, so they stay on every home (route inventory).
+ */
+export function LinkRow({
+  links,
+}: {
+  links: { key: string; label: string; onPress: () => void }[];
+}) {
+  return (
+    <View style={s.linkRow}>
+      {links.map((l) => (
+        <Pressable
+          key={l.key}
+          accessibilityRole="link"
+          onPress={l.onPress}
+          hitSlop={10}
+          style={TAP}
+        >
+          <Text style={s.sectionAction}>{l.label}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
 /** The warm full-width band (featured stores) with a forward arrow. */
 export function Band({
   title,
@@ -1066,6 +1092,7 @@ const s = StyleSheet.create({
   },
   sectionTitle: { fontFamily: DISPLAY, fontSize: 24, fontWeight: '500', color: colors.text },
   sectionAction: { fontSize: 13, fontWeight: '600', color: colors.accent },
+  linkRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 20, marginHorizontal: G, marginTop: 14 },
   band: {
     marginTop: 24,
     paddingHorizontal: G,

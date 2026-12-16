@@ -1,0 +1,147 @@
+app,route,kind,params,linked,hosted,hostedClicks,forms,buttons,links,inputs,uploads,exports,dialogs,file
+admin,/,redirect,,root,,,0,0,0,0,0,0,0,apps/admin/src/app/page.tsx
+admin,/admin/alerts,page,,yes,,,3,3,3,1,0,0,0,apps/admin/src/app/admin/alerts/page.tsx
+admin,/admin/analytics,page,,yes,,,1,1,1,2,0,0,0,apps/admin/src/app/admin/analytics/page.tsx
+admin,/admin/bookings,page,,yes,,,0,0,3,0,0,0,0,apps/admin/src/app/admin/bookings/page.tsx
+admin,/admin/businesses,page,,yes,,,0,0,3,0,0,0,0,apps/admin/src/app/admin/businesses/page.tsx
+admin,/admin/businesses/[businessId],detail (dynamic),businessId,yes,,,1,1,1,2,0,0,0,apps/admin/src/app/admin/businesses/[businessId]/page.tsx
+admin,/admin/businesses/[businessId]/documents/[documentId],download/export endpoint,businessId documentId,yes,,,0,0,0,0,0,0,0,apps/admin/src/app/admin/businesses/[businessId]/documents/[documentId]/route.ts
+admin,/admin/campaigns,page,,yes,,,3,3,0,10,0,0,1,apps/admin/src/app/admin/campaigns/page.tsx
+admin,/admin/content,page,,yes,,,6,6,0,8,0,0,0,apps/admin/src/app/admin/content/page.tsx
+admin,/admin/customers,page,,yes,,,1,1,3,1,0,0,0,apps/admin/src/app/admin/customers/page.tsx
+admin,/admin/customers/[userId],detail (dynamic),userId,yes,,,2,2,0,2,0,0,0,apps/admin/src/app/admin/customers/[userId]/page.tsx
+admin,/admin/dashboard,page,,yes,,,1,1,3,2,0,1,0,apps/admin/src/app/admin/dashboard/page.tsx
+admin,/admin/exports/[kind],download/export endpoint,kind,yes,,,0,0,0,0,0,0,0,apps/admin/src/app/admin/exports/[kind]/route.ts
+admin,/admin/featured,page,,yes,,,3,3,1,4,0,0,0,apps/admin/src/app/admin/featured/page.tsx
+admin,/admin/finance,page,,yes,,,2,2,1,10,0,0,0,apps/admin/src/app/admin/finance/page.tsx
+admin,/admin/finance/disputes,page,,yes,,,1,2,1,1,0,0,0,apps/admin/src/app/admin/finance/disputes/page.tsx
+admin,/admin/finance/earnings,page,,yes,,,1,1,2,2,0,0,0,apps/admin/src/app/admin/finance/earnings/page.tsx
+admin,/admin/finance/payments,page,,yes,,,0,0,2,0,0,0,0,apps/admin/src/app/admin/finance/payments/page.tsx
+admin,/admin/finance/payments/[paymentId],detail (dynamic),paymentId,yes,,,1,1,0,2,0,0,0,apps/admin/src/app/admin/finance/payments/[paymentId]/page.tsx
+admin,/admin/finance/payouts,page,,yes,,,3,3,1,2,0,0,0,apps/admin/src/app/admin/finance/payouts/page.tsx
+admin,/admin/finance/reconciliation,page,,yes,,,2,2,0,2,0,0,0,apps/admin/src/app/admin/finance/reconciliation/page.tsx
+admin,/admin/finance/refunds,page,,yes,,,1,2,2,1,0,0,0,apps/admin/src/app/admin/finance/refunds/page.tsx
+admin,/admin/finance/tax,page,,yes,,,2,2,2,7,0,0,0,apps/admin/src/app/admin/finance/tax/page.tsx
+admin,/admin/finance/tax/[documentId],detail (dynamic),documentId,yes,,,0,0,0,0,0,0,0,apps/admin/src/app/admin/finance/tax/[documentId]/page.tsx
+admin,/admin/home-services,page,,yes,,,0,0,3,0,0,0,0,apps/admin/src/app/admin/home-services/page.tsx
+admin,/admin/home-services/[businessId],detail (dynamic),businessId,yes,,,1,1,1,1,0,0,0,apps/admin/src/app/admin/home-services/[businessId]/page.tsx
+admin,/admin/legal,page,,yes,,,2,2,2,0,0,0,0,apps/admin/src/app/admin/legal/page.tsx
+admin,/admin/legal/[id],detail (dynamic),id,yes,,,2,2,0,5,0,0,0,apps/admin/src/app/admin/legal/[id]/page.tsx
+admin,/admin/monetization,page,,yes,,,2,2,5,9,0,0,0,apps/admin/src/app/admin/monetization/page.tsx
+admin,/admin/monetization/ads,page,,yes,,,0,0,0,0,0,0,0,apps/admin/src/app/admin/monetization/ads/page.tsx
+admin,/admin/monetization/revenue,page,,yes,,,1,1,0,2,0,0,0,apps/admin/src/app/admin/monetization/revenue/page.tsx
+admin,/admin/monetization/service-fees,page,,yes,,,3,3,0,12,0,0,0,apps/admin/src/app/admin/monetization/service-fees/page.tsx
+admin,/admin/monetization/shopper,page,,yes,,,1,3,0,1,0,0,0,apps/admin/src/app/admin/monetization/shopper/page.tsx
+admin,/admin/monetization/subscriptions,page,,yes,,,1,1,1,1,0,0,0,apps/admin/src/app/admin/monetization/subscriptions/page.tsx
+admin,/admin/monetization/subscriptions/[id],detail (dynamic),id,yes,,,5,6,0,7,0,0,0,apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx
+admin,/admin/notifications,page,,yes,,,2,2,0,2,0,0,1,apps/admin/src/app/admin/notifications/page.tsx
+admin,/admin/operations,page,,yes,,,1,1,0,0,0,0,0,apps/admin/src/app/admin/operations/page.tsx
+admin,/admin/orders,page,,yes,,,0,0,5,0,0,0,0,apps/admin/src/app/admin/orders/page.tsx
+admin,/admin/pilot,page,,yes,,,2,2,0,4,0,0,0,apps/admin/src/app/admin/pilot/page.tsx
+admin,/admin/products,page,,yes,,,0,0,3,0,0,0,0,apps/admin/src/app/admin/products/page.tsx
+admin,/admin/products/[productId],detail (dynamic),productId,yes,,,1,1,0,1,0,0,0,apps/admin/src/app/admin/products/[productId]/page.tsx
+admin,/admin/promotions,page,,yes,,,2,2,1,2,0,0,0,apps/admin/src/app/admin/promotions/page.tsx
+admin,/admin/reviews,page,,yes,,,1,3,3,1,0,0,0,apps/admin/src/app/admin/reviews/page.tsx
+admin,/admin/security,page,,yes,,,1,1,0,1,0,0,0,apps/admin/src/app/admin/security/page.tsx
+admin,/admin/services,page,,yes,,,1,1,2,1,0,0,0,apps/admin/src/app/admin/services/page.tsx
+admin,/admin/settings,page,,yes,,,1,1,9,4,0,0,0,apps/admin/src/app/admin/settings/page.tsx
+admin,/admin/settings/incidents,page,,yes,,,1,1,2,4,0,0,0,apps/admin/src/app/admin/settings/incidents/page.tsx
+admin,/admin/settings/incidents/[incidentId],detail (dynamic),incidentId,yes,,,1,3,0,1,0,0,0,apps/admin/src/app/admin/settings/incidents/[incidentId]/page.tsx
+admin,/admin/settings/risk,page,,yes,,,1,2,3,1,0,0,0,apps/admin/src/app/admin/settings/risk/page.tsx
+admin,/admin/support,page,,yes,,,0,0,3,0,0,0,0,apps/admin/src/app/admin/support/page.tsx
+admin,/admin/support/[ticketId],detail (dynamic),ticketId,yes,,,7,7,0,5,0,0,0,apps/admin/src/app/admin/support/[ticketId]/page.tsx
+admin,/demo/enter,download/export endpoint,,yes,,,0,0,0,0,0,0,0,apps/admin/src/app/demo/enter/route.ts
+admin,/invite,page,,yes,,,1,1,0,1,0,0,0,apps/admin/src/app/invite/page.tsx
+admin,/invite/mfa,page,,yes,,,1,1,0,1,0,0,0,apps/admin/src/app/invite/mfa/page.tsx
+admin,/setup,page,,yes,,,1,1,1,2,0,0,0,apps/admin/src/app/setup/page.tsx
+admin,/sign-in,page,,yes,,,1,1,0,3,0,0,0,apps/admin/src/app/sign-in/page.tsx
+business,/,redirect,,root,,,0,0,0,0,0,0,0,apps/business/src/app/page.tsx
+business,/business/[businessId]/account,detail (dynamic),businessId,yes,,,5,5,1,5,0,0,0,apps/business/src/app/business/[businessId]/account/page.tsx
+business,/business/[businessId]/ads,detail (dynamic),businessId,yes,,,4,4,0,6,0,0,1,apps/business/src/app/business/[businessId]/ads/page.tsx
+business,/business/[businessId]/billing,detail (dynamic),businessId,yes,,,8,8,0,4,0,0,1,apps/business/src/app/business/[businessId]/billing/page.tsx
+business,/business/[businessId]/calendar,detail (dynamic),businessId,yes,,,4,4,12,14,0,0,0,apps/business/src/app/business/[businessId]/calendar/page.tsx
+business,/business/[businessId]/calendar/[bookingId],detail (dynamic),businessId bookingId,yes,,,3,3,0,1,0,0,0,apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx
+business,/business/[businessId]/clients,detail (dynamic),businessId,yes,,,1,1,2,2,0,0,0,apps/business/src/app/business/[businessId]/clients/page.tsx
+business,/business/[businessId]/clients/[userId],detail (dynamic),businessId userId,yes,,,1,1,2,2,0,0,0,apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx
+business,/business/[businessId]/dashboard,detail (dynamic),businessId,yes,,,1,1,7,2,0,0,0,apps/business/src/app/business/[businessId]/dashboard/page.tsx
+business,/business/[businessId]/delivery,detail (dynamic),businessId,yes,,,2,2,0,8,0,0,0,apps/business/src/app/business/[businessId]/delivery/page.tsx
+business,/business/[businessId]/documents/[documentId]/download,download/export endpoint,businessId documentId,yes,,,0,0,0,0,0,0,0,apps/business/src/app/business/[businessId]/documents/[documentId]/download/route.ts
+business,/business/[businessId]/finance,detail (dynamic),businessId,yes,,,1,1,6,0,0,0,0,apps/business/src/app/business/[businessId]/finance/page.tsx
+business,/business/[businessId]/finance/documents/[documentId],detail (dynamic),businessId documentId,yes,,,0,0,0,0,0,0,0,apps/business/src/app/business/[businessId]/finance/documents/[documentId]/page.tsx
+business,/business/[businessId]/finance/statement,download/export endpoint,businessId,yes,,,0,0,0,0,0,0,0,apps/business/src/app/business/[businessId]/finance/statement/route.ts
+business,/business/[businessId]/inventory,detail (dynamic),businessId,yes,,,3,3,3,2,0,1,1,apps/business/src/app/business/[businessId]/inventory/page.tsx
+business,/business/[businessId]/inventory/export,download/export endpoint,businessId,yes,,,0,0,0,0,0,0,0,apps/business/src/app/business/[businessId]/inventory/export/route.ts
+business,/business/[businessId]/mode/[mode],download/export endpoint,businessId mode,yes,,,0,0,0,0,0,0,0,apps/business/src/app/business/[businessId]/mode/[mode]/route.ts
+business,/business/[businessId]/notifications,detail (dynamic),businessId,yes,,,1,1,1,0,0,0,0,apps/business/src/app/business/[businessId]/notifications/page.tsx
+business,/business/[businessId]/onboarding,detail (dynamic),businessId,yes,,,4,5,3,13,1,1,0,apps/business/src/app/business/[businessId]/onboarding/page.tsx
+business,/business/[businessId]/onboarding/[mode],redirect,businessId mode,yes,,,0,0,0,0,0,0,0,apps/business/src/app/business/[businessId]/onboarding/[mode]/page.tsx
+business,/business/[businessId]/orders,detail (dynamic),businessId,yes,,,0,0,4,0,0,0,0,apps/business/src/app/business/[businessId]/orders/page.tsx
+business,/business/[businessId]/orders/[orderId],detail (dynamic),businessId orderId,yes,,,5,5,1,4,0,0,0,apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx
+business,/business/[businessId]/products,detail (dynamic),businessId,yes,,,1,0,5,1,0,0,0,apps/business/src/app/business/[businessId]/products/page.tsx
+business,/business/[businessId]/products/[productId],detail (dynamic),businessId productId,yes,,,7,8,0,0,1,0,2,apps/business/src/app/business/[businessId]/products/[productId]/page.tsx
+business,/business/[businessId]/products/new,detail (dynamic),businessId,yes,,,1,1,1,0,0,0,0,apps/business/src/app/business/[businessId]/products/new/page.tsx
+business,/business/[businessId]/promotions,detail (dynamic),businessId,yes,,,3,3,1,13,0,0,1,apps/business/src/app/business/[businessId]/promotions/page.tsx
+business,/business/[businessId]/promotions/[promoId],detail (dynamic),businessId promoId,yes,,,0,0,2,0,0,0,0,apps/business/src/app/business/[businessId]/promotions/[promoId]/page.tsx
+business,/business/[businessId]/returns,detail (dynamic),businessId,yes,,,3,3,5,1,0,0,0,apps/business/src/app/business/[businessId]/returns/page.tsx
+business,/business/[businessId]/reviews,detail (dynamic),businessId,yes,,,2,2,1,2,0,0,2,apps/business/src/app/business/[businessId]/reviews/page.tsx
+business,/business/[businessId]/services,detail (dynamic),businessId,yes,,,2,2,9,0,0,0,0,apps/business/src/app/business/[businessId]/services/page.tsx
+business,/business/[businessId]/services/[serviceId],detail (dynamic),businessId serviceId,yes,,,3,6,1,4,0,0,1,apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx
+business,/business/[businessId]/services/branches/[branchId],detail (dynamic),businessId branchId,yes,,,3,4,0,3,0,0,0,apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx
+business,/business/[businessId]/services/home,detail (dynamic),businessId,yes,,,2,3,0,9,1,0,0,apps/business/src/app/business/[businessId]/services/home/page.tsx
+business,/business/[businessId]/services/portfolio,detail (dynamic),businessId,yes,,,2,2,2,4,1,0,0,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx
+business,/business/[businessId]/settings,detail (dynamic),businessId,yes,,,1,1,0,4,0,0,0,apps/business/src/app/business/[businessId]/settings/page.tsx
+business,/business/[businessId]/shopper,detail (dynamic),businessId,yes,,,5,5,0,12,0,0,2,apps/business/src/app/business/[businessId]/shopper/page.tsx
+business,/business/[businessId]/staff,detail (dynamic),businessId,yes,,,1,1,3,0,0,0,0,apps/business/src/app/business/[businessId]/staff/page.tsx
+business,/business/[businessId]/staff/[staffId],detail (dynamic),businessId staffId,yes,,,4,5,1,7,0,0,0,apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx
+business,/business/[businessId]/storefront,detail (dynamic),businessId,yes,,,3,4,0,4,1,0,0,apps/business/src/app/business/[businessId]/storefront/page.tsx
+business,/business/[businessId]/team,detail (dynamic),businessId,yes,,,3,3,1,2,0,0,0,apps/business/src/app/business/[businessId]/team/page.tsx
+business,/business/[businessId]/waitlist,detail (dynamic),businessId,yes,,,0,0,1,0,0,0,0,apps/business/src/app/business/[businessId]/waitlist/page.tsx
+business,/business/gateway,page,,yes,,,3,4,5,1,0,0,1,apps/business/src/app/business/gateway/page.tsx
+business,/business/new,page,,yes,,,1,1,1,3,0,0,0,apps/business/src/app/business/new/page.tsx
+business,/demo/enter,download/export endpoint,,by design (demo portal handoff lands here),,,0,0,0,0,0,0,0,apps/business/src/app/demo/enter/route.ts
+business,/forgot-password,page,,yes,,,2,2,1,3,0,0,0,apps/business/src/app/forgot-password/page.tsx
+business,/join,page,,by design (staff invitation link built by apps/api invitations.service.ts),,,0,0,0,0,0,0,0,apps/business/src/app/join/page.tsx
+business,/legal/[kind],detail (dynamic),kind,yes,,,0,0,0,0,0,0,0,apps/business/src/app/legal/[kind]/page.tsx
+business,/register,page,,yes,,,1,1,2,3,0,0,0,apps/business/src/app/register/page.tsx
+business,/sign-in,page,,yes,,,1,1,2,2,0,0,0,apps/business/src/app/sign-in/page.tsx
+business,/verify,page,,yes,,,2,2,0,1,0,0,0,apps/business/src/app/verify/page.tsx
+customer,/account,page,,yes,,,0,15,1,0,0,0,0,apps/customer/src/screens/AccountScreen.tsx
+customer,/account/security,page,,yes,,,0,3,1,3,0,0,0,apps/customer/src/screens/SecurityScreen.tsx
+customer,/appointments,page,,yes,,,0,14,6,0,0,0,0,apps/customer/src/screens/AppointmentsScreen.tsx
+customer,/appointments/detail,detail (dynamic),record id,yes,,,0,14,6,0,0,0,0,apps/customer/src/screens/AppointmentsScreen.tsx
+customer,/auth,page,,yes,,,0,5,1,5,0,0,0,apps/customer/src/screens/AuthScreen.tsx
+customer,/auth/reset,link-only (email/payment link),,yes,,,0,3,0,3,0,0,0,apps/customer/src/screens/ResetScreen.tsx
+customer,/auth/verify,link-only (email/payment link),record id,yes,,,0,3,0,1,0,0,0,apps/customer/src/screens/VerifyScreen.tsx
+customer,/cart,page,,yes,,,0,6,3,0,0,0,0,apps/customer/src/screens/CartScreen.tsx
+customer,/checkout,page,,yes,,,0,11,1,8,0,0,1,apps/customer/src/screens/CheckoutScreen.tsx
+customer,/documents/detail,detail (dynamic),record id,yes,,,0,1,1,0,0,0,0,apps/customer/src/screens/DocumentScreen.tsx
+customer,/legal,page,,yes,,,0,6,2,0,0,0,0,apps/customer/src/screens/LegalScreens.tsx
+customer,/legal/detail,detail (dynamic),record id,yes,,,0,6,2,0,0,0,0,apps/customer/src/screens/LegalScreens.tsx
+customer,/notifications,page,,yes,,,0,3,1,1,0,0,0,apps/customer/src/screens/NotificationsScreen.tsx
+customer,/orders,page,,yes,,,0,6,4,0,0,0,0,apps/customer/src/screens/OrdersScreen.tsx
+customer,/orders/detail,detail (dynamic),record id,yes,,,0,6,4,0,0,0,0,apps/customer/src/screens/OrdersScreen.tsx
+customer,/pay,link-only (email/payment link),record id,by design (link-only),,,0,1,0,0,0,0,0,apps/customer/src/screens/PayScreen.tsx
+customer,/privacy,page,,yes,,,0,9,1,4,0,0,0,apps/customer/src/screens/PrivacyScreens.tsx
+customer,/saved-venues,page,,yes,,,0,14,9,0,0,0,0,apps/customer/src/screens/MarketplaceScreens.tsx
+customer,/services,page,,yes,,,0,7,5,0,0,0,0,apps/customer/src/screens/ModeHome.tsx
+customer,/services/book,detail (dynamic),record id,yes,,,0,16,2,7,0,0,1,apps/customer/src/screens/BookScreen.tsx
+customer,/services/categories,page,,yes,,,0,14,9,0,0,0,0,apps/customer/src/screens/MarketplaceScreens.tsx
+customer,/services/search,detail (dynamic),record id,yes,,,0,11,4,2,0,0,1,apps/customer/src/screens/ServiceSearchScreen.tsx
+customer,/services/store,detail (dynamic),record id,yes,,,0,7,2,0,0,0,1,apps/customer/src/screens/StoreScreen.tsx
+customer,/services/venues,page,,yes,,,0,14,9,0,0,0,0,apps/customer/src/screens/MarketplaceScreens.tsx
+customer,/shop,page,,yes,,,0,7,5,0,0,0,0,apps/customer/src/screens/ModeHome.tsx
+customer,/shop/brands,page,,yes,,,0,14,9,0,0,0,0,apps/customer/src/screens/MarketplaceScreens.tsx
+customer,/shop/categories,page,,yes,,,0,14,9,0,0,0,0,apps/customer/src/screens/MarketplaceScreens.tsx
+customer,/shop/product,detail (dynamic),record id,yes,,,0,10,0,0,0,0,0,apps/customer/src/screens/ProductScreen.tsx
+customer,/shop/search,detail (dynamic),record id,yes,,,0,11,3,6,0,0,2,apps/customer/src/screens/SearchScreen.tsx
+customer,/shop/store,detail (dynamic),record id,yes,,,0,7,2,0,0,0,1,apps/customer/src/screens/StoreScreen.tsx
+customer,/support,page,,yes,,,0,8,4,3,0,0,0,apps/customer/src/screens/SupportScreens.tsx
+customer,/support/detail,detail (dynamic),record id,yes,,,0,8,4,3,0,0,0,apps/customer/src/screens/SupportScreens.tsx
+customer,/support/new,detail (dynamic),record id,yes,,,0,8,4,3,0,0,0,apps/customer/src/screens/SupportScreens.tsx
+customer,/unsubscribe,link-only (email/payment link),record id,by design (link-only),,,0,9,1,4,0,0,0,apps/customer/src/screens/PrivacyScreens.tsx
+customer,/welcome,page,,yes,,,0,8,0,0,0,0,1,apps/customer/src/screens/WelcomeScreen.tsx
+customer,/wishlist,page,,yes,,,0,6,1,0,0,0,0,apps/customer/src/screens/WishlistScreen.tsx
+portal,/demo-portal,page,,yes,,,6,6,2,4,0,0,0,apps/admin/src/app/demo-portal/page.tsx
+portal,/demo-portal/confirm/[persona],detail (dynamic),persona,yes,,,1,1,1,0,0,0,0,apps/admin/src/app/demo-portal/confirm/[persona]/page.tsx
+portal,/demo-portal/enroll/[token],detail (dynamic),token,yes,,,1,1,2,1,0,0,0,apps/admin/src/app/demo-portal/enroll/[token]/page.tsx
+portal,/demo-portal/go/[persona],download/export endpoint,persona,yes,,,0,0,0,0,0,0,0,apps/admin/src/app/demo-portal/go/[persona]/route.ts

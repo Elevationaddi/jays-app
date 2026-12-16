@@ -1,0 +1,1302 @@
+app,route,file,line,kind,type,key,handler
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,46,link,,admin.alerts.all,/admin/alerts
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,49,link,,admin.alerts.unreadOnly,/admin/alerts?unread=1
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,53,form,submit,admin.alerts.markAll,markAdminAlertsRead
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,54,button,submit,admin.alerts.markAll,
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,72,link,,admin.alerts.open,
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,77,form,,,markAdminAlertsRead
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,79,button,submit,admin.alerts.markRead,
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,91,form,,admin.alerts.type.${t},saveAlertPreferences
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,97,checkbox,,admin.alerts.type.${t},show
+admin,/admin/alerts,apps/admin/src/app/admin/alerts/page.tsx,112,button,submit,common.save,
+admin,/admin/analytics,apps/admin/src/app/admin/analytics/page.tsx,56,form,,dashboard.from,
+admin,/admin/analytics,apps/admin/src/app/admin/analytics/page.tsx,58,date/time input,,,from
+admin,/admin/analytics,apps/admin/src/app/admin/analytics/page.tsx,60,date/time input,,,to
+admin,/admin/analytics,apps/admin/src/app/admin/analytics/page.tsx,61,button,,dashboard.apply,
+admin,/admin/analytics,apps/admin/src/app/admin/analytics/page.tsx,155,link,,,/admin/businesses/${b.businessId}
+admin,/admin/bookings,apps/admin/src/app/admin/bookings/page.tsx,43,link,,admin.bookings.all,/admin/bookings
+admin,/admin/bookings,apps/admin/src/app/admin/bookings/page.tsx,47,link,,bookingStatus.${s},/admin/bookings?status=${s}
+admin,/admin/bookings,apps/admin/src/app/admin/bookings/page.tsx,109,link,,common.next,/admin/bookings?${status ? 
+admin,/admin/businesses/[businessId],apps/admin/src/app/admin/businesses/[businessId]/page.tsx,194,link,,admin.business.viewDocument,/admin/businesses/${b.id}/documents/${d.id}
+admin,/admin/businesses/[businessId],apps/admin/src/app/admin/businesses/[businessId]/page.tsx,251,form,,,actOnBusiness
+admin,/admin/businesses/[businessId],apps/admin/src/app/admin/businesses/[businessId]/page.tsx,261,checkbox,,,modes
+admin,/admin/businesses/[businessId],apps/admin/src/app/admin/businesses/[businessId]/page.tsx,270,textarea,,,reason
+admin,/admin/businesses/[businessId],apps/admin/src/app/admin/businesses/[businessId]/page.tsx,278,button,submit,admin.action.${f.action},
+admin,/admin/businesses,apps/admin/src/app/admin/businesses/page.tsx,48,link,,,/admin/businesses?status=${f}
+admin,/admin/businesses,apps/admin/src/app/admin/businesses/page.tsx,99,link,,admin.businesses.open,/admin/businesses/${b.id}
+admin,/admin/businesses,apps/admin/src/app/admin/businesses/page.tsx,111,link,,common.next,/admin/businesses?status=${status}&cursor=${encodeURIComponent(page.nextCursor)}
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,53,form,,,createCampaign
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,68,button,submit,admin.campaigns.create,
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,113,form,,,setCampaignStatus
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,118,select,,admin.campaigns.to.${s},status
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,128,input,,admin.security.reason,reason
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,136,button,,common.save,
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,140,details/disclosure,,promotions.edit,updateCampaign
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,142,form,,,updateCampaign
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,158,button,submit,common.save,
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,192,input,,admin.campaigns.titleAr,titleEn
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,203,input,,admin.campaigns.subtitleEn,titleAr
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,215,input,,admin.campaigns.subtitleAr,subtitleEn
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,224,input,,admin.campaigns.modeLabel,subtitleAr
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,234,select,,admin.campaigns.mode.${m},mode
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,244,date/time input,,promotions.endsAt,startsAt
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,254,date/time input,,admin.campaigns.emirates,endsAt
+admin,/admin/campaigns,apps/admin/src/app/admin/campaigns/page.tsx,268,checkbox,,,emirates
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,96,form,,,setCategoryStatus
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,103,button,submit,admin.content.archive,
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,110,form,,,setCategoryEnabled
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,113,button,submit,admin.content.switchOff,
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,121,form,,,setCategoryReturnable
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,128,button,submit,admin.content.markNonReturnable,
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,146,form,,admin.content.mode,createCategory
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,150,select,,business.mode.${m},mode
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,160,select,,admin.content.noParent,parentId
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,171,input,,admin.content.nameAr,nameEn
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,175,input,,admin.content.slug,nameAr
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,179,input,submit,admin.content.addCategory,slug
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,190,button,submit,admin.content.addCategory,
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,224,form,,,setBrandStatus
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,231,button,submit,admin.content.archive,
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,243,form,,admin.content.addBrand,createBrand
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,248,input,,admin.content.nameAr,nameEn
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,252,input,,admin.content.slug,nameAr
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,256,input,submit,admin.content.addBrand,slug
+admin,/admin/content,apps/admin/src/app/admin/content/page.tsx,267,button,submit,admin.content.addBrand,
+admin,/admin/customers/[userId],apps/admin/src/app/admin/customers/[userId]/page.tsx,125,form,,,restrictCustomer
+admin,/admin/customers/[userId],apps/admin/src/app/admin/customers/[userId]/page.tsx,134,input,submit,admin.customers.reinstate,reason
+admin,/admin/customers/[userId],apps/admin/src/app/admin/customers/[userId]/page.tsx,136,button,submit,admin.customers.reinstate,
+admin,/admin/customers/[userId],apps/admin/src/app/admin/customers/[userId]/page.tsx,148,form,,,resetCustomerTwoFactor
+admin,/admin/customers/[userId],apps/admin/src/app/admin/customers/[userId]/page.tsx,152,input,submit,admin.customers.twoFactorReset,reason
+admin,/admin/customers/[userId],apps/admin/src/app/admin/customers/[userId]/page.tsx,154,button,submit,admin.customers.twoFactorReset,
+admin,/admin/customers,apps/admin/src/app/admin/customers/page.tsx,46,form,,,status
+admin,/admin/customers,apps/admin/src/app/admin/customers/page.tsx,51,input,,admin.customers.search,q
+admin,/admin/customers,apps/admin/src/app/admin/customers/page.tsx,58,button,,clients.find,
+admin,/admin/customers,apps/admin/src/app/admin/customers/page.tsx,62,link,,admin.customers.status.${s},/admin/customers?status=${s}${q ? 
+admin,/admin/customers,apps/admin/src/app/admin/customers/page.tsx,87,link,,admin.customers.noName,/admin/customers/${c.id}
+admin,/admin/customers,apps/admin/src/app/admin/customers/page.tsx,113,link,,common.more,${base}&cursor=${encodeURIComponent(page.nextCursor)}
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,117,link,,admin.exports.${k},/admin/exports/${k}?from=${d?.from ?? params[
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,120,download/export,,admin.exports.${k},/admin/exports/${k}?from=${d?.from ?? params[
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,150,form,,dashboard.from,
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,154,date/time input,,,from
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,159,date/time input,,,to
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,160,button,,joie.adash.apply,
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,170,link,,,
+admin,/admin/dashboard,apps/admin/src/app/admin/dashboard/page.tsx,239,link,,joie.adash.auditLog,/admin/security
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,72,link,,,/admin/businesses/${f.businessId}
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,89,form,,,removeFeatured
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,91,button,submit,admin.featured.remove,
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,105,form,,,addFeatured
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,110,select,,,productId
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,119,button,submit,admin.featured.add,
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,126,form,,,addFeatured
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,130,select,,admin.featured.mode.shop,businessChoice
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,144,button,submit,admin.featured.add,
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,169,input,,,position
+admin,/admin/featured,apps/admin/src/app/admin/featured/page.tsx,182,date/time input,,,endsAt
+admin,/admin/finance/disputes,apps/admin/src/app/admin/finance/disputes/page.tsx,53,link,,admin.bookings.all,/admin/finance/disputes?status=${f}
+admin,/admin/finance/disputes,apps/admin/src/app/admin/finance/disputes/page.tsx,110,form,,,resolveDispute
+admin,/admin/finance/disputes,apps/admin/src/app/admin/finance/disputes/page.tsx,116,input,,admin.finance.note,note
+admin,/admin/finance/disputes,apps/admin/src/app/admin/finance/disputes/page.tsx,125,button,submit,admin.finance.markWon,outcome
+admin,/admin/finance/disputes,apps/admin/src/app/admin/finance/disputes/page.tsx,133,button,submit,admin.finance.markLost,outcome
+admin,/admin/finance/earnings,apps/admin/src/app/admin/finance/earnings/page.tsx,56,link,,admin.bookings.all,/admin/finance/earnings?status=${f}${businessId ? 
+admin,/admin/finance/earnings,apps/admin/src/app/admin/finance/earnings/page.tsx,85,link,,,/admin/finance/earnings?businessId=${e.business.id}
+admin,/admin/finance/earnings,apps/admin/src/app/admin/finance/earnings/page.tsx,131,form,,,openDispute
+admin,/admin/finance/earnings,apps/admin/src/app/admin/finance/earnings/page.tsx,137,input,,admin.finance.amountAed,amount
+admin,/admin/finance/earnings,apps/admin/src/app/admin/finance/earnings/page.tsx,149,input,,admin.finance.reason,reason
+admin,/admin/finance/earnings,apps/admin/src/app/admin/finance/earnings/page.tsx,158,button,submit,admin.finance.openDispute,
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,104,link,,,
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,195,form,,admin.finance.newSetting,createFinanceSetting
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,203,select,,admin.finance.setting.${s.key},key
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,213,input,,,value
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,218,date/time input,,,effectiveAt
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,223,input,submit,admin.finance.schedule,reason
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,225,button,submit,admin.finance.schedule,
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,279,form,,admin.finance.newRule,createFeeRule
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,283,select,,mode.shop,mode
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,290,input,,admin.finance.categoryOptional,businessId
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,294,select,,admin.finance.allCategories,categoryId
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,313,input,,admin.finance.effectiveAt,percent
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,317,date/time input,,,effectiveAt
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,322,input,submit,admin.finance.schedule,reason
+admin,/admin/finance,apps/admin/src/app/admin/finance/page.tsx,324,button,submit,admin.finance.schedule,
+admin,/admin/finance/payments/[paymentId],apps/admin/src/app/admin/finance/payments/[paymentId]/page.tsx,115,form,,,requestRefund
+admin,/admin/finance/payments/[paymentId],apps/admin/src/app/admin/finance/payments/[paymentId]/page.tsx,126,input,,admin.finance.amountAed,amount
+admin,/admin/finance/payments/[paymentId],apps/admin/src/app/admin/finance/payments/[paymentId]/page.tsx,138,input,,admin.finance.reason,reason
+admin,/admin/finance/payments/[paymentId],apps/admin/src/app/admin/finance/payments/[paymentId]/page.tsx,147,button,submit,admin.finance.requestRefund,
+admin,/admin/finance/payments,apps/admin/src/app/admin/finance/payments/page.tsx,64,link,,admin.bookings.all,
+admin,/admin/finance/payments,apps/admin/src/app/admin/finance/payments/page.tsx,92,link,,,/admin/finance/payments/${p.id}
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,86,form,,,runPayouts
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,92,button,submit,admin.finance.runPayouts,
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,127,form,,,releaseHold
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,130,button,submit,admin.finance.release,
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,143,form,,,placeHold
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,148,input,,admin.finance.businessId,businessId
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,159,input,,admin.finance.reason,reason
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,168,button,submit,admin.finance.placeHold,
+admin,/admin/finance/payouts,apps/admin/src/app/admin/finance/payouts/page.tsx,177,link,,admin.bookings.all,/admin/finance/payouts?status=${f}
+admin,/admin/finance/reconciliation,apps/admin/src/app/admin/finance/reconciliation/page.tsx,46,form,,,runReconciliation
+admin,/admin/finance/reconciliation,apps/admin/src/app/admin/finance/reconciliation/page.tsx,49,date/time input,,,date
+admin,/admin/finance/reconciliation,apps/admin/src/app/admin/finance/reconciliation/page.tsx,50,button,submit,admin.finance.recon.run,
+admin,/admin/finance/reconciliation,apps/admin/src/app/admin/finance/reconciliation/page.tsx,132,form,,,resolveReconciliationItem
+admin,/admin/finance/reconciliation,apps/admin/src/app/admin/finance/reconciliation/page.tsx,138,input,,admin.finance.note,note
+admin,/admin/finance/reconciliation,apps/admin/src/app/admin/finance/reconciliation/page.tsx,147,button,submit,admin.finance.recon.markHandled,
+admin,/admin/finance/refunds,apps/admin/src/app/admin/finance/refunds/page.tsx,53,link,,admin.bookings.all,/admin/finance/refunds?status=${f}
+admin,/admin/finance/refunds,apps/admin/src/app/admin/finance/refunds/page.tsx,85,link,,,/admin/finance/payments/${r.paymentId}
+admin,/admin/finance/refunds,apps/admin/src/app/admin/finance/refunds/page.tsx,124,form,,,decideRefund
+admin,/admin/finance/refunds,apps/admin/src/app/admin/finance/refunds/page.tsx,130,input,submit,admin.finance.note,note
+admin,/admin/finance/refunds,apps/admin/src/app/admin/finance/refunds/page.tsx,138,button,submit,admin.finance.approve,decision
+admin,/admin/finance/refunds,apps/admin/src/app/admin/finance/refunds/page.tsx,142,button,submit,admin.finance.withdraw,decision
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,60,form,,admin.tax.from,
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,63,date/time input,,admin.tax.to,from
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,67,date/time input,submit,admin.tax.show,to
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,69,button,submit,admin.tax.show,
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,114,link,,,/admin/finance/tax?businessId=${b.business.id}
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,156,link,,,/admin/finance/tax/${d.id}
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,173,form,,admin.tax.registration,setBusinessTax
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,179,input,,admin.tax.registered,businessId
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,190,radio,,common.yes,taxRegistered
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,193,radio,,common.no,taxRegistered
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,198,input,,,taxId
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,209,input,submit,admin.tax.save,reason
+admin,/admin/finance/tax,apps/admin/src/app/admin/finance/tax/page.tsx,211,button,submit,admin.tax.save,
+admin,/admin/home-services/[businessId],apps/admin/src/app/admin/home-services/[businessId]/page.tsx,43,form,,,decideHomeServices
+admin,/admin/home-services/[businessId],apps/admin/src/app/admin/home-services/[businessId]/page.tsx,52,input,submit,admin.home.reason,reason
+admin,/admin/home-services/[businessId],apps/admin/src/app/admin/home-services/[businessId]/page.tsx,63,button,submit,admin.home.${value},
+admin,/admin/home-services/[businessId],apps/admin/src/app/admin/home-services/[businessId]/page.tsx,104,link,,,/admin/businesses/${businessId}/documents/${p.licenseDocument.id}
+admin,/admin/home-services,apps/admin/src/app/admin/home-services/page.tsx,42,link,,home.status.${f},/admin/home-services?status=${f}
+admin,/admin/home-services,apps/admin/src/app/admin/home-services/page.tsx,70,link,,,/admin/home-services/${p.businessId}
+admin,/admin/home-services,apps/admin/src/app/admin/home-services/page.tsx,93,link,,common.next,/admin/home-services?status=${status}&cursor=${encodeURIComponent(page.nextCursor)}
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,64,form,,,updateLegalDraft
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,71,input,,admin.legal.bodyField.${l},
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,81,textarea,,admin.legal.summary,
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,94,input,submit,common.save,summaryOfChanges
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,101,button,submit,common.save,
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,105,form,,,publishLegalDraft
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,111,date/time input,,,effectiveAt
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,114,checkbox,,,confirm
+admin,/admin/legal/[id],apps/admin/src/app/admin/legal/[id]/page.tsx,117,button,submit,admin.legal.publish,
+admin,/admin/legal,apps/admin/src/app/admin/legal/page.tsx,41,form,submit,admin.legal.importHelp,importLegalDrafts
+admin,/admin/legal,apps/admin/src/app/admin/legal/page.tsx,43,button,submit,admin.legal.import,
+admin,/admin/legal,apps/admin/src/app/admin/legal/page.tsx,77,link,,admin.legal.status.${d.status},/admin/legal/${d.id}
+admin,/admin/legal,apps/admin/src/app/admin/legal/page.tsx,95,link,,admin.legal.editDraft,/admin/legal/${draft.id}
+admin,/admin/legal,apps/admin/src/app/admin/legal/page.tsx,99,form,,,createLegalDraft
+admin,/admin/legal,apps/admin/src/app/admin/legal/page.tsx,102,button,submit,admin.legal.newVersion,
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,53,form,,,setStatus
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,59,select,,admin.monetization.status.${s},status
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,69,input,,admin.monetization.reason,reason
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,77,button,submit,admin.monetization.setStatus,
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,88,link,,admin.serviceFee.title,/admin/monetization/service-fees
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,90,link,,admin.subscriptions.title,/admin/monetization/subscriptions
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,92,link,,admin.ads.title,/admin/monetization/ads
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,94,link,,admin.revenue.title,/admin/monetization/revenue
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,96,link,,admin.shopper.title,/admin/monetization/shopper
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,178,form,,admin.monetization.productKey,schedulePrice
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,181,select,,,productKey
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,191,select,,admin.monetization.interval.${i},interval
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,201,select,,admin.monetization.unit.${u},unit
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,212,input,,admin.monetization.fromPriceLabel,amount
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,223,checkbox,,admin.monetization.fromPriceLabel,fromPrice
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,228,date/time input,,admin.monetization.reason,effectiveAt
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,232,input,submit,admin.monetization.scheduleButton,reason
+admin,/admin/monetization,apps/admin/src/app/admin/monetization/page.tsx,234,button,submit,admin.monetization.scheduleButton,
+admin,/admin/monetization/revenue,apps/admin/src/app/admin/monetization/revenue/page.tsx,63,form,,dashboard.from,
+admin,/admin/monetization/revenue,apps/admin/src/app/admin/monetization/revenue/page.tsx,65,date/time input,,,from
+admin,/admin/monetization/revenue,apps/admin/src/app/admin/monetization/revenue/page.tsx,67,date/time input,,,to
+admin,/admin/monetization/revenue,apps/admin/src/app/admin/monetization/revenue/page.tsx,68,button,,dashboard.apply,
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,75,form,,admin.serviceFee.businessId,
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,77,input,,,business
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,85,button,submit,admin.serviceFee.lookUp,
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,127,form,,,setPricingModel
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,130,select,,admin.serviceFee.model.legacy_commission,model
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,137,select,,,planKey
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,146,input,,,reason
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,147,button,submit,admin.serviceFee.switch,
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,201,form,,admin.serviceFee.mode,createRule
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,203,select,,mode.shop,mode
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,208,select,,,planKey
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,217,input,,,businessId
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,219,input,,,categoryId
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,221,select,,,emirate
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,230,input,,,rate
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,232,date/time input,,,effectiveAt
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,234,input,,,reason
+admin,/admin/monetization/service-fees,apps/admin/src/app/admin/monetization/service-fees/page.tsx,235,button,submit,admin.serviceFee.addRule,
+admin,/admin/monetization/shopper,apps/admin/src/app/admin/monetization/shopper/page.tsx,34,form,,,decide
+admin,/admin/monetization/shopper,apps/admin/src/app/admin/monetization/shopper/page.tsx,37,input,submit,admin.shopper.reason,reason
+admin,/admin/monetization/shopper,apps/admin/src/app/admin/monetization/shopper/page.tsx,46,button,submit,admin.shopper.approve,decision
+admin,/admin/monetization/shopper,apps/admin/src/app/admin/monetization/shopper/page.tsx,51,button,submit,admin.shopper.reject,decision
+admin,/admin/monetization/shopper,apps/admin/src/app/admin/monetization/shopper/page.tsx,56,button,submit,admin.shopper.suspend,decision
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,173,form,,,recordTransfer
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,179,input,,,amount
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,188,input,,,reference
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,197,date/time input,,,receivedOn
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,198,button,submit,admin.subscriptions.record,
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,202,form,,,voidInvoice
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,206,input,,,reason
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,207,button,submit,admin.subscriptions.void,
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,241,form,,,decideTransfer
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,244,button,submit,admin.subscriptions.approve,approve
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,247,button,submit,admin.subscriptions.reject,approve
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,291,form,,,settleRefund
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,294,input,,admin.subscriptions.bankReference,reference
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,301,button,submit,admin.subscriptions.settleRefund,
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,337,form,,,cancelSubscription
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,340,input,,,reason
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,342,checkbox,,admin.subscriptions.cancelNow,immediately
+admin,/admin/monetization/subscriptions/[id],apps/admin/src/app/admin/monetization/subscriptions/[id]/page.tsx,345,button,submit,admin.subscriptions.cancel,
+admin,/admin/monetization/subscriptions,apps/admin/src/app/admin/monetization/subscriptions/page.tsx,42,form,,admin.subscriptions.status,
+admin,/admin/monetization/subscriptions,apps/admin/src/app/admin/monetization/subscriptions/page.tsx,44,select,,admin.subscriptions.all,status
+admin,/admin/monetization/subscriptions,apps/admin/src/app/admin/monetization/subscriptions/page.tsx,52,button,submit,admin.subscriptions.filter,
+admin,/admin/monetization/subscriptions,apps/admin/src/app/admin/monetization/subscriptions/page.tsx,74,link,,,/admin/monetization/subscriptions/${s.id}
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,96,form,,,retryNotification
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,98,button,,admin.notifications.retry,
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,111,details/disclosure,,,saveTemplate
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,117,form,,,saveTemplate
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,129,input,,admin.notifications.templateBody,title
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,141,textarea,,admin.notifications.placeholders,body
+admin,/admin/notifications,apps/admin/src/app/admin/notifications/page.tsx,157,button,,admin.notifications.publish,
+admin,/admin/operations,apps/admin/src/app/admin/operations/page.tsx,65,form,,,setEmirate
+admin,/admin/operations,apps/admin/src/app/admin/operations/page.tsx,68,button,submit,admin.operations.switchOff,
+admin,/admin/orders,apps/admin/src/app/admin/orders/page.tsx,44,link,,admin.bookings.all,/admin/orders
+admin,/admin/orders,apps/admin/src/app/admin/orders/page.tsx,47,link,,admin.orders.stuck,/admin/orders?stuck=true
+admin,/admin/orders,apps/admin/src/app/admin/orders/page.tsx,51,link,,merchantOrderStatus.${s},/admin/orders?status=${s}
+admin,/admin/orders,apps/admin/src/app/admin/orders/page.tsx,81,link,,,/admin/businesses/${o.business.id}
+admin,/admin/orders,apps/admin/src/app/admin/orders/page.tsx,113,link,,common.more,"/admin/orders?${new URLSearchParams({
+              ...(status ? { status } : {}),
+              ...(stuck ? { stuck: "
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,124,form,,,cancelPromotion
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,129,input,,admin.pilot.cancelReason,reason
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,136,button,submit,admin.pilot.cancel,
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,153,form,,admin.pilot.businessId,createPromotion
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,156,input,,admin.pilot.approval,businessId
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,160,input,,admin.pilot.startsAt,founderApproval
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,170,date/time input,submit,admin.pilot.addButton,startsAt
+admin,/admin/pilot,apps/admin/src/app/admin/pilot/page.tsx,172,button,submit,admin.pilot.addButton,
+admin,/admin/products/[productId],apps/admin/src/app/admin/products/[productId]/page.tsx,147,form,,,actOnProduct
+admin,/admin/products/[productId],apps/admin/src/app/admin/products/[productId]/page.tsx,154,textarea,,,reason
+admin,/admin/products/[productId],apps/admin/src/app/admin/products/[productId]/page.tsx,162,button,submit,admin.productAction.${a},
+admin,/admin/products,apps/admin/src/app/admin/products/page.tsx,46,link,,,/admin/products?status=${f}
+admin,/admin/products,apps/admin/src/app/admin/products/page.tsx,86,link,,admin.businesses.open,/admin/products/${p.id}
+admin,/admin/products,apps/admin/src/app/admin/products/page.tsx,98,link,,common.next,/admin/products?status=${status}&cursor=${encodeURIComponent(page.nextCursor)}
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,48,form,,,status
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,53,input,,promotions.code,q
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,61,button,,clients.find,
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,65,link,,admin.customers.status.all,/admin/promotions?status=${s}
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,105,form,,,pausePromo
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,112,input,,admin.security.reason,reason
+admin,/admin/promotions,apps/admin/src/app/admin/promotions/page.tsx,120,button,,admin.promotions.lift,
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,49,link,,admin.reviews.${f},/admin/reviews?filter=${f}
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,67,link,,,/admin/businesses/${r.business.id}
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,92,form,,,moderateReview
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,98,input,,admin.reviews.reason,reason
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,107,button,,admin.reviews.hide,action
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,111,button,,admin.reviews.restore,action
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,116,button,,admin.reviews.dismiss,action
+admin,/admin/reviews,apps/admin/src/app/admin/reviews/page.tsx,126,link,,common.more,${back}&cursor=${encodeURIComponent(page.nextCursor)}
+admin,/admin/security,apps/admin/src/app/admin/security/page.tsx,72,form,,,changeAdminStatus
+admin,/admin/security,apps/admin/src/app/admin/security/page.tsx,82,input,,,reason
+admin,/admin/security,apps/admin/src/app/admin/security/page.tsx,89,button,submit,,
+admin,/admin/services,apps/admin/src/app/admin/services/page.tsx,46,link,,,/admin/services?status=${f}
+admin,/admin/services,apps/admin/src/app/admin/services/page.tsx,89,form,,,actOnService
+admin,/admin/services,apps/admin/src/app/admin/services/page.tsx,101,input,,admin.services.reason,reason
+admin,/admin/services,apps/admin/src/app/admin/services/page.tsx,110,button,submit,,
+admin,/admin/services,apps/admin/src/app/admin/services/page.tsx,131,link,,common.next,/admin/services?status=${status}&cursor=${encodeURIComponent(page.nextCursor)}
+admin,/admin/settings/incidents/[incidentId],apps/admin/src/app/admin/settings/incidents/[incidentId]/page.tsx,76,form,,,updateIncident
+admin,/admin/settings/incidents/[incidentId],apps/admin/src/app/admin/settings/incidents/[incidentId]/page.tsx,80,textarea,,,note
+admin,/admin/settings/incidents/[incidentId],apps/admin/src/app/admin/settings/incidents/[incidentId]/page.tsx,83,button,submit,admin.incidents.addNote,status
+admin,/admin/settings/incidents/[incidentId],apps/admin/src/app/admin/settings/incidents/[incidentId]/page.tsx,87,button,submit,admin.incidents.contain,status
+admin,/admin/settings/incidents/[incidentId],apps/admin/src/app/admin/settings/incidents/[incidentId]/page.tsx,91,button,submit,admin.incidents.resolve,status
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,32,link,,admin.settings.title,/admin/settings
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,54,link,,,/admin/settings/incidents/${i.id}
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,66,form,,admin.incidents.field.title,createIncident
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,69,input,,,title
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,73,select,,admin.incidents.severity.${s},severity
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,83,textarea,,,summary
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,86,checkbox,,admin.incidents.field.personalData,personalData
+admin,/admin/settings/incidents,apps/admin/src/app/admin/settings/incidents/page.tsx,88,button,submit,admin.incidents.new,
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,37,link,,admin.settings.incidentsLink,/admin/settings/incidents
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,42,link,,admin.settings.riskLink,/admin/settings/risk
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,97,form,,,setSwitch
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,102,input,,,reason
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,107,input,,,confirm
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,119,input,,,messageEn
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,123,input,,,messageAr
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,127,button,submit,admin.settings.turnOn,
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,208,link,,admin.settings.manageCommission,/admin/finance
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,211,link,,admin.nav.operations,/admin/operations
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,214,link,,admin.nav.content,/admin/content
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,217,link,,admin.nav.pilot,/admin/pilot
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,220,link,,admin.nav.legal,/admin/legal
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,223,link,,admin.settings.incidentsLink,/admin/settings/incidents
+admin,/admin/settings,apps/admin/src/app/admin/settings/page.tsx,226,link,,admin.settings.riskLink,/admin/settings/risk
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,37,link,,admin.settings.title,/admin/settings
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,63,link,,admin.risk.subject,/admin/businesses/${f.subjectId}
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,67,link,,admin.risk.subject,/admin/customers/${f.subjectId}
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,78,form,,,reviewRiskFlag
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,82,input,,,note
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,85,button,submit,admin.risk.dismiss,status
+admin,/admin/settings/risk,apps/admin/src/app/admin/settings/risk/page.tsx,93,button,submit,admin.risk.action,status
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,87,form,,,ticketAttachment
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,90,button,submit,,
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,102,form,,,ticketMessage
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,106,textarea,,admin.support.asNote,body
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,109,checkbox,,admin.support.asNote,internal
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,112,button,,admin.support.send,
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,141,form,,,ticketAction
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,143,button,,admin.support.assignToMe,action
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,148,form,,,ticketAction
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,150,button,,admin.support.unassign,action
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,155,form,,,ticketAction
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,157,button,,admin.support.resolve,action
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,161,form,,,ticketPriority
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,165,select,,ticketPriority.${p},priority
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,173,button,,admin.support.setPriority,
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,175,form,,,ticketEscalate
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,179,select,,ticketEscalation.${e},escalation
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,189,textarea,,admin.support.escalateHint,reason
+admin,/admin/support/[ticketId],apps/admin/src/app/admin/support/[ticketId]/page.tsx,199,button,,admin.support.escalate,
+admin,/admin/support,apps/admin/src/app/admin/support/page.tsx,41,link,,admin.support.queue.${q},/admin/support?queue=${q}
+admin,/admin/support,apps/admin/src/app/admin/support/page.tsx,70,link,,,/admin/support/${t.id}
+admin,/admin/support,apps/admin/src/app/admin/support/page.tsx,102,link,,common.more,/admin/support?queue=${queue}&cursor=${encodeURIComponent(page.nextCursor)}
+portal,/demo-portal/confirm/[persona],apps/admin/src/app/demo-portal/confirm/[persona]/page.tsx,14,form,submit,,
+portal,/demo-portal/confirm/[persona],apps/admin/src/app/demo-portal/confirm/[persona]/page.tsx,15,button,submit,,
+portal,/demo-portal/confirm/[persona],apps/admin/src/app/demo-portal/confirm/[persona]/page.tsx,20,link,,Back to the demo portal,/demo-portal
+portal,/demo-portal/enroll/[token],apps/admin/src/app/demo-portal/enroll/[token]/page.tsx,30,link,,Go to the demo portal,/demo-portal
+portal,/demo-portal/enroll/[token],apps/admin/src/app/demo-portal/enroll/[token]/page.tsx,64,link,,open in authenticator app,
+portal,/demo-portal/enroll/[token],apps/admin/src/app/demo-portal/enroll/[token]/page.tsx,68,form,,,confirmEnrollment
+portal,/demo-portal/enroll/[token],apps/admin/src/app/demo-portal/enroll/[token]/page.tsx,72,input,submit,Confirm and sign in,code
+portal,/demo-portal/enroll/[token],apps/admin/src/app/demo-portal/enroll/[token]/page.tsx,83,button,submit,Confirm and sign in,
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,47,form,submit,Sign out,signOutPortal
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,49,button,submit,Sign out,
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,79,link,,,/demo-portal/go/${persona}
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,146,form,,,signInPortal
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,150,input,,Authenticator code,label
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,160,input,submit,Sign in,code
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,171,button,submit,Sign in,
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,183,form,,Your name,bootstrapPortal
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,186,input,submit,Continue,label
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,188,button,submit,Continue,
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,250,link,,business registration,${urls.business}/demo/enter?signout=1&next=/register
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,304,form,,,revokeOperator
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,306,button,submit,Revoke,
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,311,form,,,revokeOperator
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,313,button,submit,,
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,323,form,,Tester name,addOperator
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,326,input,submit,Add tester,label
+portal,/demo-portal,apps/admin/src/app/demo-portal/page.tsx,328,button,submit,Add tester,
+admin,/invite/mfa,apps/admin/src/app/invite/mfa/page.tsx,39,form,,admin.totp,confirmMfa
+admin,/invite/mfa,apps/admin/src/app/invite/mfa/page.tsx,42,input,submit,admin.invite.confirm,totpCode
+admin,/invite/mfa,apps/admin/src/app/invite/mfa/page.tsx,54,button,submit,admin.invite.confirm,
+admin,/invite,apps/admin/src/app/invite/page.tsx,20,form,,,acceptInvite
+admin,/invite,apps/admin/src/app/invite/page.tsx,24,input,,,password
+admin,/invite,apps/admin/src/app/invite/page.tsx,37,button,submit,common.continue,
+admin,/setup,apps/admin/src/app/setup/page.tsx,38,link,,common.signIn,/sign-in
+admin,/setup,apps/admin/src/app/setup/page.tsx,46,form,,admin.setup.email,createFirstAdmin
+admin,/setup,apps/admin/src/app/setup/page.tsx,49,input,,admin.setup.name,email
+admin,/setup,apps/admin/src/app/setup/page.tsx,53,input,submit,admin.setup.submit,displayName
+admin,/setup,apps/admin/src/app/setup/page.tsx,62,button,submit,admin.setup.submit,
+admin,/sign-in,apps/admin/src/app/sign-in/page.tsx,19,form,,,adminSignIn
+admin,/sign-in,apps/admin/src/app/sign-in/page.tsx,27,input,,auth.password,email
+admin,/sign-in,apps/admin/src/app/sign-in/page.tsx,39,input,,admin.totp,password
+admin,/sign-in,apps/admin/src/app/sign-in/page.tsx,49,input,submit,common.signIn,totpCode
+admin,/sign-in,apps/admin/src/app/sign-in/page.tsx,61,button,submit,common.signIn,
+admin,component,apps/admin/src/components/DemoSwitcher.tsx,14,details/disclosure,,Demo accounts,${portal}/demo-portal
+admin,component,apps/admin/src/components/DemoSwitcher.tsx,18,link,,Return to Demo Portal,${portal}/demo-portal
+admin,component,apps/admin/src/components/DemoSwitcher.tsx,21,link,,,${portal}/demo-portal/go/${persona}
+admin,component,apps/admin/src/components/DrawerShell.tsx,65,button,button,,setOpen
+admin,component,apps/admin/src/components/DrawerShell.tsx,76,button,button,,close
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,42,form,,,action
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,65,select,,admin.customers.purpose.${p},purpose
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,75,input,submit,admin.customers.issueCode,reason
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,77,button,submit,admin.customers.issueCode,
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,88,form,,admin.security.invited,action
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,105,input,,admin.security.displayName,email
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,109,input,,admin.roles,displayName
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,116,checkbox,,role.${r},roles
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,124,input,submit,admin.security.invite,reason
+admin,component used by 2 route(s),apps/admin/src/components/OnceForms.tsx,126,button,submit,admin.security.invite,
+admin,component used by 48 route(s),apps/admin/src/components/PageHead.tsx,23,link,,,
+admin,component used by 1 route(s),apps/admin/src/components/PrintButton.tsx,6,button,button,,window.print
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,236,link,,,/admin/dashboard
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,243,link,,,/admin/dashboard
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,258,link,,accessibleLabel,
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,283,form,,,setLanguage
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,286,button,submit,,
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,292,form,submit,,signOut
+admin,component used by 48 route(s),apps/admin/src/components/Shell.tsx,293,button,submit,,
+admin,component used by 4 route(s),apps/admin/src/components/TopBar.tsx,18,link,,,
+admin,component used by 4 route(s),apps/admin/src/components/TopBar.tsx,23,form,,,setLanguage
+admin,component used by 4 route(s),apps/admin/src/components/TopBar.tsx,26,button,submit,,
+admin,component used by 4 route(s),apps/admin/src/components/TopBar.tsx,33,form,submit,,signOut
+admin,component used by 4 route(s),apps/admin/src/components/TopBar.tsx,34,button,submit,,
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,63,form,,,changeMyPassword
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,67,input,,auth.newPassword,currentPassword
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,77,input,,,newPassword
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,87,button,submit,account.changePassword,
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,101,form,,,disableTwoFactor
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,106,input,,auth.twoFactor.code,password
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,116,input,submit,account.twoFactor.disable,code
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,127,button,submit,account.twoFactor.disable,
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,133,form,,,enableTwoFactor
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,142,link,,account.twoFactor.openApp,
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,146,input,submit,account.twoFactor.enable,code
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,157,button,submit,account.twoFactor.enable,
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,162,form,,,startTwoFactor
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,165,button,submit,account.twoFactor.start,
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,184,form,,,signOutDevice
+business,/business/[businessId]/account,apps/business/src/app/business/[businessId]/account/page.tsx,187,button,submit,account.signOutDevice,
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,103,details/disclosure,,ads.book,bookAd
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,105,form,,,bookAd
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,111,select,,,productId
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,123,select,,,serviceId
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,135,select,,,categoryId
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,147,select,,,emirateCode
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,158,date/time input,,,startDate
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,170,input,,,units
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,179,button,submit,ads.book,
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,242,form,,,payAd
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,245,button,submit,ads.pay,
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,249,form,,,payAd
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,253,button,submit,billing.payFail,
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,257,form,,,cancelAd
+business,/business/[businessId]/ads,apps/business/src/app/business/[businessId]/ads/page.tsx,260,button,submit,ads.cancel,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,173,form,,,resumePlan
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,175,button,submit,billing.resume,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,180,details/disclosure,,billing.cancel,cancelPlan
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,185,form,,,cancelPlan
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,189,textarea,,,reason
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,191,button,submit,billing.cancelConfirm,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,234,form,,,payInvoice
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,237,button,submit,billing.pay,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,241,form,,,payInvoice
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,245,button,submit,billing.payFail,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,313,form,,,choosePlan
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,331,button,submit,billing.chooseWithAddons,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,339,form,,,action
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,342,select,,billing.interval,interval
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,349,button,submit,,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,414,form,,,buyAddon
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,418,select,,billing.addons.quantity,quantity
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,428,button,submit,billing.addons.add,
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,434,form,,,scheduleAddon
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,437,select,,billing.addons.renewWith,quantity
+business,/business/[businessId]/billing,apps/business/src/app/business/[businessId]/billing/page.tsx,448,button,submit,billing.addons.renewWith,
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,129,form,,,bookingAction
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,132,button,submit,booking.action.${x},
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,138,form,,,updateTravel
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,141,button,submit,travel.mark.${next},
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,149,form,,,bookingAction
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,155,input,,calendar.cancelReason,reason
+business,/business/[businessId]/calendar/[bookingId],apps/business/src/app/business/[businessId]/calendar/[bookingId]/page.tsx,162,button,submit,booking.action.cancel,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,239,link,,joie.cal.${v},
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,250,link,,staff.addBlock,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,253,link,,joie.cal.newBooking,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,279,link,,joie.cal.prev,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,287,link,,joie.cal.next,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,294,link,,joie.cal.today,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,297,form,,calendar.date,base
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,302,date/time input,,calendar.branch,date
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,308,select,,calendar.allBranches,branch
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,318,button,submit,calendar.show,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,336,link,,common.cancel,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,339,form,,,addBlock
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,344,select,,,staffId
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,354,date/time input,,block.to,startsAt
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,365,date/time input,,block.kind,endsAt
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,376,select,,block.kind.${k},kind
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,386,input,submit,staff.addBlock,reason
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,388,button,submit,staff.addBlock,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,399,link,,common.cancel,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,403,form,,calendar.branch,createManualBooking
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,407,select,,,branchId
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,421,select,,common.minutes,serviceId
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,431,select,,,staffId
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,441,date/time input,,manual.customerName,time
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,445,input,,manual.customerPhone,customerName
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,449,input,,manual.note,customerPhone
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,453,input,submit,manual.create,note
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,455,button,submit,manual.create,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,557,form,,,removeBlock
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,562,button,submit,block.remove,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,570,link,,joie.dash.homeVisit,${base}/${b.id}
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,609,link,,,
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,615,link,,,${base}/${b.id}
+business,/business/[businessId]/calendar,apps/business/src/app/business/[businessId]/calendar/page.tsx,659,link,,joie.cal.monthNoteHome,
+business,/business/[businessId]/clients/[userId],apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx,55,link,,clients.title,
+business,/business/[businessId]/clients/[userId],apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx,87,link,,,
+business,/business/[businessId]/clients/[userId],apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx,116,form,,,saveClientNote
+business,/business/[businessId]/clients/[userId],apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx,121,textarea,,clients.tags,note
+business,/business/[businessId]/clients/[userId],apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx,131,input,,,tags
+business,/business/[businessId]/clients/[userId],apps/business/src/app/business/[businessId]/clients/[userId]/page.tsx,134,button,submit,common.save,
+business,/business/[businessId]/clients,apps/business/src/app/business/[businessId]/clients/page.tsx,50,form,,clients.search,path
+business,/business/[businessId]/clients,apps/business/src/app/business/[businessId]/clients/page.tsx,54,input,,clients.search,q
+business,/business/[businessId]/clients,apps/business/src/app/business/[businessId]/clients/page.tsx,64,input,,clients.tag,tag
+business,/business/[businessId]/clients,apps/business/src/app/business/[businessId]/clients/page.tsx,71,button,,clients.find,
+business,/business/[businessId]/clients,apps/business/src/app/business/[businessId]/clients/page.tsx,92,link,,,${path}/${c.userId}
+business,/business/[businessId]/clients,apps/business/src/app/business/[businessId]/clients/page.tsx,113,link,,common.more,${path}?${filter.toString()}${filter.size ? 
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,287,form,,dashboard.from,
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,292,date/time input,,,from
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,297,date/time input,,dashboard.apply,to
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,299,button,,dashboard.apply,
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,301,link,,dashboard.statement,/business/${businessId}/finance/statement?from=${d.from}&to=${d.to}
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,335,link,,joie.dash.openCalendar,/business/${businessId}/calendar
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,341,link,,joie.dash.homeVisit,/business/${businessId}/calendar/${b.id}
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,363,link,,joie.dash.allOrders,/business/${businessId}/orders
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,369,link,,joie.dash.itemsN,/business/${businessId}/orders/${o.id}
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,397,link,,,
+business,/business/[businessId]/dashboard,apps/business/src/app/business/[businessId]/dashboard/page.tsx,411,link,,business.nav.finance,/business/${businessId}/finance
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,42,button,submit,delivery.save,
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,50,form,,,saveDeliveryZones
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,71,checkbox,,,
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,83,input,,delivery.fee,
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,96,input,,delivery.freeOver,
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,108,input,,delivery.minDays,
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,118,input,,delivery.maxDays,
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,146,form,,,saveReturnPolicy
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,150,input,,returnPolicy.noteEn,windowDays
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,164,textarea,,returnPolicy.noteAr,noteEn
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,174,textarea,submit,returnPolicy.excluded,noteAr
+business,/business/[businessId]/delivery,apps/business/src/app/business/[businessId]/delivery/page.tsx,184,button,submit,common.save,
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,92,link,,finance.view.documents,${path}?view=documents
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,96,link,,finance.payoutAccount.title,#payout-account
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,151,link,,finance.view.${v},${path}?view=${v}
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,219,link,,,/business/${businessId}/orders/${e.merchantOrderId}
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,300,link,,,${path}/documents/${d.id}
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,401,link,,common.next,${path}?view=${view}&cursor=${encodeURIComponent(nextCursor)}
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,435,form,,,startPayoutOnboarding
+business,/business/[businessId]/finance,apps/business/src/app/business/[businessId]/finance/page.tsx,437,button,submit,,
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,57,link,,joie.inv.export,${path}/export
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,57,download/export,,joie.inv.export,${path}/export
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,74,link,,inventory.all,${path}?l
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,77,link,,inventory.lowOnly,${path}?low=1
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,100,form,,,adjustStock
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,104,button,submit,joie.inv.minus,
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,115,form,,,adjustStock
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,119,button,submit,joie.inv.plus,
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,138,details/disclosure,,joie.inv.more,adjustStock
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,140,form,,inventory.delta,adjustStock
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,145,input,,inventory.delta,delta
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,160,select,,stockReason.${r},reason
+business,/business/[businessId]/inventory,apps/business/src/app/business/[businessId]/inventory/page.tsx,167,button,submit,inventory.adjust,
+business,/business/[businessId]/notifications,apps/business/src/app/business/[businessId]/notifications/page.tsx,35,form,,,markAlertsRead
+business,/business/[businessId]/notifications,apps/business/src/app/business/[businessId]/notifications/page.tsx,37,button,submit,alerts.markRead,
+business,/business/[businessId]/notifications,apps/business/src/app/business/[businessId]/notifications/page.tsx,52,link,,alerts.open,
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,129,link,,business.nav.storefront,/business/${businessId}/storefront
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,151,form,,,submitForReview
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,153,button,submit,onboarding.resubmit,
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,166,form,,,saveLegalProfile
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,171,input,,onboarding.legal.licenseNumber,legalName
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,184,input,,onboarding.legal.licenseExpiry,tradeLicenseNumber
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,195,date/time input,,onboarding.legal.licenseAuthority,licenseExpiry
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,208,input,,,licenseAuthority
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,217,checkbox,,,taxRegistered
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,226,input,,,taxId
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,244,select,,,emirate
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,261,input,,onboarding.address.street,area
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,271,input,,onboarding.address.building,street
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,281,input,,onboarding.address.unit,building
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,295,input,submit,onboarding.save,unit
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,303,button,submit,onboarding.save,
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,332,link,,onboarding.documents.download,/business/${businessId}/documents/${d.id}/download
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,334,download/export,,onboarding.documents.download,/business/${businessId}/documents/${d.id}/download
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,340,form,,,removeDocument
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,343,button,submit,onboarding.documents.remove,
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,362,select,,document.kind.${k},kind
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,372,upload,submit,onboarding.documents.upload,file
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,381,button,submit,onboarding.documents.upload,
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,402,link,,legal.version,/legal/merchant_agreement
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,425,form,,,acceptAgreement
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,447,checkbox,,,accept
+business,/business/[businessId]/onboarding,apps/business/src/app/business/[businessId]/onboarding/page.tsx,450,button,submit,common.continue,
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,86,link,,fulfil.track,
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,94,form,,,fulfil
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,97,button,,fulfil.process,
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,101,form,,,fulfil
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,109,button,,fulfil.partnerShip,
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,113,form,,fulfil.ship,fulfil
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,120,input,,fulfil.trackingNumber,carrier
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,124,input,,fulfil.trackingUrl,trackingNumber
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,135,input,,fulfil.markShipped,trackingUrl
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,143,button,,fulfil.markShipped,
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,147,form,,,fulfil
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,150,button,,fulfil.markDelivered,
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,154,form,,,fulfil
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,161,input,,fulfil.cancelConfirm,reason
+business,/business/[businessId]/orders/[orderId],apps/business/src/app/business/[businessId]/orders/[orderId]/page.tsx,163,button,,fulfil.cancelConfirm,
+business,/business/[businessId]/orders,apps/business/src/app/business/[businessId]/orders/page.tsx,53,link,,admin.products.filter.all,
+business,/business/[businessId]/orders,apps/business/src/app/business/[businessId]/orders/page.tsx,58,link,,merchantOrderStatus.${s},${path}?status=${s}
+business,/business/[businessId]/orders,apps/business/src/app/business/[businessId]/orders/page.tsx,75,link,,orders.items.one,${path}/${o.id}
+business,/business/[businessId]/orders,apps/business/src/app/business/[businessId]/orders/page.tsx,107,link,,common.next,"${path}?${new URLSearchParams({ ...(status ? { status } : {}), cursor: page.nextCursor })}"
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,83,button,submit,product.archive,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,88,button,submit,product.save,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,93,button,submit,product.submit,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,105,form,,,archiveProduct
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,108,form,,,submitProduct
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,134,form,,,removeProductImage
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,137,button,submit,product.images.remove,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,153,form,,product.images.add,uploadProductImage
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,158,upload,,,file
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,166,button,submit,product.images.add,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,176,form,,,updateProduct
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,199,details/disclosure,,products.available,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,212,form,,,updateVariant
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,218,button,submit,product.variant.save,
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,221,button,submit,product.variant.archive,archive
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,230,details/disclosure,,product.variant.add,addVariant
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,232,form,,,addVariant
+business,/business/[businessId]/products/[productId],apps/business/src/app/business/[businessId]/products/[productId]/page.tsx,235,button,submit,product.variant.add,
+business,/business/[businessId]/products/new,apps/business/src/app/business/[businessId]/products/new/page.tsx,34,form,,,createProduct
+business,/business/[businessId]/products/new,apps/business/src/app/business/[businessId]/products/new/page.tsx,49,link,,common.cancel,/business/${businessId}/products
+business,/business/[businessId]/products/new,apps/business/src/app/business/[businessId]/products/new/page.tsx,52,button,submit,product.create,
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,55,link,,products.new,${path}/new
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,64,link,,admin.products.filter.all,
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,69,link,,productStatus.${s},
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,75,form,,joie.products.search,path
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,80,search input,,joie.common.search,q
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,96,link,,joie.products.options,${path}/${p.id}
+business,/business/[businessId]/products,apps/business/src/app/business/[businessId]/products/page.tsx,129,link,,common.next,"${path}?${new URLSearchParams({ ...(status ? { status } : {}), ...(q ? { q } : {}), cursor: page.nextCursor })}"
+business,/business/[businessId]/promotions/[promoId],apps/business/src/app/business/[businessId]/promotions/[promoId]/page.tsx,48,link,,promotions.title,/business/${businessId}/promotions
+business,/business/[businessId]/promotions/[promoId],apps/business/src/app/business/[businessId]/promotions/[promoId]/page.tsx,80,link,,promotions.historyKind.${r.kind},
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,118,form,,,createPromo
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,141,button,submit,promotions.create,
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,189,form,,,setPromoStatus
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,193,button,submit,,
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,225,link,,promotions.history,/business/${businessId}/promotions/${p.id}
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,251,details/disclosure,,promotions.edit,updatePromo
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,253,form,,,updatePromo
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,285,button,submit,common.save,
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,332,input,,,code
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,345,select,,promotions.appliesTo.${v},appliesTo
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,355,select,,promotions.type.percent,discountType
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,362,input,,,discountValue
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,373,input,,promotions.minSubtotal,maxDiscount
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,382,input,,promotions.startsAt,minSubtotal
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,391,date/time input,,promotions.endsAt,startsAt
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,401,date/time input,,promotions.usageLimit,endsAt
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,411,input,,promotions.perCustomer,usageLimit
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,422,input,,promotions.campaign,perCustomerLimit
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,436,select,,promotions.noCampaign,campaignId
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,461,select,,,
+business,/business/[businessId]/promotions,apps/business/src/app/business/[businessId]/promotions/page.tsx,478,checkbox,,promotions.firstPurchaseLabel,firstPurchaseOnly
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,60,link,,returns.all,
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,64,link,,returnStatus.${s as ,${path}?status=${s}
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,84,link,,orders.title,/business/${businessId}/orders/${r.merchantOrderId}
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,106,form,,,returnAction
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,110,button,,returns.approve,
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,112,form,,,returnAction
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,119,input,,returns.rejectReason,reason
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,128,button,,returns.reject,
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,132,form,,,returnAction
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,136,button,,returns.receive,
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,146,link,,,/business/${businessId}/orders/${r.merchantOrderId}
+business,/business/[businessId]/returns,apps/business/src/app/business/[businessId]/returns/page.tsx,170,link,,common.more,"${path}?${new URLSearchParams({ ...(status ? { status } : {}), cursor: page.nextCursor })}"
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,92,details/disclosure,,reviews.history,replyToReview
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,106,form,,,replyToReview
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,112,input,,reviews.replyPlaceholder,body
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,120,button,,reviews.reply,
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,123,details/disclosure,,reviews.report,reportReview
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,125,form,,,reportReview
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,131,input,,reviews.reportReason,reason
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,140,button,,reviews.sendReport,
+business,/business/[businessId]/reviews,apps/business/src/app/business/[businessId]/reviews/page.tsx,168,link,,common.more,${path}?cursor=${encodeURIComponent(page.nextCursor)}
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,42,input,,addon.titleAr,titleEn
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,54,input,,addon.price,titleAr
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,69,input,,addon.duration,price
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,80,input,,joie.appt.minutes,durationMin
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,109,button,submit,service.archive,archive
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,118,button,submit,service.save,
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,134,link,,home.title,/business/${businessId}/services/home
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,146,form,,,updateService
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,157,button,submit,service.save,
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,183,details/disclosure,submit,addon.edit,updateAddon
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,185,form,submit,addon.save,updateAddon
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,190,button,submit,addon.save,
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,193,button,submit,,status
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,209,form,submit,addon.add,createAddon
+business,/business/[businessId]/services/[serviceId],apps/business/src/app/business/[businessId]/services/[serviceId]/page.tsx,213,button,submit,addon.add,
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,54,button,submit,branch.archive,archive
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,64,button,submit,branch.save,
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,71,form,,,updateBranch
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,92,form,,,removeClosure
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,96,button,submit,closure.remove,
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,104,form,,,addClosure
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,109,date/time input,,closure.to,startsAt
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,113,date/time input,,closure.reason,endsAt
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,117,input,submit,branch.addClosure,reason
+business,/business/[businessId]/services/branches/[branchId],apps/business/src/app/business/[businessId]/services/branches/[branchId]/page.tsx,119,button,submit,branch.addClosure,
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,59,button,submit,home.save,
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,78,form,,,saveHomeServices
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,116,select,,home.emirate,
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,130,input,,home.area,
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,140,input,,home.travelFee,
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,159,input,,,travelBufferMin
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,177,input,,,minOrder
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,203,form,,,submitHomeServices
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,206,button,submit,home.submit,
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,222,input,,home.licenseAuthority,licenseNumber
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,234,input,,home.licenseExpiry,licenseAuthority
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,245,date/time input,,home.licenseDocument,licenseExpiry
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,256,select,,home.noDocument,licenseDocumentId
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,288,upload,,,file
+business,/business/[businessId]/services/home,apps/business/src/app/business/[businessId]/services/home/page.tsx,295,button,submit,home.upload,
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,58,link,,joie.services.branchesN,#branches
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,62,link,,services.add,${path}?panel=service
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,75,link,,common.cancel,
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,77,form,,,createService
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,87,button,submit,service.create,
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,98,link,,common.cancel,
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,100,form,,,createBranch
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,104,button,submit,branch.create,
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,122,link,,joie.appt.minutes,${path}/${s.id}
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,147,link,,services.addBranch,${path}?panel=branch
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,155,link,,branch.closed,${path}/branches/${b.id}
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,184,link,,home.title,${path}/home
+business,/business/[businessId]/services,apps/business/src/app/business/[businessId]/services/page.tsx,193,link,,portfolio.title,${path}/portfolio
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,51,link,,joie.portfolio.uploadAction,${path}?panel=upload#upload
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,69,form,,,removePortfolioPhoto
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,72,button,submit,portfolio.remove,
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,87,link,,joie.portfolio.addTile,${path}?panel=upload#upload
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,96,form,,portfolio.add,uploadPortfolioPhoto
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,101,upload,,,file
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,116,select,,portfolio.anyService,serviceId
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,129,select,,portfolio.anyStaff,staffId
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,142,input,,portfolio.captionAr,captionEn
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,146,input,submit,portfolio.upload,captionAr
+business,/business/[businessId]/services/portfolio,apps/business/src/app/business/[businessId]/services/portfolio/page.tsx,149,button,submit,portfolio.upload,
+business,/business/[businessId]/settings,apps/business/src/app/business/[businessId]/settings/page.tsx,36,checkbox,,,
+business,/business/[businessId]/settings,apps/business/src/app/business/[businessId]/settings/page.tsx,46,form,,,saveSettings
+business,/business/[businessId]/settings,apps/business/src/app/business/[businessId]/settings/page.tsx,60,input,,,lowStockThreshold
+business,/business/[businessId]/settings,apps/business/src/app/business/[businessId]/settings/page.tsx,78,input,,settings.supportPhone,supportEmail
+business,/business/[businessId]/settings,apps/business/src/app/business/[businessId]/settings/page.tsx,89,input,,,supportPhone
+business,/business/[businessId]/settings,apps/business/src/app/business/[businessId]/settings/page.tsx,101,button,submit,common.save,
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,100,form,,,choosePlan
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,104,button,submit,shopper.subscribe,
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,112,details/disclosure,,,saveShopperProfile
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,114,form,,,saveShopperProfile
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,120,checkbox,,,emirates
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,132,input,,,specialties
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,140,textarea,,,bioEn
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,150,textarea,,,bioAr
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,159,button,submit,shopper.submit,
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,185,form,,,applyGiftPartner
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,189,textarea,,,noteEn
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,199,textarea,,,noteAr
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,208,button,submit,shopper.submit,
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,257,form,,,withdrawQuote
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,260,button,submit,shopper.withdraw,
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,270,details/disclosure,,shopper.quoteAction,quoteRequest
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,272,form,,,quoteRequest
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,277,input,,,goods
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,286,input,,,labour
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,295,input,,,delivery
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,306,select,,,floristBusinessId
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,316,input,,,arrangement
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,327,textarea,,,note
+business,/business/[businessId]/shopper,apps/business/src/app/business/[businessId]/shopper/page.tsx,329,button,submit,shopper.sendQuote,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,43,select,,calendar.branch,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,57,date/time input,,block.from,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,67,date/time input,,block.to,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,97,link,,staff.addBlock,#time-off
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,101,button,submit,staff.save,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,114,form,,,saveShifts
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,139,button,submit,staff.saveShifts,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,149,form,,joie.staff.profile,updateStaff
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,162,button,submit,staff.archive,archive
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,185,form,,,removeBlock
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,189,button,submit,block.remove,
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,197,form,,,addBlock
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,203,select,,block.kind.break,kind
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,211,input,,block.from,reason
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,215,date/time input,,block.to,startsAt
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,219,date/time input,submit,staff.addBlock,endsAt
+business,/business/[businessId]/staff/[staffId],apps/business/src/app/business/[businessId]/staff/[staffId]/page.tsx,222,button,submit,staff.addBlock,
+business,/business/[businessId]/staff,apps/business/src/app/business/[businessId]/staff/page.tsx,67,link,,staff.create,${path}?panel=new#new-staff
+business,/business/[businessId]/staff,apps/business/src/app/business/[businessId]/staff/page.tsx,80,link,,,${path}/${s.id}
+business,/business/[businessId]/staff,apps/business/src/app/business/[businessId]/staff/page.tsx,114,link,,joie.staff.setShifts,${path}/${s.id}#shifts
+business,/business/[businessId]/staff,apps/business/src/app/business/[businessId]/staff/page.tsx,120,form,,,createStaff
+business,/business/[businessId]/staff,apps/business/src/app/business/[businessId]/staff/page.tsx,130,button,submit,staff.create,
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,55,button,submit,storefront.save,
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,99,form,,,saveStorefront
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,105,input,,storefront.name.ar,nameEn
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,119,input,,storefront.description.en,nameAr
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,134,textarea,,storefront.description.ar,descriptionEn
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,148,textarea,submit,storefront.save,descriptionAr
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,160,button,submit,storefront.save,
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,222,form,,,uploadStorefrontImage
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,228,upload,,,file
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,236,button,submit,storefront.upload,
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,241,form,,,removeStorefrontImage
+business,/business/[businessId]/storefront,apps/business/src/app/business/[businessId]/storefront/page.tsx,244,button,submit,onboarding.documents.remove,
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,67,link,,business.team.invite,#invite
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,98,form,,,removeMember
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,101,button,submit,business.team.cancelInvite,
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,119,form,,,inviteMember
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,123,input,,business.team.permissions,identifier
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,130,checkbox,,,permissions
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,136,button,submit,business.team.invite,
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,151,form,,,cancelInviteLink
+business,/business/[businessId]/team,apps/business/src/app/business/[businessId]/team/page.tsx,154,button,submit,business.team.cancelInvite,
+business,/business/[businessId]/waitlist,apps/business/src/app/business/[businessId]/waitlist/page.tsx,43,link,,waitlist.status.${s},${path}?status=${s}
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,32,link,,common.retry,/business/gateway
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,74,form,,,respondToInvitation
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,76,button,submit,business.invitation.accept,decision
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,79,button,submit,business.invitation.decline,decision
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,93,link,,business.gateway.create,/business/new
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,117,link,,joie.gw.add,/business/new
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,122,details/disclosure,,joie.gw.leave,leaveBusiness
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,125,form,,business.leave.title,leaveBusiness
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,132,checkbox,,business.leave.confirm,confirm
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,135,button,submit,business.leave.submit,
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,173,form,,,activateMode
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,176,button,submit,joie.gw.activate,
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,182,link,,joie.gw.open,/business/${id}/mode/${mode}
+business,/business/gateway,apps/business/src/app/business/gateway/page.tsx,186,link,,joie.gw.checklist,/business/${id}/onboarding
+business,/business/new,apps/business/src/app/business/new/page.tsx,26,form,,business.new.nameEn,createBusiness
+business,/business/new,apps/business/src/app/business/new/page.tsx,30,input,,business.new.nameAr,nameEn
+business,/business/new,apps/business/src/app/business/new/page.tsx,43,input,,business.new.modes,nameAr
+business,/business/new,apps/business/src/app/business/new/page.tsx,59,radio,,,offer
+business,/business/new,apps/business/src/app/business/new/page.tsx,67,link,,joie.newbiz.cancel,/business/gateway
+business,/business/new,apps/business/src/app/business/new/page.tsx,70,button,submit,joie.newbiz.continue,
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,27,form,,auth.identifier,requestReset
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,30,input,submit,auth.reset.send,identifier
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,40,button,submit,auth.reset.send,
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,45,form,,,confirmReset
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,56,input,,auth.newPassword,code
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,70,input,,,newPassword
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,80,button,submit,auth.reset.submit,
+business,/forgot-password,apps/business/src/app/forgot-password/page.tsx,86,link,,common.back,/sign-in
+business,/register,apps/business/src/app/register/page.tsx,25,form,,,register
+business,/register,apps/business/src/app/register/page.tsx,30,input,,auth.phone.hint,contact
+business,/register,apps/business/src/app/register/page.tsx,47,link,,auth.useEmail,
+business,/register,apps/business/src/app/register/page.tsx,67,checkbox,,,acceptTerms
+business,/register,apps/business/src/app/register/page.tsx,74,checkbox,,,
+business,/register,apps/business/src/app/register/page.tsx,79,button,submit,common.continue,
+business,/register,apps/business/src/app/register/page.tsx,84,link,,common.signIn,/sign-in
+business,/sign-in,apps/business/src/app/sign-in/page.tsx,22,form,,,signIn
+business,/sign-in,apps/business/src/app/sign-in/page.tsx,26,input,,auth.password,identifier
+business,/sign-in,apps/business/src/app/sign-in/page.tsx,47,link,,auth.forgot,/forgot-password
+business,/sign-in,apps/business/src/app/sign-in/page.tsx,53,input,submit,common.signIn,totpCode
+business,/sign-in,apps/business/src/app/sign-in/page.tsx,65,button,submit,common.signIn,
+business,/sign-in,apps/business/src/app/sign-in/page.tsx,70,link,,joie.auth.registerTab,/register
+business,/verify,apps/business/src/app/verify/page.tsx,33,form,,auth.code,verify
+business,/verify,apps/business/src/app/verify/page.tsx,37,input,submit,common.continue,code
+business,/verify,apps/business/src/app/verify/page.tsx,49,button,submit,common.continue,
+business,/verify,apps/business/src/app/verify/page.tsx,53,form,submit,auth.verify.resend,resend
+business,/verify,apps/business/src/app/verify/page.tsx,55,button,submit,auth.verify.resend,
+business,component,apps/business/src/components/BusinessNav.tsx,236,link,,,/business/gateway
+business,component,apps/business/src/components/BusinessNav.tsx,241,link,,"${business.displayName[locale]}. ${t(locale, ",/business/gateway
+business,component,apps/business/src/components/BusinessNav.tsx,256,link,,,/business/${business.id}/mode/${m}
+business,component,apps/business/src/components/BusinessNav.tsx,276,link,,,
+business,component,apps/business/src/components/BusinessNav.tsx,290,form,,,setLanguage
+business,component,apps/business/src/components/BusinessNav.tsx,293,button,submit,,
+business,component,apps/business/src/components/BusinessNav.tsx,299,form,submit,,signOut
+business,component,apps/business/src/components/BusinessNav.tsx,300,button,submit,,
+business,component,apps/business/src/components/DemoSwitcher.tsx,14,details/disclosure,,Demo accounts,${portal}/demo-portal
+business,component,apps/business/src/components/DemoSwitcher.tsx,18,link,,Return to Demo Portal,${portal}/demo-portal
+business,component,apps/business/src/components/DemoSwitcher.tsx,21,link,,,${portal}/demo-portal/go/${persona}
+business,component used by 2 route(s),apps/business/src/components/DirectUploadForm.tsx,73,form,,,
+business,component,apps/business/src/components/DrawerShell.tsx,65,button,button,,setOpen
+business,component,apps/business/src/components/DrawerShell.tsx,76,button,button,,close
+business,component used by 1 route(s),apps/business/src/components/InviteLinkForm.tsx,23,form,,business.team.link.ready,action
+business,component used by 1 route(s),apps/business/src/components/InviteLinkForm.tsx,34,input,,business.team.link.label,
+business,component used by 1 route(s),apps/business/src/components/InviteLinkForm.tsx,47,input,,business.team.permissions,identifier
+business,component used by 1 route(s),apps/business/src/components/InviteLinkForm.tsx,54,checkbox,,,permissions
+business,component used by 1 route(s),apps/business/src/components/InviteLinkForm.tsx,60,button,submit,business.team.link.create,
+business,component used by 2 route(s),apps/business/src/components/PasswordInput.tsx,26,input,button,,
+business,component used by 2 route(s),apps/business/src/components/PasswordInput.tsx,36,button,button,,setVisible
+business,component used by 2 route(s),apps/business/src/components/PrintButton.tsx,6,button,button,,window.print
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,26,input,,product.titleAr,titleEn
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,40,input,,product.descriptionEn,titleAr
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,55,textarea,,product.descriptionAr,descriptionEn
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,69,textarea,,product.category,descriptionAr
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,84,select,,product.category,categoryId
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,103,select,,product.noBrand,brandId
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,114,checkbox,,,returnEligible
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,141,input,,product.variant.nameAr,variantNameEn
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,154,input,,product.variant.sku,variantNameAr
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,167,input,,product.variant.price,sku
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,180,input,,product.variant.compareAt,price
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,193,input,,,compareAt
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,209,select,,taxClass.${c},taxClass
+business,component used by 2 route(s),apps/business/src/components/ProductFields.tsx,219,input,,,lowStockThreshold
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,24,checkbox,,,
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,29,date/time input,,branch.opens,
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,39,date/time input,,branch.closes,
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,73,input,,branch.nameAr,nameEn
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,87,input,,branch.emirate,nameAr
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,101,select,,,emirate
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,111,input,,branch.street,area
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,122,input,,branch.building,street
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,133,input,,branch.latitude,building
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,144,input,,branch.longitude,latitude
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,155,input,,,longitude
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,194,input,,service.titleEn,
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,212,input,,service.titleAr,titleEn
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,226,input,,service.descriptionEn,titleAr
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,241,textarea,,service.descriptionAr,descriptionEn
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,255,textarea,,service.category,descriptionAr
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,270,select,,,categoryId
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,285,input,,,price
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,330,select,,service.location.${m},locationMode
+business,component used by 4 route(s),apps/business/src/components/ScheduleFields.tsx,355,checkbox,,,branchIds
+business,component used by 2 route(s),apps/business/src/components/StaffFields.tsx,24,input,,staff.member,displayName
+business,component used by 2 route(s),apps/business/src/components/StaffFields.tsx,35,select,,staff.noMember,membershipId
+business,component used by 2 route(s),apps/business/src/components/StaffFields.tsx,50,textarea,,staff.bioAr,bioEn
+business,component used by 2 route(s),apps/business/src/components/StaffFields.tsx,61,textarea,,staff.bioHint,bioAr
+business,component used by 2 route(s),apps/business/src/components/StaffFields.tsx,80,checkbox,,,branchIds
+business,component used by 2 route(s),apps/business/src/components/StaffFields.tsx,96,checkbox,,,serviceIds
+business,component used by 12 route(s),apps/business/src/components/TopBar.tsx,18,link,,,
+business,component used by 12 route(s),apps/business/src/components/TopBar.tsx,23,form,,,setLanguage
+business,component used by 12 route(s),apps/business/src/components/TopBar.tsx,26,button,submit,,
+business,component used by 12 route(s),apps/business/src/components/TopBar.tsx,33,form,submit,,signOut
+business,component used by 12 route(s),apps/business/src/components/TopBar.tsx,34,button,submit,,
+business,component used by 35 route(s),apps/business/src/components/Workspace.tsx,59,link,,,
+customer,component,apps/customer/src/components/AfterSales.tsx,32,chips/tabs/segment/picker,,care.rating,
+customer,component,apps/customer/src/components/AfterSales.tsx,41,text input,,care.reviewBody,
+customer,component,apps/customer/src/components/AfterSales.tsx,49,pressable,,care.reviewSubmit,
+customer,component,apps/customer/src/components/AfterSales.tsx,135,pressable,,care.track,void
+customer,component,apps/customer/src/components/AfterSales.tsx,162,text input,,care.cancelReason,
+customer,component,apps/customer/src/components/AfterSales.tsx,168,pressable,,care.cancelConfirm,cancel
+customer,component,apps/customer/src/components/AfterSales.tsx,169,pressable,,common.cancel,setPanel
+customer,component,apps/customer/src/components/AfterSales.tsx,195,pressable,,care.less,set
+customer,component,apps/customer/src/components/AfterSales.tsx,202,pressable,,care.more,set
+customer,component,apps/customer/src/components/AfterSales.tsx,212,switch/checkbox/radio,,returns.faulty,
+customer,component,apps/customer/src/components/AfterSales.tsx,213,text input,,care.returnReason,
+customer,component,apps/customer/src/components/AfterSales.tsx,219,pressable,,care.returnSubmit,requestReturn
+customer,component,apps/customer/src/components/AfterSales.tsx,232,pressable,,common.cancel,setPanel
+customer,component,apps/customer/src/components/AfterSales.tsx,239,pressable,,care.cancel,setPanel
+customer,component,apps/customer/src/components/AfterSales.tsx,246,pressable,,care.return,setPanel
+customer,component,apps/customer/src/components/AfterSales.tsx,266,pressable,,care.help,dispatch
+customer,component,apps/customer/src/components/AppStatus.tsx,37,pressable,,app.updateReload,applyUpdate
+customer,component,apps/customer/src/components/CardPayment.tsx,106,pressable,,checkout.pay,void
+customer,component,apps/customer/src/components/CardPayment.tsx,157,pressable,,payment.openCardPage,void
+customer,component,apps/customer/src/components/CardPayment.tsx,162,pressable,,payment.checkStatus,onSubmitted
+customer,component,apps/customer/src/components/DemoSwitcher.tsx,31,pressable,,,go
+customer,component,apps/customer/src/components/DemoSwitcher.tsx,42,pressable,,Demo accounts,setOpen
+customer,component,apps/customer/src/components/Heart.tsx,46,pressable,,,void
+customer,component,apps/customer/src/components/Invoices.tsx,36,pressable,,,dispatch
+customer,component,apps/customer/src/components/ModeSwitch.tsx,13,pressable,,,dispatch
+customer,component,apps/customer/src/components/PayPage.tsx,91,pressable,,,
+customer,component,apps/customer/src/components/PayPage.tsx,92,pressable,,,
+customer,component,apps/customer/src/components/Picker.tsx,20,pressable,,,onChange
+customer,component,apps/customer/src/components/Picker.tsx,91,pressable,,,onChange
+customer,component,apps/customer/src/components/ProductCard.tsx,94,pressable,,,open
+customer,component,apps/customer/src/components/ProductCard.tsx,109,pressable,,joie.product.soldOut,open
+customer,component,apps/customer/src/components/ProductCard.tsx,134,pressable,,,
+customer,component,apps/customer/src/components/Sponsored.tsx,51,pressable,,sponsored.label,open
+customer,component,apps/customer/src/components/Tabs.tsx,26,pressable,,,dispatch
+customer,component,apps/customer/src/components/VenueServices.tsx,33,pressable,,venue.book,dispatch
+customer,component,apps/customer/src/components/joie.tsx,102,pressable,,joie.emirate.change,dispatch
+customer,component,apps/customer/src/components/joie.tsx,112,pressable,,joie.notifications,dispatch
+customer,component,apps/customer/src/components/joie.tsx,122,pressable,,cart.title,dispatch
+customer,component,apps/customer/src/components/joie.tsx,150,pressable,,,dispatch
+customer,component,apps/customer/src/components/joie.tsx,182,pressable,,,onPress
+customer,component,apps/customer/src/components/joie.tsx,221,pressable,,,onChange
+customer,component,apps/customer/src/components/joie.tsx,257,pressable,,,onChange
+customer,component,apps/customer/src/components/joie.tsx,298,pressable,,,onChange
+customer,component,apps/customer/src/components/joie.tsx,389,pressable,,,onPress
+customer,component,apps/customer/src/components/joie.tsx,418,pressable,,,onAction
+customer,component,apps/customer/src/components/joie.tsx,438,pressable,,,l.onPress
+customer,component,apps/customer/src/components/joie.tsx,465,pressable,,,onPress
+customer,component,apps/customer/src/components/joie.tsx,505,pressable,,common.back,onBack
+customer,component,apps/customer/src/components/joie.tsx,543,pressable,,,onPress
+customer,component,apps/customer/src/components/joie.tsx,640,modal/sheet,,joie.common.close,onClose
+customer,component,apps/customer/src/components/joie.tsx,642,pressable,,joie.common.close,onClose
+customer,component,apps/customer/src/components/joie.tsx,664,pressable,,joie.common.close,onClose
+customer,component,apps/customer/src/components/joie.tsx,705,pressable,,,onPress
+customer,component,apps/customer/src/components/joie.tsx,758,pressable,,,onPress
+customer,component,apps/customer/src/components/joie.tsx,770,switch/checkbox/radio,,,
+customer,component,apps/customer/src/components/joie.tsx,819,pressable,,common.back,onPress
+customer,component,apps/customer/src/components/joie.tsx,846,pressable,,,ref.current
+customer,component,apps/customer/src/components/joie.tsx,859,text input,,,
+customer,component,apps/customer/src/components/joie.tsx,880,pressable,,,onPress
+customer,component,apps/customer/src/components/ui.tsx,90,pressable,,,onPress
+customer,component,apps/customer/src/components/ui.tsx,134,text input,,,
+customer,component,apps/customer/src/components/ui.tsx,200,pressable,,,onChange
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,63,chips/tabs/segment/picker,,account.title,
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,80,pressable,,joie.account.edit,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,90,pressable,,joie.account.orders,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,100,pressable,,joie.account.upcoming,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,115,pressable,,common.signIn,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,124,pressable,,joie.account.orders,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,129,pressable,,joie.account.appointments,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,134,pressable,,joie.account.wishlist,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,140,pressable,,joie.account.savedVenues,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,146,pressable,,joie.account.notifications,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,152,pressable,,joie.account.support,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,159,pressable,,joie.account.language,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,169,pressable,,joie.account.security,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,174,pressable,,joie.account.privacy,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,181,pressable,,joie.account.legal,dispatch
+customer,/account,apps/customer/src/screens/AccountScreen.tsx,188,pressable,,common.signOut,signOut
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,89,chips/tabs/segment/picker,,,dispatch
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,90,pressable,,,dispatch
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,101,chips/tabs/segment/picker,,appointments.upcoming,
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,132,pressable,,waitlist.bookNow,dispatch
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,145,pressable,,waitlist.leave,void
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,165,pressable,,joie.appts.bookServices,dispatch
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,174,pressable,,,dispatch
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,304,pressable,,,dispatch
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,316,chips/tabs/segment/picker,,common.error,
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,326,chips/tabs/segment/picker,,common.error,
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,378,chips/tabs/segment/picker,,bookingStatus.${b.status},
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,445,pressable,,appointments.payNow,void
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,452,chips/tabs/segment/picker,,book.date,
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,468,pressable,,,setSlot
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,485,pressable,,appointments.rescheduleSave,void
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,491,pressable,,common.cancel,setMoving
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,496,pressable,,appointments.reschedule,void
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,507,pressable,,joie.appt.cancelBooking,void
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,517,pressable,,appointments.bookAgain,void
+customer,/appointments /appointments/detail,apps/customer/src/screens/AppointmentsScreen.tsx,545,pressable,,joie.orders.support,dispatch
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,62,pressable,,,dispatch
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,65,chips/tabs/segment/picker,,joie.auth.signInTab,
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,81,text input,,auth.identifier,
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,98,pressable,,auth.usePhone,setChannel
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,109,text input,,auth.password,
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,118,pressable,,joie.auth.hide,setShow
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,128,text input,,auth.twoFactor.code,dispatch
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,139,pressable,,auth.forgot,dispatch
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,148,switch/checkbox/radio,,auth.terms,
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,151,switch/checkbox/radio,,auth.marketing.${c},void
+customer,/auth,apps/customer/src/screens/AuthScreen.tsx,160,pressable,,,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,358,pressable,,,toVenue
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,408,pressable,,joie.pay.pay,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,413,pressable,,book.payFail,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,529,pressable,,joie.book.pickTime,onCta
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,548,pressable,,,goBack
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,582,chips/tabs/segment/picker,,book.branch,setStaffId
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,627,pressable,,joie.book.addonRow,setAddonIds
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,647,switch/checkbox/radio,,,
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,671,pressable,,joie.book.nextAvailable,goNext
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,708,pressable,,,setSlot
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,726,pressable,,waitlist.join,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,756,pressable,,,
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,788,switch/checkbox/radio,,joie.book.covered,setAddressId
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,806,pressable,,,setAddressSheet
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,850,text input,,joie.book.notes,
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,908,text input,,promo.codeOptional,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,921,modal/sheet,,joie.checkout.newAddress,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,926,pressable,,checkout.saveAddress,void
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,934,chips/tabs/segment/picker,,welcome.emirate.choose,
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,944,text input,,checkout.area,
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,949,text input,,checkout.street,
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,954,text input,,checkout.building,onPress
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,980,pressable,,,onPress
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,1043,pressable,,,onChange
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,1056,pressable,,,onChange
+customer,/services/book,apps/customer/src/screens/BookScreen.tsx,1108,pressable,,,onPick
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,91,pressable,,joie.cart.checkout,checkout
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,98,chips/tabs/segment/picker,,,dispatch
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,103,pressable,,,dispatch
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,128,pressable,,joie.cart.browse,dispatch
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,158,pressable,,,dispatch
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,182,chips/tabs/segment/picker,,cart.qty,void
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,191,chips/tabs/segment/picker,,cart.qty,void
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,200,pressable,,cart.remove,void
+customer,/cart,apps/customer/src/screens/CartScreen.tsx,235,pressable,,,onPress
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,201,pressable,,joie.checkout.continue,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,208,pressable,,joie.checkout.continue,setStep
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,213,pressable,,joie.checkout.placeOrder,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,287,pressable,,joie.pay.pay,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,294,pressable,,checkout.payFail,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,316,pressable,,,goBack
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,342,switch/checkbox/radio,,,setAddressId
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,351,pressable,,,setAddressSheet
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,366,switch/checkbox/radio,,joie.checkout.card,undefined
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,373,switch/checkbox/radio,,joie.checkout.wallets,undefined
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,404,pressable,,,
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,414,switch/checkbox/radio,,,
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,453,pressable,,promo.remove,
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,467,text input,,promo.code,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,476,pressable,,promo.apply,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,490,modal/sheet,,joie.checkout.newAddress,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,495,pressable,,checkout.saveAddress,void
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,503,chips/tabs/segment/picker,,welcome.emirate.choose,
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,510,text input,,checkout.area,
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,515,text input,,checkout.street,
+customer,/checkout,apps/customer/src/screens/CheckoutScreen.tsx,520,text input,,checkout.building,
+customer,/documents/detail,apps/customer/src/screens/DocumentScreen.tsx,40,chips/tabs/segment/picker,,common.back,dispatch
+customer,/documents/detail,apps/customer/src/screens/DocumentScreen.tsx,41,pressable,,common.back,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,39,pressable,,legal.review,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,90,chips/tabs/segment/picker,,account.title,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,91,pressable,,account.title,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,103,pressable,,legal.version,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,114,pressable,,legal.acceptAll,void
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,132,pressable,,legal.version,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,171,chips/tabs/segment/picker,,legal.title,dispatch
+customer,/legal /legal/detail,apps/customer/src/screens/LegalScreens.tsx,172,pressable,,legal.title,dispatch
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,33,pressable,,common.retry,navigate
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,53,pressable,,common.retry,retry
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,86,chips/tabs/segment/picker,,,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,87,chips/tabs/segment/picker,,,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,101,pressable,,,open
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,114,pressable,,,open
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,165,chips/tabs/segment/picker,,,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,166,chips/tabs/segment/picker,,,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,183,pressable,,,dispatch
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,226,pressable,,,void
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,303,chips/tabs/segment/picker,,,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,304,chips/tabs/segment/picker,,,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,310,chips/tabs/segment/picker,,near.radius,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,322,pressable,,near.stop,void
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,334,pressable,,near.use,void
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,344,chips/tabs/segment/picker,,search.sort,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,359,pressable,,,dispatch
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,395,pressable,,search.more,void
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,440,chips/tabs/segment/picker,,tab.account,
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,450,pressable,,venues.browse,dispatch
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,458,pressable,,venues.unavailable,dispatch
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,508,pressable,,promo.percentOff,dispatch
+customer,/shop/categories /shop/brands /services/categories /services/venues /saved-venues,apps/customer/src/screens/MarketplaceScreens.tsx,558,pressable,,,f.kind
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,72,pressable,,common.retry,onRetry
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,195,chips/tabs/segment/picker,,,
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,197,chips/tabs/segment/picker,,,
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,198,pressable,,joie.search.products,dispatch
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,213,chips/tabs/segment/picker,,categories.title,
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,409,chips/tabs/segment/picker,,,
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,411,chips/tabs/segment/picker,,,
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,412,pressable,,joie.search.services,dispatch
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,429,pressable,,,t.onPress
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,442,pressable,,joie.home.homeVisits,dispatch
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,500,pressable,,,dispatch
+customer,/shop /services,apps/customer/src/screens/ModeHome.tsx,545,pressable,,,dispatch
+customer,/notifications,apps/customer/src/screens/NotificationsScreen.tsx,60,chips/tabs/segment/picker,,account.title,dispatch
+customer,/notifications,apps/customer/src/screens/NotificationsScreen.tsx,61,pressable,,account.title,dispatch
+customer,/notifications,apps/customer/src/screens/NotificationsScreen.tsx,68,pressable,,joie.inbox.markAll,markAll
+customer,/notifications,apps/customer/src/screens/NotificationsScreen.tsx,81,switch/checkbox/radio,,push.title,
+customer,/notifications,apps/customer/src/screens/NotificationsScreen.tsx,110,pressable,,inbox.open,open
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,66,chips/tabs/segment/picker,,,dispatch
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,67,pressable,,,dispatch
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,78,chips/tabs/segment/picker,,joie.orders.all,
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,102,pressable,,joie.cart.browse,dispatch
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,120,pressable,,,dispatch
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,257,pressable,,,dispatch
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,269,chips/tabs/segment/picker,,common.error,
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,287,chips/tabs/segment/picker,,joie.orders.placed,
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,364,pressable,,joie.orders.support,dispatch
+customer,/orders /orders/detail,apps/customer/src/screens/OrdersScreen.tsx,373,pressable,,joie.orders.buyAgain,dispatch
+customer,/pay,apps/customer/src/screens/PayScreen.tsx,63,pressable,,payment.unavailable,back
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,37,download/export,,,
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,124,chips/tabs/segment/picker,,account.title,dispatch
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,125,pressable,,account.title,dispatch
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,155,switch/checkbox/radio,,privacy.channel.${c},
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,168,switch/checkbox/radio,,privacy.channel.${c},
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,199,pressable,,joie.privacy.request,exportData
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,209,pressable,,legal.title,dispatch
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,231,pressable,,privacy.deleteKeep,keepAccount
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,240,text input,,privacy.deletePassword,
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,247,text input,,privacy.deleteReason,
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,253,pressable,,privacy.deleteConfirm,requestDeletion
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,261,pressable,,common.cancel,setDeleting
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,268,pressable,,privacy.deleteStart,setDeleting
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,331,pressable,,unsubscribe.confirm,confirm
+customer,/privacy /unsubscribe,apps/customer/src/screens/PrivacyScreens.tsx,334,pressable,,common.continue,dispatch
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,152,pressable,,joie.product.viewBasket,dispatch
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,159,pressable,,joie.product.addToBasket,void
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,167,pressable,,common.loading,void
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,180,pressable,,common.loading,
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,227,pressable,,store.back,back
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,235,pressable,,joie.product.gallery,
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,268,pressable,,,dispatch
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,341,pressable,,,setVariantId
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,435,pressable,,joie.product.writeReview,dispatch
+customer,/shop/product,apps/customer/src/screens/ProductScreen.tsx,524,pressable,,,onToggle
+customer,/auth/reset,apps/customer/src/screens/ResetScreen.tsx,37,pressable,,,dispatch
+customer,/auth/reset,apps/customer/src/screens/ResetScreen.tsx,46,text input,,auth.identifier,
+customer,/auth/reset,apps/customer/src/screens/ResetScreen.tsx,53,pressable,,auth.reset.send,void
+customer,/auth/reset,apps/customer/src/screens/ResetScreen.tsx,69,text input,,auth.code,
+customer,/auth/reset,apps/customer/src/screens/ResetScreen.tsx,70,text input,,auth.newPassword,
+customer,/auth/reset,apps/customer/src/screens/ResetScreen.tsx,78,pressable,,auth.reset.submit,void
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,151,chips/tabs/segment/picker,,search.title,dispatch
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,155,pressable,,store.back,dispatch
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,166,text input,,search.query,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,178,pressable,,joie.search.clear,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,198,pressable,,,setSheet
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,216,pressable,,,set
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,231,chips/tabs/segment/picker,,categories.sub,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,266,pressable,,search.sort,setSheet
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,287,pressable,,common.retry,setAttempt
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,302,pressable,,joie.search.clearAll,clearFilters
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,315,pressable,,search.more,void
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,326,modal/sheet,,search.sort,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,329,pressable,,search.sort.${x},clearFilters
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,342,modal/sheet,,search.filters,clearFilters
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,348,pressable,,joie.search.clearAll,clearFilters
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,354,pressable,,joie.search.showResults,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,368,text input,,search.minPrice,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,378,text input,,search.maxPrice,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,388,switch/checkbox/radio,,search.inStock,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,393,switch/checkbox/radio,,search.onSale,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,398,switch/checkbox/radio,,search.fourStars,
+customer,/shop/search,apps/customer/src/screens/SearchScreen.tsx,406,chips/tabs/segment/picker,,search.brand,
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,63,chips/tabs/segment/picker,,account.title,dispatch
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,65,pressable,,account.title,dispatch
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,78,text input,,account.currentPassword,
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,86,text input,,auth.newPassword,
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,96,pressable,,account.changePassword,run
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,124,pressable,,account.signOutDevice,run
+customer,/account/security,apps/customer/src/screens/SecurityScreen.tsx,147,switch/checkbox/radio,,account.notify.${t},
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,125,chips/tabs/segment/picker,,serviceSearch.title,dispatch
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,129,pressable,,store.back,dispatch
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,140,text input,,search.query,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,152,pressable,,joie.search.clear,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,172,pressable,,,setSheet
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,190,pressable,,,set
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,217,pressable,,,set
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,228,pressable,,joie.search.nearMe,near
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,248,pressable,,,set
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,302,pressable,,common.retry,setAttempt
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,320,pressable,,search.more,void
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,331,modal/sheet,,search.filters,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,333,chips/tabs/segment/picker,,search.sort,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,346,chips/tabs/segment/picker,,near.radius,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,361,chips/tabs/segment/picker,,book.where,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,372,switch/checkbox/radio,,search.fourStars,
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,377,pressable,,joie.search.showResults,setSheet
+customer,/services/search,apps/customer/src/screens/ServiceSearchScreen.tsx,393,pressable,,,dispatch
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,106,pressable,,store.back,onBack
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,157,pressable,,joie.store.alsoBooks,dispatch
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,170,chips/tabs/segment/picker,,joie.store.products,
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,286,pressable,,store.back,onBack
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,294,pressable,,,void
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,341,pressable,,,setAddress
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,351,pressable,,joie.store.openShop,dispatch
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,369,chips/tabs/segment/picker,,joie.store.services,
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,401,pressable,,venue.book,dispatch
+customer,/shop/store /services/store,apps/customer/src/screens/StoreScreen.tsx,486,modal/sheet,,joie.store.address,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,37,pressable,,,dispatch
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,66,chips/tabs/segment/picker,,account.title,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,70,pressable,,support.new,dispatch
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,94,pressable,,ticketType.${t.type},dispatch
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,134,pressable,,,dispatch
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,180,chips/tabs/segment/picker,,joie.support.title,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,192,chips/tabs/segment/picker,,support.type,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,199,text input,,support.subject,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,206,text input,,support.body,send
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,216,pressable,,support.send,send
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,303,pressable,,support.attach,void
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,313,text input,,support.reply,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,323,pressable,,support.send,send
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,336,chips/tabs/segment/picker,,joie.support.title,
+customer,/support /support/new /support/detail,apps/customer/src/screens/SupportScreens.tsx,384,pressable,,,open
+customer,/auth/verify,apps/customer/src/screens/VerifyScreen.tsx,54,pressable,,,dispatch
+customer,/auth/verify,apps/customer/src/screens/VerifyScreen.tsx,67,text input,,auth.code,
+customer,/auth/verify,apps/customer/src/screens/VerifyScreen.tsx,75,pressable,,auth.verify.resendIn,void
+customer,/auth/verify,apps/customer/src/screens/VerifyScreen.tsx,90,pressable,,common.continue,void
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,71,pressable,,language.label,dispatch
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,92,pressable,,welcome.emirate.choose,setSheet
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,105,pressable,,,dispatch
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,127,pressable,,common.signIn,dispatch
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,139,modal/sheet,,joie.welcome.chooseEmirate,setSheet
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,143,pressable,,joie.welcome.done,setSheet
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,148,pressable,,common.retry,load
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,168,pressable,,,dispatch
+customer,/welcome,apps/customer/src/screens/WelcomeScreen.tsx,185,pressable,,welcome.location.use,useLocation
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,96,chips/tabs/segment/picker,,,dispatch
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,97,pressable,,,dispatch
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,121,pressable,,joie.product.viewBasket,dispatch
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,141,pressable,,common.retry,setAttempt
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,156,pressable,,wishlist.browse,dispatch
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,169,pressable,,joie.wish.add,void
+customer,/wishlist,apps/customer/src/screens/WishlistScreen.tsx,189,pressable,,wishlist.removeShort,void
