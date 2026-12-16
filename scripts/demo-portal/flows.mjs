@@ -548,7 +548,8 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
   await step('Scenario C: admin reviews and approves a waiting business application', async () => {
     const pending = await call(admin.token, 'GET', '/admin/businesses?status=submitted&limit=20');
     const target = pending.items[0];
-    if (!target) return 'no submitted application left to approve (already approved since the last reset)';
+    if (!target)
+      return 'no submitted application left to approve (already approved since the last reset)';
     let detail = await call(admin.token, 'GET', `/admin/businesses/${target.id}`);
     detail = await call(admin.token, 'POST', `/admin/businesses/${target.id}/actions`, {
       action: 'start_review',

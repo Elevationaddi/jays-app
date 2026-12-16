@@ -396,6 +396,32 @@ async function load(
     return id;
   };
 
+  // A clearly fictional trade licence, through the real (scanned) document upload.
+  async function demoLicence(base: string, ownerAuth: string, key: string, nameEn: string) {
+    const pdf = fictionalPdf(`FICTIONAL DEMO trade licence for ${nameEn}. Not a real document.`);
+    const doc = uploadTicketSchema.parse(
+      (
+        await h
+          .http()
+          .post(`${base}/documents`)
+          .set('Authorization', ownerAuth)
+          .send({
+            kind: 'trade_license',
+            fileName: `demo-licence-${key}.pdf`,
+            contentType: 'application/pdf',
+            sizeBytes: pdf.length,
+          })
+          .expect(status(201))
+      ).body,
+    );
+    await upload(doc, pdf);
+    await h
+      .http()
+      .post(`${base}/documents/${doc.id}/complete`)
+      .set('Authorization', ownerAuth)
+      .expect(status(200));
+  }
+
   async function storefrontImage(
     b: Built,
     purpose: 'storefront_logo' | 'storefront_banner',
@@ -458,31 +484,7 @@ async function load(
     const ownerAuth = await auth(owner);
     const base = `/v1/businesses/${b.businessId}`;
 
-    // A clearly fictional trade licence, through the real (scanned) document upload.
-    const pdf = fictionalPdf(
-      `FICTIONAL DEMO trade licence for ${def.name.en}. Not a real document.`,
-    );
-    const doc = uploadTicketSchema.parse(
-      (
-        await h
-          .http()
-          .post(`${base}/documents`)
-          .set('Authorization', ownerAuth)
-          .send({
-            kind: 'trade_license',
-            fileName: `demo-licence-${def.key}.pdf`,
-            contentType: 'application/pdf',
-            sizeBytes: pdf.length,
-          })
-          .expect(status(201))
-      ).body,
-    );
-    await upload(doc, pdf);
-    await h
-      .http()
-      .post(`${base}/documents/${doc.id}/complete`)
-      .set('Authorization', ownerAuth)
-      .expect(status(200));
+    await demoLicence(base, ownerAuth, def.key, def.name.en);
     const logo = await storefrontImage(b, 'storefront_logo');
     const banner = await storefrontImage(b, 'storefront_banner');
 
@@ -904,6 +906,21 @@ async function load(
     );
     const business = await createBusiness(h, owner.session, ['shop'], name);
     if (status === 'submitted') {
+      // Complete enough to approve from the admin console (licence document and storefront
+      // text), so the review flow can be shown end to end (QA scenario C).
+      await demoLicence(`/v1/businesses/${business.id}`, await auth(owner), key, name.en);
+      const label = JSON.stringify(name);
+      const about = JSON.stringify({
+        en: `${DEMO_LABEL.en}Flowers and beauty gifts, awaiting review.`,
+        ar: `${DEMO_LABEL.ar}زهور وهدايا تجميل، بانتظار المراجعة.`,
+      });
+      await h.db
+        .insertInto('storefronts')
+        .values({ business_id: business.id, name: label, description: about })
+        .onConflict((oc) =>
+          oc.column('business_id').doUpdateSet({ name: label, description: about }),
+        )
+        .execute();
       const now = new Date();
       await h.db
         .updateTable('businesses')
