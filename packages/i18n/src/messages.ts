@@ -21,6 +21,7 @@ const en = {
   'surface.admin': 'Admin console',
   'staging.notice':
     'Private staging. Every business, person, order, booking, review and payment here is fictional demonstration data. Payments are simulated: no card is charged and no money moves.',
+  'staging.noticeLabel': 'Staging notice',
   'language.switch': 'العربية',
   'language.label': 'Language',
 
@@ -3066,6 +3067,7 @@ const ar: Record<MessageKey, string> = {
   'surface.admin': 'لوحة الإدارة',
   'staging.notice':
     'بيئة اختبار خاصة. جميع الأنشطة التجارية والأشخاص والطلبات والحجوزات والتقييمات والمدفوعات هنا بيانات تجريبية وهمية. المدفوعات تجريبية: لا يتم خصم أي بطاقة ولا تُحوَّل أي أموال.',
+  'staging.noticeLabel': 'تنبيه بيئة الاختبار',
   'language.switch': 'English',
   'language.label': 'اللغة',
 

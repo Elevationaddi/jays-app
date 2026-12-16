@@ -290,13 +290,10 @@ export async function BusinessNav({
         <form action={setLanguage}>
           <input type="hidden" name="lang" value={locale === 'ar' ? 'en' : 'ar'} />
           <input type="hidden" name="returnTo" value={returnTo} />
-          <button
-            className="linklike"
-            type="submit"
-            lang={locale === 'ar' ? 'en' : 'ar'}
-            aria-label={t(locale, 'language.label')}
-          >
-            {t(locale, 'language.switch')}
+          <button className="linklike" type="submit">
+            {/* Speech-input users say the visible word, so it stays in the name (WCAG 2.5.3). */}
+            <span className="sr-only">{t(locale, 'language.label')}: </span>
+            <span lang={locale === 'ar' ? 'en' : 'ar'}>{t(locale, 'language.switch')}</span>
           </button>
         </form>
         <form action={signOut}>
