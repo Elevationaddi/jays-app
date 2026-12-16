@@ -40,135 +40,165 @@ export default async function ServicesPage({
   const emirateName = (code: string) =>
     emirates.items.find((e) => e.code === code)?.name[locale] ?? code;
   const branchName = (id: string) => branches.find((b) => b.id === id)?.name[locale] ?? '';
+  const panel = query['panel'] === 'service' || query['panel'] === 'branch' ? query['panel'] : null;
+  const groups = new Map<string, typeof services>();
+  for (const s of services) {
+    const list = groups.get(s.categoryId) ?? [];
+    list.push(s);
+    groups.set(s.categoryId, list);
+  }
+  const categoryName = (id: string) =>
+    categories.items.find((c) => c.id === id)?.name[locale] ?? tr('joie.services.other');
   return (
     <Workspace
       {...frame}
-      intro={tr('services.intro')}
+      subtitle={tr('joie.services.subtitle')}
+      actions={
+        <>
+          <Link className="btn secondary compact" href="#branches">
+            {tr('joie.services.branchesN', { n: branches.length })}
+          </Link>
+          {active.length > 0 ? (
+            <Link className="btn compact" href={`${path}?panel=service`}>
+              {tr('services.add')}
+            </Link>
+          ) : null}
+        </>
+      }
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
     >
-      <div className="split">
-        <div className="stack">
-          <section>
-            <h2>{tr('services.list')}</h2>
-            {services.length === 0 ? (
-              <p className="muted">{tr('services.none')}</p>
-            ) : (
-              <ul className="list">
-                {services.map((s) => (
-                  <li key={s.id} className="row">
-                    <div className="grow">
-                      <Link href={`${path}/${s.id}`}>
-                        <strong>{s.title[locale]}</strong>
-                      </Link>
-                      <div className="muted" style={{ fontSize: 14 }}>
-                        {tr('service.summary', {
-                          duration: s.durationMin,
-                          price: money(s.priceFils, locale),
-                        })}{' '}
-                        · {s.branchIds.map(branchName).join(', ')} ·{' '}
+      {panel === 'service' && active.length > 0 ? (
+        <section className="panel cal-panel" aria-labelledby="add-service">
+          <div className="panel-head">
+            <h2 id="add-service">{tr('services.add')}</h2>
+            <Link href={path}>{tr('common.cancel')}</Link>
+          </div>
+          <form action={createService}>
+            <input type="hidden" name="businessId" value={businessId} />
+            <ServiceFields
+              locale={locale}
+              service={null}
+              categories={categories.items.filter((c) => c.status === 'active')}
+              branches={active}
+              homeApproved={home.status === 'approved'}
+            />
+            <p>
+              <button className="btn" type="submit">
+                {tr('service.create')}
+              </button>
+            </p>
+          </form>
+        </section>
+      ) : null}
+      {panel === 'branch' || branches.length === 0 ? (
+        <section className="panel cal-panel" aria-labelledby="add-branch">
+          <div className="panel-head">
+            <h2 id="add-branch">{tr('services.addBranch')}</h2>
+            {branches.length ? <Link href={path}>{tr('common.cancel')}</Link> : null}
+          </div>
+          <form action={createBranch}>
+            <input type="hidden" name="businessId" value={businessId} />
+            <BranchFields locale={locale} branch={null} emirates={emirates.items} />
+            <p>
+              <button className="btn" type="submit">
+                {tr('branch.create')}
+              </button>
+            </p>
+          </form>
+        </section>
+      ) : null}
+      <div className="panel-stack">
+        {services.length === 0 ? <p className="muted">{tr('services.none')}</p> : null}
+        {[...groups.entries()].map(([categoryId, list]) => (
+          <section key={categoryId} className="panel flush" aria-label={categoryName(categoryId)}>
+            <div className="panel-bar">
+              <h2>{categoryName(categoryId)}</h2>
+              <span className="muted">{tr('joie.services.countN', { n: list.length })}</span>
+            </div>
+            <ul className="table-list bare">
+              {list.map((s) => (
+                <li key={s.id}>
+                  <Link href={`${path}/${s.id}`} className="table-row">
+                    <span className="row-main">
+                      <strong>{s.title[locale]}</strong>
+                      <span>
+                        {tr('joie.appt.minutes', { n: s.durationMin })} ·{' '}
                         {tr('service.staffCount', { count: s.staffIds.length })} ·{' '}
-                        {tr(`service.location.${s.locationMode}`)}
-                      </div>
-                    </div>
-                    <span className={`badge ${s.status}`}>{tr(`service.status.${s.status}`)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+                        {tr(`service.location.${s.locationMode}`)} ·{' '}
+                        {s.branchIds.map(branchName).join(', ')}
+                      </span>
+                    </span>
+                    <span className="row-num">{money(s.priceFils, locale)}</span>
+                    <span className="row-tags">
+                      <span className={`badge ${s.status}`}>
+                        {tr(`service.status.${s.status}`)}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
-          <section className="card">
-            <h2>{tr('portfolio.title')}</h2>
-            <p className="muted">{tr('portfolio.intro')}</p>
-            <p>
-              <Link className="btn secondary" href={`${path}/portfolio`}>
-                {tr('portfolio.manage')}
-              </Link>
-            </p>
-          </section>
-          <section className="card">
-            <h2>{tr('home.title')}</h2>
-            <p>
-              <span className={`badge ${home.status}`}>{tr(`home.status.${home.status}`)}</span>{' '}
-              {home.active ? tr('home.activeNote') : null}
-            </p>
-            <p className="muted">{tr('home.intro')}</p>
-            <p>
-              <Link className="btn secondary" href={`${path}/home`}>
-                {tr('home.manage')}
-              </Link>
-            </p>
-          </section>
-          <section>
-            <h2>{tr('services.branches')}</h2>
-            {branches.length === 0 ? (
-              <p className="muted">{tr('services.noBranches')}</p>
-            ) : (
-              <ul className="list">
-                {branches.map((b) => (
-                  <li key={b.id} className="row">
-                    <div className="grow">
-                      <Link href={`${path}/branches/${b.id}`}>
-                        <strong>{b.name[locale]}</strong>
-                      </Link>
-                      <div className="muted" style={{ fontSize: 14 }}>
+        ))}
+        <section className="panel flush" id="branches" aria-labelledby="branches-title">
+          <div className="panel-bar">
+            <h2 id="branches-title">{tr('services.branches')}</h2>
+            <Link href={`${path}?panel=branch`}>{tr('services.addBranch')}</Link>
+          </div>
+          {branches.length === 0 ? (
+            <p className="panel-foot muted">{tr('services.noBranches')}</p>
+          ) : (
+            <ul className="table-list bare">
+              {branches.map((b) => (
+                <li key={b.id}>
+                  <Link href={`${path}/branches/${b.id}`} className="table-row">
+                    <span className="row-main">
+                      <strong>{b.name[locale]}</strong>
+                      <span>
                         {[b.building, b.street, b.area, emirateName(b.emirate)].join(', ')}
-                      </div>
-                      <div className="muted" style={{ fontSize: 14 }}>
+                      </span>
+                      <span>
                         {b.hours
                           .map(
                             (h) => `${tr(weekdayKey(h.weekday)).slice(0, 3)} ${h.start}–${h.end}`,
                           )
                           .join(' · ') || tr('branch.closed')}
-                      </div>
-                    </div>
+                      </span>
+                    </span>
                     {b.status === 'archived' ? (
                       <span className="badge">{tr('branch.archived')}</span>
                     ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-        <div className="stack">
-          {active.length > 0 ? (
-            <details className="card" open={services.length === 0}>
-              <summary>
-                <strong>{tr('services.add')}</strong>
-              </summary>
-              <form action={createService}>
-                <input type="hidden" name="businessId" value={businessId} />
-                <ServiceFields
-                  locale={locale}
-                  service={null}
-                  categories={categories.items.filter((c) => c.status === 'active')}
-                  branches={active}
-                  homeApproved={home.status === 'approved'}
-                />
-                <p>
-                  <button className="btn" type="submit">
-                    {tr('service.create')}
-                  </button>
-                </p>
-              </form>
-            </details>
-          ) : null}
-          <details className="card" open={branches.length === 0}>
-            <summary>
-              <strong>{tr('services.addBranch')}</strong>
-            </summary>
-            <form action={createBranch}>
-              <input type="hidden" name="businessId" value={businessId} />
-              <BranchFields locale={locale} branch={null} emirates={emirates.items} />
-              <p>
-                <button className="btn" type="submit">
-                  {tr('branch.create')}
-                </button>
-              </p>
-            </form>
-          </details>
-        </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="panel flush" aria-labelledby="more-title">
+          <div className="panel-bar">
+            <h2 id="more-title">{tr('joie.services.more')}</h2>
+          </div>
+          <ul className="table-list bare">
+            <li>
+              <Link href={`${path}/home`} className="table-row">
+                <span className="row-main">
+                  <strong>{tr('home.title')}</strong>
+                  <span>{home.active ? tr('home.activeNote') : tr('home.intro')}</span>
+                </span>
+                <span className={`badge ${home.status}`}>{tr(`home.status.${home.status}`)}</span>
+              </Link>
+            </li>
+            <li>
+              <Link href={`${path}/portfolio`} className="table-row">
+                <span className="row-main">
+                  <strong>{tr('portfolio.title')}</strong>
+                  <span>{tr('portfolio.intro')}</span>
+                </span>
+              </Link>
+            </li>
+          </ul>
+        </section>
       </div>
     </Workspace>
   );
