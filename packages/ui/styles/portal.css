@@ -2134,3 +2134,87 @@ a.table-row:hover strong {
   gap: 4px;
   align-items: center;
 }
+.fact-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  font-size: 14px;
+}
+.fact-cols dt {
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  margin-bottom: 4px;
+}
+.fact-cols dd {
+  margin: 0;
+}
+.action-row.grow {
+  flex: 1;
+}
+
+/* ---------- Reviews (prototype B-18) ---------- */
+.panel-grid.wide-left {
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+}
+@media (max-width: 900px) {
+  .panel-grid.wide-left {
+    grid-template-columns: 1fr;
+  }
+}
+.panel.review {
+  font-size: 14px;
+}
+.stars {
+  color: var(--color-brand-rosewood);
+  letter-spacing: 0.1em;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.stars > span:first-child {
+  color: var(--color-border-strong);
+}
+.reply-box {
+  padding: 10px 12px;
+  background: var(--color-surface-sunken);
+  font-size: 13px;
+}
+.inline-details summary {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+.inline-details[open] {
+  flex-basis: 100%;
+}
+.rating-bars {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+.rating-bars li {
+  display: grid;
+  grid-template-columns: 16px 1fr 32px;
+  gap: 10px;
+  align-items: center;
+}
+.rating-bars li > span:last-child {
+  text-align: end;
+  color: var(--color-text-secondary);
+}
+.rating-bars .bar {
+  height: 6px;
+  background: var(--color-surface-sunken);
+}
+.rating-bars .bar span {
+  display: block;
+  height: 100%;
+  background: var(--color-brand-rosewood);
+}

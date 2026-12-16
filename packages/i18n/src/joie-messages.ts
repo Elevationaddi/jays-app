@@ -351,6 +351,12 @@ export const joieEn = {
   'joie.delivery.active': "Active",
   'joie.delivery.off': "Not covered",
   'joie.delivery.days': "Days (min – max)",
+  'joie.returns.subtitle': "Return requests and refunds",
+  'joie.returns.refund': "Refund",
+  'joie.returns.requested': "Requested {date}",
+  'joie.reviews.subtitle': "{avg} average · {n} reviews",
+  'joie.reviews.breakdown': "Rating breakdown",
+  'joie.reviews.note': "Reviews cannot be deleted. You can reply publicly or report abuse to the marketplace.",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -698,4 +704,10 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.delivery.active': "نشطة",
   'joie.delivery.off': "غير مغطاة",
   'joie.delivery.days': "الأيام (الأدنى – الأقصى)",
+  'joie.returns.subtitle': "طلبات الإرجاع والمبالغ المستردة",
+  'joie.returns.refund': "المبلغ المسترد",
+  'joie.returns.requested': "طُلب في {date}",
+  'joie.reviews.subtitle': "متوسط {avg} · {n} تقييمات",
+  'joie.reviews.breakdown': "توزيع التقييمات",
+  'joie.reviews.note': "لا يمكن حذف التقييمات. يمكنك الرد علنًا أو الإبلاغ عن إساءة إلى السوق.",
 };
