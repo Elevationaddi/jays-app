@@ -9,7 +9,7 @@ import { makeApi } from './api';
 import { FONT_ASSETS } from './fonts';
 import { AppContext } from './context';
 import { deviceLocale } from './locale';
-import { savedLocale, saveLocale } from './locale-store';
+import { applyDocumentLocale, savedLocale, saveLocale } from './locale-store';
 import { expoPushSource, type PushPermission, stopPush, syncPush } from './push';
 import { AccountScreen } from './screens/AccountScreen';
 import { SecurityScreen } from './screens/SecurityScreen';
@@ -254,6 +254,7 @@ export function App() {
   const sessionLocale = state.session?.user.locale;
   useEffect(() => {
     saveLocale(state.locale);
+    applyDocumentLocale(state.locale);
     if (!sessionLocale || sessionLocale === state.locale) return;
     api
       .updateMe({ locale: state.locale })

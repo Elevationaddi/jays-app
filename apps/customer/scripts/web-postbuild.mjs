@@ -33,10 +33,12 @@ await writeFile(
   join(dist, 'manifest.webmanifest'),
   JSON.stringify(webManifest(appJson, icons), null, 2),
 );
+// use-credentials: browsers fetch the manifest without cookies by default, so on the protected
+// staging site Safari got the Vercel sign-in page instead of the manifest (QA F-BUG-020).
 if (!html.includes('rel="manifest"')) {
   html = html.replace(
     '<head>',
-    '<head><link rel="manifest" href="/manifest.webmanifest" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" />',
+    '<head><link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" />',
   );
 }
 console.log(`Web app manifest written (${icons.length} icons).`);
