@@ -42,6 +42,7 @@ import {
   startHarness,
 } from '../../src/testing/harness.js';
 import { fictionalPdf, renderPng } from '../../src/testing/png.js';
+import { loadMonetization } from './demo-monetization.js';
 import {
   DEMO_ADMIN_ROLES,
   DEMO_BUSINESSES,
@@ -77,6 +78,8 @@ export interface DemoLoadInput {
   DEMO_DATA_CONFIRM?: string | undefined;
   /** Smaller dataset for CI (fewer orders and bookings), same coverage of every flow. */
   DEMO_SIZE: 'full' | 'small';
+  /** Plans, add-ons, placements and personal shopper data (default on). */
+  monetization?: boolean;
   /** Storage settings, so images land where the API will look for them. */
   storageEnv: Record<string, string>;
   rateLimitStore: 'redis' | 'postgres';
@@ -950,10 +953,35 @@ async function load(
   }
   log(`created ${customers.length} customers with addresses`);
 
+  // --- Plans, add-ons, paid placements, personal shopper (ADR-0049) ----------------------------
+  // Before any order or booking, so subscription businesses' sales carry the customer fee.
+  let monetization: Record<string, number> = {};
+  if (env.monetization !== false) {
+    monetization = await loadMonetization({
+      h,
+      status,
+      businesses: built.map((b) => ({ key: b.def.key, businessId: b.businessId, owner: b.owner })),
+      ownerAuth: async (key) => {
+        const b = built.find((x) => x.def.key === key);
+        if (!b) throw new Error(`unknown demo business ${key}`);
+        return auth(b.owner);
+      },
+      adminAuth: (role) => adminAuth(role),
+      customers,
+      customerAuth: async (key) => {
+        const c = customers.find((x) => x.key === key);
+        if (!c) throw new Error(`unknown demo customer ${key}`);
+        return auth(c);
+      },
+      log,
+    });
+  }
+
   // --- Orders, fulfilment, returns, refunds and product reviews -------------------------------
 
   const shops = built.filter((b) => b.variants.some((x) => x.stock > 2));
   const counts = {
+    ...Object.fromEntries(Object.entries(monetization).map(([k, v]) => [`monetization.${k}`, v])),
     promoCodes: 0,
     savedVenues: 0,
     clientNotes: 0,

@@ -6,6 +6,7 @@ import { Text } from './Text';
 import { useApp } from '../context';
 import { money } from '../format';
 import { Heart } from './Heart';
+import { productCardLabel } from '../a11y-labels';
 
 /** The tile view of a product detail (recently viewed products are fetched one by one). */
 export function toListItem(p: PublicProduct): PublicProductListItem {
@@ -78,14 +79,16 @@ export function ProductCard({
   const title = product.title[state.locale];
   const was = product.compareAtFils ? money(product.compareAtFils, state.locale) : null;
   const open = () => dispatch({ type: 'openProduct', productId: product.id });
-  const label = [
+  const brand = (product.brand?.name ?? product.store.name)[state.locale];
+  const wasText = was ? tr('sale.wasLabel', { price: was }) : null;
+  const label = productCardLabel({ title, price, was: wasText });
+  const fullLabel = productCardLabel({
+    soldOut: product.inStock ? null : tr('joie.product.soldOut'),
+    brand,
     title,
     price,
-    was ? tr('sale.wasLabel', { price: was }) : null,
-    product.inStock ? null : tr('joie.product.soldOut'),
-  ]
-    .filter(Boolean)
-    .join(', ');
+    was: wasText,
+  });
   if (compact)
     return (
       <Pressable
@@ -105,7 +108,7 @@ export function ProductCard({
     <View style={[styles.card, style]}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={label}
+        accessibilityLabel={fullLabel}
         onPress={open}
         style={({ pressed }) => [{ gap: 6 }, pressed && { opacity: 0.85 }]}
       >
@@ -117,7 +120,7 @@ export function ProductCard({
           ) : null}
         </ImageSlot>
         <Text style={styles.brand} numberOfLines={1}>
-          {(product.brand?.name ?? product.store.name)[state.locale]}
+          {brand}
         </Text>
         <Text style={styles.title} numberOfLines={2}>
           {title}
