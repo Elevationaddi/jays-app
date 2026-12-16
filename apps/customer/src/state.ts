@@ -159,8 +159,7 @@ export type Action =
   | { type: 'cart'; cartToken: string | null; count: number }
   | { type: 'requireSignIn'; returnTo: Route }
   | { type: 'challenge'; challenge: Challenge }
-  /** restored: a saved session found on start (reload, reopened tab), not a fresh sign-in. */
-  | { type: 'signedIn'; user: Me; tokens: TokenPair; restored?: boolean }
+  | { type: 'signedIn'; user: Me; tokens: TokenPair }
   | { type: 'tokens'; tokens: TokenPair }
   | { type: 'profile'; user: Me }
   | { type: 'signedOut' }
@@ -388,8 +387,7 @@ export function reducer(state: AppState, action: Action): AppState {
         session: { user: action.user, tokens: action.tokens },
         locale: action.user.locale,
         emirate: action.user.emirate ?? state.emirate,
-        // A restored session stays on the screen the address opened (reload, bookmark, back).
-        route: action.restored ? state.route : state.auth.returnTo,
+        route: state.auth.returnTo,
         auth: { returnTo: '/welcome', challenge: null },
       };
     case 'tokens':

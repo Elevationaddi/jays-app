@@ -65,16 +65,6 @@ describe('customer navigation state', () => {
     expect(s.session?.user.id).toBe(user.id);
   });
 
-  it('stays on the opened screen when a saved session is restored on reload (hosted QA)', () => {
-    const s = run([
-      { type: 'chooseMode', mode: 'shop' },
-      { type: 'navigate', route: '/orders' },
-      { type: 'signedIn', user, tokens, restored: true },
-    ]);
-    expect(s.route).toBe('/orders');
-    expect(s.session?.user.id).toBe(user.id);
-  });
-
   it('keeps the mode after sign-out', () => {
     const s = run([
       { type: 'chooseMode', mode: 'shop' },

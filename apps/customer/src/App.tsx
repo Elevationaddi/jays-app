@@ -69,23 +69,6 @@ export function App() {
     [],
   );
 
-  // A signed-in customer's language choice is saved to the account, so a reload or another device
-  // opens in the same language (the account's language wins at sign-in).
-  const sessionLocale = state.session?.user.locale;
-  useEffect(() => {
-    if (!sessionLocale || sessionLocale === state.locale) return;
-    let cancelled = false;
-    void api
-      .updateMe({ locale: state.locale })
-      .then((user) => {
-        if (!cancelled) dispatch({ type: 'profile', user });
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [api, sessionLocale, state.locale]);
-
   // Restore a saved session once on start. A refresh token works only once, so nothing else refreshes concurrently.
   useEffect(() => {
     let cancelled = false;
@@ -132,7 +115,7 @@ export function App() {
           () => stateRef.current.locale,
         );
         const user = await authed.me();
-        if (!cancelled) dispatch({ type: 'signedIn', user, tokens, restored: true });
+        if (!cancelled) dispatch({ type: 'signedIn', user, tokens });
       } catch (error) {
         // Only forget the saved session when the API rejects it; offline starts keep it for next time.
         if (error instanceof ApiClientError && error.status === 401) await saveRefreshToken(null);
