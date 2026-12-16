@@ -61,4 +61,31 @@ describe('signed URL redaction', () => {
   it('redacts the staging access header', () => {
     expect(REDACT_PATHS).toContain('req.headers["x-staging-access"]');
   });
+
+  it('keeps only an allowlist of request headers', () => {
+    const req = serializeRequest({
+      url: '/v1/staging/demo-portal/reset',
+      headers: {
+        'user-agent': 'fictional-agent',
+        'x-demo-portal-secret': 'fictional-portal-secret',
+        'x-demo-portal-session': 'fictional-portal-session',
+        'x-vercel-oidc-token': 'fictional.oidc.token',
+        'x-vercel-proxy-signature': 'Bearer fictional-signature',
+        forwarded: 'for=1.2.3.4;sig=fictional-forwarded-sig',
+        'x-staging-access': 'fictional-staging-token',
+      },
+    });
+    const out = JSON.stringify(req);
+    for (const value of [
+      'fictional-portal-secret',
+      'fictional-portal-session',
+      'fictional.oidc.token',
+      'fictional-signature',
+      'fictional-forwarded-sig',
+      'fictional-staging-token',
+    ]) {
+      expect(out).not.toContain(value);
+    }
+    expect(req.headers).toEqual({ 'user-agent': 'fictional-agent' });
+  });
 });

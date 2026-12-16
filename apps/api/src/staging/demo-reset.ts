@@ -19,6 +19,18 @@ export async function migrateDatabase(databaseUrl: string, log: (m: string) => v
   }
 }
 
+/**
+ * The loader's connection string with `synchronous_commit = off` for its own sessions: tens of
+ * thousands of small commits no longer each wait for the disk, which on the free staging database
+ * is most of the load time. Durability is unchanged for everything else, and a crash during a load
+ * can only lose demo rows that the next reset recreates anyway.
+ */
+export function fastLoadUrl(databaseUrl: string): string {
+  const url = new URL(databaseUrl);
+  if (!url.searchParams.has('options')) url.searchParams.set('options', '-c synchronous_commit=off');
+  return url.toString();
+}
+
 export class DemoResetRefused extends Error {
   constructor(message: string) {
     super(message);
@@ -76,6 +88,8 @@ export async function resetDemoDatabase(
   options: DemoResetOptions,
 ): Promise<Record<string, number>> {
   const { log } = options;
+  const started = Date.now();
+  const elapsed = () => `+${((Date.now() - started) / 1000).toFixed(1)}s`;
   const client = new pg.Client({ connectionString: options.databaseUrl });
   await client.connect();
   try {
@@ -87,13 +101,13 @@ export async function resetDemoDatabase(
     await client.end();
   }
   const applied = await migrateDatabase(options.databaseUrl, () => undefined);
-  log(`applied ${applied} migrations`);
+  log(`applied ${applied} migrations (${elapsed()})`);
 
   const db = createDb(new pg.Pool({ connectionString: options.databaseUrl, max: 1 }));
   try {
     await db.insertInto('environment_marker').values({ environment: 'staging' }).execute();
     const lines = await importLegalDrafts(db, assetDir('legal-drafts'), true);
-    log(`legal drafts: ${lines.length} published as drafts awaiting legal review`);
+    log(`legal drafts: ${lines.length} published as drafts awaiting legal review (${elapsed()})`);
   } finally {
     await db.destroy();
   }
@@ -103,7 +117,7 @@ export async function resetDemoDatabase(
   const { runDemoLoad } = await import('../../scripts/demo/demo-loader.js');
   const result = await runDemoLoad({
     APP_ENV: 'staging',
-    DATABASE_URL: options.databaseUrl,
+    DATABASE_URL: fastLoadUrl(options.databaseUrl),
     MFA_ENCRYPTION_KEY: options.mfaEncryptionKey,
     DEMO_DATA_CONFIRM: 'fictional-demo-data',
     DEMO_SIZE: options.size,

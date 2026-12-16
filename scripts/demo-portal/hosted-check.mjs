@@ -22,6 +22,18 @@ const WEB = process.env.WEB_URL ?? 'https://jays-staging-web.vercel.app';
 const API = process.env.API_URL ?? 'https://jays-staging-api.vercel.app/v1';
 const LABEL = process.env.OPERATOR_LABEL ?? 'Claude verification';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+// SHOTS=<dir> saves a JPEG of every page the run lands on (persona landing pages and tabs).
+const SHOTS = process.env.SHOTS ?? null;
+let shotPrefix = '';
+async function shot(p, name) {
+  if (!SHOTS) return;
+  const { mkdir } = await import('node:fs/promises');
+  await mkdir(SHOTS, { recursive: true });
+  const slug = `${shotPrefix}${name}`.replace(/[^a-z0-9_-]+/gi, '-').replace(/-+$/, '');
+  await p
+    .screenshot({ path: `${SHOTS}/${slug}.jpg`, type: 'jpeg', quality: 60, fullPage: false })
+    .catch(() => null);
+}
 
 const bypass = {
   [new URL(PORTAL).host]: process.env.BYPASS_ADMIN,
@@ -183,6 +195,7 @@ if (
     .catch(() => '');
   console.log(`reset: ${outcome}`);
   await page.goto(`${PORTAL}/demo-portal`);
+  await shot(page, 'portal-after-reset');
   const loaded = !(await page.getByText('The staging database has no demo data yet').isVisible());
   check(
     'Protected reset loads the demo marketplace on hosted staging',
@@ -192,11 +205,13 @@ if (
 } else {
   check('Demo data already loaded', true);
 }
+await shot(page, 'portal-home');
 
 // 5. Every persona, on a laptop and a phone.
 async function visit(p, url) {
   const res = await p.goto(url, { waitUntil: 'networkidle', timeout: 60_000 }).catch((e) => e);
   await p.waitForTimeout(800);
+  await shot(p, new URL(url).pathname.replace(/\/business\/[0-9a-f-]{36}/, '') || 'home');
   const body = (await p.textContent('body').catch(() => '')) ?? '';
   const status = res instanceof Error ? 0 : (res?.status() ?? 0);
   return { ok: status > 0 && status < 400 && !ERROR_TEXT.test(body), status, body };
@@ -251,6 +266,8 @@ for (const [label, device] of [
       await p.waitForURL((u) => u.origin === new URL(appUrl).origin, { timeout: 60_000 });
       await p.waitForLoadState('networkidle');
       await p.waitForTimeout(2500);
+      shotPrefix = `${label}-${persona}-`;
+      await shot(p, 'landing');
       const body = (await p.textContent('body')) ?? '';
       const url = new URL(p.url());
       let ok = !ERROR_TEXT.test(body);

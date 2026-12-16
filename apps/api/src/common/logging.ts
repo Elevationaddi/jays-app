@@ -17,6 +17,9 @@ export const REDACT_PATHS = [
   'req.headers["x-psp-signature"]',
   // Private staging access token (ADR-0035).
   'req.headers["x-staging-access"]',
+  // Demo portal secret and operator session (ADR-0050).
+  'req.headers["x-demo-portal-secret"]',
+  'req.headers["x-demo-portal-session"]',
   'res.headers["set-cookie"]',
   '*.password',
   '*.otp',
@@ -53,8 +56,25 @@ export function redactUrl(url: string): string {
   return `${safePath}?${safeQuery}`;
 }
 
+/**
+ * The only request headers the HTTP logger keeps. Everything else is dropped rather than
+ * redacted: platform headers carry signed tokens (x-vercel-oidc-token, x-vercel-proxy-signature,
+ * forwarded) and new secret headers must never reach the logs by default. Dropping them also keeps
+ * each line short enough for the hosting log viewer, which cuts long lines.
+ */
+export const LOGGED_HEADERS = [
+  'user-agent',
+  'content-type',
+  'content-length',
+  'accept-language',
+  'origin',
+  'x-request-id',
+  'x-vercel-id',
+] as const;
+
 interface SerializedRequest {
   url?: string;
+  headers?: Record<string, unknown>;
   query?: Record<string, unknown>;
   params?: Record<string, unknown>;
 }
@@ -62,6 +82,13 @@ interface SerializedRequest {
 /** pino-http request serializer: the URL, parsed query and route params without secrets. */
 export function serializeRequest<T extends SerializedRequest>(req: T): T {
   if (typeof req.url === 'string') req.url = redactUrl(req.url);
+  if (req.headers && typeof req.headers === 'object') {
+    const kept: Record<string, unknown> = {};
+    for (const name of LOGGED_HEADERS) {
+      if (req.headers[name] !== undefined) kept[name] = req.headers[name];
+    }
+    req.headers = kept;
+  }
   for (const bag of [req.query, req.params]) {
     if (!bag || typeof bag !== 'object') continue;
     for (const name of Object.keys(bag)) {

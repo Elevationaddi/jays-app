@@ -204,7 +204,11 @@ async function load(
   const pickOne = <T>(items: readonly T[]): T => items[randomInt(items.length)] as T;
   const json = (body: unknown) => body as Record<string, unknown>;
   let step = 0;
-  const log = (message: string) => env.log(`[demo ${String(++step).padStart(3, '0')}] ${message}`);
+  const loadStarted = Date.now();
+  const log = (message: string) =>
+    env.log(
+      `[demo ${String(++step).padStart(3, '0')} +${((Date.now() - loadStarted) / 1000).toFixed(1)}s] ${message}`,
+    );
 
   interface Account {
     key: string;
