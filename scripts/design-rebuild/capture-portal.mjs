@@ -168,6 +168,16 @@ const SCREENS = {
   'B-29': { path: `${b}/finance/documents/${docs[0]?.id}` },
   'B-30': { path: `${b}/team` },
   'B-31': { path: '/legal/merchant_terms', signedIn: false },
+  // Monetization screens still waiting for their approved designs (JOIE system only).
+  'M-billing': { path: `${b}/billing` },
+  'M-ads': { path: `${b}/ads` },
+  'M-shopper': { path: `${b}/shopper` },
+  'X-promotions': { path: `${b}/promotions` },
+  'X-clients': { path: `${b}/clients` },
+  'X-waitlist': { path: `${b}/waitlist` },
+  'X-notifications': { path: `${b}/notifications` },
+  'X-settings': { path: `${b}/settings` },
+  'X-account': { path: `${b}/account` },
 };
 const ids = only.length ? only : Object.keys(SCREENS);
 const browser = await chromium.launch();

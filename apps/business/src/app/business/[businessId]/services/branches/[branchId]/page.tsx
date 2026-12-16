@@ -39,7 +39,12 @@ export default async function BranchPage({
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
       back={{ href: `/business/${businessId}/services`, label: tr('services.title') }}
-      subtitle={branch.timezone}
+      subtitle={[
+        [branch.building, branch.street, branch.area].filter(Boolean).join(', '),
+        emirates.items.find((e) => e.code === branch.emirate)?.name[locale],
+      ]
+        .filter(Boolean)
+        .join(' · ')}
       actions={
         <>
           <span className={`badge ${branch.status === 'active' ? 'success' : ''}`}>

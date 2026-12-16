@@ -65,6 +65,38 @@ describe('customer navigation state', () => {
     expect(s.session?.user.id).toBe(user.id);
   });
 
+  it('waits for the saved session before showing screens (QA F-BUG-001)', () => {
+    expect(initialState('en').restoringSession).toBe(true);
+    expect(run([{ type: 'sessionRestored' }]).restoringSession).toBe(false);
+  });
+
+  it('keeps a directly opened detail screen when the saved session is restored (QA F-BUG-001)', () => {
+    const orderId = '00000000-0000-4000-8000-0000000000aa';
+    const s = run([
+      {
+        type: 'restoreNav',
+        nav: {
+          route: '/orders/detail',
+          mode: null,
+          productId: null,
+          orderId,
+          bookingId: null,
+          ticketId: null,
+          documentId: null,
+          legalKind: null,
+          bookServiceId: null,
+          store: null,
+        },
+      },
+      { type: 'sessionRestored', user, tokens },
+    ]);
+    expect(s.route).toBe('/orders/detail');
+    expect(s.orderId).toBe(orderId);
+    expect(s.session?.user.id).toBe(user.id);
+    expect(s.locale).toBe('ar');
+    expect(s.restoringSession).toBe(false);
+  });
+
   it('keeps the mode after sign-out', () => {
     const s = run([
       { type: 'chooseMode', mode: 'shop' },

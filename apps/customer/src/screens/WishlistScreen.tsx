@@ -3,7 +3,7 @@ import { colors, spacing } from '@jays/ui';
 import { ArrowLeft } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Cta, DirIcon, EmptyState, Eyebrow, SkeletonList } from '../components/joie';
+import { Cta, DirIcon, EmptyState, Eyebrow, SkeletonList, TAP } from '../components/joie';
 import { Text } from '../components/Text';
 import { ProductCard } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
@@ -102,7 +102,7 @@ export function WishlistScreen() {
         <DirIcon Icon={ArrowLeft} size={22} />
         <Text style={styles.backText}>{tr('account.title')}</Text>
       </Pressable>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" aria-level={1} style={styles.title}>
         {tr('wishlist.title')}
       </Text>
       {typeof list === 'object' ? (
@@ -190,6 +190,7 @@ export function WishlistScreen() {
                     accessibilityRole="button"
                     onPress={() => void remove(i.productId)}
                     hitSlop={8}
+                    style={TAP}
                   >
                     <Text style={styles.link}>{tr('wishlist.removeShort')}</Text>
                   </Pressable>

@@ -22,6 +22,7 @@ import {
   Sheet,
   Skeleton,
   StepBar,
+  TAP,
 } from '../components/joie';
 import { PayPage, PayResult } from '../components/PayPage';
 import { DISPLAY, Text } from '../components/Text';
@@ -552,7 +553,7 @@ export function BookScreen() {
       </Pressable>
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={styles.title}>
+          <Text accessibilityRole="header" aria-level={1} style={styles.title}>
             {service.title[state.locale]}
           </Text>
           <Text style={styles.sub}>
@@ -626,7 +627,7 @@ export function BookScreen() {
                     <Pressable
                       key={a.id}
                       accessibilityRole="checkbox"
-                      accessibilityState={{ checked: on }}
+                      aria-checked={on}
                       onPress={() =>
                         setAddonIds((ids) => (on ? ids.filter((x) => x !== a.id) : [...ids, a.id]))
                       }
@@ -667,7 +668,7 @@ export function BookScreen() {
                 labels={{ prev: tr('joie.book.prevMonth'), next: tr('joie.book.nextMonth') }}
               />
               {next?.startAt && next.timeZone ? (
-                <Pressable accessibilityRole="button" onPress={goNext} hitSlop={8}>
+                <Pressable accessibilityRole="button" onPress={goNext} hitSlop={8} style={TAP}>
                   <Text style={styles.link}>
                     {tr('joie.book.nextAvailable', {
                       date: shortDate(next.startAt, state.locale, next.timeZone),
@@ -1045,11 +1046,11 @@ function MonthNav({
         disabled={!canPrev}
         onPress={() => onChange(shift(-1))}
         hitSlop={8}
-        style={{ opacity: canPrev ? 1 : 0.3 }}
+        style={[TAP, { opacity: canPrev ? 1 : 0.3 }]}
       >
         <DirIcon Icon={ChevronLeft} size={18} />
       </Pressable>
-      <Text style={styles.monthTitle} accessibilityRole="header">
+      <Text style={styles.monthTitle} accessibilityRole="header" aria-level={2}>
         {title}
       </Text>
       <Pressable
@@ -1058,7 +1059,7 @@ function MonthNav({
         disabled={!canNext}
         onPress={() => onChange(shift(1))}
         hitSlop={8}
-        style={{ opacity: canNext ? 1 : 0.3 }}
+        style={[TAP, { opacity: canNext ? 1 : 0.3 }]}
       >
         <DirIcon Icon={ChevronRight} size={18} />
       </Pressable>
@@ -1107,7 +1108,8 @@ function MonthGrid({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={open ? dateLabel(d) : unavailable(d)}
-              accessibilityState={{ selected: on, disabled: !open }}
+              aria-pressed={on}
+              aria-disabled={!open}
               disabled={!open}
               onPress={() => onPick(d)}
               style={[styles.day, on && styles.dayOn]}

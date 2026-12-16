@@ -13,6 +13,8 @@ import {
   Sheet,
   SkeletonList,
   Toggle,
+  HiddenHeading,
+  TAP,
 } from '../components/joie';
 import { Text, TextInput } from '../components/Text';
 import { RatingLine } from '../components/ProductCard';
@@ -121,6 +123,7 @@ export function ServiceSearchScreen() {
 
   return (
     <Screen bleed footer={<Tabs />}>
+      <HiddenHeading>{tr('serviceSearch.title')}</HiddenHeading>
       {/* C-10: back arrow and the live search field. */}
       <View style={styles.top}>
         <Pressable
@@ -128,6 +131,7 @@ export function ServiceSearchScreen() {
           accessibilityLabel={tr('store.back')}
           onPress={() => dispatch({ type: 'navigate', route: '/services' })}
           hitSlop={10}
+          style={TAP}
         >
           <DirIcon Icon={ArrowLeft} size={22} />
         </Pressable>
@@ -152,6 +156,7 @@ export function ServiceSearchScreen() {
                 set({ q: undefined });
               }}
               hitSlop={10}
+              style={TAP}
             >
               <Text style={styles.clear}>{tr('joie.search.clear')}</Text>
             </Pressable>
@@ -212,7 +217,7 @@ export function ServiceSearchScreen() {
             <Pressable
               key={key}
               accessibilityRole="checkbox"
-              accessibilityState={{ checked: on }}
+              aria-checked={on}
               onPress={() => set({ location: on ? undefined : key })}
               style={[styles.tag, on && styles.tagOn]}
             >
@@ -222,7 +227,8 @@ export function ServiceSearchScreen() {
         })}
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: near, busy: locating }}
+          aria-checked={near}
+          aria-busy={locating}
           onPress={() =>
             near
               ? set({
@@ -241,7 +247,7 @@ export function ServiceSearchScreen() {
         </Pressable>
         <Pressable
           accessibilityRole="checkbox"
-          accessibilityState={{ checked: f.minRating === 4 }}
+          aria-checked={f.minRating === 4}
           onPress={() => set({ minRating: f.minRating === 4 ? undefined : 4 })}
           style={[styles.tag, f.minRating === 4 && styles.tagOn]}
         >
@@ -386,7 +392,6 @@ function ServiceRow({ service: s }: { service: PublicServiceListItem }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${s.title[state.locale]}, ${s.venue.name[state.locale]}, ${money(s.priceFils, state.locale)}`}
       onPress={() => dispatch({ type: 'openService', venueId: s.venue.id, serviceId: s.id })}
       style={({ pressed }) => [styles.row, pressed && { opacity: 0.85 }]}
     >

@@ -46,7 +46,8 @@ export function Heart({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={tr(saved ? 'wishlist.remove' : 'wishlist.add', { product: title })}
-      accessibilityState={{ selected: saved, busy }}
+      aria-pressed={saved}
+      aria-busy={busy}
       disabled={busy}
       onPress={() => void toggle()}
       hitSlop={6}

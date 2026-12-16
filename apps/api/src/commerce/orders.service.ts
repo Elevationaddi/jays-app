@@ -375,6 +375,19 @@ export class OrdersService {
           .whereRef('merchant_order_id', '=', 'mo.id')
           .as('item_count'),
       )
+      .select([
+        // B-15 row: two item titles of this suborder and the customer's display name.
+        sql<
+          { en: string; ar: string }[] | null
+        >`(SELECT json_agg(t.title) FROM (SELECT oi.snapshot->'title' AS title FROM order_items oi WHERE oi.merchant_order_id = mo.id ORDER BY oi.created_at, oi.id LIMIT 2) t)`.as(
+          'titles',
+        ),
+        sql<
+          string | null
+        >`(SELECT u.display_name FROM orders o JOIN users u ON u.id = o.user_id WHERE o.id = mo.order_id)`.as(
+          'customer_name',
+        ),
+      ])
       .where('mo.business_id', '=', businessId);
     if (query.status) q = q.where('mo.status', '=', query.status);
     if (cursor)
@@ -389,6 +402,8 @@ export class OrdersService {
       orderId: r.order_id,
       status: r.status,
       itemCount: Number(r.item_count ?? 0),
+      titles: r.titles ?? [],
+      customerName: r.customer_name ?? null,
       totalFils: r.total_fils,
       currency: 'AED' as const,
       createdAt: r.created_at.toISOString(),

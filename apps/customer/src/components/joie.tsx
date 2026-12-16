@@ -31,14 +31,40 @@ import {
 } from 'react-native';
 import { useApp } from '../context';
 import { DISPLAY, Text } from './Text';
+import { heroLabel } from '../a11y-labels';
 
 const G = gutter.phone;
 
+/**
+ * Enlarges a small text button's tap area to at least 24 px (WCAG 2.2 target size) without moving
+ * anything: the padding is taken back by a negative margin. hitSlop does the same on phones but
+ * is ignored by browsers, so the web app needs this (QA accessibility pass).
+ */
+export const TAP = {
+  paddingVertical: 6,
+  paddingHorizontal: 4,
+  marginVertical: -6,
+  marginHorizontal: -4,
+} as const;
+
+/** The page's level-1 heading for screen readers on screens whose design shows no title. */
+export function HiddenHeading({ children }: { children: ReactNode }) {
+  return (
+    <Text
+      accessibilityRole="header"
+      aria-level={1}
+      style={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 }}
+    >
+      {children}
+    </Text>
+  );
+}
+
 /** The wordmark: the brand name in the serif display face (JOIE; Arabic name provisional). */
-export function Wordmark({ size = 22 }: { size?: number }) {
+export function Wordmark({ size = 22, level = 2 }: { size?: number; level?: 1 | 2 }) {
   const { tr } = useApp();
   return (
-    <Text accessibilityRole="header" style={[s.wordmark, { fontSize: size }]}>
+    <Text accessibilityRole="header" aria-level={level} style={[s.wordmark, { fontSize: size }]}>
       {tr('app.name')}
     </Text>
   );
@@ -70,7 +96,7 @@ export function HomeHeader({ basket }: { basket?: boolean }) {
   const { state, dispatch, tr, emirateName } = useApp();
   return (
     <View style={s.homeHeader}>
-      <Wordmark />
+      <Wordmark level={1} />
       <View style={s.headerActions}>
         {emirateName ? (
           <Pressable
@@ -78,6 +104,7 @@ export function HomeHeader({ basket }: { basket?: boolean }) {
             accessibilityHint={tr('joie.emirate.change')}
             onPress={() => dispatch({ type: 'navigate', route: '/welcome' })}
             hitSlop={8}
+            style={TAP}
           >
             <Text style={s.emirate}>{emirateName}</Text>
           </Pressable>
@@ -123,7 +150,7 @@ export function ModeSegment({ style }: { style?: ViewStyle }) {
       <Pressable
         key={mode}
         accessibilityRole="tab"
-        accessibilityState={{ selected: on }}
+        aria-selected={on}
         onPress={() => dispatch({ type: 'chooseMode', mode })}
         style={[s.segOption, on && s.segOn]}
       >
@@ -194,7 +221,7 @@ export function UnderlineTabs<K extends string>({
           <Pressable
             key={i.key}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            aria-selected={on}
             onPress={() => onChange(i.key)}
             style={[s.utab, { borderBottomColor: on ? colors.accent : 'transparent' }]}
           >
@@ -270,7 +297,7 @@ export function Toggle({
   return (
     <Pressable
       accessibilityRole="switch"
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       accessibilityLabel={label}
       onPress={() => onChange(!value)}
       style={s.toggleRow}
@@ -356,7 +383,7 @@ export function Hero({
   return (
     <Pressable
       accessibilityRole="link"
-      accessibilityLabel={[kicker, title, link].filter(Boolean).join(', ')}
+      accessibilityLabel={heroLabel({ kicker, title, line, link })}
       onPress={onPress}
       style={({ pressed }) => [s.heroWrap, pressed && { opacity: 0.85 }]}
     >
@@ -379,11 +406,11 @@ export function SectionHeader({
 }) {
   return (
     <View style={[s.section, style]}>
-      <Text accessibilityRole="header" style={s.sectionTitle}>
+      <Text accessibilityRole="header" aria-level={2} style={s.sectionTitle}>
         {title}
       </Text>
       {action && onAction ? (
-        <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10}>
+        <Pressable accessibilityRole="link" onPress={onAction} hitSlop={10} style={TAP}>
           <Text style={s.sectionAction}>{action}</Text>
         </Pressable>
       ) : null}
@@ -454,7 +481,7 @@ export function BackHeader({
         <DirIcon Icon={ArrowLeft} size={22} />
       </Pressable>
       {title ? (
-        <Text accessibilityRole="header" style={s.backTitle} numberOfLines={1}>
+        <Text accessibilityRole="header" aria-level={1} style={s.backTitle} numberOfLines={1}>
           {title}
         </Text>
       ) : (
@@ -519,7 +546,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <View style={s.empty} accessibilityRole="summary">
+    <View style={s.empty}>
       <Text style={s.emptyTitle}>{title}</Text>
       {body ? <Text style={s.emptyBody}>{body}</Text> : null}
       {action}
@@ -600,7 +627,7 @@ export function Sheet({
         >
           <View style={s.sheetHandle} />
           <View style={s.sheetHead}>
-            <Text accessibilityRole="header" style={s.sheetTitle}>
+            <Text accessibilityRole="header" aria-level={2} style={s.sheetTitle}>
               {title}
             </Text>
             <Pressable
@@ -608,6 +635,7 @@ export function Sheet({
               accessibilityLabel={tr('joie.common.close')}
               onPress={onClose}
               hitSlop={10}
+              style={TAP}
             >
               <X size={22} color={colors.text} strokeWidth={1.5} />
             </Pressable>
@@ -645,7 +673,8 @@ export function Cta({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(off), busy: Boolean(busy) }}
+      aria-disabled={Boolean(off)}
+      aria-busy={Boolean(busy)}
       disabled={off}
       onPress={onPress}
       style={({ pressed }) => [
@@ -830,7 +859,7 @@ export function BackRow({ label, onPress }: { label: string; onPress: () => void
 export function PageTitle({ children, end }: { children: ReactNode; end?: ReactNode }) {
   return (
     <View style={s.pageTitleRow}>
-      <Text accessibilityRole="header" style={s.pageTitle}>
+      <Text accessibilityRole="header" aria-level={1} style={s.pageTitle}>
         {children}
       </Text>
       {end}
@@ -971,7 +1000,14 @@ const s = StyleSheet.create({
   },
   searchText: { color: colors.textMuted, fontSize: 15, flex: 1 },
   utabs: { paddingHorizontal: G, gap: 20, marginTop: 20 },
-  utab: { paddingBottom: 6, borderBottomWidth: 2, minHeight: 28, justifyContent: 'flex-end' },
+  utab: {
+    paddingBottom: 6,
+    borderBottomWidth: 2,
+    minHeight: 28,
+    minWidth: 24,
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+  },
   utabText: { fontSize: 14, fontWeight: '500' },
   chipRow: { paddingHorizontal: G, gap: 8 },
   chipWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },

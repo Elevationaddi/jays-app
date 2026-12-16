@@ -60,7 +60,7 @@ export function DrawerShell({
 
   return (
     <div className="shell" data-drawer={open ? 'open' : 'closed'}>
-      <div className={`shell-topbar ${tone}`}>
+      <header className={`shell-topbar ${tone}`}>
         {topbar}
         <button
           ref={toggle}
@@ -72,7 +72,7 @@ export function DrawerShell({
         >
           {menuLabel}
         </button>
-      </div>
+      </header>
       <button
         type="button"
         className="drawer-scrim"
@@ -82,6 +82,7 @@ export function DrawerShell({
       />
       <aside
         id="portal-nav"
+        aria-label={menuLabel}
         ref={drawer}
         className={`sidenav ${tone}`}
         onClick={(e) => {

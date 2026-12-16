@@ -409,7 +409,7 @@ function ServicesHome() {
         <LoadError onRetry={retry} />
       ) : (
         <>
-          <View style={s.tiles} accessibilityRole="list">
+          <View style={s.tiles}>
             {tiles.map((t) => (
               <Pressable
                 key={t.key}
@@ -476,7 +476,6 @@ function ServicesHome() {
                   <Pressable
                     key={v.businessId}
                     accessibilityRole="button"
-                    accessibilityLabel={v.name[state.locale]}
                     onPress={() =>
                       dispatch({ type: 'openStore', mode: 'services', storeId: v.businessId })
                     }

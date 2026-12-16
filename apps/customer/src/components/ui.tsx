@@ -36,7 +36,8 @@ export function Screen({
 }) {
   const { rtl, tr } = useApp();
   return (
-    <SafeAreaView style={[styles.screen, { direction: rtl ? 'rtl' : 'ltr' }]}>
+    // The screen is the page's main landmark for screen readers (QA accessibility pass).
+    <SafeAreaView role="main" style={[styles.screen, { direction: rtl ? 'rtl' : 'ltr' }]}>
       {IS_STAGING ? (
         <Text accessibilityRole="text" style={styles.stagingNotice}>
           {tr('staging.notice')}
@@ -56,7 +57,11 @@ export function Screen({
 /** Screen title; `display` sets it in the serif display face (welcome and editorial titles). */
 export function Title({ children, display }: { children: ReactNode; display?: boolean }) {
   return (
-    <Text accessibilityRole="header" style={[styles.title, display && styles.displayTitle]}>
+    <Text
+      accessibilityRole="header"
+      aria-level={1}
+      style={[styles.title, display && styles.displayTitle]}
+    >
       {children}
     </Text>
   );
@@ -84,7 +89,8 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(disabled || busy), busy: Boolean(busy) }}
+      aria-disabled={Boolean(disabled || busy)}
+      aria-busy={Boolean(busy)}
       accessibilityHint={accessibilityHint}
       disabled={disabled || busy}
       onPress={onPress}
@@ -193,7 +199,7 @@ export function Checkbox({
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: value }}
+      aria-checked={value}
       onPress={() => onChange(!value)}
       style={styles.check}
     >

@@ -175,7 +175,7 @@ export function BrandsScreen() {
       ) : (
         [...groups.entries()].map(([letter, list]) => (
           <View key={letter} style={{ gap: spacing[1] }}>
-            <Text style={styles.letter} accessibilityRole="header">
+            <Text style={styles.letter} accessibilityRole="header" aria-level={2}>
               {letter}
             </Text>
             <View style={styles.chips}>
@@ -359,7 +359,6 @@ export function VenuesScreen() {
             <Pressable
               key={v.businessId}
               accessibilityRole="button"
-              accessibilityLabel={v.name[state.locale]}
               onPress={() =>
                 dispatch({ type: 'openStore', mode: 'services', storeId: v.businessId })
               }
@@ -502,7 +501,7 @@ export function CampaignStrip() {
   return (
     <View style={{ gap: spacing[1] }}>
       {data.items.map((c) => (
-        <View key={c.id} style={[styles.card, styles.campaign]} accessibilityRole="summary">
+        <View key={c.id} style={[styles.card, styles.campaign]}>
           <Text style={styles.campaignTitle}>{c.title[state.locale]}</Text>
           {c.subtitle[state.locale] ? <Body>{c.subtitle[state.locale]}</Body> : null}
           {c.offers.slice(0, 6).map((o) => (
@@ -551,7 +550,7 @@ export function FeaturedStrip() {
   if (items.length === 0) return null;
   return (
     <View style={{ gap: spacing[1] }}>
-      <Text style={styles.campaignTitle} accessibilityRole="header">
+      <Text style={styles.campaignTitle} accessibilityRole="header" aria-level={2}>
         {tr('home.featured')}
       </Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing[1] }}>

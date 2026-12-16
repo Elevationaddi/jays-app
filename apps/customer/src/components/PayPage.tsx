@@ -83,7 +83,7 @@ export function PayResult({
         ) : (
           <CircleAlert size={40} color={colors.danger} strokeWidth={1.5} />
         )}
-        <Text accessibilityRole="header" style={s.doneTitle}>
+        <Text accessibilityRole="header" aria-level={1} style={s.doneTitle}>
           {title}
         </Text>
         <Text style={s.doneBody}>{body}</Text>

@@ -15,6 +15,12 @@ const KINDS = ['payments', 'refunds', 'payouts', 'orders', 'bookings'] as const;
  * Platform dashboard (docs/04-admin.md; metric definitions in ADR-0016). Figures need
  * `orders.view`; exports need `exports.run`. Everyone sees their own account card.
  */
+/** "finance.reconciliation_started" reads as "Finance reconciliation started" in the activity feed. */
+function readable(action: string): string {
+  const words = action.replace(/[._:]+/g, ' ').trim();
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export default async function DashboardPage({ searchParams }: { searchParams: Search }) {
   const params = await searchParams;
   const { locale, tr } = await translator();
@@ -242,9 +248,11 @@ export default async function DashboardPage({ searchParams }: { searchParams: Se
                             {stamp.format(new Date(a.createdAt))}
                           </span>
                           <span className="row-main">
-                            <span className="ltr">{a.action}</span>
+                            <span className={locale === 'en' ? undefined : 'ltr'}>
+                              {locale === 'en' ? readable(a.action) : a.action}
+                            </span>
                             <span className="muted">
-                              {a.targetType}
+                              {tr(`joie.adash.actor.${a.actorType}`)}
                               {a.reason ? ` · ${a.reason}` : ''}
                             </span>
                           </span>

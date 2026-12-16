@@ -13,7 +13,7 @@ import {
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Cta, ListRow } from '../components/joie';
+import { Cta, ListRow, TAP } from '../components/joie';
 import { Tabs } from '../components/Tabs';
 import { DISPLAY, Text } from '../components/Text';
 import { Screen } from '../components/ui';
@@ -61,7 +61,7 @@ export function AccountScreen() {
 
   return (
     <Screen bleed footer={<Tabs />}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" aria-level={1} style={styles.title}>
         {tr('account.title')}
       </Text>
       {user ? (
@@ -81,6 +81,7 @@ export function AccountScreen() {
               accessibilityRole="button"
               onPress={() => dispatch({ type: 'navigate', route: '/account/security' })}
               hitSlop={10}
+              style={TAP}
             >
               <Text style={styles.edit}>{tr('joie.account.edit')}</Text>
             </Pressable>

@@ -44,7 +44,8 @@ export function TaxDocumentView({ doc, locale }: { doc: TaxDocument; locale: Loc
         style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}
       >
         <div>
-          <h2 style={{ margin: 0 }}>{documentTitle(locale, doc)}</h2>
+          {/* The page's only title (QA pass: every page needs one level-1 heading). */}
+          <h1 style={{ margin: 0, fontSize: '1.25rem' }}>{documentTitle(locale, doc)}</h1>
           <div className="ltr">{doc.number}</div>
           <div className="muted">{date}</div>
           {doc.credits ? (

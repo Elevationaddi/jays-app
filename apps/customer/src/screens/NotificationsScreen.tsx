@@ -1,7 +1,7 @@
 import { colors } from '@jays/ui';
 import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
-import { BackRow, EmptyState, PageTitle, SkeletonList, Toggle } from '../components/joie';
+import { BackRow, EmptyState, PageTitle, SkeletonList, Toggle, TAP } from '../components/joie';
 import { Text } from '../components/Text';
 import { Tabs } from '../components/Tabs';
 import { Banner, Screen } from '../components/ui';
@@ -65,7 +65,7 @@ export function NotificationsScreen() {
       <PageTitle
         end={
           typeof page === 'object' && page && page.items.some((n) => !n.readAt) ? (
-            <Pressable accessibilityRole="button" onPress={markAll} hitSlop={8}>
+            <Pressable accessibilityRole="button" onPress={markAll} hitSlop={8} style={TAP}>
               <Text style={st.link}>{tr('joie.inbox.markAll')}</Text>
             </Pressable>
           ) : undefined
@@ -74,7 +74,7 @@ export function NotificationsScreen() {
         {tr('inbox.title')}
       </PageTitle>
       {push.permission ? (
-        <View style={st.push} accessibilityRole="summary">
+        <View style={st.push}>
           {push.permission === 'unsupported' ? (
             <Text style={st.pushTitle}>{tr('push.title')}</Text>
           ) : (
