@@ -325,6 +325,12 @@ export const joieEn = {
   'joie.gw.activate': "Activate this mode",
   'joie.gw.ownerOnly': "Only owners can activate a mode.",
   'joie.gw.invited': "Invitation",
+  'joie.products.subtitle': "{n} products · {m} awaiting review",
+  'joie.products.search': "Search products",
+  'joie.products.options': "{n} options",
+  'joie.products.inStock': "{n} in stock",
+  'joie.products.outOfStock': "Out of stock",
+  'joie.common.search': "Search",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -647,4 +653,10 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.gw.activate': "تفعيل هذا القسم",
   'joie.gw.ownerOnly': "يمكن للمالكين فقط تفعيل قسم.",
   'joie.gw.invited': "دعوة",
+  'joie.products.subtitle': "{n} منتجات · {m} بانتظار المراجعة",
+  'joie.products.search': "البحث في المنتجات",
+  'joie.products.options': "{n} خيارات",
+  'joie.products.inStock': "{n} في المخزون",
+  'joie.products.outOfStock': "نفد من المخزون",
+  'joie.common.search': "بحث",
 };

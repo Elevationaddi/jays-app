@@ -1846,3 +1846,114 @@ a.lrow:hover .lrow-main > :first-child {
   padding: 14px 20px;
   font-size: 14px;
 }
+
+/* ---------- List screens (prototype B-10, B-13, B-15 and later) ---------- */
+.filter-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+}
+.seg-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  font-weight: 500;
+}
+.seg-chips a {
+  padding: 8px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  color: var(--color-text-primary);
+  text-decoration: none;
+  background: var(--color-surface-raised);
+}
+.seg-chips a[aria-current='page'] {
+  background: var(--color-text-primary);
+  border-color: var(--color-text-primary);
+  color: var(--color-surface-raised);
+}
+.search-box {
+  margin-inline-start: auto;
+}
+.search-box input {
+  height: 36px;
+  min-width: 200px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  background: var(--color-surface-raised);
+}
+.table-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-default);
+}
+.table-list > li + li {
+  border-top: 1px solid var(--color-border-subtle);
+}
+.table-row {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 14px 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: var(--color-text-primary);
+  text-decoration: none;
+}
+a.table-row:hover strong {
+  text-decoration: underline;
+}
+.row-thumb {
+  width: 52px;
+  height: 60px;
+  flex: none;
+  object-fit: cover;
+  background: repeating-linear-gradient(
+    135deg,
+    var(--color-surface-sunken) 0 6px,
+    var(--color-surface-page) 6px 12px
+  );
+}
+.row-main {
+  flex: 1;
+  min-width: 160px;
+  display: flex;
+  flex-direction: column;
+}
+.row-main strong {
+  font-weight: 500;
+}
+.row-main span {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.row-num {
+  width: 100px;
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+.row-stock {
+  width: 100px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.row-stock.low {
+  color: var(--color-text-warm-ink);
+}
+.row-stock.out {
+  color: var(--color-semantic-error);
+}
+.row-tags {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
