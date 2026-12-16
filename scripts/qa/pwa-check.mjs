@@ -172,8 +172,10 @@ await check('PWA-06', 'Browser back returns to the previous screen', async () =>
 await check('PWA-07', 'Phone journey: product to basket to checkout', async () => {
   // The first product in search results, opened as a shopper would.
   await page.goto(WEB + '/shop/search', { waitUntil: 'networkidle' });
+  // Product cards are buttons named "brand, title, price"; the price text itself may start with a
+  // direction mark or a no-break space, so match the card by its name rather than its text.
   await page
-    .getByText(/^AED \d|د\.إ/)
+    .getByRole('button', { name: /AED\s?\d|د\.إ/ })
     .first()
     .click({ timeout: 15_000 });
   await page.waitForURL(/\/shop\/product\?product=/, { timeout: 15_000 });
