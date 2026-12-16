@@ -311,6 +311,9 @@ export function Toggle({
 }
 
 /** An image slot: the photo when there is one, otherwise the warm placeholder the design keeps. */
+/** Tallest an aspect-ratio image slot grows to (a 390 px phone needs at most about 330). */
+export const MAX_IMAGE_HEIGHT = 360;
+
 export function ImageSlot({
   uri,
   aspect,
@@ -329,7 +332,9 @@ export function ImageSlot({
     <View
       style={[
         { backgroundColor: bg, overflow: 'hidden' },
-        aspect ? { aspectRatio: aspect } : null,
+        // Capped so wide (desktop web) screens keep the text below an image above the fold
+        // (P-BUG-010). Phones stay under the cap, so the approved ratios are unchanged there.
+        aspect ? { aspectRatio: aspect, maxHeight: MAX_IMAGE_HEIGHT } : null,
         style,
       ]}
     >

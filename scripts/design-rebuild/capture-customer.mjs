@@ -4,7 +4,7 @@
 //   pnpm --filter @jays/customer start --web        # dev server on :8081 (exposes __jaysDispatch)
 //   node scripts/design-rebuild/capture-customer.mjs apps/api/demo-credentials.json [C-02 C-05 …]
 // Env: OUT_DIR (default /tmp/joie-capture), APP_URL (http://localhost:8081), LANG_CODE (en|ar),
-//      CUSTOMER_EMAIL (customer.nina@demo.jays.example).
+//      CUSTOMER_EMAIL (customer.nina@demo.jays.example), VIEWPORT_W / VIEWPORT_H (390 x 844).
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { createApiClient } from '../../packages/api-client/dist/index.js';
@@ -179,7 +179,12 @@ const ids = only.length ? only : Object.keys(SCREENS);
 const browser = await chromium.launch();
 for (const id of ids) {
   const s = SCREENS[id];
-  const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+  const page = await browser.newPage({
+    viewport: {
+      width: Number(process.env.VIEWPORT_W ?? 390),
+      height: Number(process.env.VIEWPORT_H ?? 844),
+    },
+  });
   await page.goto(APP, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => globalThis.__jaysDispatch, null, { timeout: 60000 });
   const actions = [...base, ...(s.signedIn === false ? [] : [signed]), ...s.actions];
