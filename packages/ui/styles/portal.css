@@ -2607,3 +2607,28 @@ a.kpi:hover .kpi-label {
 .kpi-grid.six .kpi-value {
   font-size: 22px;
 }
+.under-tabs {
+  display: flex;
+  gap: 24px;
+  border-bottom: 1px solid var(--color-border-default);
+  margin-bottom: 20px;
+  font-size: 14px;
+  overflow-x: auto;
+}
+.under-tabs a {
+  padding: 10px 0;
+  color: var(--color-text-secondary);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  white-space: nowrap;
+}
+.under-tabs a[aria-current='page'] {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-brand-rosewood);
+  font-weight: 500;
+}
+.seg-chips + .seg-chips,
+.under-tabs + .seg-chips {
+  margin-bottom: 16px;
+}
