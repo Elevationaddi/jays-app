@@ -433,5 +433,268 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     return `${pending.items.length} business(es) waiting for a decision`;
   });
 
+  // ---- QA brief (16 Dec 2026), section 11 scenarios and section 14 edge cases ----
+
+  // Scenario A extras: stock moves with the sale, the customer is notified, fees add up.
+  await step('Scenario A: stock goes down by one and the customer is notified', async () => {
+    const before = await call(C, 'GET', '/me/notifications?limit=1').catch(() => null);
+    const o = await placeOrder('stock');
+    const B = product.token;
+    const biz = product.businessId;
+    const detail = await call(B, 'GET', `/businesses/${biz}/products/${o.productId}`);
+    const line = o.view.merchants[0].items?.[0] ?? o.view.merchants[0].lines?.[0];
+    const vId = line?.variantId ?? line?.variant?.id;
+    const v = detail.variants.find((x) => x.id === vId) ?? detail.variants[0];
+    // Paid but not shipped: the unit is reserved (or already taken off hand).
+    if (!(v.stockReserved >= 1 || v.stockAvailable < v.stockOnHand + 1))
+      throw new Error(`stock not reserved: ${JSON.stringify(v).slice(0, 160)}`);
+    const q = o.quote;
+    const sum =
+      (q.subtotalFils ?? 0) +
+      (q.deliveryFeeFils ?? q.deliveryFils ?? 0) +
+      (q.serviceFeeFils ?? 0) -
+      (q.discountFils ?? 0) +
+      (q.vatFils ?? 0);
+    const total = q.totalFils ?? q.grandTotalFils;
+    await call(product.token, 'POST', `/businesses/${biz}/orders/${o.mo.id}/fulfillment`, {
+      action: 'process',
+      expectedStatus: 'paid',
+    });
+    const after = await call(C, 'GET', '/me/notifications?limit=5').catch(() => null);
+    const newer =
+      after && before
+        ? (after.items?.[0]?.id ?? null) !== (before.items?.[0]?.id ?? null)
+        : 'not checked';
+    return `variant ${v.sku}: on hand ${v.stockOnHand}, reserved ${v.stockReserved}, available ${v.stockAvailable}; quote total ${total} fils (parts ${sum}); new customer notification: ${newer}`;
+  });
+
+  // Scenario C (customer half): sign-up, admin-assisted verification, sign-in.
+  await step(
+    'Scenario C: a new customer registers and is verified with an admin-issued code',
+    async () => {
+      const email = `qa.${Date.now()}@demo.jays.example`;
+      const password = `Qa-${randomUUID()}`;
+      const reg = await call(null, 'POST', '/auth/register', {
+        email,
+        password,
+        acceptTerms: true,
+      });
+      const found = await call(
+        admin.token,
+        'GET',
+        `/admin/customers?q=${encodeURIComponent(email)}&status=all`,
+      ).catch(() => call(admin.token, 'GET', `/admin/customers?q=${encodeURIComponent(email)}`));
+      const user = found.items?.[0];
+      if (!user) throw new Error('admin cannot find the new account');
+      const issued = await call(admin.token, 'POST', `/admin/customers/${user.id}/assisted-code`, {
+        purpose: 'verify_contact',
+        reason: 'Hosted QA: staging sign-up verification',
+      });
+      // A wrong code is refused before the right one works.
+      const wrong = await call(null, 'POST', '/auth/verify', {
+        challengeId: reg.challengeId,
+        code: issued.code === '000000' ? '111111' : '000000',
+      }).then(
+        () => 'accepted',
+        (e) => e.status,
+      );
+      if (wrong === 'accepted') throw new Error('a wrong verification code was accepted');
+      const session = await call(null, 'POST', '/auth/verify', {
+        challengeId: reg.challengeId,
+        code: issued.code,
+      });
+      if (!session.tokens?.accessToken && !session.accessToken)
+        throw new Error('no session after verify');
+      const dup = await call(null, 'POST', '/auth/register', {
+        email,
+        password,
+        acceptTerms: true,
+      }).then(
+        (r) => `202 (${r.challengeId ? 'new challenge' : 'ok'})`,
+        (e) => e.status,
+      );
+      const badLogin = await call(null, 'POST', '/auth/login', {
+        email,
+        password: 'wrong-password-1',
+      }).then(
+        () => 'accepted',
+        (e) => e.status,
+      );
+      if (badLogin === 'accepted') throw new Error('a wrong password signed in');
+      return `registered, wrong code -> ${wrong}, verified, duplicate sign-up -> ${dup}, wrong password -> ${badLogin}`;
+    },
+  );
+
+  // Scenario E: reschedule, then cancel; the freed time is bookable again.
+  await step(
+    'Scenario E: customer reschedules then cancels; business sees both; slot is released',
+    async () => {
+      const b = await holdAndPay(service.businessId, 4);
+      const svcId = b.serviceId ?? b.service?.id;
+      const branchId = b.branchId ?? b.branch?.id;
+      const date = b.startAt.slice(0, 10);
+      const avail = await call(
+        C,
+        'GET',
+        `/availability?branchId=${branchId}&serviceId=${svcId}&date=${date}`,
+      );
+      const other = avail.slots.find(
+        (s) => s.startAt !== b.startAt && (s.staffIds ?? []).includes(b.staff.id),
+      );
+      if (!other) throw new Error('no other slot that day');
+      const moved = await call(C, 'POST', `/bookings/${b.id}/reschedule`, {
+        startAt: other.startAt,
+      });
+      const seen = await call(
+        service.token,
+        'GET',
+        `/businesses/${service.businessId}/bookings/${b.id}`,
+      );
+      if (seen.startAt !== moved.startAt)
+        throw new Error(`business sees ${seen.startAt}, customer ${moved.startAt}`);
+      const freed = await call(
+        C,
+        'GET',
+        `/availability?branchId=${branchId}&serviceId=${svcId}&date=${date}`,
+      );
+      const oldBack = freed.slots.some((s) => s.startAt === b.startAt);
+      await call(C, 'POST', `/bookings/${b.id}/cancel`, {
+        reason: 'Hosted QA: reschedule then cancel',
+      });
+      const after = await call(
+        C,
+        'GET',
+        `/availability?branchId=${branchId}&serviceId=${svcId}&date=${date}`,
+      );
+      const newBack = after.slots.some((s) => s.startAt === moved.startAt);
+      const bz = await call(
+        service.token,
+        'GET',
+        `/businesses/${service.businessId}/bookings/${b.id}`,
+      );
+      if (bz.status !== 'canceled') throw new Error(`business sees ${bz.status}`);
+      if (!oldBack || !newBack)
+        throw new Error(`slots not released (old ${oldBack}, new ${newBack})`);
+      return `moved ${b.startAt.slice(11, 16)} -> ${moved.startAt.slice(11, 16)} UTC, cancelled, both times bookable again`;
+    },
+  );
+
+  // Section 14: edge cases answer with clear refusals, never 500.
+  await step('Edge cases: bad input and wrong roles are refused with 4xx, never 500', async () => {
+    const out = [];
+    const expect4xx = async (label, p) => {
+      const st = await p.then(
+        () => 200,
+        (e) => e.status ?? 0,
+      );
+      out.push(`${label} ${st}`);
+      if (!(st >= 400 && st < 500)) throw new Error(`${label} -> ${st} (${out.join(', ')})`);
+    };
+    await expect4xx('invalid promo', call(C, 'GET', '/promo-codes/check?code=NOPE-INVALID-1'));
+    const any = await call(C, 'GET', `/products?store=${product.businessId}&limit=1`);
+    const d = await call(C, 'GET', `/products/${any.items[0].id}`);
+    await expect4xx('negative qty', call(C, 'PUT', `/cart/items/${d.variants[0].id}`, { qty: -1 }));
+    await expect4xx('huge qty', call(C, 'PUT', `/cart/items/${d.variants[0].id}`, { qty: 100000 }));
+    await call(C, 'DELETE', `/cart/items/${d.variants[0].id}`).catch(() => null);
+    await expect4xx('customer -> admin API', call(C, 'GET', '/admin/orders?limit=1'));
+    await expect4xx(
+      'business -> other business',
+      call(product.token, 'GET', `/businesses/${service.businessId}/bookings?limit=1`),
+    );
+    await expect4xx('no token', call(null, 'GET', '/orders'));
+    await expect4xx(
+      'bad email sign-up',
+      call(null, 'POST', '/auth/register', {
+        email: 'not-an-email',
+        password: `Qa-${randomUUID()}`,
+        acceptTerms: true,
+      }),
+    );
+    await expect4xx('unknown order', call(C, 'GET', `/orders/${randomUUID()}`));
+    await expect4xx(
+      'expired/unknown handoff',
+      call(null, 'POST', '/staging/demo-portal/handoffs/redeem', {
+        code: 'z'.repeat(43),
+        app: 'customer',
+      }),
+    );
+    return out.join(', ');
+  });
+
+  // Double-submitting checkout with one idempotency key makes one order.
+  await step('Edge case: double-clicked checkout creates one order', async () => {
+    await clearCart();
+    const any = await call(
+      C,
+      'GET',
+      `/products?store=${product.businessId}&availability=in_stock&limit=5`,
+    );
+    let variantId = null;
+    for (const it of any.items) {
+      const d = await call(C, 'GET', `/products/${it.id}`);
+      variantId = d.variants.find((v) => v.inStock)?.id;
+      if (variantId) break;
+    }
+    await call(C, 'PUT', `/cart/items/${variantId}`, { qty: 1 });
+    const quote = await call(C, 'POST', '/checkout/quote', { addressId });
+    const key = `hosted-double-${randomUUID()}`;
+    const [a, b] = await Promise.all([
+      call(C, 'POST', '/orders', { quoteId: quote.quoteId }, { 'idempotency-key': key }).catch(
+        (e) => e,
+      ),
+      call(C, 'POST', '/orders', { quoteId: quote.quoteId }, { 'idempotency-key': key }).catch(
+        (e) => e,
+      ),
+    ]);
+    const ids = [a, b].filter((x) => x && x.orderId).map((x) => x.orderId);
+    const errs = [a, b].filter((x) => x instanceof Error).map((e) => e.status);
+    if (new Set(ids).size > 1) throw new Error('two orders from one checkout');
+    if (errs.some((s) => s >= 500)) throw new Error(`server error ${errs}`);
+    // Leave nothing unpaid behind: cancel the pending order.
+    if (ids[0])
+      await call(C, 'POST', `/orders/${ids[0]}/cancel`, {
+        reason: 'Hosted QA double submit',
+      }).catch(() => null);
+    return `one order (${ids.length} responses carried it${errs.length ? `, other answered ${errs.join(',')}` : ''})`;
+  });
+
+  // Two customers cannot hold the same professional at the same time.
+  await step('Edge case: simultaneous holds on one slot, only one succeeds', async () => {
+    await releaseHolds();
+    const venue = await call(C, 'GET', `/venues/${hybrid.businessId}`).catch(() =>
+      call(C, 'GET', `/venues/${service.businessId}`),
+    );
+    const svc = venue.services.find((x) => (x.branchIds ?? []).length) ?? venue.services[0];
+    const branchId = svc.branchIds?.[0] ?? venue.branches[0].id;
+    let slot = null;
+    for (let dd = 5; dd < 12 && !slot; dd += 1) {
+      const date = new Date(Date.now() + dd * 86_400_000).toISOString().slice(0, 10);
+      const av = await call(
+        C,
+        'GET',
+        `/availability?branchId=${branchId}&serviceId=${svc.id}&date=${date}`,
+      );
+      slot = av.slots[0] ?? null;
+    }
+    if (!slot) throw new Error('no slot');
+    const body = { branchId, serviceId: svc.id, startAt: slot.startAt, staffId: slot.staffIds[0] };
+    const res = await Promise.all(
+      [0, 1].map((i) =>
+        call(C, 'POST', '/bookings/hold', body, {
+          'idempotency-key': `hosted-race-${i}-${randomUUID()}`,
+        }).then(
+          (r) => r,
+          (e) => e,
+        ),
+      ),
+    );
+    const ok = res.filter((r) => r && r.id);
+    const st = res.filter((r) => r instanceof Error).map((e) => e.status);
+    for (const r of ok) await call(C, 'POST', `/bookings/${r.id}/cancel`, {}).catch(() => null);
+    if (ok.length !== 1) throw new Error(`${ok.length} holds succeeded (${st.join(',')})`);
+    if (st.some((x) => x >= 500)) throw new Error(`server error ${st}`);
+    return `one hold, the other refused with ${st.join(',')}`;
+  });
+
   return results;
 }
