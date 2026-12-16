@@ -29,4 +29,12 @@ describe('portal styles at phone widths', () => {
       /@media \(max-width: 600px\) \{\s*\/\*[^*]*\*\/\s*\.shift-row \{\s*grid-template-columns: 1fr 1fr;/,
     );
   });
+
+  it('gives a form opened inside a table cell room on phones (F-BUG-018)', () => {
+    expect(css).toMatch(/td details\[open\] > form \{\s*min-width: min\(18rem/);
+  });
+
+  it('keeps checkbox and radio labels at least 24 px tall (F-BUG-018)', () => {
+    expect(css).toMatch(/:where\(label:has\([^)]*checkbox[^{]*\{[^}]*min-height: 24px;/);
+  });
 });
