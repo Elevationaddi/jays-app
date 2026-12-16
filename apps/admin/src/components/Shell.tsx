@@ -278,18 +278,15 @@ export async function Shell({
         </>
       }
     >
-      <header className="admin-toolbar">
+      <div className="admin-toolbar">
         <span className="muted admin-toolbar-name">{admin.displayName}</span>
         <form action={setLanguage}>
           <input type="hidden" name="lang" value={locale === 'ar' ? 'en' : 'ar'} />
           <input type="hidden" name="returnTo" value={`/admin/${current}`} />
-          <button
-            className="btn ghost"
-            type="submit"
-            lang={locale === 'ar' ? 'en' : 'ar'}
-            aria-label={t(locale, 'language.label')}
-          >
-            {t(locale, 'language.switch')}
+          <button className="btn ghost" type="submit">
+            {/* Speech-input users say the visible word, so it stays in the name (WCAG 2.5.3). */}
+            <span className="sr-only">{t(locale, 'language.label')}: </span>
+            <span lang={locale === 'ar' ? 'en' : 'ar'}>{t(locale, 'language.switch')}</span>
           </button>
         </form>
         <form action={signOut}>
@@ -297,7 +294,7 @@ export async function Shell({
             {t(locale, 'common.signOut')}
           </button>
         </form>
-      </header>
+      </div>
       <main className="page admin-main">{children}</main>
     </DrawerShell>
   );
