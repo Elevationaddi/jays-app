@@ -37,6 +37,7 @@ export const ledgerKindSchema = z.enum([
   'subscription_payment',
   'subscription_release',
   'subscription_refund',
+  'ad_release',
 ]);
 
 // Business ---------------------------------------------------------------------------------------

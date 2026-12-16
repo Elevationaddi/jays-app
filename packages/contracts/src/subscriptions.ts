@@ -42,7 +42,7 @@ export const subscriptionSchema = z.object({
 export type SubscriptionView = z.infer<typeof subscriptionSchema>;
 
 export const billingInvoiceLineSchema = z.object({
-  kind: z.enum(['plan', 'addon', 'upgrade_credit', 'founding_offer']),
+  kind: z.enum(['plan', 'addon', 'ad', 'upgrade_credit', 'founding_offer']),
   productKey: z.string().nullable(),
   description: localized,
   quantity: z.number().int(),
@@ -52,7 +52,7 @@ export const billingInvoiceLineSchema = z.object({
 export const billingInvoiceSchema = z.object({
   id: z.string().uuid(),
   number: z.string(),
-  kind: z.enum(['initial', 'renewal', 'upgrade', 'addon']),
+  kind: z.enum(['initial', 'renewal', 'upgrade', 'addon', 'ad']),
   status: z.enum(['open', 'paid', 'void']),
   planKey: z.string(),
   planName: localized,

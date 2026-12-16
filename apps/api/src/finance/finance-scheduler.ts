@@ -15,6 +15,7 @@ import { PayoutsService } from './payouts.service.js';
 import { PilotService } from './pilot.service.js';
 import { ReconciliationService } from './reconciliation.service.js';
 import { SubscriptionsService } from '../billing/subscriptions.service.js';
+import { AdsService } from '../billing/ads.service.js';
 
 const HOUR_MS = 3_600_000;
 
@@ -37,6 +38,7 @@ export class FinanceScheduler implements OnApplicationBootstrap, OnApplicationSh
     @Inject(CLOCK) private readonly clock: Clock,
     @Inject(PilotService) private readonly pilot: PilotService,
     @Inject(SubscriptionsService) private readonly subscriptions: SubscriptionsService,
+    @Inject(AdsService) private readonly ads: AdsService,
   ) {}
 
   onApplicationBootstrap() {
@@ -61,6 +63,10 @@ export class FinanceScheduler implements OnApplicationBootstrap, OnApplicationSh
     // Subscription renewals, reminders, grace, suspension and annual revenue (ADR-0049 4.1).
     await this.subscriptions.runSchedule().catch((error: unknown) => {
       this.log.error({ err: error }, 'subscription billing run failed');
+    });
+    // Unpaid placements lapse; paid ones become advertising revenue when they start (C5b).
+    await this.ads.runSchedule().catch((error: unknown) => {
+      this.log.error({ err: error }, 'placement run failed');
     });
   }
 

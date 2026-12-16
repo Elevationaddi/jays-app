@@ -89,10 +89,18 @@ describe('billing catalogue (ADR-0049)', () => {
       .filter((p: { purchasable: boolean }) => p.purchasable)
       .map((p: { key: string }) => p.key)
       .sort();
-    // Base plans, plus the extra branch and team account add-ons (C5, migration 0036).
+    // Base plans, the extra branch and team account add-ons (C5a, migration 0036) and the seven
+    // paid placements (C5b, migration 0037).
     expect(forSale).toEqual([
       'addon.additional_branch',
       'addon.additional_staff',
+      'addon.category_spotlight',
+      'addon.featured_product',
+      'addon.featured_service',
+      'addon.homepage_spotlight',
+      'addon.local_area_boost',
+      'addon.new_business_spotlight',
+      'addon.sponsored_search',
       'plan.complete',
       'plan.retail',
       'plan.services',
@@ -207,7 +215,8 @@ describe('billing catalogue (ADR-0049)', () => {
     });
     expect(bundle.status).toBe(422);
     expect(bundle.body.error.code).toBe('FEATURES_NOT_LIVE');
-    expect(bundle.body.error.fieldErrors.features).toContain('ads.local_area_boost');
+    // Growth needs targeted campaigns, which are not built yet.
+    expect(bundle.body.error.fieldErrors.features).toContain('ads.targeted_campaign');
     const notBuilt = await status('features', 'loyalty.points', {
       status: 'live',
       reason: 'Try to sell',

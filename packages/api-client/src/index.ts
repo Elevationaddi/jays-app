@@ -1,4 +1,10 @@
 import {
+  adCheckoutSchema,
+  adminAdsSchema,
+  businessAdsSchema,
+  sponsoredListSchema,
+  type BookAdInput,
+  type SponsoredQuery,
   adminSettingsOverviewSchema,
   clientErrorReportSchema,
   commissionNoticeSchema,
@@ -1513,6 +1519,26 @@ export function createApiClient(options: ApiClientOptions) {
         z.object({ intentId: z.string(), clientSecret: z.string(), amountFils: z.number().int() }),
         {},
       ),
+    businessAds: (businessId: string) =>
+      call('GET', `/businesses/${encodeURIComponent(businessId)}/ads`, businessAdsSchema),
+    bookAd: (businessId: string, body: BookAdInput) =>
+      call('POST', `/businesses/${encodeURIComponent(businessId)}/ads`, adCheckoutSchema, body),
+    cancelAd: (businessId: string, bookingId: string) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/ads/${encodeURIComponent(bookingId)}/cancel`,
+        businessAdsSchema,
+        {},
+      ),
+    sponsored: (query: SponsoredQuery) => {
+      const qs = new URLSearchParams(
+        Object.entries(query).filter((e): e is [string, string] => !!e[1]),
+      ).toString();
+      return call('GET', `/sponsored?${qs}`, sponsoredListSchema);
+    },
+    sponsoredEvent: (bookingId: string, kind: 'impression' | 'click') =>
+      call('POST', `/sponsored/${encodeURIComponent(bookingId)}/events`, z.null(), { kind }),
+    adminAds: () => call('GET', '/admin/billing/ads', adminAdsSchema),
     adminSubscriptions: (query: { status?: string; planKey?: string } = {}) => {
       const qs = new URLSearchParams(
         Object.entries(query).filter((e): e is [string, string] => !!e[1]),

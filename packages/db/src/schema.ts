@@ -1167,7 +1167,7 @@ export interface BusinessSubscriptionsTable {
   updated_at: UpdatedAt;
 }
 
-export type BillingInvoiceKind = 'initial' | 'renewal' | 'upgrade' | 'addon';
+export type BillingInvoiceKind = 'initial' | 'renewal' | 'upgrade' | 'addon' | 'ad';
 export type BillingInvoiceStatus = 'open' | 'paid' | 'void';
 export type BillingPaidVia = 'simulated' | 'bank_transfer' | 'none';
 
@@ -1210,7 +1210,7 @@ export interface BillingInvoiceLinesTable {
   id: Id;
   invoice_id: string;
   line_no: number;
-  kind: 'plan' | 'addon' | 'upgrade_credit' | 'founding_offer';
+  kind: 'plan' | 'addon' | 'ad' | 'upgrade_credit' | 'founding_offer';
   product_key: string | null;
   description_en: string;
   description_ar: string;
@@ -1295,6 +1295,58 @@ export interface SubscriptionEventsTable {
   created_at: CreatedAt;
   product_key: string | null;
   quantity: number | null;
+}
+
+export type AdPlacementKey =
+  | 'home_spotlight'
+  | 'featured_product'
+  | 'featured_service'
+  | 'new_business'
+  | 'category_spotlight'
+  | 'sponsored_search'
+  | 'local_area';
+
+/** Paid placements on sale (migration 0037). */
+export interface AdPlacementsTable {
+  key: AdPlacementKey;
+  product_key: string;
+  unit: 'week' | 'month';
+  target: 'business' | 'product' | 'service';
+  scope: 'none' | 'category' | 'emirate';
+  capacity: number;
+  max_units: number;
+  updated_at: UpdatedAt;
+}
+
+export interface AdBookingsTable {
+  id: Id;
+  business_id: string;
+  subscription_id: string;
+  placement: AdPlacementKey;
+  product_id: string | null;
+  service_id: string | null;
+  category_id: string | null;
+  emirate_code: string | null;
+  starts_at: Timestamp;
+  ends_at: Timestamp;
+  units: number;
+  unit_price_fils: number;
+  amount_fils: number;
+  invoice_id: string;
+  status: 'pending' | 'booked' | 'canceled';
+  released_at: Timestamp | null;
+  created_by: string | null;
+  created_at: CreatedAt;
+  updated_at: UpdatedAt;
+  canceled_at: Timestamp | null;
+  cancel_reason: string | null;
+}
+
+export interface AdDailyStatsTable {
+  booking_id: string;
+  day: string;
+  impressions: Generated<number>;
+  clicks: Generated<number>;
 }
 
 /** Add-ons on a subscription (migration 0036); quantity add-ons add up. */
@@ -1416,7 +1468,8 @@ export type LedgerKind =
   | 'service_fee_processing'
   | 'subscription_payment'
   | 'subscription_release'
-  | 'subscription_refund';
+  | 'subscription_refund'
+  | 'ad_release';
 export type LedgerSourceType =
   | 'merchant_earning'
   | 'payment'
@@ -1425,7 +1478,8 @@ export type LedgerSourceType =
   | 'payout'
   | 'billing_invoice'
   | 'billing_release'
-  | 'billing_refund';
+  | 'billing_refund'
+  | 'ad_booking';
 export type LedgerAccount =
   | 'psp_clearing'
   | 'merchant_payable'
@@ -1437,7 +1491,8 @@ export type LedgerAccount =
   | 'platform_service_fee'
   | 'subscription_revenue'
   | 'deferred_revenue'
-  | 'bank_receipts';
+  | 'bank_receipts'
+  | 'advertising_revenue';
 
 export interface LedgerTransactionsTable {
   id: Id;
@@ -2203,6 +2258,9 @@ export interface Database {
   billing_refunds: BillingRefundsTable;
   subscription_events: SubscriptionEventsTable;
   subscription_items: SubscriptionItemsTable;
+  ad_placements: AdPlacementsTable;
+  ad_bookings: AdBookingsTable;
+  ad_daily_stats: AdDailyStatsTable;
   subscription_notices: SubscriptionNoticesTable;
   finance_settings: FinanceSettingsTable;
   payouts: PayoutsTable;
@@ -3087,6 +3145,40 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'product_key',
     'quantity',
   ],
+  ad_placements: [
+    'key',
+    'product_key',
+    'unit',
+    'target',
+    'scope',
+    'capacity',
+    'max_units',
+    'updated_at',
+  ],
+  ad_bookings: [
+    'id',
+    'business_id',
+    'subscription_id',
+    'placement',
+    'product_id',
+    'service_id',
+    'category_id',
+    'emirate_code',
+    'starts_at',
+    'ends_at',
+    'units',
+    'unit_price_fils',
+    'amount_fils',
+    'invoice_id',
+    'status',
+    'released_at',
+    'created_by',
+    'created_at',
+    'updated_at',
+    'canceled_at',
+    'cancel_reason',
+  ],
+  ad_daily_stats: ['booking_id', 'day', 'impressions', 'clicks'],
   subscription_items: [
     'id',
     'subscription_id',

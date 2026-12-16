@@ -48,6 +48,7 @@ export class SubscriptionsAdminService {
             rows.map((r) => r.id),
           )
           .where('status', '=', 'open')
+          .where('kind', '!=', 'ad')
           .execute()
       : [];
     return Promise.all(

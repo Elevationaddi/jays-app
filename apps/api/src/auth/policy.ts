@@ -56,5 +56,7 @@ export const LIMITS = {
   deletionPerUser: rule('deletion-user', 5, 15 * 60),
   unsubscribePerIp: rule('unsubscribe-ip', 60, 3600),
   clientErrorPerIp: rule('client-error-ip', 30, 3600),
+  // Sponsored-slot impressions and clicks: counted, never per customer (ADR-0049 C5b).
+  adEventPerIp: rule('ad-event-ip', 600, 3600),
   ticketUploadPerUser: rule('ticket-upload-user', 30, 24 * 3600),
 } as const;

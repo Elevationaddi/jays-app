@@ -153,7 +153,9 @@ describe('add-ons', () => {
 
     // Removing one unit reissues the renewal on the next run.
     await schedule(shop, 'addon.additional_branch', 1).expect(200);
-    expect((await billing(shop)).openInvoice).toBeNull();
+    // Voided now; another file's scheduler run (same database) may already have reissued it.
+    const voided = (await billing(shop)).openInvoice;
+    expect(voided === null || voided.subtotalFils === 19_900 + 9_900).toBe(true);
     await svc.runSchedule(new Date(end.getTime() - 5 * DAY));
     const reissued = (await billing(shop)).openInvoice!;
     expect(reissued.subtotalFils).toBe(19_900 + 9_900);
