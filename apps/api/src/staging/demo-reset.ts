@@ -27,7 +27,8 @@ export async function migrateDatabase(databaseUrl: string, log: (m: string) => v
  */
 export function fastLoadUrl(databaseUrl: string): string {
   const url = new URL(databaseUrl);
-  if (!url.searchParams.has('options')) url.searchParams.set('options', '-c synchronous_commit=off');
+  if (!url.searchParams.has('options'))
+    url.searchParams.set('options', '-c synchronous_commit=off');
   return url.toString();
 }
 
