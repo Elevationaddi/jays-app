@@ -391,6 +391,7 @@ export async function currentPeriodInvoice(trx: Conn, sub: SubRow) {
     .selectFrom('billing_invoices')
     .selectAll()
     .where('subscription_id', '=', sub.id)
+    .where('kind', '!=', 'ad')
     .where('status', '=', 'paid')
     .where('period_start', '=', sub.current_period_start)
     .orderBy('paid_at', 'desc')
@@ -481,7 +482,9 @@ export async function settleInvoice(
         via: via === 'simulated' ? 'psp' : 'bank',
         netFils: inv.net_fils,
         vatFils: inv.vat_fils,
-        deferred: inv.billing_interval === 'year',
+        // Annual plans and placements are paid ahead: earned month by month, or when the
+        // placement starts.
+        deferred: inv.billing_interval === 'year' || inv.kind === 'ad',
       }),
     );
   }
@@ -520,6 +523,16 @@ export async function settleInvoice(
 
   if (inv.kind === 'addon') {
     await applyAddonInvoice(trx, sub, paid, actor, at);
+    return 'paid';
+  }
+
+  if (inv.kind === 'ad') {
+    await trx
+      .updateTable('ad_bookings')
+      .set({ status: 'booked' })
+      .where('invoice_id', '=', inv.id)
+      .where('status', '=', 'pending')
+      .execute();
     return 'paid';
   }
 
@@ -664,6 +677,14 @@ export async function voidInvoice(
   if (inv.kind === 'initial' && sub.status === 'pending') {
     await endSubscription(trx, sub, 'expired', reason, actor, at);
   }
+  if (inv.kind === 'ad') {
+    await trx
+      .updateTable('ad_bookings')
+      .set({ status: 'canceled', canceled_at: at, cancel_reason: reason })
+      .where('invoice_id', '=', inv.id)
+      .where('status', '=', 'pending')
+      .execute();
+  }
 }
 
 /** Ends a subscription now: canceled by a person, or expired (a checkout never paid). */
@@ -675,19 +696,19 @@ export async function endSubscription(
   actor: Actor,
   at: Date,
 ) {
-  const open = await trx
-    .selectFrom('billing_invoices')
-    .select(['id', 'subscription_id', 'status', 'kind'])
+  // Every open invoice is voided, unpaid placements included (their bookings are canceled).
+  await trx
+    .updateTable('billing_invoices')
+    .set({ status: 'void', voided_at: at, void_reason: `Subscription ${status}` })
     .where('subscription_id', '=', sub.id)
     .where('status', '=', 'open')
-    .executeTakeFirst();
-  if (open) {
-    await trx
-      .updateTable('billing_invoices')
-      .set({ status: 'void', voided_at: at, void_reason: `Subscription ${status}` })
-      .where('id', '=', open.id)
-      .execute();
-  }
+    .execute();
+  await trx
+    .updateTable('ad_bookings')
+    .set({ status: 'canceled', canceled_at: at, cancel_reason: `Subscription ${status}` })
+    .where('subscription_id', '=', sub.id)
+    .where('status', '=', 'pending')
+    .execute();
   await trx
     .updateTable('business_subscriptions')
     .set({
@@ -832,10 +853,18 @@ export async function activeItems(conn: Conn, subscriptionId: string) {
 export async function addonPrice(conn: Conn, productKey: string, at: Date) {
   const product = await conn
     .selectFrom('billing_products')
-    .select(['key', 'kind', 'audience', 'status', 'name_en', 'name_ar', 'modes'])
+    .select(['key', 'kind', 'audience', 'status', 'name_en', 'name_ar', 'modes', 'product_group'])
     .where('key', '=', productKey)
     .executeTakeFirst();
-  if (!product || product.kind !== 'addon' || product.audience !== 'business') return null;
+  // Placements are booked for dates (ad_bookings), not run as add-ons.
+  if (
+    !product ||
+    product.kind !== 'addon' ||
+    product.audience !== 'business' ||
+    product.product_group === 'advertising'
+  ) {
+    return null;
+  }
   const price = await conn
     .selectFrom('billing_prices')
     .select(['id', 'amount_fils', 'from_price', 'unit'])

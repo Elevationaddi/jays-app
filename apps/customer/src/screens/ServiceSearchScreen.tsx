@@ -18,6 +18,7 @@ import { Text, TextInput } from '../components/Text';
 import { RatingLine } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Button, Screen } from '../components/ui';
+import { SponsoredStrip } from '../components/Sponsored';
 import { useApp } from '../context';
 import { money } from '../format';
 import { currentPosition, distanceLabel } from '../position';
@@ -255,6 +256,24 @@ export function ServiceSearchScreen() {
         </View>
       ) : null}
 
+      {f.q && f.q.trim().length >= 2 ? (
+        <View style={{ marginHorizontal: 20 }}>
+          <SponsoredStrip
+            query={{
+              surface: 'search',
+              mode: 'services',
+              q: f.q.trim(),
+              ...(state.emirate ? { emirate: state.emirate } : {}),
+            }}
+          />
+        </View>
+      ) : f.category ? (
+        <View style={{ marginHorizontal: 20 }}>
+          <SponsoredStrip
+            query={{ surface: 'category', mode: 'services', categoryId: f.category }}
+          />
+        </View>
+      ) : null}
       <Text style={styles.meta} accessibilityLiveRegion="polite">
         {[
           typeof items === 'object' ? tr('joie.search.results', { count: items.length }) : null,

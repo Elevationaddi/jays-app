@@ -45,6 +45,8 @@ export const LEDGER_ACCOUNTS = [
   'deferred_revenue',
   /** Manual bank transfers received from businesses for their invoices (M-01 option B). */
   'bank_receipts',
+  /** Paid placements earned once they start (ADR-0049 section 5). */
+  'advertising_revenue',
 ] as const;
 export type LedgerAccount = (typeof LEDGER_ACCOUNTS)[number];
 
@@ -484,6 +486,12 @@ export const postings = {
       ),
       cr(input.deferred ? 'deferred_revenue' : 'subscription_revenue', null, input.netFils),
       cr('platform_output_vat', null, input.vatFils),
+    ]),
+  /** A paid placement starts: its prepayment becomes advertising revenue. */
+  adRelease: (amountFils: number) =>
+    balanced([
+      dr('deferred_revenue', null, amountFils),
+      cr('advertising_revenue', null, amountFils),
     ]),
   /** One month of an annual prepayment becomes revenue. */
   subscriptionRelease: (amountFils: number) =>

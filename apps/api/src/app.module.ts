@@ -195,6 +195,12 @@ import {
   BusinessBillingController,
 } from './billing/subscriptions.controller.js';
 import { SubscriptionsService } from './billing/subscriptions.service.js';
+import { AdsService } from './billing/ads.service.js';
+import {
+  AdminAdsController,
+  BusinessAdsController,
+  SponsoredController,
+} from './billing/ads.controller.js';
 import { FeatureSwitchGuard } from './platform/feature-switch.guard.js';
 import { MaintenanceGate } from './platform/maintenance-gate.js';
 import {
@@ -305,6 +311,9 @@ export class AppModule {
         AdminServiceFeeController,
         AdminSubscriptionsController,
         BusinessBillingController,
+        BusinessAdsController,
+        SponsoredController,
+        AdminAdsController,
         AdminOperationsRegisterController,
         ClientErrorsController,
         AdminPilotController,
@@ -523,6 +532,7 @@ export class AppModule {
         ServiceFeeAdminService,
         SubscriptionsService,
         SubscriptionsAdminService,
+        AdsService,
         MaintenanceGate,
         FeatureSwitchGuard,
         OperationsRegisterService,

@@ -30,6 +30,14 @@ export const IMPLEMENTED_FEATURES: ReadonlySet<string> = new Set([
   'core.combined_reporting',
   'limit.team_accounts',
   'limit.branches',
+  // Paid placements (C5b, migration 0037).
+  'ads.local_area_boost',
+  'ads.category_spotlight',
+  'ads.sponsored_search',
+  'ads.homepage_spotlight',
+  'ads.featured_product',
+  'ads.featured_service',
+  'ads.new_business_spotlight',
 ]);
 
 /** Why a feature cannot be marked live, or null when it can. */
@@ -175,12 +183,20 @@ export const SEED_FEATURES: readonly CatalogFeature[] = [
   }),
   f('limit.promotion_areas', 'limits', 'Promotion areas', 'مناطق الترويج', { kind: 'quantity' }),
   // Advertising and visibility (Phase D).
-  f('ads.local_area_boost', 'advertising', 'Local Area Boost', 'تعزيز المنطقة المحلية'),
-  f('ads.category_spotlight', 'advertising', 'Category Spotlight', 'إبراز في الفئة'),
-  f('ads.sponsored_search', 'advertising', 'Sponsored Search', 'نتائج بحث مُموّلة'),
-  f('ads.homepage_spotlight', 'advertising', 'Homepage Spotlight', 'إبراز في الصفحة الرئيسية'),
-  f('ads.featured_product', 'advertising', 'Featured Product', 'منتج مميز'),
-  f('ads.featured_service', 'advertising', 'Featured Service', 'خدمة مميزة'),
+  f('ads.local_area_boost', 'advertising', 'Local Area Boost', 'تعزيز المنطقة المحلية', {
+    status: 'live',
+  }),
+  f('ads.category_spotlight', 'advertising', 'Category Spotlight', 'إبراز في الفئة', {
+    status: 'live',
+  }),
+  f('ads.sponsored_search', 'advertising', 'Sponsored Search', 'نتائج بحث مُموّلة', {
+    status: 'live',
+  }),
+  f('ads.homepage_spotlight', 'advertising', 'Homepage Spotlight', 'إبراز في الصفحة الرئيسية', {
+    status: 'live',
+  }),
+  f('ads.featured_product', 'advertising', 'Featured Product', 'منتج مميز', { status: 'live' }),
+  f('ads.featured_service', 'advertising', 'Featured Service', 'خدمة مميزة', { status: 'live' }),
   f('ads.targeted_campaign', 'advertising', 'Targeted Customer Campaign', 'حملة موجهة للعملاء'),
   f('ads.seasonal_campaign', 'advertising', 'Seasonal Campaign', 'حملة موسمية'),
   f('ads.social_media', 'advertising', 'Social Media Promotion', 'ترويج عبر وسائل التواصل'),
@@ -190,7 +206,13 @@ export const SEED_FEATURES: readonly CatalogFeature[] = [
     'Custom Homepage Banner',
     'لافتة مخصصة في الصفحة الرئيسية',
   ),
-  f('ads.new_business_spotlight', 'advertising', 'New Business Spotlight', 'إبراز الأعمال الجديدة'),
+  f(
+    'ads.new_business_spotlight',
+    'advertising',
+    'New Business Spotlight',
+    'إبراز الأعمال الجديدة',
+    { status: 'live' },
+  ),
   f('ads.sponsored_recommendations', 'advertising', 'Sponsored Recommendations', 'توصيات مُموّلة'),
   f('ads.exclusive_category', 'advertising', 'Exclusive Category Sponsorship', 'رعاية حصرية للفئة'),
   f('ads.exclusive_area', 'advertising', 'Exclusive Area Campaign', 'حملة حصرية للمنطقة'),
@@ -379,7 +401,12 @@ const p = (
 });
 
 /** A single-feature add-on billed monthly. */
-const addon = (feature: string, amount: number, modes: readonly Mode[] = []) => {
+const addon = (
+  feature: string,
+  amount: number,
+  modes: readonly Mode[] = [],
+  status: FeatureStatus = 'coming_soon',
+) => {
   const feat = SEED_FEATURES.find((x) => x.key === feature);
   if (!feat) throw new Error(`Unknown feature ${feature}`);
   return p(
@@ -390,7 +417,7 @@ const addon = (feature: string, amount: number, modes: readonly Mode[] = []) => 
     feat.name.ar,
     [g(feature)],
     [monthly(amount)],
-    { modes },
+    { modes, status },
   );
 };
 
@@ -484,9 +511,9 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     { modes: ['shop', 'services'] },
   ),
   // Advertising and visibility.
-  addon('ads.local_area_boost', 99),
-  addon('ads.category_spotlight', 159),
-  addon('ads.sponsored_search', 139),
+  addon('ads.local_area_boost', 99, [], 'live'),
+  addon('ads.category_spotlight', 159, [], 'live'),
+  addon('ads.sponsored_search', 139, [], 'live'),
   p(
     'addon.homepage_spotlight',
     'addon',
@@ -495,6 +522,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'إبراز في الصفحة الرئيسية',
     [g('ads.homepage_spotlight')],
     [weekly(299)],
+    { status: 'live' },
   ),
   p(
     'addon.featured_product',
@@ -504,7 +532,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'منتج مميز',
     [g('ads.featured_product')],
     [weekly(59)],
-    { modes: ['shop'] },
+    { modes: ['shop'], status: 'live' },
   ),
   p(
     'addon.featured_service',
@@ -514,7 +542,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'خدمة مميزة',
     [g('ads.featured_service')],
     [weekly(79)],
-    { modes: ['services'] },
+    { modes: ['services'], status: 'live' },
   ),
   p(
     'addon.additional_area',
@@ -569,6 +597,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'إبراز الأعمال الجديدة',
     [g('ads.new_business_spotlight')],
     [weekly(119)],
+    { status: 'live' },
   ),
   addon('ads.sponsored_recommendations', 159),
   p(
