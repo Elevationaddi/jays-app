@@ -46,6 +46,98 @@ const APP_OF = {
   business_new: BUSINESS,
   admin: ADMIN,
 };
+
+const CUSTOMER_ROUTES = [
+  '/shop',
+  '/services',
+  '/shop/search',
+  '/shop/categories',
+  '/shop/brands',
+  '/services/search',
+  '/services/categories',
+  '/services/venues',
+  '/saved-venues',
+  '/wishlist',
+  '/cart',
+  '/checkout',
+  '/orders',
+  '/appointments',
+  '/account',
+  '/account/security',
+  '/support',
+  '/support/new',
+  '/notifications',
+  '/privacy',
+  '/legal',
+];
+const BUSINESS_ROUTES = [
+  '/dashboard',
+  '/storefront',
+  '/products',
+  '/products/new',
+  '/inventory',
+  '/delivery',
+  '/orders',
+  '/returns',
+  '/reviews',
+  '/promotions',
+  '/ads',
+  '/billing',
+  '/finance',
+  '/team',
+  '/settings',
+  '/notifications',
+  '/account',
+  '/services',
+  '/services/home',
+  '/services/portfolio',
+  '/staff',
+  '/calendar',
+  '/clients',
+  '/waitlist',
+  '/shopper',
+  '/onboarding',
+];
+const ADMIN_ROUTES = [
+  '/admin/dashboard',
+  '/admin/businesses',
+  '/admin/customers',
+  '/admin/products',
+  '/admin/services',
+  '/admin/orders',
+  '/admin/bookings',
+  '/admin/home-services',
+  '/admin/reviews',
+  '/admin/promotions',
+  '/admin/campaigns',
+  '/admin/featured',
+  '/admin/content',
+  '/admin/legal',
+  '/admin/support',
+  '/admin/notifications',
+  '/admin/alerts',
+  '/admin/analytics',
+  '/admin/operations',
+  '/admin/pilot',
+  '/admin/security',
+  '/admin/settings',
+  '/admin/settings/incidents',
+  '/admin/settings/risk',
+  '/admin/finance',
+  '/admin/finance/payments',
+  '/admin/finance/payouts',
+  '/admin/finance/refunds',
+  '/admin/finance/disputes',
+  '/admin/finance/earnings',
+  '/admin/finance/reconciliation',
+  '/admin/finance/tax',
+  '/admin/monetization',
+  '/admin/monetization/subscriptions',
+  '/admin/monetization/service-fees',
+  '/admin/monetization/ads',
+  '/admin/monetization/revenue',
+  '/admin/monetization/shopper',
+];
 const DEVICES = {
   desktop: { viewport: { width: 1440, height: 900 } },
   laptop: { viewport: { width: 1280, height: 800 } },
@@ -121,7 +213,7 @@ const browser = await chromium.launch();
 async function newContext(opts) {
   const c = await browser.newContext(opts);
   c.setDefaultNavigationTimeout(90_000);
-  c.setDefaultTimeout(30_000);
+  c.setDefaultTimeout(15_000);
   await withBypass(c);
   return c;
 }
@@ -239,47 +331,49 @@ async function inspect(p) {
 
 async function safeInteractions(p, watch) {
   const out = [];
+  // One pass in the page to list the visible candidates, then click each by a temporary marker.
   const candidates = await p
-    .locator('[role="tab"], button, [role="button"], summary, select')
-    .all()
-    .catch(() => []);
-  let tried = 0;
-  for (const el of candidates) {
-    if (tried >= 12) break;
-    const visible = await el.isVisible().catch(() => false);
-    if (!visible) continue;
-    const tag = await el.evaluate((n) => n.tagName.toLowerCase()).catch(() => '');
-    const role = (await el.getAttribute('role').catch(() => null)) ?? '';
-    const text = (
-      (await el.innerText().catch(() => '')) ||
-      (await el.getAttribute('aria-label').catch(() => '')) ||
-      ''
+    .evaluate(
+      ({ unsafe, safe }) => {
+        const UNSAFE_RE = new RegExp(unsafe, 'i');
+        const SAFE_RE = new RegExp(safe, 'i');
+        const list = [];
+        const els = document.querySelectorAll(
+          '[role="tab"], button, [role="button"], summary, select',
+        );
+        let i = 0;
+        for (const el of els) {
+          const r = el.getBoundingClientRect();
+          if (!r.width || !r.height || el.disabled) continue;
+          const tag = el.tagName.toLowerCase();
+          const role = el.getAttribute('role') ?? '';
+          const text = (el.innerText || el.getAttribute('aria-label') || '').trim().slice(0, 40);
+          if (UNSAFE_RE.test(text)) continue;
+          const isSelect = tag === 'select' && el.options.length > 1;
+          if (!isSelect && role !== 'tab' && tag !== 'summary' && !SAFE_RE.test(text)) continue;
+          el.setAttribute('data-qa', String(i));
+          list.push({ i, tag, role, text: isSelect ? el.options[1].text.slice(0, 30) : text });
+          i += 1;
+          if (i >= 8) break;
+        }
+        return list;
+      },
+      { unsafe: UNSAFE.source, safe: SAFE.source },
     )
-      .trim()
-      .slice(0, 40);
-    if (UNSAFE.test(text)) continue;
-    if (tag === 'select') {
-      const options = await el
-        .locator('option')
-        .allTextContents()
-        .catch(() => []);
-      if (options.length < 2) continue;
-      tried++;
-      const before = watch.snapshot();
-      await el.selectOption({ index: 1 }).catch(() => null);
-      await p.waitForTimeout(700);
-      out.push({ control: `select "${options[1].slice(0, 30)}"`, ...watch.since(before) });
-      continue;
-    }
-    if (role !== 'tab' && tag !== 'summary' && !SAFE.test(text)) continue;
-    tried++;
+    .catch(() => []);
+  for (const c of candidates) {
+    const el = p.locator(`[data-qa="${c.i}"]`);
     const before = watch.snapshot();
     const urlBefore = p.url();
-    await el
-      .click({ timeout: 5000 })
-      .catch((e) => watch.note(`click failed: ${e.message.split('\n')[0]}`));
-    await p.waitForTimeout(700);
-    const result = { control: `${role || tag} "${text}"`, ...watch.since(before) };
+    if (c.tag === 'select') {
+      await el.selectOption({ index: 1 }, { timeout: 3000 }).catch(() => null);
+    } else {
+      await el
+        .click({ timeout: 3000 })
+        .catch((e) => watch.note(`click "${c.text}" failed: ${e.message.split('\n')[0]}`));
+    }
+    await p.waitForTimeout(500);
+    const result = { control: `${c.role || c.tag} "${c.text}"`, ...watch.since(before) };
     const body = (await p.innerText('body').catch(() => '')) ?? '';
     const bad = body.match(ERROR_TEXT)?.[0];
     if (bad) {
@@ -288,7 +382,10 @@ async function safeInteractions(p, watch) {
     }
     out.push(result);
     await p.keyboard.press('Escape').catch(() => null);
-    if (p.url() !== urlBefore) await p.goBack({ waitUntil: 'networkidle' }).catch(() => null);
+    if (p.url() !== urlBefore) {
+      await p.goto(urlBefore, { waitUntil: 'domcontentloaded' }).catch(() => null);
+      await p.waitForTimeout(800);
+    }
   }
   return out;
 }
@@ -385,6 +482,16 @@ for (const pass of PASSES) {
     }
 
     const queue = [p.url()];
+    // Seed every known route: the customer app (React Native Web) navigates without <a href>,
+    // and some business/admin pages are not in the navigation.
+    if (persona.startsWith('customer')) {
+      for (const r of CUSTOMER_ROUTES) queue.push(origin + r);
+    } else if (persona === 'admin') {
+      for (const r of ADMIN_ROUTES) queue.push(origin + r);
+    } else {
+      const base = new URL(p.url()).pathname.match(/^\/business\/[0-9a-f-]{36}/)?.[0];
+      if (base) for (const r of BUSINESS_ROUTES) queue.push(origin + base + r);
+    }
     const seen = new Set();
     let pages = 0;
     while (queue.length && pages < MAX_PAGES) {
@@ -397,7 +504,8 @@ for (const pass of PASSES) {
       const t0 = Date.now();
       let status = 0;
       try {
-        const res = await p.goto(url, { waitUntil: 'networkidle', timeout: 60_000 });
+        const res = await p.goto(url, { waitUntil: 'load', timeout: 60_000 });
+        await p.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => null);
         status = res?.status() ?? 200;
       } catch (e) {
         watch.note(`navigation: ${String(e).split('\n')[0]}`);
