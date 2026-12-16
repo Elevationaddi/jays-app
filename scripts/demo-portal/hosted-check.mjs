@@ -305,9 +305,15 @@ async function visit(p, url) {
   const res = await p.goto(url, { waitUntil: 'networkidle', timeout: 60_000 }).catch((e) => e);
   await p.waitForTimeout(800);
   await shot(p, new URL(url).pathname.replace(/\/business\/[0-9a-f-]{36}/, '') || 'home');
-  const body = (await p.textContent('body').catch(() => '')) ?? '';
+  // Visible text only: textContent also holds the page's inline scripts (translation strings).
+  const body = (await p.innerText('body').catch(() => '')) ?? '';
   const status = res instanceof Error ? 0 : (res?.status() ?? 0);
-  return { ok: status > 0 && status < 400 && !ERROR_TEXT.test(body), status, body };
+  const bad = body.match(ERROR_TEXT)?.[0];
+  return {
+    ok: status > 0 && status < 400 && !bad,
+    status: bad ? `${status} "${bad}"` : status,
+    body,
+  };
 }
 
 async function crawlLinks(p, origin, limit = 30) {
@@ -361,7 +367,7 @@ for (const [label, device] of [
       await p.waitForTimeout(2500);
       shotPrefix = `${label}-${persona}-`;
       await shot(p, 'landing');
-      const body = (await p.textContent('body')) ?? '';
+      const body = (await p.innerText('body')) ?? '';
       const url = new URL(p.url());
       let ok = !ERROR_TEXT.test(body);
       let detail = url.pathname;
@@ -470,7 +476,7 @@ if (!ONLY || ONLY.includes('arabic')) {
           rtl(document.querySelector('#root > div, main'))
         );
       });
-      const body = (await p.textContent('body')) ?? '';
+      const body = (await p.innerText('body')) ?? '';
       const arabic = /[\u0600-\u06FF]{3,}/.test(body);
       check(
         `Arabic, right to left: ${persona} (phone)`,
