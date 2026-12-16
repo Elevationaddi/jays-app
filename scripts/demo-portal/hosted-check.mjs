@@ -61,17 +61,30 @@ const ERROR_TEXT =
   /application error|something went wrong|could not be found|unexpected error|internal server error|staging backend unavailable/i;
 
 async function withBypass(context) {
-  await context.route('**/*', (route) => {
-    const host = new URL(route.request().url()).host;
-    const secret = bypass[host];
-    if (!secret) return route.continue();
-    return route.continue({
-      headers: { ...route.request().headers(), 'x-vercel-protection-bypass': secret },
-    });
-  });
+  // Only our own hosts are intercepted: intercepting every request (third-party scripts too)
+  // made navigations time out from a Vercel Sandbox.
+  await context.route(
+    (url) => Boolean(bypass[url.host]),
+    (route) => {
+      const secret = bypass[new URL(route.request().url()).host];
+      return route.continue({
+        headers: { ...route.request().headers(), 'x-vercel-protection-bypass': secret },
+      });
+    },
+  );
 }
 
 const browser = await chromium.launch();
+// Cold starts on Hobby can take longer than Playwright's 30 s default.
+{
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const c = await newContext(opts);
+    c.setDefaultNavigationTimeout(90_000);
+    c.setDefaultTimeout(60_000);
+    return c;
+  };
+}
 
 // 1. Without Vercel sign-in nothing is served (portal, business portal, customer app).
 {
@@ -97,11 +110,14 @@ const browser = await chromium.launch();
     );
   }
   // The API refuses requests without the staging access header, and bogus handoff codes.
-  const api = await ctx.request.get(`${API}/staging/demo-portal/state`);
+  // Plain fetch: Playwright's request context has hung on this call from a Vercel Sandbox.
+  const api = await fetch(`${API}/staging/demo-portal/state`, {
+    signal: AbortSignal.timeout(60_000),
+  });
   check(
     'API refuses requests without the staging access header',
-    api.status() === 401,
-    String(api.status()),
+    api.status === 401,
+    String(api.status),
   );
   await ctx.close();
 }
