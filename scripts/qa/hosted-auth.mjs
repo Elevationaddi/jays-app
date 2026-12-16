@@ -88,7 +88,14 @@ export async function hostedContext(browser, options = {}) {
       page.waitForResponse((r) => r.request().method() === 'POST', { timeout: 60_000 }),
       page.getByRole('button', { name }).click(),
     ]);
-    await page.waitForLoadState('networkidle');
+    // The action answers with a client-side redirect: wait until it lands (signed in or refused).
+    await page
+      .waitForFunction(
+        () => location.search.includes('error=') || document.querySelector('#operators'),
+        null,
+        { timeout: 30_000 },
+      )
+      .catch(() => null);
     const error = new URL(page.url()).searchParams.get('error');
     if (error) throw new Error(`demo portal sign-in refused: ${error}`);
   };
