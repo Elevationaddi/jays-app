@@ -113,6 +113,8 @@ function layoutProbe(phone) {
     if (r.width === 0 || r.height === 0) continue;
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.position === 'fixed') continue;
+    // Content of a closed <details> (the staging demo switcher) keeps a box but is not shown.
+    if (el.closest('details:not([open])') && !el.closest('summary')) continue;
     if ((r.right > vw + 1 || r.left < -1) && !scrollsSideways(el)) {
       if (issues.offscreen.length < 8) issues.offscreen.push(label(el));
     }
