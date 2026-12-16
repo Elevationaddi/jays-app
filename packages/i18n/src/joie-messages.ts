@@ -371,7 +371,7 @@ export const joieEn = {
   'joie.staff.servicesToday': '{s} services · {t} today',
   'joie.staff.noShifts': 'No shifts set',
   'joie.staff.noShiftsBanner':
-    '{name} has no shifts. Customers cannot book {name} until shifts are set.',
+    '{name} has no shifts. Customers cannot book them until shifts are set.',
   'joie.staff.setShifts': 'Set shifts',
   'joie.staff.profile': 'Profile',
   'joie.tax.print': 'Print or save as PDF',
