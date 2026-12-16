@@ -19,7 +19,7 @@
    `GET /v1/health/jobs` reports `ok`, `idle`, `failing` (503) or `stale` (503) with no personal
    data. With request-driven schedules (ADR-0044) an idle site is `idle`, not broken.
    `.github/workflows/uptime.yml` checks readiness and jobs every 6 hours (about 120 Actions
-   minutes a month) and opens an issue on failure. It is off until `UPTIME_CHECKS_ENABLED=true`.
+   minutes a month) and opens an issue on failure. It was off until the founder approved it; since 16 December 2026 it runs by default (`UPTIME_CHECKS_ENABLED=false` pauses it, ADR-0051).
 3. **Provider-independent email (inactive).** `NOTIFY_PROVIDER=smtp` with `SMTP_URL` sends the
    existing templates over standard SMTP using the open-source `nodemailer`, with TLS required
    (a server without STARTTLS is refused; tested). It shares the email budget and gives the slot
