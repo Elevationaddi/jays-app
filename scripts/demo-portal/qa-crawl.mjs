@@ -270,6 +270,49 @@ async function handoffUrl(persona) {
   return location;
 }
 
+// FLOWS=1: the cross-role API scenarios (flows.mjs) as the portal's demo accounts, then stop.
+if (process.env.FLOWS === '1') {
+  const { runFlows } = await import('./flows.mjs');
+  const API = process.env.API_URL ?? 'https://jays-staging-api.vercel.app/v1';
+  const index = await (await opCtx.request.get(`${WEB}/`)).text();
+  const bundlePath = index.match(/src="(\/_expo\/static\/js\/web\/[^"]+\.js)"/)?.[1];
+  const bundle = bundlePath ? await (await opCtx.request.get(WEB + bundlePath)).text() : '';
+  const stagingToken =
+    bundle.match(/["']x-staging-access["']\s*:\s*["']([A-Za-z0-9_-]{32,})["']/)?.[1] ??
+    bundle.match(
+      /EXPO_PUBLIC_STAGING_ACCESS_TOKEN["']?\s*[:=]\s*["']([A-Za-z0-9_-]{32,})["']/,
+    )?.[1];
+  if (!stagingToken) throw new Error('staging access header not found in the customer bundle');
+  const headers = { 'x-staging-access': stagingToken };
+  const login = async (persona) => {
+    const location = await handoffUrl(persona);
+    const code = decodeURIComponent(location.match(/code=([^&#]+)/)?.[1] ?? '');
+    const app = location.startsWith(WEB)
+      ? 'customer'
+      : location.startsWith(BUSINESS)
+        ? 'business'
+        : 'admin';
+    const res = await fetch(`${API}/staging/demo-portal/handoffs/redeem`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: JSON.stringify({ code, app }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(`redeem ${persona}: ${res.status} ${JSON.stringify(body)}`);
+    return { token: body.tokens.accessToken, businessId: body.businessId };
+  };
+  const flows = await runFlows({ api: API, headers, login });
+  await writeFile(`${OUT}/flows.json`, JSON.stringify(flows, null, 2));
+  console.log(
+    `FLOWS ${flows.filter((f) => f.ok).length}/${flows.length} passed: ${flows
+      .filter((f) => !f.ok)
+      .map((f) => f.name)
+      .join(' | ')}`,
+  );
+  await browser.close();
+  process.exit(0);
+}
+
 if (process.env.HANDOFF_ONLY) {
   for (const persona of process.env.HANDOFF_ONLY.split(',')) {
     console.log(`HANDOFF ${persona} ${await handoffUrl(persona)}`);
