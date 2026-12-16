@@ -93,7 +93,7 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
   }
 
   /** Puts one in-stock item of the product business in the cart and pays with the simulator. */
-  async function placeOrder(label) {
+  async function placeOrder(label, promoCode) {
     await clearCart();
     const list = await call(
       C,
@@ -114,7 +114,10 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     }
     if (!variantId) throw new Error('no in-stock variant at the product business');
     await call(C, 'PUT', `/cart/items/${variantId}`, { qty: 1 });
-    const quote = await call(C, 'POST', '/checkout/quote', { addressId });
+    const quote = await call(C, 'POST', '/checkout/quote', {
+      addressId,
+      ...(promoCode ? { promoCode } : {}),
+    });
     const order = await call(
       C,
       'POST',
@@ -131,7 +134,7 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
       () => call(C, 'GET', `/orders/${order.orderId}`),
       (o) => o.merchants?.[0]?.status === 'paid',
     );
-    return { orderId: order.orderId, productId, view: paid, mo: paid.merchants[0] };
+    return { orderId: order.orderId, productId, view: paid, mo: paid.merchants[0], quote };
   }
 
   // 1. Purchase -> business order -> fulfilment -> customer status -> admin transaction/commission.
@@ -359,6 +362,68 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
       if (!JSON.stringify(view).includes('hosted check reply'))
         throw new Error('reply not visible');
       return `ticket ${t.id.slice(0, 8)} answered`;
+    },
+  );
+
+  // 9. Promotion: the business creates a code; the customer uses it; business and admin see it.
+  await step(
+    'Promotion: business creates a code; customer buys with it; business and admin see it',
+    async () => {
+      const code = `HOSTED-${randomUUID().slice(0, 6).toUpperCase()}`;
+      const now = Date.now();
+      const promo = await call(
+        product.token,
+        'POST',
+        `/businesses/${product.businessId}/promo-codes`,
+        {
+          code,
+          appliesTo: 'products',
+          discountType: 'percent',
+          discountValue: 10,
+          startsAt: new Date(now - 60_000).toISOString(),
+          endsAt: new Date(now + 86_400_000).toISOString(),
+          usageLimit: 5,
+        },
+      );
+      const checked = await call(
+        C,
+        'GET',
+        `/promo-codes/check?code=${code}&businessId=${product.businessId}&mode=products`,
+      );
+      if (!checked.valid) throw new Error(`code not valid for the customer: ${checked.reason}`);
+      const o = await placeOrder('promo', code);
+      if (!JSON.stringify(o.quote).includes(code))
+        throw new Error('the quote did not apply the code');
+      const promoId = promo.id ?? promo.promoId;
+      const redemptions = await until(
+        'redemption recorded',
+        () =>
+          call(
+            product.token,
+            'GET',
+            `/businesses/${product.businessId}/promo-codes/${promoId}/redemptions`,
+          ),
+        (r) => (r.items ?? r).length >= 1,
+      );
+      const moderation = await call(admin.token, 'GET', `/admin/promo-codes?q=${code}`);
+      if (!JSON.stringify(moderation).includes(code))
+        throw new Error('admin list does not show it');
+      return `${code}: order ${o.orderId.slice(0, 8)}, ${(redemptions.items ?? redemptions).length} redemption, visible to admin`;
+    },
+  );
+
+  // 10. Subscriptions (read-only: subscribing would move a demo business off the approved 10%
+  // commission, and the founder has not approved a cut-over). The business sees its plan page and
+  // the plans on offer; the admin sees the subscription list and platform revenue.
+  await step(
+    'Subscriptions: business sees plans and billing; admin sees subscriptions and revenue',
+    async () => {
+      const billing = await call(service.token, 'GET', `/businesses/${service.businessId}/billing`);
+      const plans = billing.plans ?? billing.availablePlans ?? [];
+      const subs = await call(admin.token, 'GET', '/admin/billing/subscriptions');
+      const revenue = await call(admin.token, 'GET', '/admin/billing/revenue');
+      if (!revenue) throw new Error('no revenue report');
+      return `${plans.length} plan(s) offered; current: ${billing.subscription ? billing.subscription.planKey : 'none (legacy 10% commission)'}; admin lists ${(subs.items ?? subs).length} subscription(s)`;
     },
   );
 
