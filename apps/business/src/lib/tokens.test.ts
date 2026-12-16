@@ -25,3 +25,13 @@ describe('portal.css small text contrast', () => {
     for (const rule of rules) expect(rule).toMatch(/:disabled|::placeholder/);
   });
 });
+
+// table.cards (one card per row on phones) must not pick up the .cards card grid on desktop,
+// which put the table header beside its rows on Plan and billing and Advertising.
+describe('globals.css card grid', () => {
+  it('does not apply the .cards grid to tables', () => {
+    const css = readFileSync(join(import.meta.dirname, '../app/globals.css'), 'utf8');
+    expect(css).not.toMatch(/^\.cards\s*\{/m);
+    expect(css).toMatch(/^\.cards:not\(table\)\s*\{/m);
+  });
+});
