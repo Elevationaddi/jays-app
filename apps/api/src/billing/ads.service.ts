@@ -6,7 +6,7 @@ import type {
   SponsoredItem,
   SponsoredQuery,
 } from '@jays/contracts';
-import type { Db } from '@jays/db';
+import type { AdBanner, Db } from '@jays/db';
 import {
   AD_BOOKING_HORIZON_DAYS,
   adPeriod,
@@ -39,6 +39,9 @@ import {
   vatFor,
   voidInvoice,
 } from './subscription-lifecycle.js';
+import { hasAdReviewColumns } from './ad-schema.js';
+
+type AdReviewStatus = 'not_required' | 'awaiting' | 'approved' | 'rejected';
 import { SubscriptionsService } from './subscriptions.service.js';
 
 type Localized = { en: string; ar: string };
@@ -238,6 +241,7 @@ export class AdsService {
     where: { businessId?: string; limit?: number },
   ): Promise<(AdBookingView & { businessId: string })[]> {
     const now = this.clock.now();
+    const reviewCols = await hasAdReviewColumns(conn);
     let q = conn
       .selectFrom('ad_bookings as ab')
       .innerJoin('billing_invoices as i', 'i.id', 'ab.invoice_id')
@@ -260,9 +264,15 @@ export class AdsService {
         'ab.units',
         'ab.amount_fils',
         'ab.status',
-        'ab.banner',
-        'ab.review_status',
-        'ab.review_reason',
+        reviewCols
+          ? sql<AdBanner | null>`ab.banner`.as('banner')
+          : sql<AdBanner | null>`NULL::jsonb`.as('banner'),
+        reviewCols
+          ? sql<AdReviewStatus>`ab.review_status`.as('review_status')
+          : sql<AdReviewStatus>`'not_required'`.as('review_status'),
+        reviewCols
+          ? sql<string | null>`ab.review_reason`.as('review_reason')
+          : sql<string | null>`NULL::text`.as('review_reason'),
         'ab.invoice_id',
         'i.number',
         'i.total_fils',
@@ -522,9 +532,11 @@ export class AdsService {
           invoice_id: invoice.id,
           status: 'pending',
           created_by: userId,
-          // A banner's words are reviewed before its invoice can be paid.
-          banner: isBanner ? JSON.stringify(input.banner) : null,
-          review_status: isBanner ? 'awaiting' : 'not_required',
+          // A banner's words are reviewed before its invoice can be paid. Without migration 0040
+          // there is no banner placement, so the columns are simply left out.
+          ...(isBanner
+            ? { banner: JSON.stringify(input.banner), review_status: 'awaiting' as const }
+            : {}),
         })
         .returning('id')
         .executeTakeFirstOrThrow();
@@ -767,6 +779,7 @@ export class AdsService {
               ? ['sponsored_search']
               : [];
     if (keys.length === 0) return { items: [] };
+    const reviewCols = await hasAdReviewColumns(this.db);
 
     let q = this.db
       .selectFrom('ad_bookings as ab')
@@ -781,7 +794,9 @@ export class AdsService {
         'ab.business_id',
         'ab.product_id',
         'ab.service_id',
-        'ab.banner',
+        reviewCols
+          ? sql<AdBanner | null>`ab.banner`.as('banner')
+          : sql<AdBanner | null>`NULL::jsonb`.as('banner'),
         'b.display_name',
         'sf.live_name',
         'p.live_title',
@@ -961,6 +976,9 @@ export class AdsService {
     meta: RequestMeta,
   ) {
     const now = this.clock.now();
+    if (!(await hasAdReviewColumns(this.db))) {
+      throw new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'Not found.');
+    }
     await this.db.transaction().execute(async (trx) => {
       const b = await trx
         .selectFrom('ad_bookings')

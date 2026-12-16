@@ -12,6 +12,7 @@ import {
 import { type Selectable, sql, type Transaction } from 'kysely';
 import { ApiError } from '../common/error.filter.js';
 import { post, setting } from '../finance/ledger.js';
+import { hasAdReviewColumns } from './ad-schema.js';
 
 /**
  * The subscription state machine and invoice settlement (ADR-0049 section 4). Every function
@@ -663,6 +664,8 @@ export async function failInvoicePayment(trx: Trx, invoiceId: string, at: Date) 
  * (migration 0040). Every other invoice passes.
  */
 export async function assertAdReviewed(conn: Conn, invoiceId: string) {
+  // Before migration 0040 there are no banners to review.
+  if (!(await hasAdReviewColumns(conn))) return;
   const b = await conn
     .selectFrom('ad_bookings')
     .select('review_status')
