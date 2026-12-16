@@ -10,3 +10,18 @@ describe('tokens.css', () => {
     expect(file).toBe(tokenCss());
   });
 });
+
+// F-BUG-012: tertiary text (#9A8B86) is 3.1:1 on the page colour, below WCAG AA for small text.
+describe('portal.css small text contrast', () => {
+  it('uses the tertiary text colour only for disabled controls and placeholders', () => {
+    const css = readFileSync(
+      join(import.meta.dirname, '../../../../packages/ui/styles/portal.css'),
+      'utf8',
+    );
+    const rules = css
+      .split('}')
+      .filter((rule) => /(^|[^-])color:\s*var\(--color-text-tertiary\)/.test(rule));
+    expect(rules.length).toBeGreaterThan(0);
+    for (const rule of rules) expect(rule).toMatch(/:disabled|::placeholder/);
+  });
+});
