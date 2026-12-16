@@ -43,64 +43,73 @@ export default async function ReturnsPage({
     dateStyle: 'medium',
     timeZone: 'Asia/Dubai',
   });
+  const open = page.items.filter((r) => r.status === 'requested' || r.status === 'approved');
+  const closed = page.items.filter((r) => r.status !== 'requested' && r.status !== 'approved');
+  const ref = (r: (typeof page.items)[number]) => `#${r.orderId.slice(0, 8).toUpperCase()}`;
+  const summary = (r: (typeof page.items)[number]) =>
+    r.items.map((i) => `${i.title[locale]} · ${i.variantName[locale]} × ${i.qty}`).join(', ');
   return (
     <Workspace
       {...frame}
-      intro={tr('returns.intro')}
+      subtitle={tr('joie.returns.subtitle')}
       error={query['error']}
       notice={query['saved'] ? tr('returns.saved') : undefined}
     >
-      <nav className="tabs" aria-label={tr('returns.filter')}>
-        <Link href={path} aria-current={!status ? 'page' : undefined}>
-          {tr('returns.all')}
-        </Link>
-        {STATUSES.map((s) => (
-          <Link
-            key={s}
-            href={`${path}?status=${s}`}
-            aria-current={status === s ? 'page' : undefined}
-          >
-            {tr(`returnStatus.${s as 'requested'}`)}
+      <div className="filter-row">
+        <nav className="seg-chips" aria-label={tr('returns.filter')}>
+          <Link href={path} aria-current={!status ? 'page' : undefined}>
+            {tr('returns.all')}
           </Link>
-        ))}
-      </nav>
+          {STATUSES.map((s) => (
+            <Link
+              key={s}
+              href={`${path}?status=${s}`}
+              aria-current={status === s ? 'page' : undefined}
+            >
+              {tr(`returnStatus.${s as 'requested'}`)}
+            </Link>
+          ))}
+        </nav>
+      </div>
       {page.items.length === 0 ? <p className="muted">{tr('returns.empty')}</p> : null}
-      <div className="stack">
-        {page.items.map((r) => (
-          <section key={r.id} className="card">
-            <p className="meta">
-              <Link href={`/business/${businessId}/orders/${r.merchantOrderId}`}>
-                #{r.orderId.slice(0, 8).toUpperCase()}
-              </Link>
+      <div className="panel-stack">
+        {open.map((r) => (
+          <section key={r.id} className="panel" aria-labelledby={`ret-${r.id}`}>
+            <div className="panel-head">
+              <div>
+                <h2 id={`ret-${r.id}`} className="panel-title">
+                  <span className="ltr-inline">{ref(r)}</span> · {summary(r)}
+                </h2>
+                <p className="panel-note">
+                  <Link href={`/business/${businessId}/orders/${r.merchantOrderId}`}>
+                    {tr('orders.title')} <span className="ltr-inline">{ref(r)}</span>
+                  </Link>{' '}
+                  · {tr('joie.returns.requested', { date: date.format(new Date(r.createdAt)) })}
+                </p>
+              </div>
               <span className={`badge ${r.status}`}>{tr(`returnStatus.${r.status}`)}</span>
-              <span className="muted">{date.format(new Date(r.createdAt))}</span>
-              <strong>{money(r.amountFils, locale)}</strong>
-            </p>
-            <ul>
-              {r.items.map((i) => (
-                <li key={i.orderItemId}>
-                  {i.title[locale]} · {i.variantName[locale]} × {i.qty} (
-                  {money(i.amountFils, locale)})
-                </li>
-              ))}
-            </ul>
-            <p>
-              <span className="muted">{tr('returns.customerReason')}:</span> {r.reason}
-            </p>
-            {r.decisionReason ? (
-              <p>
-                <span className="muted">{tr('returns.decisionReason')}:</span> {r.decisionReason}
-              </p>
-            ) : null}
+            </div>
+            <dl className="fact-cols">
+              <div>
+                <dt>{tr('returns.customerReason')}</dt>
+                <dd>{r.reason}</dd>
+              </div>
+              <div>
+                <dt>{tr('joie.returns.refund')}</dt>
+                <dd className="ltr-inline">
+                  <strong>{money(r.amountFils, locale)}</strong>
+                </dd>
+              </div>
+            </dl>
             {r.status === 'requested' ? (
-              <div className="inline-form">
+              <div className="action-row">
                 <form action={returnAction}>
                   <input type="hidden" name="businessId" value={businessId} />
                   <input type="hidden" name="returnId" value={r.id} />
                   <input type="hidden" name="action" value="approve" />
                   <button className="btn">{tr('returns.approve')}</button>
                 </form>
-                <form action={returnAction} className="inline-form">
+                <form action={returnAction} className="action-row grow">
                   <input type="hidden" name="businessId" value={businessId} />
                   <input type="hidden" name="returnId" value={r.id} />
                   <input type="hidden" name="action" value="reject" />
@@ -110,26 +119,51 @@ export default async function ReturnsPage({
                   <input
                     id={`reason-${r.id}`}
                     name="reason"
+                    type="text"
                     required
                     minLength={3}
                     maxLength={1000}
                     placeholder={tr('returns.rejectReason')}
                   />
-                  <button className="btn secondary">{tr('returns.reject')}</button>
+                  <button className="btn secondary danger">{tr('returns.reject')}</button>
                 </form>
               </div>
-            ) : null}
-            {r.status === 'approved' ? (
-              <form action={returnAction} className="inline-form">
+            ) : (
+              <form action={returnAction} className="action-row">
                 <input type="hidden" name="businessId" value={businessId} />
                 <input type="hidden" name="returnId" value={r.id} />
                 <input type="hidden" name="action" value="receive" />
                 <button className="btn">{tr('returns.receive')}</button>
-                <span className="muted">{tr('returns.receiveHint')}</span>
+                <span className="panel-note">{tr('returns.receiveHint')}</span>
               </form>
-            ) : null}
+            )}
           </section>
         ))}
+        {closed.length ? (
+          <ul className="table-list">
+            {closed.map((r) => (
+              <li key={r.id}>
+                <Link
+                  className="table-row"
+                  href={`/business/${businessId}/orders/${r.merchantOrderId}`}
+                >
+                  <strong className="row-id ltr-inline">{ref(r)}</strong>
+                  <span className="row-main">
+                    <strong>{summary(r)}</strong>
+                    <span>
+                      {date.format(new Date(r.createdAt))}
+                      {r.decisionReason ? ` · ${r.decisionReason}` : ''}
+                    </span>
+                  </span>
+                  <span className="row-num">{money(r.amountFils, locale)}</span>
+                  <span className="row-tags">
+                    <span className={`badge ${r.status}`}>{tr(`returnStatus.${r.status}`)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ) : null}
       </div>
       {page.nextCursor ? (
         <p>

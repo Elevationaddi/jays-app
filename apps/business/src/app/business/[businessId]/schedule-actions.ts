@@ -263,15 +263,22 @@ export async function saveShifts(f: FormData) {
   redirect(`${path}?saved=1`);
 }
 
+/** Where a block form goes back to: the calendar it was added from, else the staff page. */
+function blockPath(id: string, staffId: string, f: FormData) {
+  return text(f, 'back') === 'calendar' ? calendarPath(id, f) : `/business/${id}/staff/${staffId}`;
+}
+
+const withSaved = (path: string) => `${path}${path.includes('?') ? '&' : '?'}saved=1`;
+
 export async function addBlock(f: FormData) {
   const id = uuid(f, 'businessId');
   const staffId = uuid(f, 'staffId');
-  const path = `/business/${id}/staff/${staffId}`;
+  const path = blockPath(id, staffId, f);
   const kind = text(f, 'kind');
   const startsAt = localInstant(text(f, 'startsAt'));
   const endsAt = localInstant(text(f, 'endsAt'));
   if (!startsAt || !endsAt || !(BLOCK_KINDS as readonly string[]).includes(kind)) {
-    redirect(`${path}?error=VALIDATION_FAILED`);
+    redirect(`${path}${path.includes('?') ? '&' : '?'}error=VALIDATION_FAILED`);
   }
   try {
     await (
@@ -286,19 +293,19 @@ export async function addBlock(f: FormData) {
   } catch (error) {
     fail(path, error);
   }
-  redirect(`${path}?saved=1`);
+  redirect(withSaved(path));
 }
 
 export async function removeBlock(f: FormData) {
   const id = uuid(f, 'businessId');
   const staffId = uuid(f, 'staffId');
-  const path = `/business/${id}/staff/${staffId}`;
+  const path = blockPath(id, staffId, f);
   try {
     await (await serverApi()).removeBlock(id, uuid(f, 'blockId'));
   } catch (error) {
     fail(path, error);
   }
-  redirect(`${path}?saved=1`);
+  redirect(withSaved(path));
 }
 
 // Calendar ---------------------------------------------------------------------------------------
@@ -306,9 +313,11 @@ export async function removeBlock(f: FormData) {
 function calendarPath(id: string, f: FormData) {
   const date = text(f, 'date');
   const branch = text(f, 'branch');
+  const view = text(f, 'view');
   const params = new URLSearchParams();
   if (/^\d{4}-\d{2}-\d{2}$/.test(date)) params.set('date', date);
   if (UUID.test(branch)) params.set('branch', branch);
+  if (view === 'week' || view === 'month') params.set('view', view);
   const qs = params.toString();
   return `/business/${id}/calendar${qs ? `?${qs}` : ''}`;
 }
@@ -316,7 +325,8 @@ function calendarPath(id: string, f: FormData) {
 export async function bookingAction(f: FormData) {
   const id = uuid(f, 'businessId');
   const bookingId = uuid(f, 'bookingId');
-  const path = calendarPath(id, f);
+  const path =
+    text(f, 'back') === 'detail' ? `/business/${id}/calendar/${bookingId}` : calendarPath(id, f);
   const action = text(f, 'action');
   if (!(BUSINESS_BOOKING_TRANSITIONS as readonly string[]).includes(action)) {
     redirect(path);

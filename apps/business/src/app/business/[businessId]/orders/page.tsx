@@ -25,9 +25,14 @@ export default async function OrdersPage({
       </Workspace>
     );
   }
+  const STATUSES = ['paid', 'processing', 'shipped', 'delivered', 'canceled'] as const;
+  const status = (STATUSES as readonly string[]).includes(query['status'] ?? '')
+    ? (query['status'] as (typeof STATUSES)[number])
+    : undefined;
   const page = await (
     await serverApi()
   ).merchantOrders(businessId, {
+    ...(status ? { status } : {}),
     ...(query['cursor'] ? { cursor: query['cursor'] } : {}),
     limit: 50,
   });
@@ -36,36 +41,66 @@ export default async function OrdersPage({
     timeStyle: 'short',
     timeZone: 'Asia/Dubai',
   });
+  const count = `${page.items.length}${page.nextCursor ? '+' : ''}`;
   return (
-    <Workspace {...frame} intro={tr('orders.intro')} error={query['error']}>
+    <Workspace
+      {...frame}
+      subtitle={tr('joie.orders.subtitle', { n: count })}
+      error={query['error']}
+    >
+      <div className="filter-row">
+        <nav className="seg-chips" aria-label={tr('orders.title')}>
+          <Link href={path} aria-current={!status ? 'page' : undefined}>
+            {tr('admin.products.filter.all')}
+            {!status ? ` · ${count}` : ''}
+          </Link>
+          {STATUSES.map((s) => (
+            <Link
+              key={s}
+              href={`${path}?status=${s}`}
+              aria-current={status === s ? 'page' : undefined}
+            >
+              {tr(`merchantOrderStatus.${s}`)}
+              {status === s ? ` · ${count}` : ''}
+            </Link>
+          ))}
+        </nav>
+      </div>
       {page.items.length === 0 ? (
         <p className="muted">{tr('orders.empty')}</p>
       ) : (
-        <ul className="list">
+        <ul className="table-list">
           {page.items.map((o) => (
-            <li key={o.id} className="row">
-              <div className="grow">
-                <Link href={`${path}/${o.id}`}>
-                  <strong className="ltr">#{o.orderId.slice(0, 8).toUpperCase()}</strong>
-                </Link>
-                <div className="muted" style={{ fontSize: 14 }}>
-                  {tr('orders.placed', { date: date.format(new Date(o.createdAt)) })} ·{' '}
-                  {o.itemCount === 1
-                    ? tr('orders.items.one')
-                    : tr('orders.items', { count: o.itemCount })}
-                </div>
-              </div>
-              <strong>{money(o.totalFils, locale)}</strong>
-              <span className={`badge ${o.status}`}>{tr(`merchantOrderStatus.${o.status}`)}</span>
+            <li key={o.id}>
+              <Link href={`${path}/${o.id}`} className="table-row">
+                <strong className="row-id ltr-inline">
+                  #{o.orderId.slice(0, 8).toUpperCase()}
+                </strong>
+                <span className="row-main">
+                  <strong>
+                    {o.itemCount === 1
+                      ? tr('orders.items.one')
+                      : tr('orders.items', { count: o.itemCount })}
+                  </strong>
+                  <span>{tr('orders.placed', { date: date.format(new Date(o.createdAt)) })}</span>
+                </span>
+                <span className="row-num">{money(o.totalFils, locale)}</span>
+                <span className="row-tags">
+                  <span className={`badge ${o.status}`}>
+                    {tr(`merchantOrderStatus.${o.status}`)}
+                  </span>
+                </span>
+                <span aria-hidden="true" className="chev next" />
+              </Link>
             </li>
           ))}
         </ul>
       )}
       {page.nextCursor ? (
-        <p>
+        <p style={{ marginTop: 16 }}>
           <Link
             className="btn secondary"
-            href={`${path}?cursor=${encodeURIComponent(page.nextCursor)}`}
+            href={`${path}?${new URLSearchParams({ ...(status ? { status } : {}), cursor: page.nextCursor })}`}
           >
             {tr('common.next')}
           </Link>

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { BranchFields } from '../../../../../../components/ScheduleFields';
 import { Workspace, loadBusiness } from '../../../../../../components/Workspace';
 import { serverApi } from '../../../../../../lib/api';
@@ -39,36 +38,46 @@ export default async function BranchPage({
       title={branch.name[locale]}
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
+      back={{ href: `/business/${businessId}/services`, label: tr('services.title') }}
+      subtitle={branch.timezone}
+      actions={
+        <>
+          <span className={`badge ${branch.status === 'active' ? 'success' : ''}`}>
+            {tr(`service.status.${branch.status}`)}
+          </span>
+          {branch.status === 'active' ? (
+            <button
+              className="btn secondary compact"
+              type="submit"
+              form="branch-form"
+              name="archive"
+              value="1"
+            >
+              {tr('branch.archive')}
+            </button>
+          ) : null}
+          <button className="btn compact" type="submit" form="branch-form">
+            {tr('branch.save')}
+          </button>
+        </>
+      }
     >
-      <p>
-        <Link href={`/business/${businessId}/services`}>{tr('services.title')}</Link>
-      </p>
-      <div className="split">
-        <form action={updateBranch} className="card">
+      <div className="panel-grid wide-left">
+        <form id="branch-form" action={updateBranch} className="panel">
           <input type="hidden" name="businessId" value={businessId} />
           <input type="hidden" name="branchId" value={branchId} />
           <BranchFields locale={locale} branch={branch} emirates={emirates.items} />
-          <p className="inline-form">
-            <button className="btn" type="submit">
-              {tr('branch.save')}
-            </button>
-            {branch.status === 'active' ? (
-              <button className="btn secondary" type="submit" name="archive" value="1">
-                {tr('branch.archive')}
-              </button>
-            ) : null}
-          </p>
         </form>
-        <section className="card">
-          <h2>{tr('branch.closures')}</h2>
+        <section className="panel">
+          <h2 className="panel-title">{tr('branch.closures')}</h2>
           <p className="muted">{tr('branch.closuresIntro')}</p>
           {closures.length === 0 ? (
             <p className="muted">{tr('branch.noClosures')}</p>
           ) : (
-            <ul className="list">
+            <ul className="table-list bare">
               {closures.map((c) => (
-                <li key={c.id} className="row">
-                  <div className="grow">
+                <li key={c.id} className="table-row">
+                  <div className="row-main">
                     <strong>
                       <bdi>{when.format(new Date(c.startsAt))}</bdi> –{' '}
                       <bdi>{when.format(new Date(c.endsAt))}</bdi>

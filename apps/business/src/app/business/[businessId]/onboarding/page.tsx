@@ -72,7 +72,11 @@ export default async function OnboardingPage({
           <div>
             <h1>{tr('onboarding.title')}</h1>
             <p className="muted">{view.displayName[locale]}</p>
-            <p className="muted page-intro">{tr('onboarding.intro')}</p>
+          </div>
+          <div className="page-actions">
+            <span className={`badge ${view.status} lg`}>
+              {tr(`business.status.${view.status}`)}
+            </span>
           </div>
         </div>
         <ErrorAlert locale={locale} code={query['error']} />
@@ -86,16 +90,77 @@ export default async function OnboardingPage({
           </div>
         ) : null}
         <div
-          className={`alert ${view.status === 'rejected' || view.status === 'suspended' ? 'error' : 'info'}`}
+          className={`status-banner ${
+            view.status === 'rejected' || view.status === 'suspended'
+              ? 'error'
+              : view.status === 'approved'
+                ? 'success'
+                : 'warm'
+          }`}
           role="status"
         >
-          <span className={`badge ${view.status}`}>{tr(`business.status.${view.status}`)}</span>{' '}
-          {banner}
+          <strong>{tr(`business.status.${view.status}`)}.</strong> {banner}{' '}
+          <span className="muted">{tr('onboarding.intro')}</span>
         </div>
 
-        <div className="split">
+        <div className="onb-grid">
+          <aside className="stack">
+            <section className="panel flush" aria-labelledby="checklist-title">
+              <div className="panel-bar">
+                <h2 id="checklist-title">{tr('onboarding.checklist')}</h2>
+                <span className="muted">
+                  {done}/{view.checklist.length}
+                </span>
+              </div>
+              <ul className="check-rows">
+                {view.checklist.map((i) => (
+                  <li key={i.item}>
+                    <span className={`check-icon${i.done ? ' done' : ''}`} aria-hidden="true">
+                      {i.done ? '✓' : ''}
+                    </span>
+                    <span className="grow">{tr(`onboarding.item.${i.item}`)}</span>
+                    <span className={`badge ${i.done ? 'completed' : 'pending'}`}>
+                      {tr(i.done ? 'onboarding.done' : 'onboarding.todo')}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="panel-foot">
+                <Link href={`/business/${businessId}/storefront`}>
+                  {tr('business.nav.storefront')} →
+                </Link>
+              </p>
+            </section>
+            <section className="panel" aria-labelledby="modes-title">
+              <h2 id="modes-title">{tr('onboarding.modes.title')}</h2>
+              <ul className="list">
+                {(['shop', 'services'] as const).map((mode) => (
+                  <li key={mode}>
+                    <strong>{tr(`business.mode.${mode}`)}</strong>{' '}
+                    <span className={`badge ${view.modes[mode].status}`}>
+                      {tr(`business.mode.status.${view.modes[mode].status}`)}
+                    </span>
+                    {view.modes[mode].status === 'rejected' && view.modes[mode].reviewReason ? (
+                      <div className="muted">{view.modes[mode].reviewReason}</div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="panel">
+              <form action={submitForReview}>
+                <input type="hidden" name="businessId" value={businessId} />
+                <button className="btn block" type="submit" disabled={!view.canSubmit}>
+                  {view.status === 'rejected' ? tr('onboarding.resubmit') : tr('onboarding.submit')}
+                </button>
+              </form>
+              <p className="muted" style={{ marginBottom: 0 }}>
+                {view.canSubmit ? tr('onboarding.submit.hint') : tr('onboarding.submit.blocked')}
+              </p>
+            </section>
+          </aside>
           <div className="stack">
-            <section className="card" id="legal" aria-labelledby="legal-title">
+            <section className="panel" id="legal" aria-labelledby="legal-title">
               <h2 id="legal-title">{tr('onboarding.legal.title')}</h2>
               {disabled ? <p className="muted">{tr('onboarding.locked')}</p> : null}
               <form action={saveLegalProfile}>
@@ -242,7 +307,7 @@ export default async function OnboardingPage({
               </form>
             </section>
 
-            <section className="card" id="documents" aria-labelledby="documents-title">
+            <section className="panel" id="documents" aria-labelledby="documents-title">
               <h2 id="documents-title">{tr('onboarding.documents.title')}</h2>
               <p className="muted">{tr('onboarding.documents.hint')}</p>
               {view.documents.length === 0 ? (
@@ -320,14 +385,14 @@ export default async function OnboardingPage({
               ) : null}
             </section>
 
-            <section className="card" aria-labelledby="payouts-title">
+            <section className="panel" aria-labelledby="payouts-title">
               <h2 id="payouts-title">{tr('onboarding.payouts.title')}</h2>
               <p className="muted" style={{ margin: 0 }}>
                 {tr('onboarding.payouts.note')}
               </p>
             </section>
 
-            <section className="card" id="agreement" aria-labelledby="agreement-title">
+            <section className="panel" id="agreement" aria-labelledby="agreement-title">
               <h2 id="agreement-title">{tr('onboarding.agreement.title')}</h2>
               <p className="muted">
                 {tr('onboarding.agreement.body', { version: view.agreement.currentVersion })}
@@ -390,63 +455,6 @@ export default async function OnboardingPage({
               )}
             </section>
           </div>
-
-          <aside className="stack">
-            <section className="card" aria-labelledby="checklist-title">
-              <h2 id="checklist-title">
-                {tr('onboarding.checklist')}{' '}
-                <span className="muted" style={{ fontWeight: 400 }}>
-                  {done}/{view.checklist.length}
-                </span>
-              </h2>
-              <ul className="checklist">
-                {view.checklist.map((i) => (
-                  <li key={i.item} className={i.done ? 'done' : 'todo'}>
-                    <span aria-hidden="true">{i.done ? '✓' : '○'}</span>
-                    <span>
-                      {tr(`onboarding.item.${i.item}`)}
-                      <span className="sr-only">
-                        {' '}
-                        ({tr(i.done ? 'onboarding.done' : 'onboarding.todo')})
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-              <p className="muted">
-                <Link href={`/business/${businessId}/storefront`}>
-                  {tr('business.nav.storefront')} →
-                </Link>
-              </p>
-            </section>
-            <section className="card" aria-labelledby="modes-title">
-              <h2 id="modes-title">{tr('onboarding.modes.title')}</h2>
-              <ul className="list">
-                {(['shop', 'services'] as const).map((mode) => (
-                  <li key={mode}>
-                    <strong>{tr(`business.mode.${mode}`)}</strong>{' '}
-                    <span className={`badge ${view.modes[mode].status}`}>
-                      {tr(`business.mode.status.${view.modes[mode].status}`)}
-                    </span>
-                    {view.modes[mode].status === 'rejected' && view.modes[mode].reviewReason ? (
-                      <div className="muted">{view.modes[mode].reviewReason}</div>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="card">
-              <form action={submitForReview}>
-                <input type="hidden" name="businessId" value={businessId} />
-                <button className="btn block" type="submit" disabled={!view.canSubmit}>
-                  {view.status === 'rejected' ? tr('onboarding.resubmit') : tr('onboarding.submit')}
-                </button>
-              </form>
-              <p className="muted" style={{ marginBottom: 0 }}>
-                {view.canSubmit ? tr('onboarding.submit.hint') : tr('onboarding.submit.blocked')}
-              </p>
-            </section>
-          </aside>
         </div>
       </main>
     </WorkspaceShell>

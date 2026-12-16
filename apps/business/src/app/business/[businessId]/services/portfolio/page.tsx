@@ -27,6 +27,7 @@ export default async function PortfolioPage({
     api.services(businessId),
     api.staff(businessId),
   ]);
+  const canUpload = canManage && portfolio.items.length < PORTFOLIO_ITEMS_MAX;
   const serviceName = (id: string | null) =>
     id ? (services.find((s) => s.id === id)?.title[locale] ?? '') : null;
   const staffName = (id: string | null) =>
@@ -38,41 +39,62 @@ export default async function PortfolioPage({
       tab="services"
       path={path}
       title={tr('portfolio.title')}
-      intro={tr('portfolio.intro')}
+      subtitle={tr('joie.portfolio.subtitle', {
+        n: portfolio.items.length,
+        max: PORTFOLIO_ITEMS_MAX,
+      })}
+      back={{ href: `/business/${businessId}/services`, label: tr('services.title') }}
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
+      actions={
+        canUpload ? (
+          <Link className="btn compact" href={`${path}?panel=upload#upload`}>
+            {tr('joie.portfolio.uploadAction')}
+          </Link>
+        ) : undefined
+      }
     >
-      <p>
-        <Link href={`/business/${businessId}/services`}>{tr('services.title')}</Link>
-      </p>
-      {portfolio.items.length === 0 ? (
-        <p className="muted">{tr('portfolio.none')}</p>
-      ) : (
-        <ul className="gallery">
-          {portfolio.items.map((p) => (
-            <li key={p.id}>
-              <img src={p.imageUrl} alt={p.caption?.[locale] ?? ''} className="thumb product" />
-              {p.caption ? <div style={{ fontSize: 14 }}>{p.caption[locale]}</div> : null}
-              <div className="muted" style={{ fontSize: 13 }}>
-                {[serviceName(p.serviceId), staffName(p.staffId)].filter(Boolean).join(' · ') ||
+      {portfolio.items.length === 0 ? <p className="muted">{tr('portfolio.none')}</p> : null}
+      <ul className="photo-grid">
+        {portfolio.items.map((p) => (
+          <li key={p.id} className="photo-tile">
+            <img src={p.imageUrl} alt={p.caption?.[locale] ?? ''} />
+            <div className="photo-meta">
+              <span className="photo-tag">
+                {p.caption?.[locale] ||
+                  [serviceName(p.serviceId), staffName(p.staffId)].filter(Boolean).join(' · ') ||
                   tr('portfolio.general')}
-              </div>
+              </span>
               {canManage ? (
                 <form action={removePortfolioPhoto}>
                   <input type="hidden" name="businessId" value={businessId} />
                   <input type="hidden" name="itemId" value={p.id} />
-                  <button className="btn ghost" type="submit">
-                    {tr('portfolio.remove')}
+                  <button
+                    className="icon-btn"
+                    type="submit"
+                    aria-label={tr('portfolio.remove')}
+                    title={tr('portfolio.remove')}
+                  >
+                    ×
                   </button>
                 </form>
               ) : null}
-            </li>
-          ))}
-        </ul>
-      )}
-      {canManage && portfolio.items.length < PORTFOLIO_ITEMS_MAX ? (
-        <form action={uploadPortfolioPhoto} className="card" style={{ maxWidth: 760 }}>
-          <h2>{tr('portfolio.add')}</h2>
+            </div>
+          </li>
+        ))}
+        {canUpload ? (
+          <li className="photo-tile add">
+            <Link href={`${path}?panel=upload#upload`}>
+              <span aria-hidden="true">+</span>
+              {tr('joie.portfolio.addTile')}
+            </Link>
+          </li>
+        ) : null}
+      </ul>
+      <p className="muted panel-note">{tr('portfolio.hint')}</p>
+      {canUpload && (query['panel'] === 'upload' || portfolio.items.length === 0) ? (
+        <form id="upload" action={uploadPortfolioPhoto} className="panel" style={{ maxWidth: 760 }}>
+          <h2 className="panel-title">{tr('portfolio.add')}</h2>
           <input type="hidden" name="businessId" value={businessId} />
           <div className="field">
             <label htmlFor="portfolio-file">{tr('portfolio.file')}</label>
@@ -88,7 +110,7 @@ export default async function PortfolioPage({
               {tr('portfolio.hint')}
             </p>
           </div>
-          <div className="grid2">
+          <div className="form-grid2">
             <div className="field">
               <label htmlFor="portfolio-service">{tr('portfolio.service')}</label>
               <select id="portfolio-service" name="serviceId" defaultValue="">
@@ -114,7 +136,7 @@ export default async function PortfolioPage({
               </select>
             </div>
           </div>
-          <div className="grid2">
+          <div className="form-grid2">
             <div className="field">
               <label htmlFor="captionEn">{tr('portfolio.captionEn')}</label>
               <input id="captionEn" name="captionEn" type="text" maxLength={200} />

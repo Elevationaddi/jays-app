@@ -32,95 +32,142 @@ export default async function InventoryPage({
   const page = await (
     await serverApi()
   ).inventory(businessId, { ...(lowOnly ? { lowStock: 'true' as const } : {}), limit: 100 });
+  const all = lowOnly
+    ? (await (await serverApi()).inventory(businessId, { limit: 100 })).items
+    : page.items;
+  const live = all.filter((i) => i.status === 'active');
+  const kpis: { label: string; value: number; warm?: boolean }[] = [
+    { label: tr('joie.inv.units'), value: live.reduce((n, i) => n + i.stockOnHand, 0) },
+    { label: tr('inventory.low'), value: live.filter((i) => i.lowStock).length, warm: true },
+    { label: tr('joie.inv.out'), value: live.filter((i) => i.stockAvailable <= 0).length },
+    { label: tr('joie.inv.reserved'), value: live.reduce((n, i) => n + i.stockReserved, 0) },
+  ];
+  const hidden = (variantId: string) => (
+    <>
+      <input type="hidden" name="businessId" value={businessId} />
+      <input type="hidden" name="variantId" value={variantId} />
+      <input type="hidden" name="idempotencyKey" value={`stock-${randomUUID()}`} />
+    </>
+  );
   return (
     <Workspace
       {...frame}
-      intro={tr('inventory.intro')}
+      subtitle={tr('joie.inv.subtitle', { n: kpis[1]?.value ?? 0 })}
       error={query['error']}
       notice={query['saved'] ? tr('inventory.saved') : undefined}
     >
-      <nav className="chips" style={{ marginBottom: 16 }} aria-label={tr('inventory.title')}>
-        <Link className="btn ghost" href={path} aria-current={!lowOnly ? 'page' : undefined}>
-          {tr('inventory.all')}
-        </Link>
-        <Link
-          className="btn ghost"
-          href={`${path}?low=1`}
-          aria-current={lowOnly ? 'page' : undefined}
-        >
-          {tr('inventory.lowOnly')}
-        </Link>
-      </nav>
+      <div className="kpi-grid">
+        {kpis.map((k) => (
+          <div key={k.label} className={`kpi${k.warm && k.value ? ' warm' : ''}`}>
+            <div className="kpi-label">{k.label}</div>
+            <div className="kpi-value">{k.value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="filter-row">
+        <nav className="seg-chips" aria-label={tr('inventory.title')}>
+          <Link href={path} aria-current={!lowOnly ? 'page' : undefined}>
+            {tr('inventory.all')}
+          </Link>
+          <Link href={`${path}?low=1`} aria-current={lowOnly ? 'page' : undefined}>
+            {tr('inventory.lowOnly')}
+          </Link>
+        </nav>
+      </div>
       {page.items.length === 0 ? (
         <p className="muted">{tr('inventory.empty')}</p>
       ) : (
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{tr('products.title')}</th>
-                <th scope="col">{tr('product.variant.sku')}</th>
-                <th scope="col">{tr('inventory.onHand')}</th>
-                <th scope="col">{tr('inventory.reserved')}</th>
-                <th scope="col">{tr('inventory.available')}</th>
-                <th scope="col">{tr('inventory.adjust')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {page.items.map((i) => (
-                <tr key={i.variantId}>
-                  <td>
-                    <strong>{i.productTitle[locale]}</strong>
-                    <div className="muted">{i.variantName[locale]}</div>
-                    {i.lowStock ? (
-                      <span className="badge rejected">{tr('inventory.low')}</span>
-                    ) : null}
-                  </td>
-                  <td className="ltr">{i.sku}</td>
-                  <td>{i.stockOnHand}</td>
-                  <td>{i.stockReserved}</td>
-                  <td>
-                    <strong>{i.stockAvailable}</strong>
-                  </td>
-                  <td>
-                    <form action={adjustStock} className="inline-form">
-                      <input type="hidden" name="businessId" value={businessId} />
-                      <input type="hidden" name="variantId" value={i.variantId} />
-                      <input type="hidden" name="idempotencyKey" value={`stock-${randomUUID()}`} />
-                      <label className="sr-only" htmlFor={`d-${i.variantId}`}>
-                        {tr('inventory.delta')}
-                      </label>
-                      <input
-                        id={`d-${i.variantId}`}
-                        name="delta"
-                        type="number"
-                        required
-                        min={-100000}
-                        max={100000}
-                        dir="ltr"
-                        style={{ width: 90 }}
-                        title={tr('inventory.delta')}
-                      />
-                      <label className="sr-only" htmlFor={`r-${i.variantId}`}>
-                        {tr('inventory.reason')}
-                      </label>
-                      <select id={`r-${i.variantId}`} name="reason" defaultValue="restock">
-                        {STOCK_ADJUST_REASONS.map((r) => (
-                          <option key={r} value={r}>
-                            {tr(`stockReason.${r}`)}
-                          </option>
-                        ))}
-                      </select>
-                      <button className="btn secondary" type="submit">
-                        {tr('inventory.adjust')}
-                      </button>
-                    </form>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className="table-list">
+          {page.items.map((i) => {
+            const name = `${i.productTitle[locale]} · ${i.variantName[locale]}`;
+            const state =
+              i.stockAvailable <= 0 ? 'out' : i.lowStock ? 'low' : ('ok' as 'out' | 'low' | 'ok');
+            return (
+              <li key={i.variantId} className="table-row">
+                <span className="row-main">
+                  <strong>{i.productTitle[locale]}</strong>
+                  <span>
+                    {i.variantName[locale]} · SKU <span className="ltr-inline">{i.sku}</span>
+                    {i.stockReserved ? ` · ${tr('inventory.reserved')} ${i.stockReserved}` : ''}
+                  </span>
+                </span>
+                <span className="stepper">
+                  <form action={adjustStock}>
+                    {hidden(i.variantId)}
+                    <input type="hidden" name="delta" value="-1" />
+                    <input type="hidden" name="reason" value="correction" />
+                    <button
+                      type="submit"
+                      aria-label={tr('joie.inv.minus', { name })}
+                      disabled={i.stockOnHand <= 0}
+                    >
+                      −
+                    </button>
+                  </form>
+                  <strong className={state === 'out' ? 'out' : undefined}>
+                    {i.stockAvailable}
+                  </strong>
+                  <form action={adjustStock}>
+                    {hidden(i.variantId)}
+                    <input type="hidden" name="delta" value="1" />
+                    <input type="hidden" name="reason" value="restock" />
+                    <button type="submit" aria-label={tr('joie.inv.plus', { name })}>
+                      +
+                    </button>
+                  </form>
+                </span>
+                <span className="row-stock">
+                  {tr('joie.inv.alertAt', { n: i.lowStockThreshold })}
+                </span>
+                <span className="row-tags">
+                  <span
+                    className={`badge ${state === 'out' ? 'rejected' : state === 'low' ? 'pending' : 'completed'}`}
+                  >
+                    {state === 'out'
+                      ? tr('joie.inv.out')
+                      : state === 'low'
+                        ? tr('inventory.low')
+                        : tr('joie.inv.ok')}
+                  </span>
+                </span>
+                <details className="row-more">
+                  <summary>{tr('joie.inv.more')}</summary>
+                  <form action={adjustStock} className="action-row">
+                    {hidden(i.variantId)}
+                    <label className="sr-only" htmlFor={`d-${i.variantId}`}>
+                      {tr('inventory.delta')}
+                    </label>
+                    <input
+                      id={`d-${i.variantId}`}
+                      name="delta"
+                      type="number"
+                      required
+                      min={-100000}
+                      max={100000}
+                      dir="ltr"
+                      style={{ width: 90 }}
+                      title={tr('inventory.delta')}
+                      placeholder="±"
+                    />
+                    <label className="sr-only" htmlFor={`r-${i.variantId}`}>
+                      {tr('inventory.reason')}
+                    </label>
+                    <select id={`r-${i.variantId}`} name="reason" defaultValue="restock">
+                      {STOCK_ADJUST_REASONS.map((r) => (
+                        <option key={r} value={r}>
+                          {tr(`stockReason.${r}`)}
+                        </option>
+                      ))}
+                    </select>
+                    <button className="btn secondary compact" type="submit">
+                      {tr('inventory.adjust')}
+                    </button>
+                  </form>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
       )}
     </Workspace>
   );

@@ -37,79 +37,81 @@ export function TaxDocumentView({ doc, locale }: { doc: TaxDocument; locale: Loc
       {p.trn ? <div>{tr('tax.trn', { trn: p.trn })}</div> : null}
     </>
   );
+  const issuedBy = tr(
+    doc.issuer === 'business'
+      ? 'tax.issuedBySeller'
+      : doc.kind.startsWith('service_fee')
+        ? 'tax.issuedByPlatformServiceFee'
+        : 'tax.issuedByPlatform',
+  );
   return (
-    <article className="card tax-doc">
-      {!doc.rulesApproved ? <div className="alert info">{tr('tax.draftBanner')}</div> : null}
-      <header
-        style={{ display: 'flex', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap' }}
-      >
-        <div>
-          <h2 style={{ margin: 0 }}>{documentTitle(locale, doc)}</h2>
-          <div className="ltr">{doc.number}</div>
-          <div className="muted">{date}</div>
-          {doc.credits ? (
-            <div className="muted">{tr('tax.credits', { number: doc.credits.number })}</div>
-          ) : null}
+    <>
+      {!doc.rulesApproved ? (
+        <div className="status-banner warm" role="note">
+          {tr('tax.draftBanner')}
         </div>
-        <div>
-          {tr(
-            doc.issuer === 'business'
-              ? 'tax.issuedBySeller'
-              : doc.kind.startsWith('service_fee')
-                ? 'tax.issuedByPlatformServiceFee'
-                : 'tax.issuedByPlatform',
-          )}
-        </div>
-      </header>
-      <div className="cards" style={{ marginBlock: 12 }}>
-        <section>
-          <h3 style={{ margin: 0 }}>{tr('tax.from')}</h3>
-          {party(doc.seller)}
-        </section>
-        <section>
-          <h3 style={{ margin: 0 }}>{tr('tax.to')}</h3>
+      ) : null}
+      <article className="panel tax-doc">
+        <header className="tax-doc-head">
+          <div>{party(doc.seller)}</div>
+          <div className="tax-doc-title">
+            <strong>{documentTitle(locale, doc)}</strong>
+            <div className="ltr">{doc.number}</div>
+            <div className="muted">{date}</div>
+            {doc.credits ? (
+              <div className="muted">{tr('tax.credits', { number: doc.credits.number })}</div>
+            ) : null}
+          </div>
+        </header>
+        <section className="tax-doc-party">
+          <div className="kpi-label">{tr('tax.to')}</div>
           {party(doc.buyer)}
         </section>
-      </div>
-      <div className="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{tr('tax.description')}</th>
-              <th>{tr('tax.qty')}</th>
-              <th>{tr('tax.vatRate')}</th>
-              <th>{tr('tax.vat')}</th>
-              <th>{tr('tax.lineTotal')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {doc.lines.map((l, i) => (
-              <tr key={i}>
-                <td>{l.description[locale]}</td>
-                <td>{l.qty}</td>
-                <td>
-                  <bdi>{(l.vatRateBps / 100).toFixed(2)}%</bdi>
-                </td>
-                <td>{money(l.vatFils, locale)}</td>
-                <td>{money(l.totalFils, locale)}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{tr('tax.description')}</th>
+                <th>{tr('tax.qty')}</th>
+                <th>{tr('tax.vatRate')}</th>
+                <th>{tr('tax.vat')}</th>
+                <th className="num">{tr('tax.lineTotal')}</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <dl className="kv" style={{ maxWidth: 360, marginInlineStart: 'auto' }}>
-        <dt>{tr('tax.net')}</dt>
-        <dd>{money(doc.netFils, locale)}</dd>
-        <dt>{tr('tax.vat')}</dt>
-        <dd>{money(doc.vatFils, locale)}</dd>
-        <dt>
-          <strong>{tr('tax.total')}</strong>
-        </dt>
-        <dd>
-          <strong>{money(doc.totalFils, locale)}</strong>
-        </dd>
-      </dl>
-      {doc.issuer === 'business' ? <p className="muted">{tr('tax.intermediaryNote')}</p> : null}
-    </article>
+            </thead>
+            <tbody>
+              {doc.lines.map((l, i) => (
+                <tr key={i}>
+                  <td>{l.description[locale]}</td>
+                  <td>{l.qty}</td>
+                  <td>
+                    <bdi>{(l.vatRateBps / 100).toFixed(2)}%</bdi>
+                  </td>
+                  <td>{money(l.vatFils, locale)}</td>
+                  <td className="num">{money(l.totalFils, locale)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <dl className="amount-rows tax-doc-totals">
+          <div className="quiet">
+            <dt>{tr('tax.net')}</dt>
+            <dd>{money(doc.netFils, locale)}</dd>
+          </div>
+          <div className="quiet">
+            <dt>{tr('tax.vat')}</dt>
+            <dd>{money(doc.vatFils, locale)}</dd>
+          </div>
+          <div className="total">
+            <dt>{tr('tax.total')}</dt>
+            <dd>{money(doc.totalFils, locale)}</dd>
+          </div>
+        </dl>
+        <p className="muted tax-doc-note">
+          {issuedBy}
+          {doc.issuer === 'business' ? ` ${tr('tax.intermediaryNote')}` : ''}
+        </p>
+      </article>
+    </>
   );
 }

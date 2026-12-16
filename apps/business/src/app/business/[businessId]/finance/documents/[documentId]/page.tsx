@@ -1,5 +1,5 @@
-import Link from 'next/link';
-import { TaxDocumentView } from '../../../../../../components/TaxDocumentView';
+import { PrintButton } from '../../../../../../components/PrintButton';
+import { TaxDocumentView, documentTitle } from '../../../../../../components/TaxDocumentView';
 import { Workspace, loadBusiness } from '../../../../../../components/Workspace';
 import { serverApi } from '../../../../../../lib/api';
 import { translator } from '../../../../../../lib/i18n';
@@ -23,11 +23,18 @@ export default async function DocumentPage({
     );
   }
   const doc = await (await serverApi()).businessDocument(businessId, documentId);
+  const issued = new Intl.DateTimeFormat(locale === 'ar' ? 'ar-AE' : 'en-AE', {
+    dateStyle: 'medium',
+    timeZone: 'Asia/Dubai',
+  }).format(new Date(doc.issuedAt));
   return (
-    <Workspace {...frame}>
-      <p>
-        <Link href={`${path}?view=documents`}>{tr('finance.backToDocuments')}</Link>
-      </p>
+    <Workspace
+      {...frame}
+      title={`${documentTitle(locale, doc)} · ${doc.number}`}
+      subtitle={`${doc.seller.name[locale]} · ${issued}`}
+      back={{ href: `${path}?view=documents`, label: tr('finance.view.documents') }}
+      actions={<PrintButton label={tr('joie.tax.print')} />}
+    >
       <TaxDocumentView doc={doc} locale={locale} />
     </Workspace>
   );

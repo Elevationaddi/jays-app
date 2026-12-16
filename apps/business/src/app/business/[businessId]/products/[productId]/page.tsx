@@ -1,6 +1,5 @@
 import { ApiClientError } from '@jays/api-client';
 import { PRODUCT_IMAGES_MAX, canEditProduct, canSubmitProduct } from '@jays/domain';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProductFields, VariantFields } from '../../../../../components/ProductFields';
 import { Workspace, loadBusiness, money } from '../../../../../components/Workspace';
@@ -75,17 +74,106 @@ export default async function ProductPage({
             ? tr('common.saved')
             : undefined
       }
+      subtitle={tr('joie.products.options', { n: product.variants.length })}
+      back={{ href: `/business/${businessId}/products`, label: tr('business.nav.products') }}
+      actions={
+        <>
+          <span className={`badge ${product.status}`}>{tr(`productStatus.${product.status}`)}</span>
+          {product.status !== 'archived' ? (
+            <button className="btn secondary compact" type="submit" form="archive-form">
+              {tr('product.archive')}
+            </button>
+          ) : null}
+          {editable ? (
+            <button className="btn secondary compact" type="submit" form="product-form">
+              {tr('product.save')}
+            </button>
+          ) : null}
+          {canSubmitProduct(product.status) ? (
+            <button className="btn compact" type="submit" form="submit-form">
+              {tr('product.submit')}
+            </button>
+          ) : null}
+        </>
+      }
     >
-      <p className="meta">
-        <Link href={`/business/${businessId}/products`}>{tr('product.back')}</Link>
-        <span className={`badge ${product.status}`}>{tr(`productStatus.${product.status}`)}</span>
-      </p>
-      {banner ? <div className={`alert ${banner.kind}`}>{banner.text}</div> : null}
-      <div className="split">
-        <div className="stack">
-          <section className="card" aria-labelledby="details-title">
-            <h2 id="details-title">{tr('product.details')}</h2>
-            <form action={updateProduct}>
+      {banner ? (
+        <div className={`status-banner ${banner.kind === 'error' ? 'error' : 'warm'}`}>
+          {banner.text}
+        </div>
+      ) : null}
+      <form id="archive-form" action={archiveProduct} hidden>
+        {hidden}
+      </form>
+      <form id="submit-form" action={submitProduct} hidden>
+        {hidden}
+      </form>
+      <div className="panel-grid">
+        <div className="panel-stack">
+          <section className="panel" aria-labelledby="images-title">
+            <h2 id="images-title" className="panel-title">
+              {tr('product.images')}
+            </h2>
+            <p className="muted" style={{ margin: 0 }} id="images-hint">
+              {tr('product.images.hint')}
+            </p>
+            {product.draft.images.length === 0 ? (
+              <p className="muted">{tr('product.images.none')}</p>
+            ) : (
+              <ul className="photo-grid">
+                {product.draft.images.map((img, i) => (
+                  <li key={img.id} className="photo-tile">
+                    {img.url ? <img src={img.url} alt="" /> : null}
+                    <div className="photo-meta">
+                      {i === 0 ? (
+                        <span className="photo-tag">{tr('joie.products.cover')}</span>
+                      ) : (
+                        <span />
+                      )}
+                      {editable ? (
+                        <form action={removeProductImage}>
+                          {hidden}
+                          <input type="hidden" name="mediaId" value={img.id} />
+                          <button
+                            className="icon-btn"
+                            type="submit"
+                            aria-label={tr('product.images.remove')}
+                            title={tr('product.images.remove')}
+                          >
+                            ×
+                          </button>
+                        </form>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {editable && product.draft.images.length < PRODUCT_IMAGES_MAX ? (
+              <form action={uploadProductImage} className="upload">
+                {hidden}
+                <label className="sr-only" htmlFor="image-file">
+                  {tr('product.images.add')}
+                </label>
+                <input
+                  id="image-file"
+                  name="file"
+                  type="file"
+                  required
+                  accept="image/jpeg,image/png,image/webp"
+                  aria-describedby="images-hint"
+                />
+                <button className="btn secondary" type="submit">
+                  {tr('product.images.add')}
+                </button>
+              </form>
+            ) : null}
+          </section>
+          <section className="panel" aria-labelledby="details-title">
+            <h2 id="details-title" className="panel-title">
+              {tr('product.details')}
+            </h2>
+            <form id="product-form" action={updateProduct}>
               {hidden}
               <fieldset disabled={!editable} className="plain">
                 <ProductFields
@@ -94,15 +182,16 @@ export default async function ProductPage({
                   categories={categories.items.filter((c) => c.status === 'active')}
                   brands={brands.items.filter((b) => b.status === 'active')}
                 />
-                <button className="btn" type="submit">
-                  {tr('product.save')}
-                </button>
               </fieldset>
             </form>
           </section>
+        </div>
 
-          <section className="card" aria-labelledby="variants-title">
-            <h2 id="variants-title">{tr('product.variants')}</h2>
+        <div className="panel-stack">
+          <section className="panel" aria-labelledby="variants-title">
+            <h2 id="variants-title" className="panel-title">
+              {tr('product.variants')}
+            </h2>
             <p className="muted" style={{ margin: 0 }}>
               {tr('product.variants.hint')}
             </p>
@@ -151,72 +240,6 @@ export default async function ProductPage({
             ) : null}
           </section>
         </div>
-
-        <aside className="stack">
-          <section className="card" aria-labelledby="images-title">
-            <h2 id="images-title">{tr('product.images')}</h2>
-            <p className="muted" style={{ margin: 0 }} id="images-hint">
-              {tr('product.images.hint')}
-            </p>
-            {product.draft.images.length === 0 ? (
-              <p className="muted">{tr('product.images.none')}</p>
-            ) : (
-              <ul className="gallery">
-                {product.draft.images.map((img) => (
-                  <li key={img.id}>
-                    {img.url ? <img src={img.url} alt="" className="thumb product" /> : null}
-                    {editable ? (
-                      <form action={removeProductImage}>
-                        {hidden}
-                        <input type="hidden" name="mediaId" value={img.id} />
-                        <button className="btn ghost" type="submit">
-                          {tr('product.images.remove')}
-                        </button>
-                      </form>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {editable && product.draft.images.length < PRODUCT_IMAGES_MAX ? (
-              <form action={uploadProductImage} className="upload">
-                {hidden}
-                <label className="sr-only" htmlFor="image-file">
-                  {tr('product.images.add')}
-                </label>
-                <input
-                  id="image-file"
-                  name="file"
-                  type="file"
-                  required
-                  accept="image/jpeg,image/png,image/webp"
-                  aria-describedby="images-hint"
-                />
-                <button className="btn secondary" type="submit">
-                  {tr('product.images.add')}
-                </button>
-              </form>
-            ) : null}
-          </section>
-          <section className="card">
-            {canSubmitProduct(product.status) ? (
-              <form action={submitProduct}>
-                {hidden}
-                <button className="btn block" type="submit">
-                  {tr('product.submit')}
-                </button>
-              </form>
-            ) : null}
-            {product.status !== 'archived' ? (
-              <form action={archiveProduct}>
-                {hidden}
-                <button className="btn ghost block" type="submit">
-                  {tr('product.archive')}
-                </button>
-              </form>
-            ) : null}
-          </section>
-        </aside>
       </div>
     </Workspace>
   );

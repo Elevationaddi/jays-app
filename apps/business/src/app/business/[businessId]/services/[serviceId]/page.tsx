@@ -99,15 +99,30 @@ export default async function ServicePage({
       tab="services"
       path={path}
       title={service.title[locale]}
+      subtitle={`${tr('joie.appt.minutes', { n: service.durationMin })} · ${money(service.priceFils, locale)}`}
+      back={{ href: `/business/${businessId}/services`, label: tr('services.title') }}
+      actions={
+        <>
+          <span className={`badge ${service.status} lg`}>
+            {tr(`service.status.${service.status}`)}
+          </span>
+          <button
+            className="btn secondary compact"
+            type="submit"
+            form="service-form"
+            name="archive"
+            value="1"
+          >
+            {tr('service.archive')}
+          </button>
+          <button className="btn compact" type="submit" form="service-form">
+            {tr('service.save')}
+          </button>
+        </>
+      }
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
     >
-      <p>
-        <Link href={`/business/${businessId}/services`}>{tr('services.title')}</Link>
-      </p>
-      <p>
-        <span className={`badge ${service.status}`}>{tr(`service.status.${service.status}`)}</span>
-      </p>
       {service.status === 'suspended' ? (
         <div className="alert error" role="alert">
           {tr('service.suspendedNote', { reason: service.suspensionReason ?? '' })}
@@ -119,87 +134,89 @@ export default async function ServicePage({
           <Link href={`/business/${businessId}/services/home`}>{tr('home.title')}</Link>
         </div>
       ) : null}
-      <p className="muted">
-        {tr('service.policy', {
-          hours: service.cancelCutoffHours,
-          percent: service.lateCancelRefundBps / 100,
-        })}
-      </p>
-      <form action={updateService} className="card" style={{ maxWidth: 760 }}>
-        <input type="hidden" name="businessId" value={businessId} />
-        <input type="hidden" name="serviceId" value={serviceId} />
-        <ServiceFields
-          locale={locale}
-          service={service}
-          categories={categories.items.filter((c) => c.status === 'active')}
-          branches={branches.filter((b) => b.status === 'active')}
-          homeApproved={home.status === 'approved'}
-        />
-        <p className="inline-form">
-          <button className="btn" type="submit">
-            {tr('service.save')}
-          </button>
-          <button className="btn secondary" type="submit" name="archive" value="1">
-            {tr('service.archive')}
-          </button>
-        </p>
-      </form>
-      <section className="card" id="addons" style={{ maxWidth: 760 }}>
-        <h2>{tr('addon.title')}</h2>
-        <p className="muted">{tr('addon.intro')}</p>
-        {addons.items.length === 0 ? <p className="muted">{tr('addon.none')}</p> : null}
-        <ul className="list">
-          {addons.items.map((a) => (
-            <li key={a.id} className="stack">
-              <div className="row">
-                <div className="grow">
-                  <strong>{a.title[locale]}</strong>
-                  <div className="muted" style={{ fontSize: 14 }}>
-                    {tr('addon.summary', {
-                      price: money(a.priceFils, locale),
-                      minutes: a.durationMin,
-                    })}
-                  </div>
-                </div>
-                <span className={`badge ${a.status}`}>{tr(`addon.status.${a.status}`)}</span>
-              </div>
-              {canManage ? (
-                <details>
-                  <summary>{tr('addon.edit')}</summary>
-                  <form action={updateAddon}>
-                    {hidden}
-                    <input type="hidden" name="addonId" value={a.id} />
-                    {addonFields(a)}
-                    <p className="inline-form">
-                      <button className="btn secondary" type="submit">
-                        {tr('addon.save')}
-                      </button>
-                      <button
-                        className="btn ghost"
-                        type="submit"
-                        name="status"
-                        value={a.status === 'active' ? 'archived' : 'active'}
-                      >
-                        {tr(a.status === 'active' ? 'addon.archive' : 'addon.restore')}
-                      </button>
-                    </p>
-                  </form>
-                </details>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-        {canManage ? (
-          <form action={createAddon}>
-            <h3>{tr('addon.add')}</h3>
-            {hidden}
-            {addonFields()}
-            <button className="btn" type="submit">
-              {tr('addon.add')}
-            </button>
+      <div className="panel-grid wide-left">
+        <section className="panel" aria-labelledby="details-title">
+          <h2 id="details-title">{tr('joie.service.details')}</h2>
+          <p className="panel-note">
+            {tr('service.policy', {
+              hours: service.cancelCutoffHours,
+              percent: service.lateCancelRefundBps / 100,
+            })}
+          </p>
+          <form action={updateService} id="service-form">
+            <input type="hidden" name="businessId" value={businessId} />
+            <input type="hidden" name="serviceId" value={serviceId} />
+            <ServiceFields
+              locale={locale}
+              service={service}
+              categories={categories.items.filter((c) => c.status === 'active')}
+              branches={branches.filter((b) => b.status === 'active')}
+              homeApproved={home.status === 'approved'}
+            />
+            <p className="action-row">
+              <button className="btn" type="submit">
+                {tr('service.save')}
+              </button>
+            </p>
           </form>
-        ) : null}
-      </section>
+        </section>
+        <section className="panel" id="addons" aria-labelledby="addons-title">
+          <h2 id="addons-title">{tr('addon.title')}</h2>
+          <p className="panel-note">{tr('addon.intro')}</p>
+          {addons.items.length === 0 ? <p className="muted">{tr('addon.none')}</p> : null}
+          <ul className="list">
+            {addons.items.map((a) => (
+              <li key={a.id} className="stack">
+                <div className="row">
+                  <div className="grow">
+                    <strong>{a.title[locale]}</strong>
+                    <div className="muted" style={{ fontSize: 14 }}>
+                      {tr('addon.summary', {
+                        price: money(a.priceFils, locale),
+                        minutes: a.durationMin,
+                      })}
+                    </div>
+                  </div>
+                  <span className={`badge ${a.status}`}>{tr(`addon.status.${a.status}`)}</span>
+                </div>
+                {canManage ? (
+                  <details>
+                    <summary>{tr('addon.edit')}</summary>
+                    <form action={updateAddon}>
+                      {hidden}
+                      <input type="hidden" name="addonId" value={a.id} />
+                      {addonFields(a)}
+                      <p className="inline-form">
+                        <button className="btn secondary" type="submit">
+                          {tr('addon.save')}
+                        </button>
+                        <button
+                          className="btn ghost"
+                          type="submit"
+                          name="status"
+                          value={a.status === 'active' ? 'archived' : 'active'}
+                        >
+                          {tr(a.status === 'active' ? 'addon.archive' : 'addon.restore')}
+                        </button>
+                      </p>
+                    </form>
+                  </details>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          {canManage ? (
+            <form action={createAddon}>
+              <h3>{tr('addon.add')}</h3>
+              {hidden}
+              {addonFields()}
+              <button className="btn" type="submit">
+                {tr('addon.add')}
+              </button>
+            </form>
+          ) : null}
+        </section>
+      </div>
     </Workspace>
   );
 }

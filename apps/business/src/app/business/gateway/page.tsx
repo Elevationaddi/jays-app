@@ -1,16 +1,12 @@
 import { ApiClientError } from '@jays/api-client';
 import type { BusinessModeStatus, MyMembership } from '@jays/contracts';
-import { cookies } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { ErrorAlert } from '../../../components/ErrorAlert';
 import { TopBar } from '../../../components/TopBar';
-import { WorkspaceShell } from '../../../components/Workspace';
 import { serverApi } from '../../../lib/api';
 import { translator } from '../../../lib/i18n';
-import { WORKSPACE_COOKIE } from '../../../lib/session';
-import { pickWorkspace } from '../../../lib/workspace';
-import { activateMode, leaveBusiness, respondToInvitation, switchBusiness } from '../actions';
+import { activateMode, leaveBusiness, respondToInvitation } from '../actions';
 
 type Search = Promise<Record<string, string | undefined>>;
 
@@ -40,138 +36,15 @@ export default async function GatewayPage({ searchParams }: { searchParams: Sear
       </>
     );
   }
-  const preferred = (await cookies()).get(WORKSPACE_COOKIE)?.value;
-  const current = pickWorkspace(memberships, preferred);
   const invitations = memberships.filter((m) => m.status === 'invited');
   const active = memberships.filter((m) => m.status === 'active');
   const name = (m: MyMembership) => m.business.displayName[locale];
+  const roles = (m: MyMembership) =>
+    m.permissions.map((p) => tr(`permission.${p}`)).join(locale === 'ar' ? '، ' : ', ');
 
-  const content = (
-    <main className="page">
-      <ErrorAlert locale={locale} code={params['error']} />
-      {params['left'] ? (
-        <div className="alert info" role="status">
-          {tr('business.leave.done')}
-        </div>
-      ) : null}
-      {invitations.length > 0 ? (
-        <section aria-labelledby="invitations">
-          <h2 id="invitations">{tr('business.invitations')}</h2>
-          <ul className="list">
-            {invitations.map((m) => (
-              <li key={m.membershipId} className="row">
-                <span className="grow">
-                  {tr('business.invitation.from', {
-                    business: name(m),
-                    permissions: m.permissions
-                      .map((p) => tr(`permission.${p}`))
-                      .join(locale === 'ar' ? '، ' : ', '),
-                  })}
-                </span>
-                <form action={respondToInvitation}>
-                  <input type="hidden" name="membershipId" value={m.membershipId} />
-                  <button className="btn" name="decision" value="accept" type="submit">
-                    {tr('business.invitation.accept')}
-                  </button>{' '}
-                  <button className="btn secondary" name="decision" value="decline" type="submit">
-                    {tr('business.invitation.decline')}
-                  </button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-
-      {!current ? (
-        <section className="card" style={{ marginTop: 32 }}>
-          <h1>{tr('business.gateway.title')}</h1>
-          <p className="muted">{tr('business.gateway.none')}</p>
-          <div className="actions">
-            <Link className="btn" href="/business/new">
-              {tr('business.gateway.create')}
-            </Link>
-          </div>
-        </section>
-      ) : (
-        <>
-          <div
-            style={{
-              display: 'flex',
-              gap: 16,
-              alignItems: 'flex-end',
-              flexWrap: 'wrap',
-              marginTop: 16,
-            }}
-          >
-            <div style={{ flex: 1, minWidth: 260 }}>
-              <h1>{tr('business.gateway.title')}</h1>
-              <p className="muted" style={{ margin: 0 }}>
-                {tr('business.gateway.subtitle', { business: name(current) })}{' '}
-                <span className={`badge ${current.business.status}`}>
-                  {tr(`business.status.${current.business.status}`)}
-                </span>
-              </p>
-            </div>
-            <form action={switchBusiness} className="switcher">
-              <input type="hidden" name="returnTo" value="/business/gateway" />
-              <label htmlFor="businessId" className="muted">
-                {tr('business.gateway.switch')}
-              </label>
-              <select id="businessId" name="businessId" defaultValue={current.business.id}>
-                {active.map((m) => (
-                  <option key={m.business.id} value={m.business.id}>
-                    {name(m)}
-                  </option>
-                ))}
-              </select>
-              <button className="btn secondary" type="submit">
-                {tr('common.continue')}
-              </button>
-            </form>
-          </div>
-          <div className="cards">
-            {(['shop', 'services'] as const).map((mode) => (
-              <ModeCard key={mode} mode={mode} membership={current} tr={tr} />
-            ))}
-          </div>
-        </>
-      )}
-      {current ? (
-        <p style={{ marginTop: 32 }}>
-          <Link href="/business/new">{tr('business.gateway.create')}</Link>
-        </p>
-      ) : null}
-      {current ? (
-        <details className="card" style={{ marginTop: 32 }}>
-          <summary>{tr('business.leave.title', { business: name(current) })}</summary>
-          <p className="muted">{tr('business.leave.body')}</p>
-          <form action={leaveBusiness} className="stack">
-            <input type="hidden" name="membershipId" value={current.membershipId} />
-            <label className="row">
-              <input type="checkbox" name="confirm" value="yes" required />{' '}
-              {tr('business.leave.confirm')}
-            </label>
-            <div className="actions">
-              <button className="btn danger" type="submit">
-                {tr('business.leave.submit')}
-              </button>
-            </div>
-          </form>
-        </details>
-      ) : null}
-    </main>
-  );
-  return current ? (
-    <WorkspaceShell
-      locale={locale}
-      business={current.business}
-      tab="gateway"
-      returnTo="/business/gateway"
-    >
-      {content}
-    </WorkspaceShell>
-  ) : (
+  // Prototype B-04: the gateway sits outside the workspace frame, a centred column of businesses,
+  // each with its two management modes, their status and the next step.
+  return (
     <>
       <TopBar
         locale={locale}
@@ -179,7 +52,95 @@ export default async function GatewayPage({ searchParams }: { searchParams: Sear
         signedIn
         name={me.displayName ?? me.email ?? me.phone}
       />
-      {content}
+      <main className="page gateway">
+        <div>
+          <h1>{tr('joie.gw.title')}</h1>
+          <p className="muted">{me.displayName ?? me.email ?? me.phone}</p>
+        </div>
+        <ErrorAlert locale={locale} code={params['error']} />
+        {params['left'] ? (
+          <div className="alert info" role="status">
+            {tr('business.leave.done')}
+          </div>
+        ) : null}
+        {invitations.map((m) => (
+          <section key={m.membershipId} className="gw-card warm" aria-label={tr('joie.gw.invited')}>
+            <p>
+              {tr('business.invitation.from', {
+                business: name(m),
+                permissions: roles(m),
+              })}
+            </p>
+            <form action={respondToInvitation} className="action-row">
+              <input type="hidden" name="membershipId" value={m.membershipId} />
+              <button className="btn compact" name="decision" value="accept" type="submit">
+                {tr('business.invitation.accept')}
+              </button>
+              <button
+                className="btn secondary compact"
+                name="decision"
+                value="decline"
+                type="submit"
+              >
+                {tr('business.invitation.decline')}
+              </button>
+            </form>
+          </section>
+        ))}
+        {active.length === 0 ? (
+          <section className="gw-card">
+            <p className="muted">{tr('business.gateway.none')}</p>
+            <Link className="btn" href="/business/new">
+              {tr('business.gateway.create')}
+            </Link>
+          </section>
+        ) : null}
+        {active.map((m) => (
+          <section key={m.membershipId} className="gw-card" aria-labelledby={`b-${m.business.id}`}>
+            <div className="gw-head">
+              <div>
+                <h2 id={`b-${m.business.id}`}>{name(m)}</h2>
+                <p className="muted">{roles(m)}</p>
+              </div>
+              <span className={`badge ${m.business.status}`}>
+                {tr(`business.status.${m.business.status}`)}
+              </span>
+            </div>
+            <div className="gw-modes">
+              {(['shop', 'services'] as const).map((mode) => (
+                <ModeCard key={mode} mode={mode} membership={m} tr={tr} />
+              ))}
+            </div>
+          </section>
+        ))}
+        <div className="gw-foot">
+          <Link href="/business/new">
+            <span aria-hidden="true">+ </span>
+            {tr('joie.gw.add')}
+          </Link>
+          {active.length ? (
+            <details>
+              <summary>{tr('joie.gw.leave')}</summary>
+              {active.map((m) => (
+                <form key={m.membershipId} action={leaveBusiness} className="gw-leave">
+                  <p className="muted">
+                    <strong>{tr('business.leave.title', { business: name(m) })}</strong>.{' '}
+                    {tr('business.leave.body')}
+                  </p>
+                  <input type="hidden" name="membershipId" value={m.membershipId} />
+                  <label className="row">
+                    <input type="checkbox" name="confirm" value="yes" required />{' '}
+                    {tr('business.leave.confirm')}
+                  </label>
+                  <button className="btn secondary danger compact" type="submit">
+                    {tr('business.leave.submit')}
+                  </button>
+                </form>
+              ))}
+            </details>
+          ) : null}
+        </div>
+      </main>
     </>
   );
 }
@@ -197,38 +158,35 @@ function ModeCard({
   const canActivate = membership.business.myCapabilities.includes('modes.manage');
   const id = membership.business.id;
   return (
-    <article className="card mode" aria-labelledby={`mode-${mode}`}>
-      <div className="mode-icon" aria-hidden="true">
-        {mode === 'shop' ? '🛍' : '📅'}
+    <article className={`gw-mode${status === 'not_activated' ? ' off' : ''}`}>
+      <div className="gw-mode-head">
+        <h3>{tr(`business.mode.${mode}`)}</h3>
+        <span className={`badge ${status}`}>{tr(`business.mode.status.${status}`)}</span>
       </div>
-      <h3 id={`mode-${mode}`}>{tr(`business.mode.${mode}`)}</h3>
-      <span className={`badge ${status}`}>{tr(`business.mode.status.${status}`)}</span>
-      <p className="muted" style={{ margin: 0 }}>
-        {tr(`business.mode.${mode}.description`)}
+      <p className="muted">
+        {status === 'not_activated' && !canActivate
+          ? tr('joie.gw.ownerOnly')
+          : tr(`business.mode.${mode}.description`)}
       </p>
-      <div className="actions">
-        {status === 'not_activated' ? (
-          canActivate ? (
-            <form action={activateMode}>
-              <input type="hidden" name="businessId" value={id} />
-              <input type="hidden" name="mode" value={mode} />
-              <button className="btn" type="submit">
-                {tr('business.mode.activate')}
-              </button>
-            </form>
-          ) : (
-            <span className="muted">{tr('business.mode.activate.ownerOnly')}</span>
-          )
-        ) : status === 'active' ? (
-          <Link className="btn" href={`/business/${id}/mode/${mode}`} prefetch={false}>
-            {tr('business.mode.open')}
-          </Link>
-        ) : (
-          <Link className="btn secondary" href={`/business/${id}/onboarding`}>
-            {tr('business.mode.continueSetup')}
-          </Link>
-        )}
-      </div>
+      {status === 'not_activated' ? (
+        canActivate ? (
+          <form action={activateMode}>
+            <input type="hidden" name="businessId" value={id} />
+            <input type="hidden" name="mode" value={mode} />
+            <button className="btn secondary compact" type="submit">
+              {tr('joie.gw.activate')}
+            </button>
+          </form>
+        ) : null
+      ) : status === 'active' ? (
+        <Link className="btn compact" href={`/business/${id}/mode/${mode}`} prefetch={false}>
+          {tr('joie.gw.open')}
+        </Link>
+      ) : (
+        <Link className="btn secondary compact" href={`/business/${id}/onboarding`}>
+          {tr('joie.gw.checklist')}
+        </Link>
+      )}
     </article>
   );
 }

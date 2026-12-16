@@ -27,16 +27,14 @@ export default async function NewProductPage({
       tab="products"
       path={`/business/${businessId}/products/new`}
       title={tr('product.newTitle')}
-      intro={tr('product.variants.hint')}
+      subtitle={tr('product.variants.hint')}
+      back={{ href: `/business/${businessId}/products`, label: tr('business.nav.products') }}
       error={query['error']}
     >
-      <p>
-        <Link href={`/business/${businessId}/products`}>{tr('product.back')}</Link>
-      </p>
-      <form action={createProduct} className="stack" style={{ maxWidth: 760 }}>
+      <form action={createProduct} className="panel-stack" style={{ maxWidth: 820 }}>
         <input type="hidden" name="businessId" value={businessId} />
-        <section className="card">
-          <h2>{tr('product.details')}</h2>
+        <section className="panel">
+          <h2 className="panel-title">{tr('product.details')}</h2>
           <ProductFields
             locale={locale}
             content={null}
@@ -44,15 +42,18 @@ export default async function NewProductPage({
             brands={brands.items.filter((b) => b.status === 'active')}
           />
         </section>
-        <section className="card">
-          <h2>{tr('product.variants')}</h2>
+        <section className="panel">
+          <h2 className="panel-title">{tr('product.variants')}</h2>
           <VariantFields locale={locale} variant={null} idPrefix="v0" />
+          <div className="form-foot end">
+            <Link className="btn secondary" href={`/business/${businessId}/products`}>
+              {tr('common.cancel')}
+            </Link>
+            <button className="btn" type="submit">
+              {tr('product.create')}
+            </button>
+          </div>
         </section>
-        <div>
-          <button className="btn" type="submit">
-            {tr('product.create')}
-          </button>
-        </div>
       </form>
     </Workspace>
   );
