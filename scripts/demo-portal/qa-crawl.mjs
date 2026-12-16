@@ -159,10 +159,10 @@ const ERROR_TEXT =
   /application error|something went wrong|could not be found|unexpected error|internal server error|staging backend unavailable|\bundefined\b|\bNaN\b|\[object Object\]|stack trace|TypeError|ReferenceError/i;
 // Never clicked by the crawl: they change data, leave the app or end the session.
 const UNSAFE =
-  /delete|remove|cancel|refund|reject|suspend|approve|confirm|pay|place order|book now|submit|save|send|publish|sign out|log ?out|reset|deactivate|archive|accept|decline|complete|mark|no-show|block|issue|create|add|upload|export|download|clear|switch to|return to demo|حذف|إلغاء|تأكيد|حفظ|إرسال|دفع|تسجيل الخروج/i;
+  /delete|remove|cancel|refund|reject|suspend|approve|confirm|pay|place order|book now|submit|save|send|publish|sign out|log ?out|reset|deactivate|archive|accept|decline|complete|mark|no-show|block|issue|create|add|upload|export|download|clear|switch to|return to demo|^demo$|english|العربية|حذف|إلغاء|تأكيد|حفظ|إرسال|دفع|تسجيل الخروج/i;
 // Clicked and then undone (Escape) to prove they respond.
 const SAFE =
-  /^(day|week|month|today|next|previous|prev|back|more|less|show|hide|view|details|filter|filters|sort|all|open|close|menu|list|grid|calendar|tab|العربية|english|اليوم|الأسبوع|الشهر)/i;
+  /^(day|week|month|today|next|previous|prev|back|more|less|show|hide|view|details|filter|filters|sort|all|open|close|menu|list|grid|calendar|tab|اليوم|الأسبوع|الشهر)/i;
 
 await mkdir(`${OUT}/shots`, { recursive: true });
 const results = [];
