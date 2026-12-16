@@ -2810,3 +2810,21 @@ td select {
   white-space: nowrap;
   text-align: end;
 }
+
+/* QA 16 Dec (F-BUG-018): a form that opens inside a table cell (promotion "Edit", ad "Book")
+   was squeezed to the cell width on phones (71 px inputs, 37 px lists). The table already
+   scrolls sideways inside .table-wrap, so the open form takes the room it needs. */
+td details[open] > form {
+  min-width: min(18rem, calc(100vw - 4rem));
+}
+details > summary {
+  min-height: 24px;
+}
+/* Plain labels around a checkbox or radio are at least 24 px tall (WCAG 2.2 2.5.8). Zero
+   specificity, so .check and inline styles keep their own layout. */
+:where(label:has(> input[type='checkbox'], > input[type='radio'])) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}

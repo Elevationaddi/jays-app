@@ -219,7 +219,7 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
               />
             </div>
             <div className="field">
-              <label>
+              <label className="check">
                 <input type="checkbox" name="fromPrice" /> {tr('admin.monetization.fromPriceLabel')}
               </label>
             </div>
