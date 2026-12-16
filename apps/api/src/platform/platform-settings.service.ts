@@ -5,6 +5,8 @@ import { CLOCK, type Clock } from '../common/clock.js';
 import { ApiError } from '../common/error.filter.js';
 import type { RequestMeta } from '../common/request-context.js';
 import { DB } from '../common/tokens.js';
+import { API_ENV, type ApiEnv } from '../config.js';
+import { PERSONAL_SHOPPER_LAUNCH_APPROVED } from '@jays/domain';
 
 type Localized = { en: string; ar: string };
 
@@ -17,9 +19,14 @@ export const PLATFORM_SETTING_KEYS = [
   'home_services',
   'promo_codes',
   'reviews',
+  'personal_shopper',
+  'luxury_gifting',
 ] as const satisfies readonly PlatformSettingKey[];
 
-/** A missing row means the default: maintenance off, every feature on. */
+/**
+ * A missing row means the default: maintenance off, every feature on, except personal shopper
+ * and luxury gifting, which stay off until the founder authorizes their launch (ADR-0049 7).
+ */
 export const PLATFORM_SETTING_DEFAULTS: Readonly<Record<PlatformSettingKey, boolean>> = {
   maintenance_mode: false,
   user_registration: true,
@@ -29,6 +36,8 @@ export const PLATFORM_SETTING_DEFAULTS: Readonly<Record<PlatformSettingKey, bool
   home_services: true,
   promo_codes: true,
   reviews: true,
+  personal_shopper: false,
+  luxury_gifting: false,
 };
 
 /** What a switched-off feature says to the person who tried to use it. */
@@ -41,6 +50,8 @@ const DISABLED_MESSAGE: Readonly<Record<Exclude<PlatformSettingKey, 'maintenance
     home_services: 'Home visits are paused. Please book at a venue or try again later.',
     promo_codes: 'Promotion codes are paused. Please try again later.',
     reviews: 'New reviews are paused. Please try again later.',
+    personal_shopper: 'Personal shopping is coming soon.',
+    luxury_gifting: 'Luxury gifting is coming soon.',
   };
 
 export interface PlatformSettingView {
@@ -69,6 +80,7 @@ export class PlatformSettingsService {
   constructor(
     @Inject(DB) private readonly db: Db,
     @Inject(CLOCK) private readonly clock: Clock,
+    @Inject(API_ENV) private readonly env: ApiEnv,
   ) {}
 
   async list(): Promise<PlatformSettingView[]> {
@@ -102,6 +114,18 @@ export class PlatformSettingsService {
     input: { enabled: boolean; message: Localized | null; reason: string },
     meta: RequestMeta,
   ): Promise<PlatformSettingView[]> {
+    if (
+      (key === 'personal_shopper' || key === 'luxury_gifting') &&
+      input.enabled &&
+      this.env.APP_ENV === 'production' &&
+      !PERSONAL_SHOPPER_LAUNCH_APPROVED
+    ) {
+      throw new ApiError(
+        HttpStatus.CONFLICT,
+        'LAUNCH_NOT_APPROVED',
+        'Personal shopper and luxury gifting stay off in production until the founder authorizes their launch.',
+      );
+    }
     const before = await this.get(key);
     await this.db.transaction().execute(async (trx) => {
       await trx

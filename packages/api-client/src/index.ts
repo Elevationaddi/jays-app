@@ -1,6 +1,14 @@
 import {
+  adminShopperApplicationsSchema,
+  businessShopperSchema,
+  type CreateShoppingQuote,
+  type ShopperProfileInput,
+  shopperRequestSchema,
+  shoppingQuoteSchema,
   adCheckoutSchema,
   adminAdsSchema,
+  platformRevenueSchema,
+  type RevenueQuery,
   businessAdsSchema,
   sponsoredListSchema,
   type BookAdInput,
@@ -1538,7 +1546,68 @@ export function createApiClient(options: ApiClientOptions) {
     },
     sponsoredEvent: (bookingId: string, kind: 'impression' | 'click') =>
       call('POST', `/sponsored/${encodeURIComponent(bookingId)}/events`, z.null(), { kind }),
+    businessShopper: (businessId: string) =>
+      call('GET', `/businesses/${encodeURIComponent(businessId)}/shopper`, businessShopperSchema),
+    saveShopperProfile: (
+      businessId: string,
+      body: Omit<ShopperProfileInput, 'specialties'> & { specialties?: string[] },
+    ) =>
+      call(
+        'PUT',
+        `/businesses/${encodeURIComponent(businessId)}/shopper/profile`,
+        businessShopperSchema,
+        body,
+      ),
+    applyGiftPartner: (businessId: string, note: { en: string; ar: string }) =>
+      call(
+        'PUT',
+        `/businesses/${encodeURIComponent(businessId)}/shopper/gift-partner`,
+        businessShopperSchema,
+        { note },
+      ),
+    shopperRequests: (businessId: string) =>
+      call(
+        'GET',
+        `/businesses/${encodeURIComponent(businessId)}/shopper/requests`,
+        z.array(shopperRequestSchema),
+      ),
+    quoteShoppingRequest: (
+      businessId: string,
+      requestId: string,
+      body: Partial<CreateShoppingQuote> & { goodsFils: number; labourFils: number },
+    ) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/shopper/requests/${encodeURIComponent(requestId)}/quotes`,
+        shoppingQuoteSchema,
+        body,
+      ),
+    withdrawShoppingQuote: (businessId: string, quoteId: string) =>
+      call(
+        'POST',
+        `/businesses/${encodeURIComponent(businessId)}/shopper/quotes/${encodeURIComponent(quoteId)}/withdraw`,
+        z.null(),
+        {},
+      ),
+    adminShopper: () => call('GET', '/admin/shopper', adminShopperApplicationsSchema),
+    adminShopperDecision: (
+      kind: 'profiles' | 'gift-partners',
+      businessId: string,
+      body: { decision: 'approve' | 'reject' | 'suspend'; reason: string },
+    ) =>
+      call(
+        'POST',
+        `/admin/shopper/${kind}/${encodeURIComponent(businessId)}/decision`,
+        adminShopperApplicationsSchema,
+        body,
+      ),
     adminAds: () => call('GET', '/admin/billing/ads', adminAdsSchema),
+    adminRevenue: (query: RevenueQuery = {}) => {
+      const qs = new URLSearchParams(
+        Object.entries(query).filter((e): e is [string, string] => !!e[1]),
+      ).toString();
+      return call('GET', `/admin/billing/revenue${qs ? `?${qs}` : ''}`, platformRevenueSchema);
+    },
     adminSubscriptions: (query: { status?: string; planKey?: string } = {}) => {
       const qs = new URLSearchParams(
         Object.entries(query).filter((e): e is [string, string] => !!e[1]),

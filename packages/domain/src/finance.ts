@@ -76,6 +76,15 @@ export const FINANCE_SETTING_KEYS = [
   'subscription_invoice_lead_days',
   'founding_offer_days',
   'annual_refund_window_days',
+  /**
+   * Personal shopper and luxury gifting (ADR-0049 section 7, approved 15 December 2026): 6%
+   * customer fee on goods and labour, AED 3,000 goods limit per request at launch (M-14), 10%
+   * commission on florist arrangements, and commission on shopper labour configurable and off.
+   */
+  'shopper_service_fee_bps',
+  'shopper_goods_limit_fils',
+  'gift_arrangement_commission_bps',
+  'shopper_labour_commission_bps',
 ] as const;
 export type FinanceSettingKey = (typeof FINANCE_SETTING_KEYS)[number];
 
@@ -104,6 +113,10 @@ export const FINANCE_SETTING_DEFAULTS: Record<FinanceSettingKey, number> = {
   subscription_invoice_lead_days: 7,
   founding_offer_days: 30,
   annual_refund_window_days: 14,
+  shopper_service_fee_bps: 600,
+  shopper_goods_limit_fils: 300_000,
+  gift_arrangement_commission_bps: 1_000,
+  shopper_labour_commission_bps: 0,
 };
 
 export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; max: number }> = {
@@ -122,6 +135,10 @@ export const FINANCE_SETTING_LIMITS: Record<FinanceSettingKey, { min: number; ma
   subscription_invoice_lead_days: { min: 0, max: 30 },
   founding_offer_days: { min: 0, max: 90 },
   annual_refund_window_days: { min: 0, max: 60 },
+  shopper_service_fee_bps: { min: 0, max: 3_000 },
+  shopper_goods_limit_fils: { min: 0, max: 10_000_000 },
+  gift_arrangement_commission_bps: { min: 0, max: 5_000 },
+  shopper_labour_commission_bps: { min: 0, max: 5_000 },
 };
 
 export interface EffectiveRow {

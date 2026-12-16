@@ -212,6 +212,23 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'ads.error.notCancelable';
     case 'TOO_MANY_UNITS':
       return 'ads.error.tooMany';
+    case 'GOODS_LIMIT':
+      return 'shopper.error.goodsLimit';
+    case 'FLORIST_REQUIRED':
+    case 'FLORIST_NOT_APPROVED':
+    case 'FLORIST_NOT_ALLOWED':
+      return 'shopper.error.florist';
+    case 'ALREADY_QUOTED':
+      return 'shopper.error.alreadyQuoted';
+    case 'REQUEST_NOT_OPEN':
+    case 'QUOTE_NOT_OPEN':
+      return 'shopper.error.notOpen';
+    case 'SHOPPER_NOT_APPROVED':
+      return 'shopper.error.notApproved';
+    case 'SHOPPER_SUBSCRIPTION_REQUIRED':
+      return 'shopper.needsPlan';
+    case 'EMIRATE_NOT_AVAILABLE':
+      return 'shopper.error.emirate';
     default:
       return 'common.error';
   }
