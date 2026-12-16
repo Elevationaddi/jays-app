@@ -111,6 +111,23 @@ export class ShoppingService {
     };
   }
 
+  /** Queues an in-app notice (templates in migration 0039; recipients in NotificationsService). */
+  private async notify(
+    trx: Conn,
+    eventType:
+      | 'shopping.quote_received'
+      | 'shopping.quote_accepted'
+      | 'shopping.quote_declined'
+      | 'shopping.request_canceled'
+      | 'shopping.arrangement_confirmed',
+    payload: { requestId: string; quoteId?: string },
+  ) {
+    await trx
+      .insertInto('outbox')
+      .values({ event_type: eventType, payload: JSON.stringify(payload) })
+      .execute();
+  }
+
   private async event(
     trx: Conn,
     requestId: string,
@@ -180,6 +197,35 @@ export class ShoppingService {
           ).map((r) => r.business_id)
         : [];
     const floristNames = await this.names(this.db, floristIds);
+    // A florist gift partner sees the gift quotes that name it: what to make, for when, and what
+    // it is paid. No customer identity is shown.
+    const arrangementRows = partner
+      ? await this.db
+          .selectFrom('shopping_quotes as q')
+          .innerJoin('shopping_requests as r', 'r.id', 'q.request_id')
+          .select([
+            'q.id',
+            'q.shopper_business_id',
+            'q.status',
+            'q.valid_until',
+            'q.arrangement_fils',
+            'q.arrangement_commission_bps',
+            'q.arrangement_commission_fils',
+            'r.title',
+            'r.details',
+            'r.gift_message',
+            'r.needed_by',
+            'r.emirate_code',
+          ])
+          .where('q.florist_business_id', '=', businessId)
+          .orderBy('q.created_at', 'desc')
+          .limit(50)
+          .execute()
+      : [];
+    const shopperNames = await this.names(this.db, [
+      ...new Set(arrangementRows.map((a) => a.shopper_business_id)),
+    ]);
+    const now = this.clock.now();
     return {
       shopperEnabled,
       giftingEnabled,
@@ -199,6 +245,20 @@ export class ShoppingService {
       florists: floristIds.map((id) => ({
         businessId: id,
         name: floristNames.get(id) ?? { en: '', ar: '' },
+      })),
+      arrangements: arrangementRows.map((a) => ({
+        quoteId: a.id,
+        shopper: shopperNames.get(a.shopper_business_id) ?? { en: '', ar: '' },
+        status: a.status === 'submitted' && a.valid_until <= now ? 'expired' : a.status,
+        title: a.title,
+        details: a.details,
+        giftMessage: a.gift_message,
+        neededBy: a.needed_by ? a.needed_by.toISOString().slice(0, 10) : null,
+        emirateCode: a.emirate_code,
+        arrangementFils: a.arrangement_fils,
+        commissionBps: a.arrangement_commission_bps,
+        commissionFils: a.arrangement_commission_fils,
+        payoutFils: a.arrangement_fils - a.arrangement_commission_fils,
       })),
     };
   }
@@ -498,6 +558,7 @@ export class ShoppingService {
         .returning('id')
         .executeTakeFirstOrThrow();
       await this.event(trx, requestId, 'quoted', { type: 'business_user', id: userId }, row.id);
+      await this.notify(trx, 'shopping.quote_received', { requestId, quoteId: row.id });
       await writeAudit(trx, {
         actorType: 'user',
         actorId: userId,
@@ -709,8 +770,13 @@ export class ShoppingService {
         .where('id', '=', id)
         .execute();
       await this.event(trx, id, 'accepted', { type: 'customer', id: userId }, q.id);
+      await this.notify(trx, 'shopping.quote_accepted', { requestId: id, quoteId: q.id });
+      if (q.florist_business_id) {
+        await this.notify(trx, 'shopping.arrangement_confirmed', { requestId: id, quoteId: q.id });
+      }
       for (const d of declined) {
         await this.event(trx, id, 'quote_declined', { type: 'system', id: null }, d.id);
+        await this.notify(trx, 'shopping.quote_declined', { requestId: id, quoteId: d.id });
       }
     });
     return this.myRequest(userId, id);
@@ -735,13 +801,17 @@ export class ShoppingService {
         .set({ status: 'canceled', canceled_at: now, accepted_quote_id: null })
         .where('id', '=', id)
         .execute();
-      await trx
+      const released = await trx
         .updateTable('shopping_quotes')
         .set({ status: 'declined' })
         .where('request_id', '=', id)
         .where('status', 'in', ['submitted', 'accepted'])
+        .returning('id')
         .execute();
       await this.event(trx, id, 'canceled', { type: 'customer', id: userId });
+      for (const q of released) {
+        await this.notify(trx, 'shopping.request_canceled', { requestId: id, quoteId: q.id });
+      }
     });
     return this.myRequest(userId, id);
   }

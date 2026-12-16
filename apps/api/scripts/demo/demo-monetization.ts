@@ -185,6 +185,11 @@ export async function loadMonetization(ctx: MonetizationContext) {
     { key: 'nail-nectar', body: { placement: 'sponsored_search', units: 1 } },
     { key: 'polish-petal', body: { placement: 'new_business', units: 1 } },
     { key: 'oud-orchid', body: { placement: 'local_area', emirateCode: oudEmirate, units: 1 } },
+    // Shown under "You may also like" on other stores' product pages.
+    {
+      key: 'lumen-pigment',
+      body: { placement: 'sponsored_recommendations', productId: lumen.id, units: 1 },
+    },
     // Starts next week: shows as scheduled.
     {
       key: 'nail-nectar',
@@ -213,8 +218,28 @@ export async function loadMonetization(ctx: MonetizationContext) {
       startDate: addDays(today, 3),
     })
     .expect(status(201));
+  // A Custom Homepage Banner whose words wait for an administrator's review before it can be paid.
+  await h
+    .http()
+    .post(`/v1/businesses/${id('oud-orchid')}/ads`)
+    .set('Authorization', await ctx.ownerAuth('oud-orchid'))
+    .send({
+      placement: 'home_banner',
+      units: 1,
+      startDate: addDays(today, 1),
+      banner: {
+        headline: { en: 'Winter oud week', ar: 'أسبوع العود الشتوي' },
+        body: {
+          en: 'Fictional demo banner: new oud blends this week.',
+          ar: 'إعلان تجريبي خيالي: خلطات عود جديدة هذا الأسبوع.',
+        },
+      },
+    })
+    .expect(status(201));
   await h.deliverWebhooks();
-  log(`placements: ${counts.placements} booked and paid, 1 awaiting payment`);
+  log(
+    `placements: ${counts.placements} booked and paid, 1 awaiting payment, 1 banner awaiting review`,
+  );
 
   // --- Personal shopper and luxury gifting (staging demo only) ---------------------------------
 
@@ -273,7 +298,13 @@ export async function loadMonetization(ctx: MonetizationContext) {
   await pay(subscriptionCheckoutSchema.parse(plan.body).payment);
   await h.deliverWebhooks();
 
-  const dubai = ctx.customers.filter((c) => c.emirate === 'DXB');
+  // The customer persona (Amira) owns the first two requests, so the portal's customer account
+  // shows a chosen quote and an open gift request; the third goes to a Dubai customer.
+  const persona = ctx.customers.find((c) => c.key === 'customer.amira');
+  const dubai = [
+    ...(persona ? [persona, persona] : []),
+    ...ctx.customers.filter((c) => c.emirate === 'DXB'),
+  ];
   const asks = [
     {
       kind: 'shopping',

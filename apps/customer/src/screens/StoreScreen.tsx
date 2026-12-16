@@ -10,6 +10,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DirIcon, EmptyState, ImageSlot, Sheet, Skeleton, UnderlineTabs } from '../components/joie';
 import { ProductCard, gridStyle } from '../components/ProductCard';
+import { SponsoredStrip } from '../components/Sponsored';
 import { DISPLAY, Text } from '../components/Text';
 import { Banner, Screen } from '../components/ui';
 import { useApp } from '../context';
@@ -482,6 +483,13 @@ function VenueView({
           ))}
         </View>
       )}
+
+      <View style={{ marginHorizontal: 20 }}>
+        <SponsoredStrip
+          flush
+          query={{ surface: 'recommendations', mode: 'services', excludeBusinessId: store.id }}
+        />
+      </View>
 
       <Sheet open={address} onClose={() => setAddress(false)} title={tr('joie.store.address')}>
         {venue?.branches.map((b) => (

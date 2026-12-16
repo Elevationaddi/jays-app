@@ -53,13 +53,13 @@ const notFound = () =>
   new ApiError(HttpStatus.NOT_FOUND, 'NOT_FOUND', 'The placement booking was not found.');
 
 /** How many sponsored items each customer surface shows at most. */
-const SURFACE_LIMIT = { home: 6, category: 3, search: 3 } as const;
+const SURFACE_LIMIT = { home: 6, category: 3, search: 3, recommendations: 4 } as const;
 
 interface PlacementRow {
   key: PlacementKey;
   product_key: string;
   unit: 'week' | 'month';
-  target: 'business' | 'product' | 'service';
+  target: 'business' | 'product' | 'service' | 'listing';
   scope: 'none' | 'category' | 'emirate';
   capacity: number;
   max_units: number;
@@ -220,6 +220,14 @@ export class AdsService {
     }
     if (p.target === 'product' && facts.products.length === 0) out.push('no_listings');
     if (p.target === 'service' && facts.services.length === 0) out.push('no_listings');
+    if (
+      p.target === 'listing' &&
+      (facts.modes.has('shop') ? facts.products.length : 0) +
+        (facts.modes.has('services') ? facts.services.length : 0) ===
+        0
+    ) {
+      out.push('no_listings');
+    }
     return out;
   }
 
@@ -252,6 +260,9 @@ export class AdsService {
         'ab.units',
         'ab.amount_fils',
         'ab.status',
+        'ab.banner',
+        'ab.review_status',
+        'ab.review_reason',
         'ab.invoice_id',
         'i.number',
         'i.total_fils',
@@ -296,6 +307,9 @@ export class AdsService {
       amountFils: r.amount_fils,
       status: r.status,
       phase: adPhase(r.status, r.starts_at, r.ends_at, now),
+      banner: r.banner,
+      reviewStatus: r.review_status,
+      reviewReason: r.review_reason,
       invoiceId: r.invoice_id,
       invoiceNumber: r.number,
       totalFils: r.total_fils,
@@ -409,6 +423,13 @@ export class AdsService {
         throw invalid('TOO_MANY_UNITS', `Book at most ${placement.max_units} at a time.`);
       }
       await this.assertTarget(trx, businessId, placement, input, facts.modes);
+      const isBanner = placement.key === 'home_banner';
+      if (isBanner && !input.banner) {
+        throw invalid('BANNER_REQUIRED', 'Write the banner headline and text in both languages.');
+      }
+      if (!isBanner && input.banner) {
+        throw invalid('INVALID_TARGET', 'Only the homepage banner takes banner text.');
+      }
 
       const overlapping = trx
         .selectFrom('ad_bookings')
@@ -501,6 +522,9 @@ export class AdsService {
           invoice_id: invoice.id,
           status: 'pending',
           created_by: userId,
+          // A banner's words are reviewed before its invoice can be paid.
+          banner: isBanner ? JSON.stringify(input.banner) : null,
+          review_status: isBanner ? 'awaiting' : 'not_required',
         })
         .returning('id')
         .executeTakeFirstOrThrow();
@@ -514,10 +538,12 @@ export class AdsService {
         diff: { placement: placement.key, startDate: input.startDate, units: input.units, amount },
         requestId: meta.requestId,
       });
-      return { bookingId: booking.id, invoiceId: invoice.id };
+      return { bookingId: booking.id, invoiceId: invoice.id, awaitingReview: isBanner };
     });
 
-    const payment = await this.subs.payInvoice(businessId, result.invoiceId);
+    const payment = result.awaitingReview
+      ? null
+      : await this.subs.payInvoice(businessId, result.invoiceId);
     const views = await this.bookingViews(this.db, { businessId });
     const view = views.find((b) => b.id === result.bookingId)!;
     const { businessId: _b, ...booking } = view;
@@ -552,6 +578,28 @@ export class AdsService {
         .where('status', '=', 'active')
         .executeTakeFirst();
       if (!ok) throw bad('That service is not live.');
+    } else if (p.target === 'listing') {
+      if (!!input.productId === !!input.serviceId) {
+        throw bad('Choose one of your products or one of your services.');
+      }
+      const ok = input.productId
+        ? modes.has('shop') &&
+          (await trx
+            .selectFrom('products')
+            .select('id')
+            .where('id', '=', input.productId)
+            .where('business_id', '=', businessId)
+            .where('status', '=', 'active')
+            .executeTakeFirst())
+        : modes.has('services') &&
+          (await trx
+            .selectFrom('services')
+            .select('id')
+            .where('id', '=', input.serviceId!)
+            .where('business_id', '=', businessId)
+            .where('status', '=', 'active')
+            .executeTakeFirst());
+      if (!ok) throw bad('That listing is not live.');
     } else if (input.productId || input.serviceId) {
       throw bad('This placement promotes your business, not one listing.');
     }
@@ -703,18 +751,21 @@ export class AdsService {
     const keys: PlacementKey[] =
       query.surface === 'home'
         ? [
+            'home_banner',
             'home_spotlight',
             'new_business',
             query.mode === 'shop' ? 'featured_product' : 'featured_service',
             ...(query.emirate ? (['local_area'] as const) : []),
           ]
-        : query.surface === 'category'
-          ? query.categoryId
-            ? ['category_spotlight']
-            : []
-          : query.q
-            ? ['sponsored_search']
-            : [];
+        : query.surface === 'recommendations'
+          ? ['sponsored_recommendations']
+          : query.surface === 'category'
+            ? query.categoryId
+              ? ['category_spotlight']
+              : []
+            : query.q
+              ? ['sponsored_search']
+              : [];
     if (keys.length === 0) return { items: [] };
 
     let q = this.db
@@ -730,6 +781,7 @@ export class AdsService {
         'ab.business_id',
         'ab.product_id',
         'ab.service_id',
+        'ab.banner',
         'b.display_name',
         'sf.live_name',
         'p.live_title',
@@ -777,6 +829,11 @@ export class AdsService {
         eb.or([eb('ab.placement', '!=', 'local_area'), eb('ab.emirate_code', '=', query.emirate!)]),
       );
     }
+    if (query.surface === 'recommendations') {
+      // Only listings of the mode being browsed, and never the viewed business's own.
+      q = q.where(query.mode === 'shop' ? 'ab.product_id' : 'ab.service_id', 'is not', null);
+      if (query.excludeBusinessId) q = q.where('ab.business_id', '!=', query.excludeBusinessId);
+    }
     if (query.surface === 'category') {
       // The spotlight is booked on a main category and shows on it and every sub-category.
       q = q.where(
@@ -819,6 +876,8 @@ export class AdsService {
     }
     const hour = Math.floor(now.getTime() / 3_600_000);
     const rows = await q
+      // The one homepage banner always leads; the rest rotate hourly.
+      .orderBy(sql`(ab.placement = 'home_banner')`, 'desc')
       .orderBy(sql`md5(ab.id::text || ${String(hour)})`)
       .limit(SURFACE_LIMIT[query.surface])
       .execute();
@@ -848,6 +907,7 @@ export class AdsService {
               : kind === 'service'
                 ? (r.service_price ?? null)
                 : null,
+          banner: r.banner ? { headline: r.banner.headline, body: r.banner.body } : null,
         };
       }),
     };
@@ -889,6 +949,66 @@ export class AdsService {
   }
 
   // Admin -------------------------------------------------------------------------------------
+
+  /**
+   * Reviews the words of a Custom Homepage Banner. Approving lets the business pay its invoice;
+   * rejecting voids the unpaid invoice, which cancels the booking and frees the slot.
+   */
+  async reviewBanner(
+    adminId: string,
+    bookingId: string,
+    input: { decision: 'approve' | 'reject'; reason: string },
+    meta: RequestMeta,
+  ) {
+    const now = this.clock.now();
+    await this.db.transaction().execute(async (trx) => {
+      const b = await trx
+        .selectFrom('ad_bookings')
+        .select(['id', 'business_id', 'status', 'review_status', 'invoice_id'])
+        .where('id', '=', bookingId)
+        .forUpdate()
+        .executeTakeFirst();
+      if (!b) throw notFound();
+      if (b.review_status !== 'awaiting' || b.status !== 'pending') {
+        throw conflict('NOT_AWAITING_REVIEW', 'This booking is not waiting for review.');
+      }
+      await trx
+        .updateTable('ad_bookings')
+        .set({
+          review_status: input.decision === 'approve' ? 'approved' : 'rejected',
+          reviewed_by: adminId,
+          reviewed_at: now,
+          review_reason: input.reason,
+        })
+        .where('id', '=', b.id)
+        .execute();
+      if (input.decision === 'reject') {
+        const inv = await trx
+          .selectFrom('billing_invoices')
+          .select(['id', 'subscription_id', 'status', 'kind'])
+          .where('id', '=', b.invoice_id)
+          .executeTakeFirstOrThrow();
+        await voidInvoice(
+          trx,
+          inv,
+          `Banner not approved: ${input.reason}`.slice(0, 500),
+          { type: 'admin', id: adminId },
+          now,
+        );
+      }
+      await writeAudit(trx, {
+        actorType: 'admin',
+        actorId: adminId,
+        action: input.decision === 'approve' ? 'ad.banner_approved' : 'ad.banner_rejected',
+        targetType: 'ad_booking',
+        targetId: b.id,
+        businessId: b.business_id,
+        diff: { reason: input.reason },
+        requestId: meta.requestId,
+      });
+    });
+    return this.adminList();
+  }
 
   async adminList() {
     const now = this.clock.now();

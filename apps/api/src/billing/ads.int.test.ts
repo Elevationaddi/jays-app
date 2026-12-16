@@ -281,7 +281,181 @@ describe('paid placements', () => {
     const list = adminAdsSchema.parse(
       (await h.http().get('/v1/admin/billing/ads').set('Authorization', admin).expect(200)).body,
     );
-    expect(list.placements).toHaveLength(7);
+    expect(list.placements).toHaveLength(9);
     expect(list.bookings.length).toBeGreaterThan(0);
+  });
+
+  it('sells sponsored recommendations for one listing, shown beside other stores only', async () => {
+    const shop = await subscribed();
+    const { productId } = await listedProduct(h, shop);
+    const view = await ads(shop);
+    expect(view.placements.find((p) => p.key === 'sponsored_recommendations')).toMatchObject({
+      unitFils: 15_900,
+      unit: 'month',
+      blockers: [],
+    });
+    expect((await book(shop, { placement: 'sponsored_recommendations' })).body.error.code).toBe(
+      'INVALID_TARGET',
+    );
+    const checkout = adCheckoutSchema.parse(
+      (await book(shop, { placement: 'sponsored_recommendations', productId }).expect(201)).body,
+    );
+    expect(checkout.booking).toMatchObject({ amountFils: 15_900, reviewStatus: 'not_required' });
+    await confirm(checkout.payment!);
+
+    const recs = async (exclude?: string) =>
+      sponsoredListSchema.parse(
+        (
+          await h
+            .http()
+            .get('/v1/sponsored')
+            .query({
+              surface: 'recommendations',
+              mode: 'shop',
+              ...(exclude ? { excludeBusinessId: exclude } : {}),
+            })
+            .expect(200)
+        ).body,
+      ).items;
+    expect((await recs()).find((i) => i.bookingId === checkout.booking.id)).toMatchObject({
+      kind: 'product',
+      productId,
+      banner: null,
+    });
+    // Not shown on the advertiser's own product page.
+    expect((await recs(shop.businessId)).some((i) => i.bookingId === checkout.booking.id)).toBe(
+      false,
+    );
+  });
+
+  it('holds a homepage banner for review before payment, then shows its words first', async () => {
+    const shop = await subscribed();
+    const banner = {
+      headline: { en: 'Winter oud week', ar: 'أسبوع العود الشتوي' },
+      body: { en: 'Fictional demo banner text.', ar: 'نص إعلان تجريبي خيالي.' },
+    };
+    const start = new Date(h.clock.now().getTime() + 2 * DAY).toISOString().slice(0, 10);
+    expect((await book(shop, { placement: 'home_banner', startDate: start })).status).toBe(422);
+    expect(
+      (await book(shop, { placement: 'home_spotlight', startDate: start, banner })).body.error.code,
+    ).toBe('INVALID_TARGET');
+
+    const checkout = adCheckoutSchema.parse(
+      (await book(shop, { placement: 'home_banner', startDate: start, banner }).expect(201)).body,
+    );
+    expect(checkout.payment).toBeNull();
+    expect(checkout.booking).toMatchObject({
+      status: 'pending',
+      reviewStatus: 'awaiting',
+      amountFils: 59_900,
+      banner,
+    });
+    // Cannot be paid, by card or by bank transfer, until the words are approved.
+    const pay = await h
+      .http()
+      .post(`/v1/businesses/${shop.businessId}/billing/invoices/${checkout.booking.invoiceId}/pay`)
+      .set('Authorization', bearer(shop.owner));
+    expect(pay.status).toBe(409);
+    expect(pay.body.error.code).toBe('AD_AWAITING_REVIEW');
+    const finance = bearer(await adminLogin(h, await provisionAdmin(h, ['finance'])));
+    const transfer = await h
+      .http()
+      .post('/v1/admin/billing/bank-transfers')
+      .set('Authorization', finance)
+      .send({
+        invoiceId: checkout.booking.invoiceId,
+        amountFils: 59_900,
+        bankReference: 'FICT-BANNER-1',
+        receivedOn: uaeToday(h.clock.now()),
+      });
+    expect(transfer.status).toBe(409);
+    expect(transfer.body.error.code).toBe('AD_AWAITING_REVIEW');
+
+    // Finance alone cannot review; promotions.manage (operations) can.
+    await h
+      .http()
+      .post(`/v1/admin/billing/ads/${checkout.booking.id}/review`)
+      .set('Authorization', finance)
+      .send({ decision: 'approve', reason: 'Looks fine' })
+      .expect(403);
+    const reviewer = bearer(
+      await adminLogin(h, await provisionAdmin(h, ['finance', 'operations'])),
+    );
+    const reviewed = adminAdsSchema.parse(
+      (
+        await h
+          .http()
+          .post(`/v1/admin/billing/ads/${checkout.booking.id}/review`)
+          .set('Authorization', reviewer)
+          .send({ decision: 'approve', reason: 'Clear and accurate' })
+          .expect(200)
+      ).body,
+    );
+    expect(reviewed.bookings.find((b) => b.id === checkout.booking.id)).toMatchObject({
+      reviewStatus: 'approved',
+    });
+    const again = await h
+      .http()
+      .post(`/v1/admin/billing/ads/${checkout.booking.id}/review`)
+      .set('Authorization', reviewer)
+      .send({ decision: 'reject', reason: 'Changed my mind' });
+    expect(again.status).toBe(409);
+    expect(again.body.error.code).toBe('NOT_AWAITING_REVIEW');
+
+    const intent = (
+      await h
+        .http()
+        .post(
+          `/v1/businesses/${shop.businessId}/billing/invoices/${checkout.booking.invoiceId}/pay`,
+        )
+        .set('Authorization', bearer(shop.owner))
+        .expect(200)
+    ).body as { intentId: string; clientSecret: string };
+    await confirm(intent);
+    expect((await ads(shop)).bookings.find((b) => b.id === checkout.booking.id)).toMatchObject({
+      status: 'booked',
+    });
+
+    // Once its week starts, the banner is the first sponsored item on the home page.
+    h.clock.advance(2 * 86_400 + 3_600);
+    const items = sponsoredListSchema.parse(
+      (await h.http().get('/v1/sponsored?surface=home&mode=shop').expect(200)).body,
+    ).items;
+    expect(items[0]).toMatchObject({ bookingId: checkout.booking.id, banner });
+    expect(await unbalanced()).toBe(0);
+  });
+
+  it('rejecting a banner voids the invoice and frees the slot', async () => {
+    const shop = await subscribed();
+    const banner = {
+      headline: { en: 'Demo sale', ar: 'تخفيضات تجريبية' },
+      body: { en: 'Fictional words to reject.', ar: 'كلمات خيالية للرفض.' },
+    };
+    const start = new Date(h.clock.now().getTime() + 10 * DAY).toISOString().slice(0, 10);
+    const checkout = adCheckoutSchema.parse(
+      (await book(shop, { placement: 'home_banner', startDate: start, banner }).expect(201)).body,
+    );
+    const reviewer = bearer(
+      await adminLogin(h, await provisionAdmin(h, ['finance', 'operations'])),
+    );
+    await h
+      .http()
+      .post(`/v1/admin/billing/ads/${checkout.booking.id}/review`)
+      .set('Authorization', reviewer)
+      .send({ decision: 'reject', reason: 'Claims a discount the store does not offer' })
+      .expect(200);
+    expect((await ads(shop)).bookings.find((b) => b.id === checkout.booking.id)).toMatchObject({
+      status: 'canceled',
+      reviewStatus: 'rejected',
+      reviewReason: 'Claims a discount the store does not offer',
+    });
+    const inv = await h.db
+      .selectFrom('billing_invoices')
+      .select('status')
+      .where('id', '=', checkout.booking.invoiceId)
+      .executeTakeFirstOrThrow();
+    expect(inv.status).toBe('void');
+    // The slot (capacity 1) is free again.
+    await book(shop, { placement: 'home_banner', startDate: start, banner }).expect(201);
   });
 });

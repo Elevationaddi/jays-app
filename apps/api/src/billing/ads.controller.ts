@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiParam, ApiTags } from '@nestjs/swagger';
 import {
+  adBannerReviewSchema,
   adCheckoutSchema,
   adEventInputSchema,
   adminAdsSchema,
@@ -22,7 +23,12 @@ import {
 } from '@jays/contracts';
 import type { Request } from 'express';
 import type { z } from 'zod';
-import { AdminAuthGuard, RequirePlatformCapability } from '../admin/admin.guard.js';
+import {
+  type AdminPrincipal,
+  AdminAuthGuard,
+  CurrentAdmin,
+  RequirePlatformCapability,
+} from '../admin/admin.guard.js';
 import { CurrentUser, UserAuthGuard, type UserPrincipal } from '../auth/guards.js';
 import {
   BusinessAccessGuard,
@@ -157,6 +163,26 @@ export class AdminAdsController {
   @ApiErrors(401, 403)
   list() {
     return this.ads.adminList();
+  }
+
+  @Post(':bookingId/review')
+  @HttpCode(HttpStatus.OK)
+  @RequirePlatformCapability('promotions.manage')
+  @ApiParam({ name: 'bookingId', format: 'uuid' })
+  @ApiOperation({
+    summary: 'Approve or reject the words of a Custom Homepage Banner before it can be paid',
+    description: '409 NOT_AWAITING_REVIEW. Rejecting voids the unpaid invoice and frees the slot.',
+  })
+  @ApiZodBody(adBannerReviewSchema)
+  @ApiZodResponse(200, adminAdsSchema, 'Placements.')
+  @ApiErrors(401, 403, 404, 409)
+  review(
+    @CurrentAdmin() admin: AdminPrincipal,
+    @UuidParam('bookingId') bookingId: string,
+    @ZodBody(adBannerReviewSchema) body: z.infer<typeof adBannerReviewSchema>,
+    @Req() req: Request,
+  ) {
+    return this.ads.reviewBanner(admin.adminId, bookingId, body, requestMeta(req));
   }
 }
 

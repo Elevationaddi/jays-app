@@ -45,18 +45,31 @@ export async function bookAd(f: FormData) {
   ) {
     redirect(`${path}?error=VALIDATION_FAILED`);
   }
+  // Sponsored Recommendations: one product or service, sent as "product:<id>" or "service:<id>".
+  const listing = /^(product|service):([0-9a-f-]{36})$/i.exec(String(f.get('listing') ?? ''));
+  const text = (name: string) => String(f.get(name) ?? '').trim();
+  const banner =
+    placement === 'home_banner'
+      ? {
+          headline: { en: text('headlineEn'), ar: text('headlineAr') },
+          body: { en: text('bodyEn'), ar: text('bodyAr') },
+        }
+      : undefined;
+  const productId = listing?.[1] === 'product' ? listing[2] : optionalId(f, 'productId');
+  const serviceId = listing?.[1] === 'service' ? listing[2] : optionalId(f, 'serviceId');
   const input: BookAdInput = {
     placement: placement as BookAdInput['placement'],
     startDate,
     units,
-    ...(optionalId(f, 'productId') ? { productId: optionalId(f, 'productId') } : {}),
-    ...(optionalId(f, 'serviceId') ? { serviceId: optionalId(f, 'serviceId') } : {}),
+    ...(banner ? { banner } : {}),
+    ...(productId ? { productId } : {}),
+    ...(serviceId ? { serviceId } : {}),
     ...(optionalId(f, 'categoryId') ? { categoryId: optionalId(f, 'categoryId') } : {}),
     ...(/^[A-Z]{2,3}$/.test(emirate) ? { emirateCode: emirate } : {}),
   };
   await run(path, async () => {
     await (await serverApi()).bookAd(id, input);
-    return 'booked';
+    return placement === 'home_banner' ? 'bannerSent' : 'booked';
   });
 }
 

@@ -1308,14 +1308,17 @@ export type AdPlacementKey =
   | 'new_business'
   | 'category_spotlight'
   | 'sponsored_search'
-  | 'local_area';
+  | 'local_area'
+  | 'sponsored_recommendations'
+  | 'home_banner';
 
-/** Paid placements on sale (migration 0037). */
+/** Paid placements on sale (migrations 0037 and 0040). */
 export interface AdPlacementsTable {
   key: AdPlacementKey;
   product_key: string;
   unit: 'week' | 'month';
-  target: 'business' | 'product' | 'service';
+  /** `listing`: one product or one service (Sponsored Recommendations). */
+  target: 'business' | 'product' | 'service' | 'listing';
   scope: 'none' | 'category' | 'emirate';
   capacity: number;
   max_units: number;
@@ -1344,6 +1347,17 @@ export interface AdBookingsTable {
   updated_at: UpdatedAt;
   canceled_at: Timestamp | null;
   cancel_reason: string | null;
+  /** Custom Homepage Banner words (migration 0040); null for every other placement. */
+  banner: ColumnType<AdBanner | null, string | null | undefined, string | null>;
+  review_status: Generated<'not_required' | 'awaiting' | 'approved' | 'rejected'>;
+  reviewed_by: string | null;
+  reviewed_at: Timestamp | null;
+  review_reason: string | null;
+}
+
+export interface AdBanner {
+  headline: { en: string; ar: string };
+  body: { en: string; ar: string };
 }
 
 export interface AdDailyStatsTable {
@@ -3277,6 +3291,11 @@ export const SCHEMA_COLUMNS: { [T in keyof Database]: readonly (keyof Database[T
     'updated_at',
     'canceled_at',
     'cancel_reason',
+    'banner',
+    'review_status',
+    'reviewed_by',
+    'reviewed_at',
+    'review_reason',
   ],
   ad_daily_stats: ['booking_id', 'day', 'impressions', 'clicks'],
   shopper_profiles: [

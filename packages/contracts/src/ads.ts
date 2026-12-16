@@ -17,6 +17,8 @@ export const AD_PLACEMENT_KEYS = [
   'category_spotlight',
   'sponsored_search',
   'local_area',
+  'sponsored_recommendations',
+  'home_banner',
 ] as const;
 export const adPlacementKeySchema = z.enum(AD_PLACEMENT_KEYS);
 export type AdPlacementKey = z.infer<typeof adPlacementKeySchema>;
@@ -26,7 +28,8 @@ export const adPlacementSchema = z.object({
   productKey: z.string(),
   name: localized,
   unit: z.enum(['week', 'month']),
-  target: z.enum(['business', 'product', 'service']),
+  /** `listing`: one product or one service. */
+  target: z.enum(['business', 'product', 'service', 'listing']),
   scope: z.enum(['none', 'category', 'emirate']),
   /** Price per week or month before VAT. */
   unitFils: z.number().int(),
@@ -35,6 +38,19 @@ export const adPlacementSchema = z.object({
   /** Empty when this business can book it; otherwise why not. */
   blockers: z.array(z.enum(['mode_not_active', 'not_new_business', 'no_listings', 'not_on_sale'])),
 });
+
+/** The words of a Custom Homepage Banner, in both languages (reviewed before payment). */
+export const adBannerSchema = z.strictObject({
+  headline: z.strictObject({
+    en: z.string().trim().min(3).max(60),
+    ar: z.string().trim().min(3).max(60),
+  }),
+  body: z.strictObject({
+    en: z.string().trim().min(3).max(140),
+    ar: z.string().trim().min(3).max(140),
+  }),
+});
+export type AdBanner = z.infer<typeof adBannerSchema>;
 
 export const adBookingSchema = z.object({
   id: z.uuid(),
@@ -54,6 +70,10 @@ export const adBookingSchema = z.object({
   status: z.enum(['pending', 'booked', 'canceled']),
   /** Booked placements: scheduled, running or ended by today's date. */
   phase: z.enum(['awaiting_payment', 'scheduled', 'running', 'ended', 'canceled']),
+  /** Custom Homepage Banner only: its words and the review before it can be paid. */
+  banner: adBannerSchema.nullable(),
+  reviewStatus: z.enum(['not_required', 'awaiting', 'approved', 'rejected']),
+  reviewReason: z.string().nullable(),
   invoiceId: z.uuid(),
   invoiceNumber: z.string(),
   totalFils: z.number().int(),
@@ -86,6 +106,8 @@ export const bookAdInputSchema = z.strictObject({
     .string()
     .regex(/^[A-Z]{2,3}$/)
     .optional(),
+  /** Custom Homepage Banner: the words to show (required for it, refused for the others). */
+  banner: adBannerSchema.optional(),
   /** First day, in UAE time (YYYY-MM-DD), today or later. */
   startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   units: z.number().int().min(1).max(12),
@@ -102,8 +124,10 @@ export const adCheckoutSchema = z.object({
 // --- Customer surfaces --------------------------------------------------------------------
 
 export const sponsoredQuerySchema = z.object({
-  surface: z.enum(['home', 'category', 'search']),
+  /** `recommendations`: beside a product or service page, never the viewed business's own. */
+  surface: z.enum(['home', 'category', 'search', 'recommendations']),
   mode: z.enum(['shop', 'services']),
+  excludeBusinessId: z.uuid().optional(),
   categoryId: z.uuid().optional(),
   q: z.string().trim().min(2).max(100).optional(),
   emirate: z
@@ -126,6 +150,8 @@ export const sponsoredItemSchema = z.object({
   title: localized,
   imageUrl: z.url().nullable(),
   priceFils: z.number().int().nullable(),
+  /** Custom Homepage Banner words (home surface only). */
+  banner: z.object({ headline: localized, body: localized }).nullable().default(null),
 });
 export const sponsoredListSchema = z.object({ items: z.array(sponsoredItemSchema) });
 export type SponsoredItem = z.infer<typeof sponsoredItemSchema>;
@@ -133,6 +159,11 @@ export type SponsoredItem = z.infer<typeof sponsoredItemSchema>;
 export const adEventInputSchema = z.strictObject({ kind: z.enum(['impression', 'click']) });
 
 // --- Admin --------------------------------------------------------------------------------
+
+export const adBannerReviewSchema = z.strictObject({
+  decision: z.enum(['approve', 'reject']),
+  reason: z.string().trim().min(3).max(500),
+});
 
 export const adminAdBookingSchema = adBookingSchema.extend({
   business: z.object({ id: z.uuid(), name: localized, isDemo: z.boolean() }),

@@ -5,6 +5,8 @@ import {
   type ShopperProfileInput,
   shopperRequestSchema,
   shoppingQuoteSchema,
+  shoppingRequestSchema,
+  type CreateShoppingRequest,
   adCheckoutSchema,
   adminAdsSchema,
   platformRevenueSchema,
@@ -1589,6 +1591,25 @@ export function createApiClient(options: ApiClientOptions) {
         z.null(),
         {},
       ),
+    myShoppingRequests: () => call('GET', '/me/shopping-requests', z.array(shoppingRequestSchema)),
+    myShoppingRequest: (requestId: string) =>
+      call('GET', `/me/shopping-requests/${encodeURIComponent(requestId)}`, shoppingRequestSchema),
+    createShoppingRequest: (body: CreateShoppingRequest) =>
+      call('POST', '/me/shopping-requests', shoppingRequestSchema, body),
+    acceptShoppingQuote: (requestId: string, quoteId: string) =>
+      call(
+        'POST',
+        `/me/shopping-requests/${encodeURIComponent(requestId)}/quotes/${encodeURIComponent(quoteId)}/accept`,
+        shoppingRequestSchema,
+        {},
+      ),
+    cancelShoppingRequest: (requestId: string) =>
+      call(
+        'POST',
+        `/me/shopping-requests/${encodeURIComponent(requestId)}/cancel`,
+        shoppingRequestSchema,
+        {},
+      ),
     adminShopper: () => call('GET', '/admin/shopper', adminShopperApplicationsSchema),
     adminShopperDecision: (
       kind: 'profiles' | 'gift-partners',
@@ -1602,6 +1623,16 @@ export function createApiClient(options: ApiClientOptions) {
         body,
       ),
     adminAds: () => call('GET', '/admin/billing/ads', adminAdsSchema),
+    adminReviewAdBanner: (
+      bookingId: string,
+      body: { decision: 'approve' | 'reject'; reason: string },
+    ) =>
+      call(
+        'POST',
+        `/admin/billing/ads/${encodeURIComponent(bookingId)}/review`,
+        adminAdsSchema,
+        body,
+      ),
     adminRevenue: (query: RevenueQuery = {}) => {
       const qs = new URLSearchParams(
         Object.entries(query).filter((e): e is [string, string] => !!e[1]),

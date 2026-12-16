@@ -90,16 +90,18 @@ describe('billing catalogue (ADR-0049)', () => {
       .map((p: { key: string }) => p.key)
       .sort();
     // Base plans, the extra branch and team account add-ons (C5a, migration 0036) and the seven
-    // paid placements (C5b, migration 0037).
+    // paid placements (C5b, migration 0037), recommendations and the reviewed banner (0040).
     expect(forSale).toEqual([
       'addon.additional_branch',
       'addon.additional_staff',
       'addon.category_spotlight',
       'addon.featured_product',
       'addon.featured_service',
+      'addon.homepage_banner',
       'addon.homepage_spotlight',
       'addon.local_area_boost',
       'addon.new_business_spotlight',
+      'addon.sponsored_recommendations',
       'addon.sponsored_search',
       'plan.complete',
       'plan.retail',

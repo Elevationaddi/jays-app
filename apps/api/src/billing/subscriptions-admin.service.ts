@@ -8,7 +8,12 @@ import type { RequestMeta } from '../common/request-context.js';
 import { DB } from '../common/tokens.js';
 import { adminNames } from '../finance/views.js';
 import { settleBillingRefund } from './billing-webhooks.js';
-import { notFound, settleInvoice, voidInvoice } from './subscription-lifecycle.js';
+import {
+  assertAdReviewed,
+  notFound,
+  settleInvoice,
+  voidInvoice,
+} from './subscription-lifecycle.js';
 import { SubscriptionsService } from './subscriptions.service.js';
 
 const conflict = (code: string, message: string) =>
@@ -175,6 +180,7 @@ export class SubscriptionsAdminService {
         .forUpdate()
         .executeTakeFirstOrThrow();
       if (inv.status !== 'open') throw conflict('INVOICE_NOT_OPEN', 'This invoice is not open.');
+      await assertAdReviewed(trx, inv.id);
       if (input.amountFils !== inv.total_fils) {
         throw new ApiError(
           HttpStatus.UNPROCESSABLE_ENTITY,
