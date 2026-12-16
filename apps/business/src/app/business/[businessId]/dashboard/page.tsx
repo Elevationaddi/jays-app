@@ -367,7 +367,9 @@ export default async function DashboardPage({
             ) : (
               orders.items.map((o) => (
                 <Link key={o.id} className="lrow" href={`/business/${businessId}/orders/${o.id}`}>
-                  <span className="lrow-a wide ltr-inline">#{o.orderId.slice(0, 6).toUpperCase()}</span>
+                  <span className="lrow-a wide ltr-inline">
+                    #{o.orderId.slice(0, 6).toUpperCase()}
+                  </span>
                   <span className="lrow-main">
                     <span style={{ display: 'block' }}>
                       {tr('joie.dash.itemsN', { n: o.itemCount })}
