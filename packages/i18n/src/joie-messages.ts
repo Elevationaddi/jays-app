@@ -340,6 +340,11 @@ export const joieEn = {
   'joie.inv.minus': "Remove one ({name})",
   'joie.inv.plus': "Add one ({name})",
   'joie.inv.more': "Other change",
+  'joie.orders.subtitle': "{n} orders",
+  'joie.order.placed': "Placed {date}",
+  'joie.order.items': "Items",
+  'joie.order.customer': "Customer",
+  'joie.order.progress': "Fulfilment progress",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -677,4 +682,9 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.inv.minus': "إزالة واحدة ({name})",
   'joie.inv.plus': "إضافة واحدة ({name})",
   'joie.inv.more': "تغيير آخر",
+  'joie.orders.subtitle': "{n} طلبات",
+  'joie.order.placed': "تم الطلب {date}",
+  'joie.order.items': "المنتجات",
+  'joie.order.customer': "العميل",
+  'joie.order.progress': "تقدّم التجهيز",
 };
