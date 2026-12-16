@@ -33,108 +33,114 @@ export default async function DeliveryPage({
     api.returnPolicy(businessId),
   ]);
   const byKey = new Map(zones.items.map((z) => [`${z.emirate}:${z.method}`, z]));
-  const rows = emirates.items.flatMap((e) => DELIVERY_METHODS.map((method) => ({ e, method })));
   return (
     <Workspace
       {...frame}
+      title={tr('joie.delivery.title')}
+      subtitle={tr('joie.delivery.subtitle')}
+      actions={
+        <button className="btn compact" type="submit" form="zones">
+          {tr('delivery.save')}
+        </button>
+      }
       intro={tr('delivery.intro')}
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
     >
-      <form action={saveDeliveryZones}>
+      <form action={saveDeliveryZones} id="zones">
         <input type="hidden" name="businessId" value={businessId} />
-        <div className="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">{tr('delivery.covered')}</th>
-                <th scope="col">{tr('delivery.method')}</th>
-                <th scope="col">{tr('delivery.fee')}</th>
-                <th scope="col">{tr('delivery.freeOver')}</th>
-                <th scope="col">{tr('delivery.minDays')}</th>
-                <th scope="col">{tr('delivery.maxDays')}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(({ e, method }) => {
-                const z = byKey.get(`${e.code}:${method}`);
-                const k = method === 'standard' ? e.code : `${e.code}-${method}`;
-                const label = `${e.name[locale]} · ${tr(`delivery.method.${method}`)}`;
-                return (
-                  <tr key={k}>
-                    <td>
-                      <label className="check">
-                        <input
-                          type="checkbox"
-                          name={`on-${k}`}
-                          aria-label={label}
-                          defaultChecked={Boolean(z)}
-                        />
-                        <span>{method === 'standard' ? e.name[locale] : ''}</span>
-                      </label>
-                    </td>
-                    <td>{tr(`delivery.method.${method}`)}</td>
-                    <td>
-                      <input
-                        name={`fee-${k}`}
-                        type="text"
-                        aria-label={`${tr('delivery.fee')}: ${label}`}
-                        dir="ltr"
-                        inputMode="decimal"
-                        style={{ width: 100 }}
-                        defaultValue={
-                          z ? aedInput(z.feeFils) : method === 'express' ? '30.00' : '15.00'
-                        }
-                      />
-                    </td>
-                    <td>
-                      <input
-                        name={`free-${k}`}
-                        type="text"
-                        aria-label={`${tr('delivery.freeOver')}: ${label}`}
-                        dir="ltr"
-                        inputMode="decimal"
-                        style={{ width: 100 }}
-                        defaultValue={z?.freeOverFils ? aedInput(z.freeOverFils) : ''}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        name={`min-${k}`}
-                        aria-label={`${tr('delivery.minDays')}: ${label}`}
-                        type="number"
-                        min={0}
-                        max={30}
-                        dir="ltr"
-                        style={{ width: 70 }}
-                        defaultValue={z?.minDays ?? (method === 'express' ? 0 : 1)}
-                      />
-                    </td>
-                    <td>
-                      <input
-                        name={`max-${k}`}
-                        aria-label={`${tr('delivery.maxDays')}: ${label}`}
-                        type="number"
-                        min={0}
-                        max={30}
-                        dir="ltr"
-                        style={{ width: 70 }}
-                        defaultValue={z?.maxDays ?? (method === 'express' ? 1 : 3)}
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="zone-grid">
+          {emirates.items.map((e) => {
+            const on = DELIVERY_METHODS.some((m) => byKey.has(`${e.code}:${m}`));
+            return (
+              <section key={e.code} className={`zone-card${on ? '' : ' off'}`}>
+                <div className="zone-head">
+                  <h2>{e.name[locale]}</h2>
+                  <span className={`badge ${on ? 'active' : ''}`}>
+                    {on ? tr('joie.delivery.active') : tr('joie.delivery.off')}
+                  </span>
+                </div>
+                {DELIVERY_METHODS.map((method) => {
+                  const z = byKey.get(`${e.code}:${method}`);
+                  const k = method === 'standard' ? e.code : `${e.code}-${method}`;
+                  const label = `${e.name[locale]} · ${tr(`delivery.method.${method}`)}`;
+                  return (
+                    <fieldset key={k} className="zone-method">
+                      <legend>
+                        <label className="check">
+                          <input
+                            type="checkbox"
+                            name={`on-${k}`}
+                            aria-label={label}
+                            defaultChecked={Boolean(z)}
+                          />
+                          <span>{tr(`delivery.method.${method}`)}</span>
+                        </label>
+                      </legend>
+                      <div className="zone-fields">
+                        <label>
+                          <span>{tr('delivery.fee')}</span>
+                          <input
+                            name={`fee-${k}`}
+                            type="text"
+                            aria-label={`${tr('delivery.fee')}: ${label}`}
+                            dir="ltr"
+                            inputMode="decimal"
+                            defaultValue={
+                              z ? aedInput(z.feeFils) : method === 'express' ? '30.00' : '15.00'
+                            }
+                          />
+                        </label>
+                        <label>
+                          <span>{tr('delivery.freeOver')}</span>
+                          <input
+                            name={`free-${k}`}
+                            type="text"
+                            aria-label={`${tr('delivery.freeOver')}: ${label}`}
+                            dir="ltr"
+                            inputMode="decimal"
+                            defaultValue={z?.freeOverFils ? aedInput(z.freeOverFils) : ''}
+                          />
+                        </label>
+                        <label>
+                          <span>{tr('joie.delivery.days')}</span>
+                          <span className="zone-days">
+                            <input
+                              name={`min-${k}`}
+                              aria-label={`${tr('delivery.minDays')}: ${label}`}
+                              type="number"
+                              min={0}
+                              max={30}
+                              dir="ltr"
+                              defaultValue={z?.minDays ?? (method === 'express' ? 0 : 1)}
+                            />
+                            <span aria-hidden="true">–</span>
+                            <input
+                              name={`max-${k}`}
+                              aria-label={`${tr('delivery.maxDays')}: ${label}`}
+                              type="number"
+                              min={0}
+                              max={30}
+                              dir="ltr"
+                              defaultValue={z?.maxDays ?? (method === 'express' ? 1 : 3)}
+                            />
+                          </span>
+                        </label>
+                      </div>
+                    </fieldset>
+                  );
+                })}
+              </section>
+            );
+          })}
         </div>
-        <p>
-          <button className="btn" type="submit">
-            {tr('delivery.save')}
-          </button>
-        </p>
       </form>
-      <section className="card" id="returns" aria-labelledby="returns-title">
+      <section
+        className="panel"
+        id="returns"
+        style={{ marginTop: 24 }}
+        aria-labelledby="returns-title"
+      >
         <h2 id="returns-title">{tr('returnPolicy.title')}</h2>
         <p className="muted">{tr('returnPolicy.intro', { days: RETURN_WINDOW_MIN_DAYS })}</p>
         <form action={saveReturnPolicy}>

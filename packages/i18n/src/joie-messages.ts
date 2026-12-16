@@ -346,6 +346,11 @@ export const joieEn = {
   'joie.order.items': 'Items',
   'joie.order.customer': 'Customer',
   'joie.order.progress': 'Fulfilment progress',
+  'joie.delivery.title': "Delivery zones",
+  'joie.delivery.subtitle': "Where you deliver, how fast and what you charge",
+  'joie.delivery.active': "Active",
+  'joie.delivery.off': "Not covered",
+  'joie.delivery.days': "Days (min – max)",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -688,4 +693,9 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.order.items': 'المنتجات',
   'joie.order.customer': 'العميل',
   'joie.order.progress': 'تقدّم التجهيز',
+  'joie.delivery.title': "مناطق التوصيل",
+  'joie.delivery.subtitle': "أين توصل، وبأي سرعة، وكم تتقاضى",
+  'joie.delivery.active': "نشطة",
+  'joie.delivery.off': "غير مغطاة",
+  'joie.delivery.days': "الأيام (الأدنى – الأقصى)",
 };

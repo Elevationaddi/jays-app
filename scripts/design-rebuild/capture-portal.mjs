@@ -109,6 +109,18 @@ const SCREENS = {
     },
   },
   'B-14': { path: `${b}/delivery` },
+  // Functional check: saving the zone cards unchanged succeeds.
+  'B-14s': {
+    path: `${b}/delivery`,
+    run: async (page) => {
+      await Promise.all([
+        page.waitForURL(/saved=1|error=/, { timeout: 30000 }),
+        page.click('button[form="zones"]'),
+      ]);
+      console.log('delivery save:', new URL(page.url()).search);
+      if (!/saved=1/.test(page.url())) process.exitCode = 1;
+    },
+  },
   'B-15': { path: `${b}/orders` },
   'B-16': { path: `${b}/orders/${order?.id}` },
   'B-17': { path: `${b}/returns` },

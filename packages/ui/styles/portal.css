@@ -2068,3 +2068,69 @@ a.table-row:hover strong {
 .row-num.end {
   text-align: end;
 }
+
+/* ---------- Delivery zones (prototype B-14) ---------- */
+.zone-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+.zone-card {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-border-default);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  font-size: 14px;
+}
+.zone-card.off {
+  background: var(--color-surface-sunken);
+}
+.zone-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.zone-head h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+}
+.zone-method {
+  border: 0;
+  border-top: 1px solid var(--color-border-subtle);
+  margin: 0;
+  padding: 10px 0 0;
+}
+.zone-method legend {
+  padding: 0;
+  float: left;
+  width: 100%;
+  margin-bottom: 8px;
+}
+.zone-fields {
+  clear: both;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr;
+  gap: 8px;
+}
+.zone-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.zone-fields input {
+  height: 36px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.zone-days {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
