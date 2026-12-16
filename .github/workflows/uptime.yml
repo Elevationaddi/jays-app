@@ -1,10 +1,12 @@
 # Uptime and background-job check for private staging (ADR-0048). Uses only GitHub Actions (free
-# allowance): no monitoring service or account. OFF until the repository variable
-# UPTIME_CHECKS_ENABLED is "true". Every 6 hours costs about 120 Actions minutes a month.
+# allowance): no monitoring service or account. ON since 16 December 2026 (founder brief of that
+# day); set the repository variable UPTIME_CHECKS_ENABLED to "false" to pause it. Every 6 hours;
+# free while this repository is public (about 120 minutes a month if it were private).
+# The health paths are open without the staging header and return no data (ADR-0035).
 #
-# Variables (repository or the "staging" environment):
-#   UPTIME_CHECKS_ENABLED  "true" to run on the schedule
-#   STAGING_API_URL        for example https://jays-staging-api.vercel.app
+# Variables (optional):
+#   UPTIME_CHECKS_ENABLED  "false" to pause the schedule
+#   STAGING_API_URL        defaults to https://jays-staging-api.vercel.app
 # Secrets (optional):
 #   VERCEL_BYPASS_TOKEN    Vercel deployment-protection bypass, if the API project is protected
 name: Staging uptime
@@ -13,6 +15,10 @@ on:
   schedule:
     - cron: '17 */6 * * *'
   workflow_dispatch:
+  # Once when this file changes on main, so a change is checked at once.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/uptime.yml']
 
 permissions:
   contents: read
@@ -20,12 +26,11 @@ permissions:
 
 jobs:
   check:
-    if: github.event_name == 'workflow_dispatch' || vars.UPTIME_CHECKS_ENABLED == 'true'
+    if: github.event_name != 'schedule' || vars.UPTIME_CHECKS_ENABLED != 'false'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: staging
     env:
-      API: ${{ vars.STAGING_API_URL }}
+      API: ${{ vars.STAGING_API_URL || 'https://jays-staging-api.vercel.app' }}
       BYPASS: ${{ secrets.VERCEL_BYPASS_TOKEN }}
     steps:
       - name: API ready, and background jobs running without failures

@@ -1,26 +1,16 @@
-# Daily encrypted database backup (ADR-0037). TEMPLATE: it lives in the code repository only as a
-# file to copy. It belongs in the separate PRIVATE backup repository (for example
-# Elevationaddi/jays-backups) and is NOT switched on until the founder approves the final
-# configuration. See README.md next to this folder.
-#
-# Secrets (backup repository > Settings > Secrets and variables > Actions):
-#   BACKUP_DATABASE_URL   the Render PostgreSQL EXTERNAL connection string (TLS), ideally as a
-#                         read-only role (FOUNDER_SETUP_GUIDE.md, backups section) (ADR-0041)
-#   BACKUP_AGE_RECIPIENT  the database age PUBLIC key (age1...). The private key is never in GitHub.
-#   BLOB_READ_WRITE_TOKEN the Vercel Blob store token (only for the file backups below)
-#   BACKUP_MEDIA_AGE_RECIPIENT, BACKUP_DOCUMENTS_AGE_RECIPIENT
-#                         two MORE age public keys: images and private documents are encrypted to
-#                         separate keys, so no single key opens database, images and documents
-# Variables:
-#   BACKUPS_ENABLED       must be "true", or the scheduled database run does nothing
-#   FILE_BACKUPS_ENABLED  must be "true", or the weekly file backups do nothing
-#   JAYS_SCRIPTS_COMMIT   the jays-app commit whose infra/backup scripts are used (pinned)
-#   PG_MAJOR              the database server's major PostgreSQL version (Render: shown in its dashboard)
+# Daily encrypted database backup of the JOIE staging database (jays-app ADR-0037, ADR-0051).
+# Settings: config/backup.env (non-secret) and config/*.age.pub (age PUBLIC keys, safe to publish).
+# Repository variables with the same names override the file. The only secret is
+# BACKUP_DATABASE_URL (Render external URL with sslmode=require). The private key that can decrypt
+# these backups is never in GitHub.
 name: Encrypted database backup
 
 on:
   schedule:
     - cron: '30 22 * * *' # 02:30 Dubai (UTC+4), daily
+  push:
+    branches: [main]
+    paths: ['config/**', '.github/workflows/backup.yml']
   workflow_dispatch:
     inputs:
       files:
@@ -37,12 +27,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  config:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      enabled: ${{ steps.read.outputs.BACKUPS_ENABLED }}
+      files: ${{ steps.read.outputs.FILE_BACKUPS_ENABLED }}
+      commit: ${{ steps.read.outputs.JAYS_SCRIPTS_COMMIT }}
+      pg_major: ${{ steps.read.outputs.PG_MAJOR }}
+      recipient: ${{ steps.read.outputs.RECIPIENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        env:
+          V_BACKUPS_ENABLED: ${{ vars.BACKUPS_ENABLED }}
+          V_FILE_BACKUPS_ENABLED: ${{ vars.FILE_BACKUPS_ENABLED }}
+          V_JAYS_SCRIPTS_COMMIT: ${{ vars.JAYS_SCRIPTS_COMMIT }}
+          V_PG_MAJOR: ${{ vars.PG_MAJOR }}
+          S_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+        run: |
+          set -a; . config/backup.env; set +a
+          for k in BACKUPS_ENABLED FILE_BACKUPS_ENABLED JAYS_SCRIPTS_COMMIT PG_MAJOR; do
+            v="V_$k"; echo "$k=${!v:-${!k}}" >> "$GITHUB_OUTPUT"
+          done
+          r="${S_RECIPIENT:-$(tr -d '[:space:]' < config/database.age.pub)}"
+          case "$r" in age1*) ;; *) echo "No age public key" >&2; exit 1 ;; esac
+          echo "RECIPIENT=$r" >> "$GITHUB_OUTPUT"
+
   backup:
-    if: vars.BACKUPS_ENABLED == 'true'
+    needs: config
+    if: needs.config.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
-      PG_MAJOR: ${{ vars.PG_MAJOR || '17' }}
+      PG_MAJOR: ${{ needs.config.outputs.pg_major || '16' }}
+      GH_REPO: ${{ github.repository }} # gh works without a checkout
     steps:
       - name: Tools (PostgreSQL client matching the server, and age)
         run: |
@@ -53,9 +72,9 @@ jobs:
 
       - name: Fetch the backup scripts from jays-app at the pinned commit
         env:
-          COMMIT: ${{ vars.JAYS_SCRIPTS_COMMIT }}
+          COMMIT: ${{ needs.config.outputs.commit }}
         run: |
-          test -n "$COMMIT" || { echo "Set the JAYS_SCRIPTS_COMMIT variable" >&2; exit 1; }
+          test -n "$COMMIT" || { echo "Set JAYS_SCRIPTS_COMMIT in config/backup.env" >&2; exit 1; }
           for f in backup.sh verify.sh; do
             curl -fsSL -o "$f" "https://raw.githubusercontent.com/Elevationaddi/jays-app/$COMMIT/infra/backup/$f"
             chmod +x "$f"
@@ -64,12 +83,15 @@ jobs:
       - name: Dump, verify and encrypt (public key only; this job cannot decrypt)
         env:
           DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
-          BACKUP_AGE_RECIPIENT: ${{ secrets.BACKUP_AGE_RECIPIENT }}
+          BACKUP_AGE_RECIPIENT: ${{ needs.config.outputs.recipient }}
           PG_DUMP: /usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_dump
           PG_RESTORE: /usr/lib/postgresql/${{ env.PG_MAJOR }}/bin/pg_restore
           BACKUP_DIR: out
           BACKUP_SCHEMAS: public # the application's own data
-        run: ./backup.sh > path.txt
+        run: |
+          test -n "$DATABASE_URL" || { echo "BACKUP_DATABASE_URL secret is missing" >&2; exit 1; }
+          case "$DATABASE_URL" in *sslmode=require*|*sslmode=verify-*) ;; *) DATABASE_URL="$DATABASE_URL$(case "$DATABASE_URL" in *\?*) echo '&';; *) echo '?';; esac)sslmode=require" ;; esac
+          ./backup.sh > path.txt
 
       - name: Upload as a release asset
         env:
@@ -112,8 +134,8 @@ jobs:
 
   stale:
     # Second alarm: fires if no backup has been kept for 36 hours, whatever the reason.
-    if: always() && vars.BACKUPS_ENABLED == 'true'
-    needs: backup
+    if: always() && needs.config.outputs.enabled == 'true'
+    needs: [config, backup]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -138,12 +160,15 @@ jobs:
   files:
     # Uploaded files, weekly (Sunday) or on request. Images and private documents are separate
     # archives with separate keys and separate releases ("media-…", "documents-…"), 30 days kept.
+    needs: config
     if: >-
-      vars.FILE_BACKUPS_ENABLED == 'true' &&
+      needs.config.outputs.files == 'true' &&
       ((github.event_name == 'schedule' && github.event.schedule == '30 22 * * *' && contains('Sun', 'Sun')) ||
        (github.event_name == 'workflow_dispatch' && inputs.files))
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      GH_REPO: ${{ github.repository }}
     strategy:
       fail-fast: false
       matrix:
@@ -161,9 +186,9 @@ jobs:
       - name: Fetch the scripts from jays-app at the pinned commit
         if: env.SKIP != '1'
         env:
-          COMMIT: ${{ vars.JAYS_SCRIPTS_COMMIT }}
+          COMMIT: ${{ needs.config.outputs.commit }}
         run: |
-          test -n "$COMMIT" || { echo "Set the JAYS_SCRIPTS_COMMIT variable" >&2; exit 1; }
+          test -n "$COMMIT" || { echo "Set JAYS_SCRIPTS_COMMIT in config/backup.env" >&2; exit 1; }
           for f in storage-backup.sh storage-export.mjs storage-import.mjs; do
             curl -fsSL -o "$f" "https://raw.githubusercontent.com/Elevationaddi/jays-app/$COMMIT/infra/backup/$f"
           done
