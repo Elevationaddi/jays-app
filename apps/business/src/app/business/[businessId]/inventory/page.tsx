@@ -53,6 +53,11 @@ export default async function InventoryPage({
     <Workspace
       {...frame}
       subtitle={tr('joie.inv.subtitle', { n: kpis[1]?.value ?? 0 })}
+      actions={
+        <a className="btn secondary" href={`${path}/export`} download>
+          {tr('joie.inv.export')}
+        </a>
+      }
       error={query['error']}
       notice={query['saved'] ? tr('inventory.saved') : undefined}
     >

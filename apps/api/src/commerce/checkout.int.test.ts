@@ -187,6 +187,9 @@ describe('T05: multi-seller checkout', () => {
       ).body,
     );
     expect(listA.items).toHaveLength(1);
+    // The list row names its own items only (B-15), never another merchant's.
+    expect(listA.items[0]?.titles.length).toBeGreaterThan(0);
+    expect(listA.items[0]?.titles.length).toBeLessThanOrEqual(2);
     const subA = merchantOrderSchema.parse(
       (
         await h

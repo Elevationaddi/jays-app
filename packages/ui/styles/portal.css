@@ -351,9 +351,8 @@ details.variant {
   line-height: 1.2;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Wraps instead of cutting the value short. */
+  white-space: normal;
 }
 .card.stat.attention {
   background: var(--color-surface-warm);
@@ -1053,9 +1052,9 @@ form.inline-form[method='get'] {
   direction: ltr;
   unicode-bidi: isolate;
   text-align: start;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  /* Never cut an amount short: a long value wraps at the space after "AED" instead. */
+  white-space: normal;
+  overflow-wrap: normal;
 }
 .kpi-sub {
   font-size: 13px;
@@ -2497,10 +2496,11 @@ a.table-row:hover strong {
   font-size: 13px;
 }
 .kpi-grid.six {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  /* As many tiles per row as fit with a whole amount ("AED 40,800.70") on one line; never cut. */
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
 .kpi-grid.four {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   margin-bottom: 0;
 }
 a.kpi {
@@ -2595,14 +2595,6 @@ a.kpi:hover .kpi-label {
   flex-wrap: wrap;
   gap: 8px;
 }
-@media (max-width: 1100px) {
-  .kpi-grid.six {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .kpi-grid.four {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 .kpi-grid.four .kpi-value,
 .kpi-grid.six .kpi-value {
   font-size: 22px;
@@ -2631,4 +2623,135 @@ a.kpi:hover .kpi-label {
 .seg-chips + .seg-chips,
 .under-tabs + .seg-chips {
   margin-bottom: 16px;
+}
+
+/* New business (B-05): paired name fields and offer choice cards */
+.page.narrow.wide-form {
+  max-width: 520px;
+}
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .field-pair {
+    grid-template-columns: 1fr;
+  }
+}
+.choice-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  border: 0;
+  padding: 0;
+  margin: 16px 0 0;
+}
+.choice-cards legend {
+  font-size: var(--type-supporting-size);
+  font-weight: 600;
+  margin-bottom: 8px;
+  padding: 0;
+}
+.choice-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border-default);
+  background: var(--color-surface-raised);
+  cursor: pointer;
+}
+.choice-card input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.choice-card strong {
+  font-size: 14px;
+}
+.choice-card span {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.choice-card:has(input:checked) {
+  border: 2px solid var(--color-action-primary);
+  padding: 11px 13px;
+  background: var(--color-surface-primary-tint);
+}
+.choice-card:has(input:focus-visible) {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Password field with Show / Hide (B-01, B-02) */
+.password-input {
+  position: relative;
+}
+.password-input input {
+  width: 100%;
+  padding-inline-end: 64px;
+}
+.password-toggle {
+  position: absolute;
+  inset-inline-end: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  min-height: 36px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: var(--type-caption-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+.auth-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: 4px 0 12px;
+  font-size: var(--type-caption-size);
+}
+.auth-foot {
+  text-align: center;
+  font-size: var(--type-caption-size);
+  color: var(--color-text-secondary);
+  margin-top: 16px;
+}
+
+/* Paired fields keep their own height: a hint under one field no longer stretches its neighbour's input. */
+.grid2 {
+  align-items: start;
+}
+
+/* Label and amount rows (A-14 ledger balances): the amount never gets cut short. */
+.value-rows {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+.value-rows > div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 14px;
+}
+.value-rows > div:last-child {
+  border-bottom: 0;
+}
+.value-rows dt {
+  color: var(--color-text-secondary);
+}
+.value-rows dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  text-align: end;
 }

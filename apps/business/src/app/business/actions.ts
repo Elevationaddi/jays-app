@@ -63,7 +63,13 @@ export async function respondToInvitation(formData: FormData) {
 }
 
 export async function createBusiness(formData: FormData) {
-  const modes = (['shop', 'services'] as const).filter((m) => formData.get(`mode-${m}`) === 'on');
+  const offer = String(formData.get('offer') ?? '');
+  const modes: ('shop' | 'services')[] =
+    offer === 'both'
+      ? ['shop', 'services']
+      : offer === 'shop' || offer === 'services'
+        ? [offer]
+        : (['shop', 'services'] as const).filter((m) => formData.get(`mode-${m}`) === 'on');
   let id: string;
   try {
     const business = await (
@@ -85,7 +91,8 @@ export async function createBusiness(formData: FormData) {
   } catch (error) {
     back('/business/new', error);
   }
-  redirect('/business/gateway');
+  // B-05 "Continue to documents": straight to the new business's onboarding checklist.
+  redirect(`/business/${id}/onboarding`);
 }
 
 export async function inviteMember(formData: FormData) {

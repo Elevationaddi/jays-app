@@ -705,6 +705,10 @@ export const merchantOrderListItemSchema = z.object({
   orderId: z.uuid(),
   status: merchantOrderStatusSchema,
   itemCount: z.number().int(),
+  /** For the order list row (B-15): the first two item titles of this business's part. */
+  titles: z.array(localized),
+  /** The same name the suborder detail shows (no contact details). */
+  customerName: z.string().nullable(),
   totalFils: fils,
   currency: z.literal('AED'),
   createdAt: isoDateTime,
