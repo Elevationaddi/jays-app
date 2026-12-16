@@ -7,6 +7,7 @@
 #   BACKUP_AGE_IDENTITY_FILE  the age private key, for .dump.age (kept offline; ADR-0037)
 #   BACKUP_PASSPHRASE_FILE    the passphrase, for .dump.enc
 #   PG_RESTORE, PSQL        client commands matching the server's major version
+#   RESTORE_EXTENSIONS      extensions to create when the archive has none (default: the app's)
 set -euo pipefail
 
 file="${1:?usage: restore.sh <backup.dump.age|backup.dump.enc>}"
@@ -33,7 +34,21 @@ if [ "$tables" != "0" ]; then
   exit 1
 fi
 
+# A dump taken with --schema=public (the hosted backups, BACKUP_SCHEMAS=public) creates the public
+# schema itself, which every new database already has, and leaves out the extensions the tables
+# need. So: read the archive's table of contents (no data), skip its "SCHEMA public" entry, and
+# create the application's extensions (RESTORE_EXTENSIONS) first when the archive has none.
+work="$(mktemp -d)"
+trap 'rm -rf "$work"' EXIT
+decrypt | { ${PG_RESTORE:-pg_restore} --list; cat > /dev/null; } |
+  sed -E 's/^([0-9]+; [0-9]+ [0-9]+ SCHEMA - public )/;\1/' > "$work/toc"
+if ! grep -qE '^[0-9]+; [0-9]+ [0-9]+ EXTENSION ' "$work/toc"; then
+  for ext in ${RESTORE_EXTENSIONS:-btree_gist citext pgcrypto}; do
+    $PSQL "$TARGET_DATABASE_URL" -qc "CREATE EXTENSION IF NOT EXISTS $ext"
+  done
+fi
+
 decrypt |
   ${PG_RESTORE:-pg_restore} --no-owner --no-privileges --exit-on-error --single-transaction \
-    --dbname="$TARGET_DATABASE_URL"
+    --use-list="$work/toc" --dbname="$TARGET_DATABASE_URL"
 echo "restored $(basename "$file")"
