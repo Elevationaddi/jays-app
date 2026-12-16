@@ -1,6 +1,7 @@
 import type { PublicProduct, PublicProductListItem } from '@jays/contracts';
 import { colors } from '@jays/ui';
-import { Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { useId } from 'react';
+import { Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
 import { ImageSlot } from './joie';
 import { Text } from './Text';
 import { useApp } from '../context';
@@ -81,14 +82,22 @@ export function ProductCard({
   const open = () => dispatch({ type: 'openProduct', productId: product.id });
   const brand = (product.brand?.name ?? product.store.name)[state.locale];
   const wasText = was ? tr('sale.wasLabel', { price: was }) : null;
-  const label = productCardLabel({ title, price, was: wasText });
+  const wasId = `was-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
+  const label = productCardLabel({ title, price });
+  // The name repeats the struck-through price exactly as shown (WCAG 2.5.3, F-BUG-014); the
+  // spoken "was" comes as the description: a hidden element on web, the hint on phones.
   const fullLabel = productCardLabel({
     soldOut: product.inStock ? null : tr('joie.product.soldOut'),
     brand,
     title,
     price,
-    was: wasText,
+    was,
   });
+  const wasA11y = wasText
+    ? Platform.OS === 'web'
+      ? { 'aria-describedby': wasId }
+      : { accessibilityHint: wasText }
+    : {};
   if (compact)
     return (
       <Pressable
@@ -109,6 +118,7 @@ export function ProductCard({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={fullLabel}
+        {...wasA11y}
         onPress={open}
         style={({ pressed }) => [{ gap: 6 }, pressed && { opacity: 0.85 }]}
       >
@@ -129,6 +139,11 @@ export function ProductCard({
           {price}
           {was ? <Text style={styles.was}> {was}</Text> : null}
         </Text>
+        {wasText && Platform.OS === 'web' ? (
+          <Text nativeID={wasId} style={styles.hidden}>
+            {wasText}
+          </Text>
+        ) : null}
       </Pressable>
       <View style={styles.heart}>
         <Heart productId={product.id} title={title} />
@@ -150,6 +165,7 @@ const styles = StyleSheet.create({
   muted: { color: colors.textMuted, fontWeight: '400' },
   price: { color: colors.text, fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
   ltr: { writingDirection: 'ltr' },
+  hidden: { display: 'none' },
   was: {
     color: colors.textMuted,
     fontSize: 12,
