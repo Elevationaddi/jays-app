@@ -2,7 +2,9 @@
 
 This folder is a template for a **separate, private** GitHub repository, for example
 `Elevationaddi/jays-backups`. Decision: [ADR-0037](../../../docs/adr/0037-encrypted-backups.md).
-**Backups are not switched on** until the founder approves the final configuration.
+The live copy is `Elevationaddi/jays-backups` (switched on 16 December 2026 for staging, ADR-0051).
+Settings live in `config/backup.env` and the age **public** key in `config/database.age.pub`
+(repository variables and secrets with the same names override them).
 
 ## What it does
 

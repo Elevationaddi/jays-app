@@ -101,6 +101,27 @@ export async function tryExclusive<T>(trx: Trx, fn: () => Promise<T>): Promise<T
   }
 }
 
+/**
+ * Runs a transaction that allocates staff time, retrying when PostgreSQL aborts it as a deadlock
+ * victim. Two transactions inserting overlapping bookings for the same professional at the same
+ * moment can each wait on the other's uncommitted row while checking the `bookings_no_overlap`
+ * exclusion constraint; PostgreSQL then aborts one. On the retry the winner has committed, so the
+ * loser sees an ordinary exclusion conflict (409 SLOT_UNAVAILABLE) instead of a server error.
+ */
+export async function allocationTransaction<T>(
+  db: Db,
+  fn: (trx: Trx) => Promise<T>,
+  attempts = 3,
+): Promise<T> {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await db.transaction().execute(fn);
+    } catch (error) {
+      if (attempt >= attempts || !isPgError(error, '40P01')) throw error;
+    }
+  }
+}
+
 export async function expireHolds(trx: Trx, now: Date) {
   await sql`SELECT expire_booking_holds(${now}, 100)`.execute(trx);
 }

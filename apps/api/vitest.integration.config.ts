@@ -11,6 +11,10 @@ const SEQUENTIAL = [
   'src/finance/reconciliation.int.test.ts',
   'src/finance/weekly-payouts.int.test.ts',
   'src/legal/legal.int.test.ts',
+  // Moves its clock 30 days ahead and then places an order, and placing an order expires every
+  // unpaid order that is overdue by that clock, including other files' fresh ones (this made the
+  // Stripe Connect "declined attempt" test see "expired" now and then).
+  'src/finance/pilot.int.test.ts',
   // Sets the platform-wide processing fee schedule (A7).
   'src/finance/processing-fees.int.test.ts',
   // Owns the global cron_ticks rows that cron.int.test.ts also writes (ADR-0044, ADR-0048).

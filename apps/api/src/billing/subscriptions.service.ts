@@ -426,6 +426,7 @@ export class SubscriptionsService {
           .selectFrom('billing_invoices')
           .selectAll()
           .where('subscription_id', '=', sub.id)
+          .where('kind', '!=', 'ad')
           .where('status', '=', 'open')
           .executeTakeFirst()
       : undefined;
@@ -502,6 +503,7 @@ export class SubscriptionsService {
     const out: AddonOptionView[] = [];
     for (const product of catalog.products.values()) {
       if (product.kind !== 'addon' || product.audience !== 'business') continue;
+      if (product.group === 'advertising') continue;
       const held = items.find((i) => i.product_key === product.key);
       if (product.status !== 'live' && !held) continue;
       if (product.modes.length > 0 && !product.modes.some((m) => planModes.includes(m)) && !held) {
@@ -859,6 +861,7 @@ export class SubscriptionsService {
         .selectFrom('billing_invoices')
         .selectAll()
         .where('subscription_id', '=', sub.id)
+        .where('kind', '!=', 'ad')
         .where('status', '=', 'open')
         .executeTakeFirst();
       if (kind === 'same') {
@@ -1009,6 +1012,7 @@ export class SubscriptionsService {
             .selectFrom('billing_invoices')
             .select(['id', 'subscription_id', 'status', 'kind'])
             .where('subscription_id', '=', sub.id)
+            .where('kind', '!=', 'ad')
             .where('status', '=', 'open')
             .executeTakeFirst();
           if (open) await voidInvoice(trx, open, 'Subscription canceled', actor, now);
@@ -1253,6 +1257,7 @@ export class SubscriptionsService {
         .selectFrom('billing_invoices')
         .select('id')
         .where('subscription_id', '=', sub.id)
+        .where('kind', '!=', 'ad')
         .where((eb) =>
           eb.or([
             eb('status', '=', 'open'),
@@ -1373,6 +1378,7 @@ export class SubscriptionsService {
         .selectFrom('billing_invoices')
         .selectAll()
         .where('subscription_id', '=', sub.id)
+        .where('kind', '!=', 'ad')
         .where('period_start', '=', sub.current_period_end)
         .where('status', 'in', ['open', 'paid'])
         .executeTakeFirst();
@@ -1498,6 +1504,7 @@ export class SubscriptionsService {
               .selectFrom('billing_invoices as i')
               .select('i.id')
               .whereRef('i.subscription_id', '=', 's.id')
+              .where('i.kind', '!=', 'ad')
               .where((x) =>
                 x.or([
                   x('i.status', '=', 'open'),
@@ -1592,6 +1599,7 @@ export class SubscriptionsService {
       .selectFrom('billing_invoices')
       .selectAll()
       .where('subscription_id', '=', sub.id)
+      .where('kind', '!=', 'ad')
       .where('status', '=', 'open')
       .executeTakeFirst();
     if (open?.kind === 'upgrade' || open?.kind === 'addon') {
@@ -1618,6 +1626,7 @@ export class SubscriptionsService {
       .selectFrom('billing_invoices')
       .selectAll()
       .where('subscription_id', '=', sub.id)
+      .where('kind', '!=', 'ad')
       .where('status', '=', 'paid')
       .where('kind', '=', 'renewal')
       .where('period_start', '=', sub.current_period_end)
@@ -1653,6 +1662,7 @@ export class SubscriptionsService {
       .selectFrom('billing_invoices')
       .select(['id', 'subscription_id', 'status', 'kind'])
       .where('subscription_id', '=', sub.id)
+      .where('kind', '!=', 'ad')
       .where('status', '=', 'open')
       .where('kind', '=', 'addon')
       .executeTakeFirst();
@@ -1669,6 +1679,7 @@ export class SubscriptionsService {
       .selectFrom('billing_invoices')
       .select('id')
       .where('subscription_id', '=', sub.id)
+      .where('kind', '!=', 'ad')
       .where((eb) =>
         eb.or([
           eb('status', '=', 'open'),
@@ -1724,6 +1735,7 @@ export class SubscriptionsService {
       .selectFrom('billing_invoices')
       .select('id')
       .where('subscription_id', '=', sub.id)
+      .where('kind', '!=', 'ad')
       .where('status', '=', 'open')
       .executeTakeFirst();
     if (sub.grace_ends_at.getTime() <= now.getTime()) {

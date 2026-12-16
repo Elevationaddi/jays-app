@@ -24,6 +24,7 @@ import { Text, TextInput } from '../components/Text';
 import { gridStyle, ProductCard } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Banner, Button, Field, Screen } from '../components/ui';
+import { SponsoredStrip } from '../components/Sponsored';
 import { useApp } from '../context';
 import type { SearchFilters } from '../state';
 
@@ -237,6 +238,22 @@ export function SearchScreen() {
         </View>
       ) : null}
 
+      {f.q && f.q.trim().length >= 2 ? (
+        <View style={{ marginHorizontal: 20 }}>
+          <SponsoredStrip
+            query={{
+              surface: 'search',
+              mode: 'shop',
+              q: f.q.trim(),
+              ...(state.emirate ? { emirate: state.emirate } : {}),
+            }}
+          />
+        </View>
+      ) : f.category ? (
+        <View style={{ marginHorizontal: 20 }}>
+          <SponsoredStrip query={{ surface: 'category', mode: 'shop', categoryId: f.category }} />
+        </View>
+      ) : null}
       <View style={styles.meta}>
         <Text style={styles.metaText} accessibilityLiveRegion="polite">
           {[tr('joie.search.results', { count }), emirateName].filter(Boolean).join(' · ')}

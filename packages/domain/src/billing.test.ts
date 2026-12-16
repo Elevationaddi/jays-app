@@ -115,11 +115,18 @@ describe('seed catalogue (founder-approved prices, 15 December 2026)', () => {
     expect(price('plan.personal_shopper', 'year')).toBe(299_000);
   });
 
-  it('sells nothing unfinished: the base plans and the extra team account and branch', () => {
+  it('sells nothing unfinished: base plans, extra team accounts and branches, placements', () => {
     const live = SEED_PRODUCTS.filter((x) => x.status === 'live').map((x) => x.key);
     expect(live.sort()).toEqual([
       'addon.additional_branch',
       'addon.additional_staff',
+      'addon.category_spotlight',
+      'addon.featured_product',
+      'addon.featured_service',
+      'addon.homepage_spotlight',
+      'addon.local_area_boost',
+      'addon.new_business_spotlight',
+      'addon.sponsored_search',
       'plan.complete',
       'plan.retail',
       'plan.services',
@@ -219,7 +226,12 @@ describe('resolveEntitlements', () => {
       sources: [{ productKey: 'bundle.ultimate', quantity: 1 }],
       liveAiApproved: false,
     });
-    expect([...e.keys()]).toEqual([]);
+    // Only the paid placements in the Growth bundle are live (C5b); everything else is left out.
+    expect([...e.keys()].sort()).toEqual([
+      'ads.category_spotlight',
+      'ads.local_area_boost',
+      'ads.sponsored_search',
+    ]);
   });
 
   it('expands bundles of bundles and leaves generative AI out until it is approved', () => {

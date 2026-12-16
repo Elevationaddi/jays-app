@@ -197,6 +197,21 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'billing.transferPending';
     case 'CUTOVER_NOT_APPROVED':
       return 'billing.checkoutOff';
+    case 'PLACEMENT_FULL':
+      return 'ads.error.full';
+    case 'ALREADY_BOOKED':
+      return 'ads.error.alreadyBooked';
+    case 'PLACEMENT_NOT_ELIGIBLE':
+    case 'PLACEMENT_NOT_AVAILABLE':
+      return 'ads.error.notEligible';
+    case 'START_DATE_INVALID':
+      return 'ads.error.startDate';
+    case 'INVALID_TARGET':
+      return 'ads.error.target';
+    case 'AD_NOT_CANCELABLE':
+      return 'ads.error.notCancelable';
+    case 'TOO_MANY_UNITS':
+      return 'ads.error.tooMany';
     default:
       return 'common.error';
   }

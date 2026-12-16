@@ -72,6 +72,7 @@ import {
   type Conn,
   customerBookingView,
   dailyLoads,
+  allocationTransaction,
   expireHolds,
   loadDay,
   bookingAmounts,
@@ -691,7 +692,7 @@ export class BookingsService {
       key,
       body,
       async () => {
-        const id = await this.db.transaction().execute(async (trx) => {
+        const id = await allocationTransaction(this.db, async (trx) => {
           const now = this.clock.now();
           await expireHolds(trx, now);
           const user = await trx
@@ -1125,7 +1126,7 @@ export class BookingsService {
     body: RescheduleRequest,
     meta: RequestMeta,
   ): Promise<Booking> {
-    await this.db.transaction().execute(async (trx) => {
+    await allocationTransaction(this.db, async (trx) => {
       const now = this.clock.now();
       await expireHolds(trx, now);
       const b = await trx
@@ -1552,7 +1553,7 @@ export class BookingsService {
     body: ManualBookingRequest,
     meta: RequestMeta,
   ): Promise<MerchantBooking> {
-    const id = await this.db.transaction().execute(async (trx) => {
+    const id = await allocationTransaction(this.db, async (trx) => {
       const now = this.clock.now();
       await expireHolds(trx, now);
       const { branch, service } = await this.bookable(trx, body.branchId, body.serviceId, false);

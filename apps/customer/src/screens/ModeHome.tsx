@@ -27,6 +27,7 @@ import { ProductCard, gridStyle, toListItem } from '../components/ProductCard';
 import { Tabs } from '../components/Tabs';
 import { Text } from '../components/Text';
 import { Banner, Button, Screen } from '../components/ui';
+import { SponsoredStrip } from '../components/Sponsored';
 import { useApp } from '../context';
 import { money } from '../format';
 import { LegalPendingBanner } from './LegalScreens';
@@ -252,6 +253,9 @@ function ShopHome() {
               ))}
             </View>
           )}
+          <SponsoredStrip
+            query={{ surface: 'home', mode: 'shop', ...(emirate ? { emirate } : {}) }}
+          />
           {featuredStores.length ? (
             <Band
               title={
@@ -449,6 +453,9 @@ function ServicesHome() {
               }
             />
           ) : null}
+          <SponsoredStrip
+            query={{ surface: 'home', mode: 'services', ...(emirate ? { emirate } : {}) }}
+          />
           <SectionHeader
             title={
               emirateName
