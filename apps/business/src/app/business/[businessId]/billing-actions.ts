@@ -19,6 +19,25 @@ function plan(f: FormData) {
   return PLAN_KEY.test(planKey) ? { planKey, interval } : null;
 }
 
+/** Add-on units chosen with a first plan (fields named `addon:<productKey>`). */
+function checkoutAddons(f: FormData) {
+  const out: { productKey: string; quantity: number }[] = [];
+  for (const [name, value] of f.entries()) {
+    if (!name.startsWith('addon:')) continue;
+    const productKey = name.slice('addon:'.length);
+    const quantity = Number(value);
+    if (
+      /^addon\.[a-z0-9._-]{2,70}$/.test(productKey) &&
+      Number.isInteger(quantity) &&
+      quantity >= 1 &&
+      quantity <= 100
+    ) {
+      out.push({ productKey, quantity });
+    }
+  }
+  return out.slice(0, 5);
+}
+
 async function run(path: string, work: () => Promise<string>) {
   let done: string;
   try {
@@ -36,7 +55,10 @@ export async function choosePlan(f: FormData) {
   const input = plan(f);
   if (!input) redirect(`${path}?error=VALIDATION_FAILED`);
   await run(path, async () => {
-    const result = await (await serverApi()).subscribe(id, input);
+    const addons = checkoutAddons(f);
+    const result = await (
+      await serverApi()
+    ).subscribe(id, addons.length > 0 ? { ...input, addons } : input);
     return result.payment ? 'chosen' : 'activated';
   });
 }

@@ -1486,6 +1486,8 @@ const en = {
   'billing.comingSoon': 'Coming soon',
   'billing.interval': 'Billing period',
   'billing.choose': 'Choose',
+  'billing.withAddon': 'With {quantity} × {name}: {price} a month',
+  'billing.chooseWithAddons': 'Choose monthly with add-ons',
   'billing.switch': 'Switch',
   'billing.pricesExVat':
     'Prices are in AED before VAT. VAT is added only once the platform is VAT registered.',
@@ -1611,6 +1613,7 @@ const en = {
   'shopper.needsPlan':
     'Approved. You need an active Personal Shopper plan to see requests and quote.',
   'shopper.apply': 'Apply as a personal shopper',
+  'shopper.subscribe': 'Subscribe to the Personal Shopper plan (invoice on Plan and billing)',
   'shopper.update': 'Update your application',
   'shopper.emirates': 'Emirates you shop in',
   'shopper.specialties': 'Specialties (comma separated)',
@@ -1715,7 +1718,7 @@ const en = {
   'admin.revenue.subscription': 'Subscription',
   'admin.revenue.daily': 'Earned per day',
   'admin.revenue.date': 'Date',
-  'billing.usage': 'In use today: {team} team accounts and {branches} branches.',
+  'billing.usage': 'In use today: team accounts {team}, branches {branches}.',
   'billing.draft': 'draft',
   'billing.vat': 'VAT',
   'billing.noInvoices': 'No invoices yet.',
@@ -4485,6 +4488,8 @@ const ar: Record<MessageKey, string> = {
   'billing.comingSoon': 'قريبًا',
   'billing.interval': 'فترة الفوترة',
   'billing.choose': 'اختيار',
+  'billing.withAddon': 'مع {quantity} × {name}: {price} شهرياً',
+  'billing.chooseWithAddons': 'اختيار شهري مع الإضافات',
   'billing.switch': 'تبديل',
   'billing.pricesExVat':
     'الأسعار بالدرهم الإماراتي قبل ضريبة القيمة المضافة. تُضاف الضريبة فقط بعد تسجيل المنصة ضريبيًا.',
@@ -4605,6 +4610,7 @@ const ar: Record<MessageKey, string> = {
   'shopper.needsPlan':
     'تمت الموافقة. تحتاج إلى خطة المتسوق الشخصي النشطة لرؤية الطلبات وتقديم العروض.',
   'shopper.apply': 'قدّم كمتسوق شخصي',
+  'shopper.subscribe': 'اشترك في خطة المتسوق الشخصي (الفاتورة في الخطة والفوترة)',
   'shopper.update': 'حدّث طلبك',
   'shopper.emirates': 'الإمارات التي تتسوق فيها',
   'shopper.specialties': 'التخصصات (افصل بينها بفواصل)',

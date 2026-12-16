@@ -434,7 +434,7 @@ export default async function FinancePage({
               business.myCapabilities.includes('onboarding.manage') ? (
                 <form action={startPayoutOnboarding}>
                   <input type="hidden" name="businessId" value={businessId} />
-                  <button type="submit" className="primary">
+                  <button type="submit" className="btn">
                     {tr(
                       account.status === 'none'
                         ? 'finance.payoutAccount.start'
