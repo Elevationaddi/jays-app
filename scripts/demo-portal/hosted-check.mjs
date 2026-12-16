@@ -8,6 +8,9 @@
 //   OPERATOR_SECRET_FILE                       keep the operator's authenticator secret in this
 //                                              file (mode 0600, never committed) and sign in with
 //                                              it on later runs instead of first-time set-up
+//   ENROLL_URL                                 a one-time tester enrolment link: enrol with it
+//                                              (secret kept in OPERATOR_SECRET_FILE), then sign in
+//   OPERATOR_SECRET                            the kept secret itself (instead of the file)
 //   INVITE_LABEL                               after signing in, add a tester with this name and
 //                                              print their one-time enrolment link
 //   RESET=1                                    run the protected reset even when data exists
@@ -140,8 +143,27 @@ check('Portal address opens the portal', /\/demo-portal/.test(page.url()), page.
 let secret;
 const SECRET_FILE = process.env.OPERATOR_SECRET_FILE ?? null;
 const { readFile, writeFile } = await import('node:fs/promises');
-const saved = SECRET_FILE ? await readFile(SECRET_FILE, 'utf8').catch(() => null) : null;
-if (
+let saved =
+  process.env.OPERATOR_SECRET ??
+  (SECRET_FILE ? await readFile(SECRET_FILE, 'utf8').catch(() => null) : null);
+if (process.env.ENROLL_URL) {
+  await page.goto(process.env.ENROLL_URL, { waitUntil: 'networkidle' });
+  saved = (await page.textContent('.secret'))?.replace(/\s+/g, '') ?? null;
+  if (!saved) throw new Error('enrolment link did not show a secret');
+  await page.fill('#code', await freshTotp(saved));
+  await page.getByRole('button', { name: 'Confirm and sign in' }).click();
+  await page.waitForURL(/\/demo-portal(\?|$)/);
+  if (SECRET_FILE) await writeFile(SECRET_FILE, saved, { mode: 0o600 });
+  check('Tester enrolment through a one-time link', true, LABEL);
+  await page.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
+}
+const alreadyIn = await page
+  .locator('#operators')
+  .isVisible()
+  .catch(() => false);
+if (alreadyIn) {
+  secret = saved?.trim();
+} else if (
   await page
     .getByRole('heading', { name: 'First-time set-up' })
     .isVisible()
