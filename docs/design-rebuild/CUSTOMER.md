@@ -37,3 +37,13 @@ app (right) on local demo data, captured with `scripts/design-rebuild/capture-cu
   shows data the platform does not hold (venue phone, saved cards, map), the element is left out.
 - Category, brand, venue directory and saved-venue screens were not in the handoff; they keep the
   JOIE system and are covered by the design brief for undesigned screens.
+
+## Merged with the monetization and web-history work (16 Dec 2026)
+
+- Appointment amounts on C-19, C-20 and the booking pay page (C-30) use `payableFils`, the price plus
+  JOIE's customer service fee and its VAT where the business is on a plan (ADR-0049). The pay page shows
+  the service fee line the server returns; no fee is computed in the app. Businesses on the commission
+  model show no fee line, as before.
+- Radio controls in the rebuilt kit (RadioCard, Radio, chips) announce their state with
+  `aria-checked`, matching the accessibility fix on main.
+- Browser back and forward, reload and the offline status bar from main work on every rebuilt screen.
