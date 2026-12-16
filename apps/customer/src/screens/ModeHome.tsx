@@ -476,7 +476,6 @@ function ServicesHome() {
                   <Pressable
                     key={v.businessId}
                     accessibilityRole="button"
-                    accessibilityLabel={v.name[state.locale]}
                     onPress={() =>
                       dispatch({ type: 'openStore', mode: 'services', storeId: v.businessId })
                     }
