@@ -1957,3 +1957,53 @@ a.table-row:hover strong {
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+.kpi.warm {
+  background: var(--color-surface-warm);
+}
+.kpi.warm .kpi-label {
+  color: var(--color-text-warm-ink);
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xs);
+  height: 32px;
+}
+.stepper form {
+  display: contents;
+}
+.stepper button {
+  width: 30px;
+  height: 30px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  color: var(--color-text-primary);
+}
+.stepper button:disabled {
+  color: var(--color-text-tertiary);
+  cursor: default;
+}
+.stepper strong {
+  min-width: 40px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.stepper strong.out {
+  color: var(--color-semantic-error);
+}
+.row-more {
+  flex-basis: 100%;
+  font-size: 13px;
+}
+.row-more summary {
+  color: var(--color-text-secondary);
+  cursor: pointer;
+  width: fit-content;
+}
+.row-more form {
+  margin-top: 8px;
+}

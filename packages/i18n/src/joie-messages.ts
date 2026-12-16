@@ -331,6 +331,15 @@ export const joieEn = {
   'joie.products.inStock': "{n} in stock",
   'joie.products.outOfStock': "Out of stock",
   'joie.common.search': "Search",
+  'joie.inv.subtitle': "Stock per variant · {n} below the alert level",
+  'joie.inv.units': "Units in stock",
+  'joie.inv.out': "Out of stock",
+  'joie.inv.reserved': "Held for unpaid orders",
+  'joie.inv.alertAt': "Alert at {n}",
+  'joie.inv.ok': "OK",
+  'joie.inv.minus': "Remove one ({name})",
+  'joie.inv.plus': "Add one ({name})",
+  'joie.inv.more': "Other change",
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -659,4 +668,13 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.products.inStock': "{n} في المخزون",
   'joie.products.outOfStock': "نفد من المخزون",
   'joie.common.search': "بحث",
+  'joie.inv.subtitle': "المخزون لكل خيار · {n} تحت حد التنبيه",
+  'joie.inv.units': "الوحدات في المخزون",
+  'joie.inv.out': "نفد من المخزون",
+  'joie.inv.reserved': "محجوز لطلبات غير مدفوعة",
+  'joie.inv.alertAt': "تنبيه عند {n}",
+  'joie.inv.ok': "جيد",
+  'joie.inv.minus': "إزالة واحدة ({name})",
+  'joie.inv.plus': "إضافة واحدة ({name})",
+  'joie.inv.more': "تغيير آخر",
 };

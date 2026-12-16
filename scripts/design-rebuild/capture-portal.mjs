@@ -87,6 +87,27 @@ const SCREENS = {
   'B-11': { path: `${b}/products/new` },
   'B-12': { path: `${b}/products/${product?.id}` },
   'B-13': { path: `${b}/inventory` },
+  // Functional check: the + and − steppers change stock by one each way.
+  'B-13s': {
+    path: `${b}/inventory`,
+    run: async (page) => {
+      const value = async () => Number(await page.locator('.stepper strong').first().textContent());
+      const before = await value();
+      await Promise.all([
+        page.waitForURL(/saved=1|error=/, { timeout: 30000 }),
+        page.locator('.stepper button').nth(1).click(),
+      ]);
+      const up = await value();
+      await page.goto(`${BASE}${b}/inventory`, { waitUntil: 'networkidle' });
+      await Promise.all([
+        page.waitForURL(/saved=1|error=/, { timeout: 30000 }),
+        page.locator('.stepper button').first().click(),
+      ]);
+      const back = await value();
+      console.log(`stock ${before} -> ${up} -> ${back}`);
+      if (up !== before + 1 || back !== before) process.exitCode = 1;
+    },
+  },
   'B-14': { path: `${b}/delivery` },
   'B-15': { path: `${b}/orders` },
   'B-16': { path: `${b}/orders/${order?.id}` },
