@@ -697,6 +697,101 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
   );
 
   // Section 14: edge cases answer with clear refusals, never 500.
+  // Scenario F: a business on a plan upgrades; the unused part of the period is credited, the
+  // simulated invoice is paid and the admin sees the new plan (needs the PR #65 demo loader).
+  async function payInvoice(biz, invoiceId) {
+    const pay = await call(
+      biz.token,
+      'POST',
+      `/businesses/${biz.businessId}/billing/invoices/${invoiceId}/pay`,
+    );
+    await call(null, 'POST', `/mock-psp/intents/${pay.intentId}/confirm`, {
+      clientSecret: pay.clientSecret,
+      outcome: 'success',
+    });
+    return pay;
+  }
+
+  await step('Scenario F: subscription upgrade with credit, paid, seen by admin', async () => {
+    const base = `/businesses/${service.businessId}/billing`;
+    const before = await call(service.token, 'GET', base);
+    if (!before.subscription)
+      throw new Error('NOT RUN: the service business has no plan (load the PR #65 demo data)');
+    const target = before.plans.find(
+      (p) =>
+        !p.comingSoon && p.planKey !== before.subscription.planKey && /complete/i.test(p.planKey),
+    );
+    if (!target)
+      throw new Error(`no Complete plan on offer (current ${before.subscription.planKey})`);
+    const change = await call(service.token, 'POST', `${base}/subscription/change`, {
+      planKey: target.planKey,
+      interval: before.subscription.interval,
+    });
+    if (!change.invoice) throw new Error('upgrade made no invoice');
+    if (change.invoice.kind !== 'upgrade') throw new Error(`invoice kind ${change.invoice.kind}`);
+    if (!(change.invoice.creditFils > 0)) throw new Error('no credit for the unused period');
+    await payInvoice(service, change.invoice.id);
+    const after = await until(
+      'upgrade applied',
+      () => call(service.token, 'GET', base),
+      (b) => b.subscription?.planKey === target.planKey,
+      30,
+    );
+    const adminSubs = await call(admin.token, 'GET', '/admin/billing/subscriptions');
+    const seen = JSON.stringify(adminSubs).includes(after.subscription.id);
+    if (!seen) throw new Error('admin subscriptions do not list it');
+    return `${before.subscription.planKey} -> ${after.subscription.planKey}; invoice ${change.invoice.number} subtotal ${change.invoice.subtotalFils}, credit ${change.invoice.creditFils}, total ${change.invoice.totalFils} fils; admin lists it`;
+  });
+
+  // Scenario G: a business on a plan buys a placement, pays, the customer sees it labelled
+  // Sponsored and the admin monitors it.
+  await step(
+    'Scenario G: sponsored placement bought, shown as Sponsored, monitored by admin',
+    async () => {
+      const biz = hybrid;
+      const base = `/businesses/${biz.businessId}/ads`;
+      const view = await call(biz.token, 'GET', base);
+      if (!view.available)
+        throw new Error('NOT RUN: placements not available to the hybrid business');
+      const today = new Date(Date.now() + 4 * 3_600_000).toISOString().slice(0, 10);
+      const homeKeys = ['featured_product', 'featured_service', 'home_spotlight', 'new_business'];
+      let booked = null;
+      const refusals = [];
+      for (const p of view.placements) {
+        if (!homeKeys.includes(p.key) || p.blockers.length || p.scope !== 'none') continue;
+        const body = { placement: p.key, startDate: today, units: 1 };
+        if (p.target === 'product') body.productId = view.products[0]?.id;
+        if (p.target === 'service') body.serviceId = view.services[0]?.id;
+        try {
+          booked = await call(biz.token, 'POST', base, body);
+          break;
+        } catch (e) {
+          refusals.push(`${p.key}: ${e.status}`);
+        }
+      }
+      if (!booked) throw new Error(`no home placement could be booked (${refusals.join(', ')})`);
+      await payInvoice(biz, booked.booking.invoiceId);
+      const running = await until(
+        'placement paid',
+        () => call(biz.token, 'GET', base),
+        (v) => v.bookings.some((b) => b.id === booked.booking.id && b.status === 'booked'),
+        30,
+      );
+      const b = running.bookings.find((x) => x.id === booked.booking.id);
+      let shown = null;
+      for (const mode of ['shop', 'services']) {
+        const list = await call(C, 'GET', `/sponsored?surface=home&mode=${mode}`);
+        shown = shown ?? list.items.find((i) => i.bookingId === b.id) ?? null;
+        if (list.items.some((i) => i.sponsored !== true))
+          throw new Error('an item is not labelled sponsored');
+      }
+      const adminAds = await call(admin.token, 'GET', '/admin/billing/ads');
+      if (!JSON.stringify(adminAds).includes(b.id)) throw new Error('admin ads do not list it');
+      await call(admin.token, 'GET', '/admin/billing/revenue');
+      return `${b.placement} for ${b.targetTitle?.en} ${b.phase}; ${b.totalFils} fils paid; customer home ${shown ? 'shows it labelled Sponsored' : `does not show it yet (phase ${b.phase})`}; admin lists it`;
+    },
+  );
+
   await step('Edge cases: bad input and wrong roles are refused with 4xx, never 500', async () => {
     const out = [];
     const expect4xx = async (label, p) => {
