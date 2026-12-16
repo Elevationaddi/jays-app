@@ -73,12 +73,6 @@ export async function BusinessNav({
       show: true,
     },
     {
-      key: 'verification',
-      href: `/business/${business.id}/onboarding`,
-      label: t(locale, 'business.nav.verification'),
-      show: can('onboarding.manage'),
-    },
-    {
       key: 'dashboard',
       href: `/business/${business.id}/dashboard`,
       label: t(locale, 'business.nav.dashboard'),
@@ -203,6 +197,12 @@ export async function BusinessNav({
       href: `/business/${business.id}/team`,
       label: t(locale, 'business.nav.team'),
       show: can('members.view'),
+    },
+    {
+      key: 'verification',
+      href: `/business/${business.id}/onboarding`,
+      label: t(locale, 'business.nav.verification'),
+      show: can('onboarding.manage'),
     },
     {
       key: 'account',

@@ -174,7 +174,7 @@ export default async function AdsPage({
                               required
                             />
                           </label>
-                          <button type="submit" className="primary">
+                          <button type="submit" className="btn">
                             {tr('ads.book')}
                           </button>
                         </form>
@@ -240,7 +240,7 @@ export default async function AdsPage({
                           <form action={payAd}>
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="invoiceId" value={b.invoiceId} />
-                            <button type="submit" className="primary">
+                            <button type="submit" className="btn">
                               {tr('ads.pay')}
                             </button>
                           </form>
@@ -248,12 +248,16 @@ export default async function AdsPage({
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="invoiceId" value={b.invoiceId} />
                             <input type="hidden" name="outcome" value="fail" />
-                            <button type="submit">{tr('billing.payFail')}</button>
+                            <button type="submit" className="btn secondary">
+                              {tr('billing.payFail')}
+                            </button>
                           </form>
                           <form action={cancelAd}>
                             <input type="hidden" name="businessId" value={businessId} />
                             <input type="hidden" name="bookingId" value={b.id} />
-                            <button type="submit">{tr('ads.cancel')}</button>
+                            <button type="submit" className="btn secondary">
+                              {tr('ads.cancel')}
+                            </button>
                           </form>
                         </div>
                       ) : null}

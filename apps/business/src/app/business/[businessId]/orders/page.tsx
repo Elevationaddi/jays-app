@@ -78,11 +78,17 @@ export default async function OrdersPage({
                 </strong>
                 <span className="row-main">
                   <strong>
-                    {o.itemCount === 1
-                      ? tr('orders.items.one')
-                      : tr('orders.items', { count: o.itemCount })}
+                    {o.titles.length > 0
+                      ? o.titles.map((t) => t[locale]).join(', ') +
+                        (o.itemCount > o.titles.length ? ' …' : '')
+                      : o.itemCount === 1
+                        ? tr('orders.items.one')
+                        : tr('orders.items', { count: o.itemCount })}
                   </strong>
-                  <span>{tr('orders.placed', { date: date.format(new Date(o.createdAt)) })}</span>
+                  <span>
+                    {o.customerName ? `${o.customerName} · ` : ''}
+                    {tr('orders.placed', { date: date.format(new Date(o.createdAt)) })}
+                  </span>
                 </span>
                 <span className="row-num">{money(o.totalFils, locale)}</span>
                 <span className="row-tags">

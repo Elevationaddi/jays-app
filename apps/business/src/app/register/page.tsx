@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { PasswordInput } from '../../components/PasswordInput';
 import { TopBar } from '../../components/TopBar';
 import { translator } from '../../lib/i18n';
 import { register } from '../sign-in/actions';
@@ -19,6 +20,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
       />
       <main className="page narrow">
         <h1>{tr('auth.register.title')}</h1>
+        <p className="muted">{tr('joie.biz.registerIntro')}</p>
         <ErrorAlert locale={locale} code={params['error']} retryAfter={params['retryAfter']} />
         <form action={register}>
           <input type="hidden" name="channel" value={phone ? 'phone' : 'email'} />
@@ -48,14 +50,14 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           </p>
           <div className="field">
             <label htmlFor="password">{tr('auth.password')}</label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="new-password"
               minLength={10}
-              required
-              aria-describedby="password-hint"
+              describedBy="password-hint"
+              show={tr('joie.auth.show')}
+              hide={tr('joie.auth.hide')}
             />
             <span id="password-hint" className="hint">
               {tr('auth.password.hint')}
@@ -63,7 +65,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
           </div>
           <label className="check">
             <input type="checkbox" name="acceptTerms" required />
-            <span>{tr('auth.terms')}</span>
+            <span>{tr('joie.biz.terms')}</span>
           </label>
           <fieldset className="check-group">
             <legend>{tr('auth.marketing')}</legend>
@@ -78,8 +80,8 @@ export default async function RegisterPage({ searchParams }: { searchParams: Sea
             {tr('common.continue')}
           </button>
         </form>
-        <p>
-          <Link href="/sign-in">{tr('auth.haveAccount')}</Link>
+        <p className="auth-foot">
+          {tr('joie.biz.registered')} <Link href="/sign-in">{tr('common.signIn')}</Link>
         </p>
       </main>
     </>
