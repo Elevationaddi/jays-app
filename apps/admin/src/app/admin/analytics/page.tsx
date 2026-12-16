@@ -2,6 +2,7 @@ import { fils, formatAed } from '@jays/domain';
 import type { MessageKey } from '@jays/i18n';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -47,7 +48,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
   const max = a ? Math.max(1, ...a.signupsDaily.map((d) => d.value)) : 1;
   return (
     <Shell locale={locale} admin={admin} current="analytics">
-      <h1>{tr('admin.analytics.title')}</h1>
+      <PageHead title={tr('admin.analytics.title')} />
       <p className="muted">{tr('admin.analytics.intro')}</p>
       <ErrorAlert locale={locale} code={error} />
       {a ? (
@@ -106,7 +107,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             {a.signupsDaily.every((d) => d.value === 0) ? (
               <p className="muted">{tr('admin.analytics.empty')}</p>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap panel flush">
                 <table>
                   <caption className="sr-only">{tr('admin.analytics.signupsDaily')}</caption>
                   <thead>
@@ -138,7 +139,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             {a.topBusinesses.length === 0 ? (
               <p className="muted">{tr('admin.analytics.empty')}</p>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap panel flush">
                 <table>
                   <thead>
                     <tr>
@@ -167,7 +168,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             {a.byEmirate.length === 0 ? (
               <p className="muted">{tr('admin.analytics.empty')}</p>
             ) : (
-              <div className="table-wrap">
+              <div className="table-wrap panel flush">
                 <table>
                   <thead>
                     <tr>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -29,7 +30,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   if (!admin.capabilities.includes('operations.manage')) {
     return (
       <Shell locale={locale} admin={admin} current="settings">
-        <h1>{tr('admin.settings.title')}</h1>
+        <PageHead title={tr('admin.settings.title')} />
         <ul>
           {admin.capabilities.includes('incidents.manage') ? (
             <li>
@@ -54,7 +55,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
   const env = overview.environment;
   return (
     <Shell locale={locale} admin={admin} current="settings">
-      <h1>{tr('admin.settings.title')}</h1>
+      <PageHead title={tr('admin.settings.title')} />
       <p className="muted">{tr('admin.settings.intro')}</p>
       {params['saved'] ? (
         <div className="alert info" role="status">
@@ -64,7 +65,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       <ErrorAlert locale={locale} code={params['error']} />
 
       <h2>{tr('admin.settings.switches')}</h2>
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <tbody>
             {overview.switches.map((s) => {
@@ -227,7 +228,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Sea
       </ul>
 
       <h2>{tr('admin.settings.history')}</h2>
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <tbody>
             {history.map((h) => (

@@ -22,7 +22,7 @@ const hrefOf = (tab: FinanceTab) =>
 /** Second-level navigation inside the finance module. */
 export function FinanceTabs({ locale, current }: { locale: Locale; current: FinanceTab }) {
   return (
-    <nav className="tabs filters" aria-label={t(locale, 'admin.nav.finance')}>
+    <nav className="seg-chips" aria-label={t(locale, 'admin.nav.finance')}>
       {FINANCE_TABS.map((tab) => (
         <Link key={tab} href={hrefOf(tab)} aria-current={current === tab ? 'page' : undefined}>
           {t(locale, `admin.finance.tab.${tab}` as MessageKey)}

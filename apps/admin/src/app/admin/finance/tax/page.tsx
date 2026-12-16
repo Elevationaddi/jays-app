@@ -1,6 +1,7 @@
 import type { MessageKey } from '@jays/i18n';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { documentTitle } from '../../../../components/TaxDocumentView';
 import { requireAdmin } from '../../../../lib/admin';
@@ -48,7 +49,7 @@ export default async function TaxPage({ searchParams }: { searchParams: Search }
     `${money(t.vatFils, locale)} · ${tr('admin.tax.documentsCount', { n: t.documents })}`;
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.tax.title')}</h1>
+      <PageHead title={tr('admin.tax.title')} />
       <p className="muted">{tr('admin.tax.intro')}</p>
       <FinanceTabs locale={locale} current="tax" />
       <ErrorAlert locale={locale} code={params['error']} />
@@ -95,7 +96,7 @@ export default async function TaxPage({ searchParams }: { searchParams: Search }
       {report.businesses.length === 0 ? (
         <div className="alert info">{tr('admin.tax.none')}</div>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>
@@ -137,7 +138,7 @@ export default async function TaxPage({ searchParams }: { searchParams: Search }
       {docs.items.length === 0 ? (
         <div className="alert info">{tr('admin.tax.noDocuments')}</div>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

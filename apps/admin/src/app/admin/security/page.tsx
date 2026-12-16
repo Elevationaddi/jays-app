@@ -1,5 +1,6 @@
 import type { MessageKey } from '@jays/i18n';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -39,7 +40,7 @@ export default async function SecurityPage({ searchParams }: { searchParams: Sea
       {!canManage && !canAudit ? <div className="alert error">{tr('admin.forbidden')}</div> : null}
       {admins ? (
         <section>
-          <h1>{tr('admin.security.title')}</h1>
+          <PageHead title={tr('admin.security.title')} />
           <table>
             <thead>
               <tr>

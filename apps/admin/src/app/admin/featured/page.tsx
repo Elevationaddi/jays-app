@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -35,7 +36,7 @@ export default async function FeaturedPage({ searchParams }: { searchParams: Sea
   });
   return (
     <Shell locale={locale} admin={admin} current="featured">
-      <h1>{tr('admin.featured.title')}</h1>
+      <PageHead title={tr('admin.featured.title')} />
       <p className="muted">{tr('admin.featured.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (
@@ -45,7 +46,7 @@ export default async function FeaturedPage({ searchParams }: { searchParams: Sea
       ) : null}
       {list.items.length === 0 ? <p className="muted">{tr('admin.featured.empty')}</p> : null}
       {list.items.length > 0 ? (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

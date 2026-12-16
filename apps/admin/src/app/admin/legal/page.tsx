@@ -1,6 +1,7 @@
 import { LEGAL_DOCUMENT_KINDS } from '@jays/domain';
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -27,7 +28,7 @@ export default async function LegalPage({ searchParams }: { searchParams: Search
   });
   return (
     <Shell locale={locale} admin={admin} current="legal">
-      <h1>{tr('admin.legal.title')}</h1>
+      <PageHead title={tr('admin.legal.title')} />
       <p className="muted">{tr('admin.legal.intro')}</p>
       <div className="alert warning">{tr('admin.legal.reviewPending')}</div>
       <ErrorAlert locale={locale} code={params['error']} />
@@ -44,7 +45,7 @@ export default async function LegalPage({ searchParams }: { searchParams: Search
           </button>
         </form>
       ) : null}
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <thead>
             <tr>

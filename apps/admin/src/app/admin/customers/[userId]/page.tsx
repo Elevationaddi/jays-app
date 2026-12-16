@@ -1,8 +1,8 @@
 import { ApiClientError } from '@jays/api-client';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
 import { AssistedCodeForm } from '../../../../components/OnceForms';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -50,10 +50,10 @@ export default async function CustomerPage({
   const purposes = [...new Set(c.openChallenges.map((o) => o.purpose))];
   return (
     <Shell locale={locale} admin={admin} current="customers">
-      <p>
-        <Link href="/admin/customers">← {tr('admin.customers.title')}</Link>
-      </p>
-      <h1>{c.displayName ?? tr('admin.customers.noName')}</h1>
+      <PageHead
+        back={{ href: '/admin/customers', label: tr('admin.customers.title') }}
+        title={c.displayName ?? tr('admin.customers.noName')}
+      />
       <ErrorAlert locale={locale} code={query['error']} />
       {query['saved'] ? (
         <div className="alert info" role="status">

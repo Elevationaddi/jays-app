@@ -1,8 +1,8 @@
 import { ApiClientError } from '@jays/api-client';
 import type { MessageKey } from '@jays/i18n';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../../components/ErrorAlert';
+import { PageHead } from '../../../../../components/PageHead';
 import { Shell } from '../../../../../components/Shell';
 import { requireAdmin } from '../../../../../lib/admin';
 import { translator } from '../../../../../lib/i18n';
@@ -48,12 +48,14 @@ export default async function PaymentPage({
   const refund = can(admin, 'finance.refund');
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <p>
-        <Link href="/admin/finance/payments">← {tr('admin.finance.payments')}</Link>
-      </p>
-      <h1>
-        {tr('admin.finance.payment')} <ShortId id={payment.id} />
-      </h1>
+      <PageHead
+        back={{ href: '/admin/finance/payments', label: tr('admin.finance.payments') }}
+        title={
+          <>
+            {tr('admin.finance.payment')} <ShortId id={payment.id} />
+          </>
+        }
+      />
       <FinanceTabs locale={locale} current="payments" />
       <ErrorAlert locale={locale} code={params['error']} />
       <Notice locale={locale} params={params} />
@@ -91,7 +93,7 @@ export default async function PaymentPage({
       </section>
 
       <h2>{tr('admin.finance.sellers')}</h2>
-      <div className="table-wrap">
+      <div className="table-wrap panel flush">
         <table>
           <thead>
             <tr>

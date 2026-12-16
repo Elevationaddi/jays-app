@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -39,7 +40,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
   const base = `/admin/customers?status=${status}${q ? `&q=${encodeURIComponent(q)}` : ''}`;
   return (
     <Shell locale={locale} admin={admin} current="customers">
-      <h1>{tr('admin.customers.title')}</h1>
+      <PageHead title={tr('admin.customers.title')} />
       <p className="muted">{tr('admin.customers.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       <form method="get" action="/admin/customers" className="inline-form" role="search">
@@ -56,7 +57,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Se
         />
         <button className="btn secondary">{tr('clients.find')}</button>
       </form>
-      <nav className="tabs filters" aria-label={tr('promotions.status')}>
+      <nav className="seg-chips" aria-label={tr('promotions.status')}>
         {STATUSES.map((s) => (
           <Link
             key={s}

@@ -1,5 +1,5 @@
-import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -35,13 +35,15 @@ export default async function LegalVersionPage({
   const draft = d.status === 'draft';
   return (
     <Shell locale={locale} admin={admin} current="legal">
-      <p>
-        <Link href="/admin/legal">{tr('admin.legal.title')}</Link>
-      </p>
-      <h1>
-        {d.title[locale]} <span className="muted">v{d.version}</span>{' '}
-        <span className={`badge ${d.status}`}>{tr(`admin.legal.status.${d.status}`)}</span>
-      </h1>
+      <PageHead
+        back={{ href: '/admin/legal', label: tr('admin.legal.title') }}
+        title={
+          <>
+            {d.title[locale]} <span className="muted">v{d.version}</span>{' '}
+            <span className={`badge ${d.status}`}>{tr(`admin.legal.status.${d.status}`)}</span>
+          </>
+        }
+      />
       <div className="alert warning">{tr('admin.legal.reviewPending')}</div>
       <ErrorAlert locale={locale} code={query['error']} />
       {query['done'] ? (

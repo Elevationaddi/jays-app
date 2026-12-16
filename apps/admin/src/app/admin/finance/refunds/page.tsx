@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -42,12 +43,12 @@ export default async function RefundsPage({ searchParams }: { searchParams: Sear
   const back = `/admin/finance/refunds?status=${status}`;
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.finance.refunds')}</h1>
+      <PageHead title={tr('admin.finance.refunds')} />
       <p className="muted">{tr('admin.finance.refundsIntro')}</p>
       <FinanceTabs locale={locale} current="refunds" />
       <ErrorAlert locale={locale} code={params['error']} />
       <Notice locale={locale} params={params} />
-      <nav className="tabs filters" aria-label={tr('admin.bookings.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.bookings.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -61,7 +62,7 @@ export default async function RefundsPage({ searchParams }: { searchParams: Sear
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.finance.noRefunds')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -43,12 +44,12 @@ export default async function RiskPage({ searchParams }: { searchParams: Search 
       <ErrorAlert locale={locale} code={params['error']} />
       {canFlags ? (
         <>
-          <h1>{tr('admin.risk.title')}</h1>
+          <PageHead title={tr('admin.risk.title')} />
           <p className="muted">{tr('admin.risk.intro')}</p>
           {flags.length === 0 ? (
             <p className="muted">{tr('admin.risk.none')}</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap panel flush">
               <table>
                 <tbody>
                   {flags.map((f) => (
@@ -114,7 +115,7 @@ export default async function RiskPage({ searchParams }: { searchParams: Search 
           {errors.length === 0 ? (
             <p className="muted">{tr('admin.risk.errorsNone')}</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap panel flush">
               <table>
                 <tbody>
                   {errors.map((e) => (

@@ -1,4 +1,5 @@
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -34,7 +35,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
   });
   return (
     <Shell locale={locale} admin={admin} current="notifications">
-      <h1>{tr('admin.notifications.title')}</h1>
+      <PageHead title={tr('admin.notifications.title')} />
       <p className="muted">{tr('admin.notifications.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (
@@ -73,7 +74,7 @@ export default async function NotificationsPage({ searchParams }: { searchParams
         <section className="card" style={{ margin: '16px 0' }}>
           <h2>{tr('admin.notifications.failedTitle')}</h2>
           <p className="muted">{tr('admin.notifications.failedHint')}</p>
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>

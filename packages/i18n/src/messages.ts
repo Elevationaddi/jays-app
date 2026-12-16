@@ -2471,7 +2471,7 @@ const en = {
   'admin.finance.skip.no_payout_account': 'Skipped, payout account not set up',
   'finance.payoutAccount.title': 'Payout account',
   'finance.payoutAccount.mock':
-    'This test setup uses the mock payment provider, so payouts need no account. With Stripe you set one up here.',
+    'Payments are simulated in this setup, so payouts need no payout account and no real money moves.',
   'finance.payoutAccount.status.none': 'Not set up',
   'finance.payoutAccount.status.pending': 'Waiting for Stripe',
   'finance.payoutAccount.status.enabled': 'Ready for payouts',
@@ -5262,7 +5262,7 @@ const ar: Record<MessageKey, string> = {
   'admin.finance.skip.no_payout_account': 'تم التخطي، حساب الدفعات غير مُعدّ',
   'finance.payoutAccount.title': 'حساب الدفعات',
   'finance.payoutAccount.mock':
-    'تستخدم هذه البيئة التجريبية مزود دفع تجريبيًا، فلا تحتاج الدفعات إلى حساب. مع Stripe تُعدّ الحساب من هنا.',
+    'المدفوعات في هذه البيئة محاكاة، فلا تحتاج الدفعات إلى حساب ولا تنتقل أي أموال حقيقية.',
   'finance.payoutAccount.status.none': 'غير مُعدّ',
   'finance.payoutAccount.status.pending': 'بانتظار Stripe',
   'finance.payoutAccount.status.enabled': 'جاهز للدفعات',

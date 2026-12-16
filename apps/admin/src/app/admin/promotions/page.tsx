@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -36,7 +37,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: S
   });
   return (
     <Shell locale={locale} admin={admin} current="promotions">
-      <h1>{tr('admin.promotions.title')}</h1>
+      <PageHead title={tr('admin.promotions.title')} />
       <p className="muted">{tr('admin.promotions.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (
@@ -59,7 +60,7 @@ export default async function PromotionsPage({ searchParams }: { searchParams: S
         />
         <button className="btn secondary">{tr('clients.find')}</button>
       </form>
-      <nav className="tabs filters" aria-label={tr('promotions.status')}>
+      <nav className="seg-chips" aria-label={tr('promotions.status')}>
         {STATUSES.map((s) => (
           <Link
             key={s}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -55,7 +56,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Sear
   const skipped = SKIPS.filter((s) => Number(params[`skip_${s}`] ?? 0) > 0);
   return (
     <Shell locale={locale} admin={admin} current="finance">
-      <h1>{tr('admin.finance.payouts')}</h1>
+      <PageHead title={tr('admin.finance.payouts')} />
       <p className="muted">{tr('admin.finance.payoutsIntro')}</p>
       <FinanceTabs locale={locale} current="payouts" />
       <ErrorAlert locale={locale} code={params['error']} />
@@ -98,7 +99,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Sear
       {active.length === 0 ? (
         <p className="muted">{tr('admin.finance.noHolds')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>
@@ -171,7 +172,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Sear
       ) : null}
 
       <h2>{tr('admin.finance.payoutHistory')}</h2>
-      <nav className="tabs filters" aria-label={tr('admin.bookings.status')}>
+      <nav className="seg-chips" aria-label={tr('admin.bookings.status')}>
         {FILTERS.map((f) => (
           <Link
             key={f}
@@ -185,7 +186,7 @@ export default async function PayoutsPage({ searchParams }: { searchParams: Sear
       {page.items.length === 0 ? (
         <p className="muted">{tr('admin.finance.noPayouts')}</p>
       ) : (
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

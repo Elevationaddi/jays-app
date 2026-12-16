@@ -1,6 +1,6 @@
 import { fils, formatAed } from '@jays/domain';
-import Link from 'next/link';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -67,10 +67,10 @@ export default async function HomeServicePage({
   );
   return (
     <Shell locale={locale} admin={admin} current="homeServices">
-      <p>
-        <Link href="/admin/home-services">{tr('admin.home.title')}</Link>
-      </p>
-      <h1>{p.business.name[locale]}</h1>
+      <PageHead
+        back={{ href: '/admin/home-services', label: tr('admin.home.title') }}
+        title={p.business.name[locale]}
+      />
       <ErrorAlert locale={locale} code={query['error']} />
       {query['done'] ? (
         <div className="alert info" role="status">

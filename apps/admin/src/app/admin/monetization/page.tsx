@@ -1,6 +1,7 @@
 import { FEATURE_GROUPS, fils, formatAed } from '@jays/domain';
 import type { MessageKey } from '@jays/i18n';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -81,7 +82,7 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
 
   return (
     <Shell locale={locale} admin={admin} current="monetization">
-      <h1>{tr('admin.monetization.title')}</h1>
+      <PageHead title={tr('admin.monetization.title')} />
       <div className="alert info">{tr('admin.monetization.intro')}</div>
       <p>
         <a href="/admin/monetization/service-fees">{tr('admin.serviceFee.title')}</a>
@@ -101,7 +102,7 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
       {FEATURE_GROUPS.filter((g) => d.products.some((p) => p.group === g)).map((group) => (
         <section key={group} style={{ marginTop: 24 }}>
           <h2>{tr(`admin.monetization.group.${group}`)}</h2>
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>
@@ -233,7 +234,7 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
 
       <section style={{ marginTop: 24 }}>
         <h2>{tr('admin.monetization.features')}</h2>
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>
@@ -266,7 +267,7 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
 
       <section style={{ marginTop: 24 }}>
         <h2>{tr('admin.monetization.history')}</h2>
-        <div className="table-wrap">
+        <div className="table-wrap panel flush">
           <table>
             <thead>
               <tr>

@@ -2,6 +2,7 @@ import type { CampaignView } from '@jays/contracts';
 import { EMIRATE_CODES } from '@jays/domain';
 import type { Locale, MessageKey } from '@jays/i18n';
 import { ErrorAlert } from '../../../components/ErrorAlert';
+import { PageHead } from '../../../components/PageHead';
 import { Shell } from '../../../components/Shell';
 import { requireAdmin } from '../../../lib/admin';
 import { translator } from '../../../lib/i18n';
@@ -33,7 +34,7 @@ export default async function CampaignsPage({ searchParams }: { searchParams: Se
   const now = new Date();
   return (
     <Shell locale={locale} admin={admin} current="campaigns">
-      <h1>{tr('admin.campaigns.title')}</h1>
+      <PageHead title={tr('admin.campaigns.title')} />
       <p className="muted">{tr('admin.campaigns.intro')}</p>
       <ErrorAlert locale={locale} code={params['error']} />
       {params['saved'] ? (

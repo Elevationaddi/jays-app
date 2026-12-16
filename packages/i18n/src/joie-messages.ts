@@ -379,6 +379,16 @@ export const joieEn = {
   'joie.team.note':
     'The last owner cannot be removed. Members can leave a business from the workspaces page.',
   'joie.products.cover': 'Cover',
+  'joie.adash.subtitle': '{from} – {to} · Abu Dhabi pilot',
+  'joie.adash.period': 'This period',
+  'joie.adash.activity': 'Recent platform activity',
+  'joie.adash.auditLog': 'Audit log',
+  'joie.adash.noActivity': 'No activity recorded yet.',
+  'joie.adash.overdue': '{n} past reply time',
+  'joie.adash.shop': 'Shop',
+  'joie.adash.services': 'Services',
+  'joie.adash.account': 'Your account',
+  'joie.adash.apply': 'Show',
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -752,4 +762,14 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.team.subtitle': 'من يمكنه تسجيل الدخول إلى هذا النشاط وما يمكنه فعله',
   'joie.team.note': 'لا يمكن إزالة آخر مالك. يمكن للأعضاء مغادرة النشاط من صفحة مساحات العمل.',
   'joie.products.cover': 'الغلاف',
+  'joie.adash.subtitle': '{from} – {to} · تجربة أبوظبي',
+  'joie.adash.period': 'هذه الفترة',
+  'joie.adash.activity': 'آخر نشاط على المنصة',
+  'joie.adash.auditLog': 'سجل التدقيق',
+  'joie.adash.noActivity': 'لا يوجد نشاط مسجل بعد.',
+  'joie.adash.overdue': '{n} تجاوزت وقت الرد',
+  'joie.adash.shop': 'المتاجر',
+  'joie.adash.services': 'الخدمات',
+  'joie.adash.account': 'حسابك',
+  'joie.adash.apply': 'عرض',
 };

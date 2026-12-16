@@ -8,9 +8,9 @@ import {
   type ProductReviewAction,
 } from '@jays/domain';
 import type { Locale, MessageKey } from '@jays/i18n';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ErrorAlert } from '../../../../components/ErrorAlert';
+import { PageHead } from '../../../../components/PageHead';
 import { Shell } from '../../../../components/Shell';
 import { requireAdmin } from '../../../../lib/admin';
 import { translator } from '../../../../lib/i18n';
@@ -59,20 +59,19 @@ export default async function ProductReviewPage({
 
   return (
     <Shell locale={locale} admin={admin} current="products">
-      <p>
-        <Link href="/admin/products">{tr('admin.product.back')}</Link>
-      </p>
-      <h1>{p.draft.title[locale]}</h1>
-      <p className="meta">
-        <span className={`badge ${p.status}`}>{tr(`productStatus.${p.status}`)}</span>
-        {p.changesPending ? (
-          <span className="badge submitted">{tr('admin.products.changes')}</span>
-        ) : null}
-        <span className="muted">
-          {tr('admin.product.store')}: {p.business.name[locale]} ·{' '}
-          {tr('admin.business.version', { version: p.version })}
-        </span>
-      </p>
+      <PageHead
+        back={{ href: '/admin/products', label: tr('admin.product.back') }}
+        title={p.draft.title[locale]}
+        subtitle={`${tr('admin.product.store')}: ${p.business.name[locale]} · ${tr('admin.business.version', { version: p.version })}`}
+        actions={
+          <>
+            {p.changesPending ? (
+              <span className="badge submitted">{tr('admin.products.changes')}</span>
+            ) : null}
+            <span className={`badge lg ${p.status}`}>{tr(`productStatus.${p.status}`)}</span>
+          </>
+        }
+      />
       <ErrorAlert locale={locale} code={query['error']} />
       {done ? (
         <div className="alert info" role="status">
@@ -93,7 +92,7 @@ export default async function ProductReviewPage({
           ) : null}
           <section className="card">
             <h2>{tr('product.variants')}</h2>
-            <div className="table-wrap">
+            <div className="table-wrap panel flush">
               <table>
                 <thead>
                   <tr>
