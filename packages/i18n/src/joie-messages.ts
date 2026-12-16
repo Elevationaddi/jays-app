@@ -364,6 +364,16 @@ export const joieEn = {
   'joie.services.more': 'Also in Manage Services',
   'joie.services.other': 'Other',
   'joie.service.details': 'Details',
+  'joie.portfolio.subtitle': 'Photos of your work shown on your booking page · {n} of {max}',
+  'joie.portfolio.uploadAction': 'Upload photos',
+  'joie.portfolio.addTile': 'Add',
+  'joie.staff.subtitle': 'Professionals who can be booked · shifts and time off',
+  'joie.staff.servicesToday': '{s} services · {t} today',
+  'joie.staff.noShifts': 'No shifts set',
+  'joie.staff.noShiftsBanner':
+    '{name} has no shifts. Customers cannot book {name} until shifts are set.',
+  'joie.staff.setShifts': 'Set shifts',
+  'joie.staff.profile': 'Profile',
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -723,4 +733,14 @@ export const joieAr: Record<JoieKey, string> = {
   'joie.services.more': 'أيضًا في إدارة الخدمات',
   'joie.services.other': 'أخرى',
   'joie.service.details': 'التفاصيل',
+  'joie.portfolio.subtitle': 'صور أعمالك المعروضة في صفحة الحجز · {n} من {max}',
+  'joie.portfolio.uploadAction': 'رفع صور',
+  'joie.portfolio.addTile': 'إضافة',
+  'joie.staff.subtitle': 'المختصون المتاحون للحجز · المناوبات والإجازات',
+  'joie.staff.servicesToday': '{s} خدمات · {t} اليوم',
+  'joie.staff.noShifts': 'لا توجد مناوبات',
+  'joie.staff.noShiftsBanner':
+    'لا توجد مناوبات لـ {name}. لا يمكن للعملاء الحجز معه قبل تحديد المناوبات.',
+  'joie.staff.setShifts': 'تحديد المناوبات',
+  'joie.staff.profile': 'الملف الشخصي',
 };

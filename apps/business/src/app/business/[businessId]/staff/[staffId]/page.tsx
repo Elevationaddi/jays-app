@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { dayNames, shiftSummary } from '../../../../../components/shifts';
 import { weekdayKey } from '../../../../../components/ScheduleFields';
 import { StaffFields } from '../../../../../components/StaffFields';
 import { Workspace, loadBusiness } from '../../../../../components/Workspace';
@@ -7,7 +8,7 @@ import { translator } from '../../../../../lib/i18n';
 import { addBlock, removeBlock, saveShifts, updateStaff } from '../../schedule-actions';
 
 type Search = Promise<Record<string, string | undefined>>;
-const WEEK = [1, 2, 3, 4, 5, 6, 0] as const;
+const WEEK = [0, 1, 2, 3, 4, 5, 6] as const;
 
 export default async function StaffMemberPage({
   params,
@@ -38,7 +39,7 @@ export default async function StaffMemberPage({
   });
   const shiftInputs = (d: number, slot: 'a' | 'b', shift?: (typeof staff.shifts)[number]) => (
     <>
-      <td>
+      <span>
         <select
           name={`branch-${d}-${slot}`}
           aria-label={`${tr(weekdayKey(d))}: ${tr('calendar.branch')}`}
@@ -51,8 +52,8 @@ export default async function StaffMemberPage({
             </option>
           ))}
         </select>
-      </td>
-      <td>
+      </span>
+      <span>
         <input
           type="time"
           name={`from-${d}-${slot}`}
@@ -61,8 +62,8 @@ export default async function StaffMemberPage({
           dir="ltr"
           defaultValue={shift?.start ?? ''}
         />
-      </td>
-      <td>
+      </span>
+      <span>
         <input
           type="time"
           name={`to-${d}-${slot}`}
@@ -71,9 +72,10 @@ export default async function StaffMemberPage({
           dir="ltr"
           defaultValue={shift?.end ?? ''}
         />
-      </td>
+      </span>
     </>
   );
+  const summary = shiftSummary(staff.shifts, dayNames(locale === 'ar' ? 'ar-AE' : 'en-AE'));
   return (
     <Workspace
       locale={locale}
@@ -81,35 +83,47 @@ export default async function StaffMemberPage({
       tab="staff"
       path={path}
       title={staff.displayName}
+      subtitle={[myBranches.map((b) => b.name[locale]).join(', '), ...summary]
+        .filter(Boolean)
+        .join(' · ')}
+      back={{ href: `/business/${businessId}/staff`, label: tr('business.nav.staff') }}
       error={query['error']}
       notice={query['saved'] ? tr('common.saved') : undefined}
-    >
-      <p>
-        <Link href={`/business/${businessId}/staff`}>{tr('staff.title')}</Link>
-      </p>
-      <div className="split">
-        <div className="stack">
+      actions={
+        <>
+          {staff.status !== 'active' ? (
+            <span className="badge">{tr(`service.status.${staff.status}`)}</span>
+          ) : null}
+          <Link className="btn secondary compact" href="#time-off">
+            {tr('staff.addBlock')}
+          </Link>
           {canManage ? (
-            <section className="card">
-              <h2>{tr('staff.shifts')}</h2>
+            <button className="btn compact" type="submit" form="staff-form">
+              {tr('staff.save')}
+            </button>
+          ) : null}
+        </>
+      }
+    >
+      <div className="panel-grid">
+        <div className="panel-stack">
+          {canManage ? (
+            <section className="panel" id="shifts">
+              <h2 className="panel-title">{tr('staff.shifts')}</h2>
               <p className="muted">{tr('staff.shiftsIntro')}</p>
               <form action={saveShifts}>
                 <input type="hidden" name="businessId" value={businessId} />
                 <input type="hidden" name="staffId" value={staffId} />
-                <div className="table-wrap">
-                  <table>
-                    <tbody>
-                      {WEEK.map((d) => {
-                        const day = staff.shifts.filter((s) => s.weekday === d);
-                        return (
-                          <tr key={d}>
-                            <th scope="row">{tr(weekdayKey(d))}</th>
-                            {shiftInputs(d, 'a', day[0])}
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
+                <div className="shift-rows">
+                  {WEEK.map((d) => {
+                    const day = staff.shifts.filter((s) => s.weekday === d);
+                    return (
+                      <div key={d} className={`shift-row${day[0] ? '' : ' off'}`}>
+                        <strong>{tr(weekdayKey(d))}</strong>
+                        {shiftInputs(d, 'a', day[0])}
+                      </div>
+                    );
+                  })}
                 </div>
                 {staff.shifts
                   .filter((s, i, all) => all.findIndex((x) => x.weekday === s.weekday) !== i)
@@ -129,15 +143,38 @@ export default async function StaffMemberPage({
               </form>
             </section>
           ) : null}
-          <section className="card">
-            <h2>{tr('staff.blocks')}</h2>
+        </div>
+        <div className="panel-stack">
+          {canManage ? (
+            <form id="staff-form" action={updateStaff} className="panel">
+              <h2 className="panel-title">{tr('joie.staff.profile')}</h2>
+              <input type="hidden" name="businessId" value={businessId} />
+              <input type="hidden" name="staffId" value={staffId} />
+              <StaffFields
+                locale={locale}
+                staff={staff}
+                members={members.items}
+                branches={branches.filter((b) => b.status === 'active')}
+                services={services.filter((sv) => sv.status === 'active')}
+              />
+              {staff.status === 'active' ? (
+                <p className="panel-foot">
+                  <button className="btn secondary danger" type="submit" name="archive" value="1">
+                    {tr('staff.archive')}
+                  </button>
+                </p>
+              ) : null}
+            </form>
+          ) : null}
+          <section className="panel" id="time-off">
+            <h2 className="panel-title">{tr('staff.blocks')}</h2>
             {blocks.items.length === 0 ? (
               <p className="muted">{tr('staff.noBlocks')}</p>
             ) : (
-              <ul className="list">
+              <ul className="table-list bare">
                 {blocks.items.map((b) => (
-                  <li key={b.id} className="row">
-                    <div className="grow">
+                  <li key={b.id} className="table-row">
+                    <div className="row-main">
                       <strong>{tr(`block.kind.${b.kind}`)}</strong>
                       <div className="muted" style={{ fontSize: 14 }}>
                         <bdi>{when.format(new Date(b.startsAt))}</bdi> –{' '}
@@ -160,7 +197,7 @@ export default async function StaffMemberPage({
             <form action={addBlock}>
               <input type="hidden" name="businessId" value={businessId} />
               <input type="hidden" name="staffId" value={staffId} />
-              <div className="grid2">
+              <div className="form-grid2">
                 <div className="field">
                   <label htmlFor="kind">{tr('block.kind')}</label>
                   <select id="kind" name="kind" defaultValue="break">
@@ -188,27 +225,6 @@ export default async function StaffMemberPage({
             </form>
           </section>
         </div>
-        {canManage ? (
-          <form action={updateStaff} className="card">
-            <input type="hidden" name="businessId" value={businessId} />
-            <input type="hidden" name="staffId" value={staffId} />
-            <StaffFields
-              locale={locale}
-              staff={staff}
-              members={members.items}
-              branches={branches.filter((b) => b.status === 'active')}
-              services={services.filter((s) => s.status === 'active')}
-            />
-            <p className="inline-form">
-              <button className="btn" type="submit">
-                {tr('staff.save')}
-              </button>
-              <button className="btn secondary" type="submit" name="archive" value="1">
-                {tr('staff.archive')}
-              </button>
-            </p>
-          </form>
-        ) : null}
       </div>
     </Workspace>
   );
