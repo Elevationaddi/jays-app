@@ -61,7 +61,10 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     throw new Error(`${label}: still ${JSON.stringify(last).slice(0, 200)}`);
   }
 
+  // FLOW_ONLY=<regex> runs only the matching steps (a hosted retest of one scenario).
+  const only = process.env.FLOW_ONLY ? new RegExp(process.env.FLOW_ONLY) : null;
   async function step(name, fn) {
+    if (only && !only.test(name)) return true;
     try {
       const detail = await fn();
       record(name, true, detail);
@@ -539,6 +542,41 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     return `${pending.items.length} business(es) waiting for a decision`;
   });
 
+  // Scenario C (business half): an application waiting in the queue is reviewed and approved,
+  // and the business leaves the queue. (New applications need document uploads, which stay
+  // disabled on staging until production malware scanning exists, so the demo load provides one.)
+  await step('Scenario C: admin reviews and approves a waiting business application', async () => {
+    const pending = await call(admin.token, 'GET', '/admin/businesses?status=submitted&limit=20');
+    const target = pending.items[0];
+    if (!target)
+      return 'no submitted application left to approve (already approved since the last reset)';
+    let detail = await call(admin.token, 'GET', `/admin/businesses/${target.id}`);
+    detail = await call(admin.token, 'POST', `/admin/businesses/${target.id}/actions`, {
+      action: 'start_review',
+      expectedVersion: detail.version,
+    });
+    if (detail.status !== 'under_review') throw new Error(`after start_review: ${detail.status}`);
+    detail = await call(admin.token, 'POST', `/admin/businesses/${target.id}/actions`, {
+      action: 'approve',
+      expectedVersion: detail.version,
+    });
+    if (detail.status !== 'approved') throw new Error(`after approve: ${detail.status}`);
+    const stale = await call(admin.token, 'POST', `/admin/businesses/${target.id}/actions`, {
+      action: 'approve',
+      expectedVersion: target.version,
+    }).then(
+      () => 'accepted',
+      (e) => e.status,
+    );
+    if (stale !== 409) throw new Error(`stale second approval answered ${stale}, expected 409`);
+    const left = await call(admin.token, 'GET', '/admin/businesses?status=submitted&limit=20');
+    if (left.items.some((b) => b.id === target.id)) throw new Error('still in the queue');
+    const modes = Object.entries(detail.modes)
+      .map(([k, v]) => `${k} ${v}`)
+      .join(', ');
+    return `${target.displayName.en}: submitted -> under_review -> approved (${modes}); stale approval 409; left the queue`;
+  });
+
   // ---- QA brief (16 Dec 2026), section 11 scenarios and section 14 edge cases ----
 
   // Scenario A extras: stock moves with the sale, the customer is notified, fees add up.
@@ -574,8 +612,10 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     });
     // Notifications are written by the outbox, which runs on later requests (request ticker).
     let fresh = [];
-    for (let i = 0; i < 12 && fresh.length === 0; i += 1) {
-      await sleep(2500);
+    // On Hobby staging the outbox runs on the next request after a minute tick (ADR-0044), so
+    // keep the site busy and allow up to three minutes.
+    for (let i = 0; i < 36 && fresh.length === 0; i += 1) {
+      await sleep(5000);
       fresh = (await notes()).filter((n) => !seenBefore.has(n.id));
     }
     if (fresh.length === 0) throw new Error('the customer got no new notification for the order');

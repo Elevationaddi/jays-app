@@ -37,7 +37,9 @@ export default async function RevenuePage({ searchParams }: { searchParams: Sear
     error = (e as { code?: string }).code ?? 'INTERNAL';
   }
   const nf = new Intl.NumberFormat(locale === 'ar' ? 'ar-AE' : 'en-AE');
-  const m = (n: number) => formatAed(fils(n), locale);
+  // Credits (upgrade proration, founding offer) are negative invoice lines; Money only holds
+  // non-negative fils, so show them with a minus sign (P-BUG-011).
+  const m = (n: number) => (n < 0 ? '\u2212' : '') + formatAed(fils(Math.abs(n)), locale);
   const stats = (title: MessageKey, items: [MessageKey, string][]) => (
     <section aria-labelledby={title} style={{ marginTop: 24 }}>
       <h2 id={title}>{tr(title)}</h2>

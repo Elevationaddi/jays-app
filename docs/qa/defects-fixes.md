@@ -92,12 +92,12 @@ Found by scripts/qa/customer-scan.mjs, portal-scan.mjs and pwa-check.mjs, first 
 
 - Severity: Medium (axe serious label-content-name-mismatch, WCAG 2.5.3; every business and admin page, hosted)
 - Steps / expected / actual: the button shows "العربية"/"English" but was named "Language".
-- Status: Fixed in PR #69 (visible word kept in the name with a hidden "Language:" prefix). Regression: packages/ui/styles/portal-a11y-markup.test.ts. Local demo-mode check: 0 axe findings on the business gateway. Hosted retest after deploy.
+- Status: Fixed in PR #69 (merged, deployed 16 Dec 13:40 UTC). Hosted check: the live admin sign-in page now renders the hidden "Language:" prefix and the visible word inside the button. Signed-in pages need a new tester invite for a full axe rerun. Regression: packages/ui/styles/portal-a11y-markup.test.ts.
 
 ### F-BUG-016 Staging notice outside landmarks (portals)
 
 - Severity: Low (axe moderate region, 59 pages, staging only)
-- Status: Fixed in PR #69 (named aside). Same regression test.
+- Status: Fixed in PR #69. Hosted check: live pages render <aside class="staging-notice" aria-label="Staging notice">.
 
 ### F-BUG-017 Two banners on admin pages
 
@@ -113,4 +113,4 @@ Found by scripts/qa/customer-scan.mjs, portal-scan.mjs and pwa-check.mjs, first 
 
 ### Not a defect: images on staging
 
-- The customer app's images fail on staging (ERR_BLOCKED_BY_RESPONSE on /v1/media). Owned by the QA lead thread, PR #63.
+- The customer app's images failed on staging (ERR_BLOCKED_BY_RESPONSE on /v1/media). Fixed by the QA lead thread in PR #63; retested on hosted 16 Dec 15:15 UTC (images load at 500 and 1280 px).

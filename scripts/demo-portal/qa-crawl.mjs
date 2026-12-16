@@ -16,6 +16,7 @@
 //   MAX_PAGES=60                                  per persona and pass
 //   OUT=/tmp/qa                                   JSONL results + JPEG screenshots
 //   HANDOFF_ONLY=<persona>                        print a one-time handoff URL and stop
+//   PATH_FILTER=<regex>                           only seeded routes matching it; no link discovery
 //
 // Results: $OUT/results.jsonl (one line per page), $OUT/summary.json.
 
@@ -35,6 +36,7 @@ const MAX_PAGES = Number(process.env.MAX_PAGES ?? 60);
 const PERSONAS = (
   process.env.PERSONAS ?? 'customer,business_product,business_service,business_hybrid,admin'
 ).split(',');
+const PATH_FILTER = process.env.PATH_FILTER ? new RegExp(process.env.PATH_FILTER) : null;
 const PASSES = (process.env.PASSES ?? 'desktop-en,phone-ar').split(',');
 
 const APP_OF = {
@@ -525,7 +527,7 @@ for (const pass of PASSES) {
       continue;
     }
 
-    const queue = [p.url()];
+    const queue = PATH_FILTER ? [] : [p.url()];
     // Seed every known route: the customer app (React Native Web) navigates without <a href>,
     // and some business/admin pages are not in the navigation.
     if (persona.startsWith('customer')) {
@@ -535,6 +537,11 @@ for (const pass of PASSES) {
     } else {
       const base = new URL(p.url()).pathname.match(/^\/business\/[0-9a-f-]{36}/)?.[0];
       if (base) for (const r of BUSINESS_ROUTES) queue.push(origin + base + r);
+    }
+    if (PATH_FILTER) {
+      const kept = queue.filter((u) => PATH_FILTER.test(new URL(u).pathname));
+      queue.length = 0;
+      queue.push(...kept);
     }
     const seen = new Set();
     let pages = 0;
@@ -567,7 +574,7 @@ for (const pass of PASSES) {
       const loaded = watch.since(mark).events;
       // New links: nav first, then in-page links (detail pages).
       const hrefs = await p.$$eval('a[href]', (as) => as.map((a) => a.href)).catch(() => []);
-      for (const h of hrefs) {
+      for (const h of PATH_FILTER ? [] : hrefs) {
         try {
           const u = new URL(h);
           if (u.origin !== origin) continue;
