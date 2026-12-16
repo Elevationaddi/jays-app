@@ -470,10 +470,14 @@ if (!ONLY || ONLY.includes('arabic')) {
       await shot(p, 'landing');
       const dir = await p.evaluate(() => {
         const rtl = (el) => el && getComputedStyle(el).direction === 'rtl';
+        // The customer app (React Native Web) mirrors each row itself and sets right-to-left
+        // per text element rather than on the document.
         return (
           document.documentElement.dir === 'rtl' ||
           rtl(document.body) ||
-          rtl(document.querySelector('#root > div, main'))
+          [...document.querySelectorAll('[dir="rtl"], div, span')].some(
+            (el) => rtl(el) && /[\u0600-\u06FF]/.test(el.textContent ?? ''),
+          )
         );
       });
       const body = (await p.innerText('body')) ?? '';

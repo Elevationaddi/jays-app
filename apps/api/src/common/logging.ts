@@ -79,27 +79,36 @@ interface SerializedRequest {
   params?: Record<string, unknown>;
 }
 
-/** pino-http request serializer: the URL, parsed query and route params without secrets. */
+/**
+ * pino-http request serializer: the URL, parsed query and route params without secrets.
+ *
+ * Returns a new object and never writes to `req`: the serializer is handed the live request's
+ * headers, query and params, and any log line written while the request runs would otherwise
+ * hand the controller "[redacted]" instead of the caller's ?code= or ?token= (seen on hosted
+ * staging as GET /promo-codes/check answering NOT_FOUND).
+ */
 export function serializeRequest<T extends SerializedRequest>(req: T): T {
-  if (typeof req.url === 'string') req.url = redactUrl(req.url);
+  const out = { ...req };
+  if (typeof req.url === 'string') out.url = redactUrl(req.url);
   if (req.headers && typeof req.headers === 'object') {
     const kept: Record<string, unknown> = {};
     for (const name of LOGGED_HEADERS) {
       if (req.headers[name] !== undefined) kept[name] = req.headers[name];
     }
-    req.headers = kept;
-  }
-  for (const bag of [req.query, req.params]) {
-    if (!bag || typeof bag !== 'object') continue;
-    for (const name of Object.keys(bag)) {
-      if (SECRET_QUERY.test(name)) bag[name] = '[redacted]';
-    }
+    out.headers = kept;
   }
   // Route params of the storage route hold the signed token under a wildcard or "token".
-  if (req.url?.includes('/storage/objects/') && req.params) {
-    for (const name of Object.keys(req.params)) req.params[name] = '[redacted]';
+  const storage = req.url?.includes('/storage/objects/') ?? false;
+  for (const key of ['query', 'params'] as const) {
+    const bag = req[key];
+    if (!bag || typeof bag !== 'object') continue;
+    const copy: Record<string, unknown> = {};
+    for (const [name, value] of Object.entries(bag)) {
+      copy[name] = SECRET_QUERY.test(name) || (key === 'params' && storage) ? '[redacted]' : value;
+    }
+    out[key] = copy;
   }
-  return req;
+  return out;
 }
 
 export function loggerParams(env: Pick<ApiEnv, 'LOG_LEVEL' | 'APP_ENV'>): Params {
