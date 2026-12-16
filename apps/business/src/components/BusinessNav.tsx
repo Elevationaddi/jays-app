@@ -24,6 +24,7 @@ export type Tab =
   | 'finance'
   | 'billing'
   | 'ads'
+  | 'shopper'
   | 'returns'
   | 'reviews'
   | 'dashboard'
@@ -166,6 +167,12 @@ export async function BusinessNav({
       href: `/business/${business.id}/ads`,
       label: t(locale, 'business.nav.ads'),
       show: can('finance.view'),
+    },
+    {
+      key: 'shopper',
+      href: `/business/${business.id}/shopper`,
+      label: t(locale, 'business.nav.shopper'),
+      show: can('onboarding.manage'),
     },
     {
       key: 'promotions',

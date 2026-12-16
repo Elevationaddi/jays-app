@@ -35,7 +35,7 @@ describe('admin settings (ADR-0045)', () => {
   it('shows the overview without secrets, only to operations', async () => {
     await h.http().get('/v1/admin/settings').set('Authorization', support).expect(403);
     const res = await h.http().get('/v1/admin/settings').set('Authorization', ops).expect(200);
-    expect(res.body.switches).toHaveLength(8);
+    expect(res.body.switches).toHaveLength(10);
     expect(res.body.switches.every((s: { isDefault: boolean }) => s.isDefault)).toBe(true);
     expect(res.body.environment.paymentProvider).toBe('mock');
     expect(JSON.stringify(res.body)).not.toMatch(/secret|token|password/i);

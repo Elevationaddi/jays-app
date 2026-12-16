@@ -23,3 +23,4 @@ export * from './demo-portal.js';
 export * from './subscriptions.js';
 export * from './ads.js';
 export * from './revenue.js';
+export * from './shopping.js';
