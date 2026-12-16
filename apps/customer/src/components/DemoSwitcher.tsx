@@ -42,7 +42,7 @@ export function DemoSwitcher() {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel="Demo accounts"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={() => setOpen((v) => !v)}
         style={styles.pill}
       >

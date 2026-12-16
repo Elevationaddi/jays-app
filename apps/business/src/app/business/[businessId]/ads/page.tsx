@@ -72,7 +72,9 @@ export default async function AdsPage({
                 <th>{tr('ads.placement')}</th>
                 <th>{tr('ads.price')}</th>
                 <th>{tr('admin.ads.capacity')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -202,7 +204,9 @@ export default async function AdsPage({
                   <th>{tr('ads.dates')}</th>
                   <th>{tr('ads.invoice')}</th>
                   <th>{tr('ads.results')}</th>
-                  <th />
+                  <th>
+                    <span className="sr-only">{tr('common.actions')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

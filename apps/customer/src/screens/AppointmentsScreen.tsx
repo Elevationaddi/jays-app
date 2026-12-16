@@ -95,7 +95,7 @@ export function AppointmentsScreen() {
         <DirIcon Icon={ArrowLeft} size={22} />
         <Text style={st.backText}>{tr('account.title')}</Text>
       </Pressable>
-      <Text accessibilityRole="header" style={st.title}>
+      <Text accessibilityRole="header" aria-level={1} style={st.title}>
         {tr('joie.account.appointments')}
       </Text>
       <UnderlineTabs
@@ -379,7 +379,7 @@ export function AppointmentScreen() {
       {back}
       <View style={st.hero}>
         <Text style={st.heroKicker}>{tr(`bookingStatus.${b.status}`)}</Text>
-        <Text accessibilityRole="header" style={st.heroTitle}>
+        <Text accessibilityRole="header" aria-level={1} style={st.heroTitle}>
           {b.service.title[state.locale]}
         </Text>
         <Text style={st.heroWhen}>{when(b, state.locale, tr)}</Text>

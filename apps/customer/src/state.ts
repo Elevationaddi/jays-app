@@ -133,6 +133,12 @@ export interface AppState {
   cartCount: number;
   /** Where to return after sign-in, and the open verification challenge if any. */
   auth: { returnTo: Route; challenge: Challenge | null };
+  /**
+   * True from start-up until the saved session has been restored or found missing. Screens are
+   * not shown meanwhile, so a signed-in page opened directly (reload, bookmark, shared address)
+   * neither asks for sign-in nor calls the API without a token (QA F-BUG-001).
+   */
+  restoringSession: boolean;
 }
 
 export type Action =
@@ -160,6 +166,8 @@ export type Action =
   | { type: 'requireSignIn'; returnTo: Route }
   | { type: 'challenge'; challenge: Challenge }
   | { type: 'signedIn'; user: Me; tokens: TokenPair }
+  /** Start-up finished restoring the saved session (user and tokens when one was restored). */
+  | { type: 'sessionRestored'; user?: Me; tokens?: TokenPair }
   | { type: 'tokens'; tokens: TokenPair }
   | { type: 'profile'; user: Me }
   | { type: 'signedOut' }
@@ -199,6 +207,7 @@ export function initialState(locale: Locale): AppState {
     cartToken: null,
     cartCount: 0,
     auth: { returnTo: '/welcome', challenge: null },
+    restoringSession: true,
   };
 }
 
@@ -389,7 +398,19 @@ export function reducer(state: AppState, action: Action): AppState {
         emirate: action.user.emirate ?? state.emirate,
         route: state.auth.returnTo,
         auth: { returnTo: '/welcome', challenge: null },
+        restoringSession: false,
       };
+    case 'sessionRestored':
+      // A restored session keeps the screen that was opened (it is not a new sign-in).
+      return action.user && action.tokens
+        ? {
+            ...state,
+            session: { user: action.user, tokens: action.tokens },
+            locale: action.user.locale,
+            emirate: action.user.emirate ?? state.emirate,
+            restoringSession: false,
+          }
+        : { ...state, restoringSession: false };
     case 'tokens':
       return state.session
         ? { ...state, session: { ...state.session, tokens: action.tokens } }

@@ -233,7 +233,9 @@ export default async function BillingPage({
                 <th>{tr('subscription.interval.year')}</th>
                 <th>{tr('billing.teamAccounts')}</th>
                 <th>{tr('billing.branches')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -310,7 +312,9 @@ export default async function BillingPage({
                   <th>{tr('billing.addons.name')}</th>
                   <th>{tr('billing.addons.price')}</th>
                   <th>{tr('billing.addons.held')}</th>
-                  <th />
+                  <th>
+                    <span className="sr-only">{tr('common.actions')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>

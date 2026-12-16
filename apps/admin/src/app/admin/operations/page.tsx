@@ -41,7 +41,9 @@ export default async function OperationsPage({ searchParams }: { searchParams: S
               <th>{tr('admin.operations.status')}</th>
               <th>{tr('admin.operations.branches')}</th>
               <th>{tr('admin.operations.customers')}</th>
-              <th />
+              <th>
+                <span className="sr-only">{tr('common.actions')}</span>
+              </th>
             </tr>
           </thead>
           <tbody>

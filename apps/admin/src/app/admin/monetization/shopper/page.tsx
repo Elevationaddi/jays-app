@@ -85,7 +85,9 @@ export default async function ShopperAdminPage({ searchParams }: { searchParams:
                 <th>{tr('admin.shopper.business')}</th>
                 <th>{tr('shopper.emirates')}</th>
                 <th>{tr('admin.shopper.status')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +130,9 @@ export default async function ShopperAdminPage({ searchParams }: { searchParams:
               <tr>
                 <th>{tr('admin.shopper.business')}</th>
                 <th>{tr('admin.shopper.status')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

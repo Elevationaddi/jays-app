@@ -68,7 +68,11 @@ export default async function PilotPage({ searchParams }: { searchParams: Search
               <th>{tr('admin.pilot.state')}</th>
               <th>{tr('admin.pilot.sales')}</th>
               <th>{tr('admin.pilot.approval')}</th>
-              {canManage ? <th /> : null}
+              {canManage ? (
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
+              ) : null}
             </tr>
           </thead>
           <tbody>

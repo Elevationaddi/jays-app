@@ -36,7 +36,7 @@ export function ResetScreen() {
     <Screen bleed>
       <BackArrow onPress={() => dispatch({ type: 'navigate', route: '/auth' })} />
       <View style={st.body}>
-        <Text accessibilityRole="header" style={st.title}>
+        <Text accessibilityRole="header" aria-level={1} style={st.title}>
           {tr('auth.reset.title')}
         </Text>
         {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}

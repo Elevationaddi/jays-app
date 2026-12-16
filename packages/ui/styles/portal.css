@@ -1029,7 +1029,7 @@ form.inline-form[method='get'] {
 }
 .kpi-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
   gap: 1px;
   background: var(--color-border-default);
   border: 1px solid var(--color-border-default);
@@ -1069,7 +1069,7 @@ form.inline-form[method='get'] {
 }
 .panel-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
   gap: 24px;
   align-items: start;
 }
@@ -1312,7 +1312,7 @@ a.lrow:hover .lrow-main > :first-child {
 }
 .cal-form {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
   gap: 12px;
   align-items: end;
 }
@@ -1678,7 +1678,7 @@ a.lrow:hover .lrow-main > :first-child {
 }
 .gw-modes {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
   gap: 12px;
 }
 .gw-mode {
@@ -1768,7 +1768,7 @@ a.lrow:hover .lrow-main > :first-child {
 }
 .onb-grid {
   display: grid;
-  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.5fr);
+  grid-template-columns: minmax(min(300px, 100%), 1fr) minmax(0, 1.5fr);
   gap: 24px;
   align-items: start;
 }
@@ -2071,7 +2071,7 @@ a.table-row:hover strong {
 /* ---------- Delivery zones (prototype B-14) ---------- */
 .zone-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
   gap: 16px;
 }
 .zone-card {
@@ -2135,7 +2135,7 @@ a.table-row:hover strong {
 }
 .fact-cols {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
   gap: 16px;
   margin: 0;
   font-size: 14px;
@@ -2234,7 +2234,7 @@ a.table-row:hover strong {
   margin: 0 0 12px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 100%), 1fr));
   gap: 12px;
 }
 .photo-tile {
@@ -2301,7 +2301,7 @@ a.table-row:hover strong {
   margin: 0 0 16px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
   gap: 12px;
 }
 .staff-card {
@@ -2497,10 +2497,10 @@ a.table-row:hover strong {
 }
 .kpi-grid.six {
   /* As many tiles per row as fit with a whole amount ("AED 40,800.70") on one line; never cut. */
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
 }
 .kpi-grid.four {
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   margin-bottom: 0;
 }
 a.kpi {
@@ -2623,6 +2623,48 @@ a.kpi:hover .kpi-label {
 .seg-chips + .seg-chips,
 .under-tabs + .seg-chips {
   margin-bottom: 16px;
+}
+
+/* ---------- QA pass, 16 Dec 2026: phone widths and target size ----------
+   Found by scripts/qa/portal-scan.mjs at 320-430 px: grids with fixed minimum columns and
+   fieldsets (min-width: min-content by default) pushed pages sideways, and stand-alone links and
+   small buttons were under the 24 px minimum target (WCAG 2.2, 2.5.8). Nothing changes at the
+   widths the approved layouts were drawn for. */
+fieldset {
+  min-width: 0;
+}
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Grid cells may shrink below their content's width (long figures wrap instead of widening the page). */
+.panel-grid > *,
+.cards > *,
+.kpi-grid > * {
+  min-width: 0;
+}
+input[type='file'] {
+  max-width: 100%;
+}
+.back-row a,
+.panel-head a,
+.panel-bar a,
+.attention-panel a,
+.gw-foot a,
+a.wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+td button,
+td input,
+td select {
+  min-height: 24px;
+}
+@media (max-width: 600px) {
+  /* Weekly hours: the day and its status on one line, the two times below. */
+  .shift-row {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 /* New business (B-05): paired name fields and offer choice cards */

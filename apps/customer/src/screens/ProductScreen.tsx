@@ -5,7 +5,7 @@ import { type ReactNode, useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { DISPLAY, Text } from '../components/Text';
 import { Heart } from '../components/Heart';
-import { BackHeader, Cta, DirIcon, Eyebrow, ImageSlot, Skeleton } from '../components/joie';
+import { BackHeader, Cta, DirIcon, Eyebrow, ImageSlot, Skeleton, TAP } from '../components/joie';
 import { ProductCard } from '../components/ProductCard';
 import { Banner, Screen } from '../components/ui';
 import { FALLBACK_EMIRATES } from '../location';
@@ -269,7 +269,7 @@ export function ProductScreen() {
             accessibilityRole="link"
             onPress={() => dispatch({ type: 'openStore', mode: 'shop', storeId: product.store.id })}
             hitSlop={8}
-            style={{ flexShrink: 1 }}
+            style={[TAP, { flexShrink: 1 }]}
           >
             <Text style={styles.storeName} numberOfLines={1}>
               {(product.brand?.name ?? product.store.name)[state.locale]}
@@ -296,7 +296,7 @@ export function ProductScreen() {
             </Text>
           ) : null}
         </View>
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" aria-level={1} style={styles.title}>
           {product.title[state.locale]}
         </Text>
         {product.brand ? (
@@ -426,7 +426,7 @@ export function ProductScreen() {
 
       <View style={styles.block}>
         <View style={styles.sectionRow}>
-          <Text accessibilityRole="header" style={styles.section}>
+          <Text accessibilityRole="header" aria-level={2} style={styles.section}>
             {reviews && reviews.count
               ? tr('product.reviewsTitle', { count: reviews.count })
               : tr('joie.product.reviews')}
@@ -436,6 +436,7 @@ export function ProductScreen() {
               accessibilityRole="link"
               onPress={() => dispatch({ type: 'navigate', route: '/orders' })}
               hitSlop={8}
+              style={TAP}
             >
               <Text style={styles.link}>{tr('joie.product.writeReview')}</Text>
             </Pressable>
@@ -472,7 +473,7 @@ export function ProductScreen() {
 
       {more.length ? (
         <View style={styles.block}>
-          <Text accessibilityRole="header" style={styles.section}>
+          <Text accessibilityRole="header" aria-level={2} style={styles.section}>
             {tr('joie.product.moreFrom', { store: product.store.name[state.locale] })}
           </Text>
           <ScrollView
@@ -488,7 +489,7 @@ export function ProductScreen() {
       ) : null}
       {related.length ? (
         <View style={styles.block}>
-          <Text accessibilityRole="header" style={styles.section}>
+          <Text accessibilityRole="header" aria-level={2} style={styles.section}>
             {tr('shop.related')}
           </Text>
           <ScrollView
@@ -522,7 +523,7 @@ function Accordion({
     <View style={styles.acc}>
       <Pressable
         accessibilityRole="button"
-        accessibilityState={{ expanded: open }}
+        aria-expanded={open}
         onPress={onToggle}
         style={styles.accHead}
       >

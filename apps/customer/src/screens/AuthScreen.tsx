@@ -2,7 +2,7 @@ import { ApiClientError } from '@jays/api-client';
 import { colors } from '@jays/ui';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { BackArrow, Cta, UnderlineTabs, Wordmark } from '../components/joie';
+import { BackArrow, Cta, UnderlineTabs, Wordmark, TAP } from '../components/joie';
 import { Text } from '../components/Text';
 import { Banner, Checkbox, Field, Screen } from '../components/ui';
 import { useApp } from '../context';
@@ -74,7 +74,7 @@ export function AuthScreen() {
             { key: 'register', label: tr('joie.auth.registerTab') },
           ]}
         />
-        <Text accessibilityRole="header" style={st.srOnly}>
+        <Text accessibilityRole="header" aria-level={1} style={st.srOnly}>
           {tr(mode === 'signin' ? 'auth.signIn.title' : 'auth.register.title')}
         </Text>
         {error ? <Banner kind="error">{tr(error.key, { seconds: error.seconds })}</Banner> : null}
@@ -119,7 +119,7 @@ export function AuthScreen() {
             accessibilityRole="button"
             onPress={() => setShow(!show)}
             hitSlop={8}
-            style={st.show}
+            style={[TAP, st.show]}
           >
             <Text style={st.showText}>{show ? tr('joie.auth.hide') : tr('joie.auth.show')}</Text>
           </Pressable>

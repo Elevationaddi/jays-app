@@ -72,7 +72,7 @@ export function OrdersScreen() {
         <DirIcon Icon={ArrowLeft} size={22} />
         <Text style={styles.backText}>{tr('account.title')}</Text>
       </Pressable>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" aria-level={1} style={styles.title}>
         {tr('joie.account.orders')}
       </Text>
       <UnderlineTabs
@@ -192,7 +192,7 @@ function Timeline({
         const done = st.at !== null;
         const nextDone = Boolean(steps[i + 1]?.at);
         return (
-          <View key={st.label} style={styles.step}>
+          <View key={st.label} role="listitem" style={styles.step}>
             <View style={{ alignItems: 'center' }}>
               <View
                 style={[
@@ -288,7 +288,7 @@ export function OrderScreen() {
       {back}
       <View style={styles.head}>
         <View style={{ flex: 1 }}>
-          <Text accessibilityRole="header" style={styles.orderId}>
+          <Text accessibilityRole="header" aria-level={1} style={styles.orderId}>
             {ref(order.id)}
           </Text>
           <Text style={styles.meta}>
