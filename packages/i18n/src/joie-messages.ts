@@ -374,6 +374,10 @@ export const joieEn = {
     '{name} has no shifts. Customers cannot book {name} until shifts are set.',
   'joie.staff.setShifts': 'Set shifts',
   'joie.staff.profile': 'Profile',
+  'joie.tax.print': 'Print or save as PDF',
+  'joie.team.subtitle': 'Who can sign in to this business and what they can do',
+  'joie.team.note':
+    'The last owner cannot be removed. Members can leave a business from the workspaces page.',
 } as const;
 
 export type JoieKey = keyof typeof joieEn;
@@ -743,4 +747,7 @@ export const joieAr: Record<JoieKey, string> = {
     'لا توجد مناوبات لـ {name}. لا يمكن للعملاء الحجز معه قبل تحديد المناوبات.',
   'joie.staff.setShifts': 'تحديد المناوبات',
   'joie.staff.profile': 'الملف الشخصي',
+  'joie.tax.print': 'طباعة أو حفظ بصيغة PDF',
+  'joie.team.subtitle': 'من يمكنه تسجيل الدخول إلى هذا النشاط وما يمكنه فعله',
+  'joie.team.note': 'لا يمكن إزالة آخر مالك. يمكن للأعضاء مغادرة النشاط من صفحة مساحات العمل.',
 };

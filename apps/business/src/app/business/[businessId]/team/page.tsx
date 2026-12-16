@@ -11,6 +11,15 @@ import { InviteLinkForm } from '../../../../components/InviteLinkForm';
 
 type Search = Promise<Record<string, string | undefined>>;
 
+/** Two letters for the member's avatar: initials of a name, or the start of an email or phone. */
+function initials(name: string) {
+  const words = name
+    .trim()
+    .split(/\s+/)
+    .filter((w) => /^\p{L}/u.test(w));
+  return (words.length >= 2 ? `${words[0]![0]}${words[1]![0]}` : name.slice(0, 2)).toUpperCase();
+}
+
 export default async function TeamPage({
   params,
   searchParams,
@@ -51,96 +60,107 @@ export default async function TeamPage({
         <div className="page-head">
           <div>
             <h1>{tr('business.team.title')}</h1>
-            <p className="muted">{business.displayName[locale]}</p>
+            <p className="muted">{tr('joie.team.subtitle')}</p>
           </div>
+          {canManage ? (
+            <div className="page-actions">
+              <a className="btn compact" href="#invite">
+                {tr('business.team.invite')}
+              </a>
+            </div>
+          ) : null}
         </div>
         <ErrorAlert locale={locale} code={query['error']} />
         {!canView ? (
           <div className="alert info">{tr('business.team.noAccess')}</div>
         ) : (
-          <ul className="list">
-            {members.map((m) => (
-              <li key={m.id} className="row">
-                <div className="grow">
-                  <strong>{m.displayName ?? m.contact}</strong>
-                  <div className="muted ltr" style={{ fontSize: 14 }}>
-                    {m.contact}
+          <>
+            <ul className="table-list team-list">
+              {members.map((m) => (
+                <li key={m.id} className="table-row">
+                  <span className="avatar md" aria-hidden="true">
+                    {initials(m.displayName ?? m.contact)}
+                  </span>
+                  <div className="row-main">
+                    <strong>{m.displayName ?? m.contact}</strong>
+                    <span className="muted ltr">{m.contact}</span>
                   </div>
-                </div>
-                <span>{m.permissions.map((p) => tr(`permission.${p}`)).join(sep)}</span>
-                <span className={`badge ${m.status}`}>
-                  {tr(`business.team.status.${m.status}`)}
-                </span>
-                {canManage &&
-                !(m.permissions.includes('owner') && !business.myPermissions.includes('owner')) ? (
-                  <form action={removeMember}>
-                    <input type="hidden" name="businessId" value={businessId} />
-                    <input type="hidden" name="memberId" value={m.id} />
-                    <button className="btn ghost" type="submit">
-                      {m.status === 'invited'
-                        ? tr('business.team.cancelInvite')
-                        : tr('business.team.remove')}
-                    </button>
-                  </form>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-        {canManage ? (
-          <section className="card" style={{ marginTop: 32, maxWidth: 560 }}>
-            <h2 style={{ margin: 0 }}>{tr('business.team.invite')}</h2>
-            <p className="muted" style={{ margin: 0 }}>
-              {tr('business.team.invite.hint')}
-            </p>
-            <form action={inviteMember}>
-              <input type="hidden" name="businessId" value={businessId} />
-              <div className="field">
-                <label htmlFor="identifier">{tr('auth.identifier')}</label>
-                <input id="identifier" name="identifier" type="text" dir="ltr" required />
-              </div>
-              <fieldset>
-                <legend>{tr('business.team.permissions')}</legend>
-                <div className="chips">
-                  {grantable.map((p) => (
-                    <label key={p} className="check" style={{ marginInlineEnd: 16 }}>
-                      <input type="checkbox" name="permissions" value={p} />
-                      <span>{tr(`permission.${p}`)}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              <button className="btn" type="submit">
-                {tr('business.team.invite')}
-              </button>
-            </form>
-          </section>
-        ) : null}
-        {canManage ? (
-          <section className="card" style={{ marginTop: 32, maxWidth: 560 }}>
-            <h2 style={{ margin: 0 }}>{tr('business.team.link.title')}</h2>
-            <p className="muted" style={{ margin: 0 }}>
-              {tr('business.team.link.hint')}
-            </p>
-            <InviteLinkForm locale={locale} businessId={businessId} grantable={grantable} />
-            {links.length > 0 ? (
-              <ul className="list">
-                {links.map((l) => (
-                  <li key={l.id} className="row">
-                    <div className="grow ltr">{l.contact}</div>
-                    <span>{l.permissions.map((p) => tr(`permission.${p}`)).join(sep)}</span>
-                    <form action={cancelInviteLink}>
+                  <span className="muted team-perms">
+                    {m.permissions.map((p) => tr(`permission.${p}`)).join(sep)}
+                  </span>
+                  <span className={`badge ${m.status}`}>
+                    {tr(`business.team.status.${m.status}`)}
+                  </span>
+                  {canManage &&
+                  !(
+                    m.permissions.includes('owner') && !business.myPermissions.includes('owner')
+                  ) ? (
+                    <form action={removeMember}>
                       <input type="hidden" name="businessId" value={businessId} />
-                      <input type="hidden" name="invitationId" value={l.id} />
-                      <button className="btn ghost" type="submit">
-                        {tr('business.team.cancelInvite')}
+                      <input type="hidden" name="memberId" value={m.id} />
+                      <button className="btn ghost compact" type="submit">
+                        {m.status === 'invited'
+                          ? tr('business.team.cancelInvite')
+                          : tr('business.team.remove')}
                       </button>
                     </form>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </section>
+                  ) : null}
+                </li>
+              ))}
+            </ul>
+            <p className="muted panel-note">{tr('joie.team.note')}</p>
+          </>
+        )}
+        {canManage ? (
+          <div className="panel-grid" style={{ marginTop: 24 }}>
+            <section className="panel" id="invite">
+              <h2 className="panel-title">{tr('business.team.invite')}</h2>
+              <p className="muted">{tr('business.team.invite.hint')}</p>
+              <form action={inviteMember}>
+                <input type="hidden" name="businessId" value={businessId} />
+                <div className="field">
+                  <label htmlFor="identifier">{tr('auth.identifier')}</label>
+                  <input id="identifier" name="identifier" type="text" dir="ltr" required />
+                </div>
+                <fieldset>
+                  <legend>{tr('business.team.permissions')}</legend>
+                  <div className="chips">
+                    {grantable.map((p) => (
+                      <label key={p} className="check" style={{ marginInlineEnd: 16 }}>
+                        <input type="checkbox" name="permissions" value={p} />
+                        <span>{tr(`permission.${p}`)}</span>
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                <button className="btn" type="submit">
+                  {tr('business.team.invite')}
+                </button>
+              </form>
+            </section>
+            <section className="panel">
+              <h2 className="panel-title">{tr('business.team.link.title')}</h2>
+              <p className="muted">{tr('business.team.link.hint')}</p>
+              <InviteLinkForm locale={locale} businessId={businessId} grantable={grantable} />
+              {links.length > 0 ? (
+                <ul className="table-list bare">
+                  {links.map((l) => (
+                    <li key={l.id} className="table-row">
+                      <div className="row-main ltr">{l.contact}</div>
+                      <span>{l.permissions.map((p) => tr(`permission.${p}`)).join(sep)}</span>
+                      <form action={cancelInviteLink}>
+                        <input type="hidden" name="businessId" value={businessId} />
+                        <input type="hidden" name="invitationId" value={l.id} />
+                        <button className="btn ghost" type="submit">
+                          {tr('business.team.cancelInvite')}
+                        </button>
+                      </form>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
+          </div>
         ) : null}
       </main>
     </WorkspaceShell>

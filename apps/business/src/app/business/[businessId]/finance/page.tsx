@@ -85,12 +85,24 @@ export default async function FinancePage({
   return (
     <Workspace
       {...frame}
-      intro={tr('finance.intro', { days: summary.disputeWindowDays })}
+      subtitle={tr('finance.intro', { days: summary.disputeWindowDays })}
       error={query['error']}
+      actions={
+        <>
+          <Link className="btn secondary compact" href={`${path}?view=documents`}>
+            {tr('finance.view.documents')}
+          </Link>
+          {account ? (
+            <Link className="btn secondary compact" href="#payout-account">
+              {tr('finance.payoutAccount.title')}
+            </Link>
+          ) : null}
+        </>
+      }
     >
       {pilot?.promotion &&
       (pilot.promotion.state === 'active' || pilot.promotion.state === 'scheduled') ? (
-        <div className="alert info" role="status" style={{ marginBottom: 16 }}>
+        <div className="status-banner warm" role="status">
           <strong>{tr('finance.pilot.title')}</strong>{' '}
           {tr(
             pilot.promotion.state === 'active' ? 'finance.pilot.active' : 'finance.pilot.scheduled',
@@ -107,67 +119,34 @@ export default async function FinancePage({
           )}
         </div>
       ) : null}
-      {account ? (
-        <section className="card" aria-labelledby="payout-account" style={{ marginBottom: 16 }}>
-          <h2 id="payout-account">{tr('finance.payoutAccount.title')}</h2>
-          {!account.required ? (
-            <p className="muted">{tr('finance.payoutAccount.mock')}</p>
-          ) : (
-            <>
-              <p>
-                <span
-                  className={`badge ${{ enabled: 'active', pending: 'onboarding', none: 'not_activated' }[account.status]}`}
-                >
-                  {tr(`finance.payoutAccount.status.${account.status}`)}
-                </span>
-              </p>
-              <p className="muted">{tr(`finance.payoutAccount.hint.${account.status}`)}</p>
-              {query['payoutAccount'] === 'refresh' ? (
-                <div className="alert info" role="status">
-                  {tr('finance.payoutAccount.expired')}
-                </div>
-              ) : null}
-              {account.status !== 'enabled' &&
-              business.myCapabilities.includes('onboarding.manage') ? (
-                <form action={startPayoutOnboarding}>
-                  <input type="hidden" name="businessId" value={businessId} />
-                  <button type="submit" className="primary">
-                    {tr(
-                      account.status === 'none'
-                        ? 'finance.payoutAccount.start'
-                        : 'finance.payoutAccount.continue',
-                    )}
-                  </button>
-                </form>
-              ) : null}
-              <p className="muted" style={{ fontSize: 13 }}>
-                {tr('finance.payoutAccount.privacy')}
-              </p>
-            </>
-          )}
-        </section>
-      ) : null}
       {summary.onHold ? (
-        <div className="alert error" role="status">
+        <div className="status-banner error" role="status">
           {tr('finance.onHold')}
         </div>
       ) : null}
       {summary.openDisputes > 0 ? (
-        <div className="alert info" role="status">
+        <div className="status-banner warm" role="status">
           {tr('finance.openDisputes', { n: summary.openDisputes })}
         </div>
       ) : null}
-      <div className="stats">
+      <div
+        className="kpi-grid dense"
+        style={{ gridTemplateColumns: `repeat(${figures.length}, minmax(0, 1fr))` }}
+      >
         {figures.map(([label, value, hint]) => (
-          <section key={label} className="card stat">
-            <span className="muted">{tr(label)}</span>
-            <strong className={value < 0 ? 'negative' : undefined}>{money(value, locale)}</strong>
-            <small className="muted">{tr(hint)}</small>
+          <section
+            key={label}
+            className={`kpi${label === 'finance.commission' ? ' warm' : ''}`}
+            aria-label={tr(label)}
+          >
+            <div className="kpi-label">{tr(label)}</div>
+            <div className={`kpi-value${value < 0 ? ' negative' : ''}`}>{money(value, locale)}</div>
+            <div className="kpi-sub">{tr(hint)}</div>
           </section>
         ))}
       </div>
 
-      <nav className="tabs filters" aria-label={tr('finance.title')} style={{ marginTop: 24 }}>
+      <nav className="tabs filters" aria-label={tr('finance.title')}>
         {VIEWS.map((v) => (
           <Link key={v} href={`${path}?view=${v}`} aria-current={view === v ? 'page' : undefined}>
             {tr(`finance.view.${v}`)}
@@ -182,7 +161,7 @@ export default async function FinancePage({
           {notices.length === 0 ? (
             <p className="muted">{tr('finance.notices.none')}</p>
           ) : (
-            <div className="table-wrap">
+            <div className="table-wrap panel flush">
               <table>
                 <thead>
                   <tr>
@@ -217,7 +196,7 @@ export default async function FinancePage({
         earnings.items.length === 0 ? (
           <p className="muted">{tr('finance.noEarnings')}</p>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>
@@ -302,7 +281,7 @@ export default async function FinancePage({
         documents.items.length === 0 ? (
           <p className="muted">{tr('tax.noDocuments')}</p>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <p className="muted">{tr('finance.documentsIntro')}</p>
             <table>
               <thead>
@@ -344,7 +323,7 @@ export default async function FinancePage({
         payouts.items.length === 0 ? (
           <p className="muted">{tr('finance.noPayouts')}</p>
         ) : (
-          <div className="table-wrap">
+          <div className="table-wrap panel flush">
             <table>
               <thead>
                 <tr>
@@ -389,7 +368,7 @@ export default async function FinancePage({
         ) : (
           <>
             <p className="muted">{tr('finance.ledgerIntro')}</p>
-            <div className="table-wrap">
+            <div className="table-wrap panel flush">
               <table>
                 <thead>
                   <tr>
@@ -423,6 +402,53 @@ export default async function FinancePage({
             {tr('common.next')} →
           </Link>
         </p>
+      ) : null}
+      {account ? (
+        <section
+          className="panel"
+          id="payout-account"
+          aria-labelledby="payout-account-title"
+          style={{ marginTop: 24, maxWidth: 760 }}
+        >
+          <h2 id="payout-account-title" className="panel-title">
+            {tr('finance.payoutAccount.title')}
+          </h2>
+          {!account.required ? (
+            <p className="muted">{tr('finance.payoutAccount.mock')}</p>
+          ) : (
+            <>
+              <p>
+                <span
+                  className={`badge ${{ enabled: 'active', pending: 'onboarding', none: 'not_activated' }[account.status]}`}
+                >
+                  {tr(`finance.payoutAccount.status.${account.status}`)}
+                </span>
+              </p>
+              <p className="muted">{tr(`finance.payoutAccount.hint.${account.status}`)}</p>
+              {query['payoutAccount'] === 'refresh' ? (
+                <div className="alert info" role="status">
+                  {tr('finance.payoutAccount.expired')}
+                </div>
+              ) : null}
+              {account.status !== 'enabled' &&
+              business.myCapabilities.includes('onboarding.manage') ? (
+                <form action={startPayoutOnboarding}>
+                  <input type="hidden" name="businessId" value={businessId} />
+                  <button type="submit" className="primary">
+                    {tr(
+                      account.status === 'none'
+                        ? 'finance.payoutAccount.start'
+                        : 'finance.payoutAccount.continue',
+                    )}
+                  </button>
+                </form>
+              ) : null}
+              <p className="muted" style={{ fontSize: 13 }}>
+                {tr('finance.payoutAccount.privacy')}
+              </p>
+            </>
+          )}
+        </section>
       ) : null}
     </Workspace>
   );

@@ -2391,3 +2391,88 @@ a.table-row:hover strong {
   display: flex;
   gap: 8px;
 }
+
+/* Tax documents (B-29) */
+.tax-doc {
+  max-width: 820px;
+  padding: 32px;
+}
+.tax-doc-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--color-border-default);
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.tax-doc-head strong {
+  color: var(--color-text-primary);
+  font-family: var(--font-display, inherit);
+  font-size: 18px;
+  font-weight: 500;
+}
+.tax-doc-title {
+  text-align: end;
+}
+.tax-doc-title strong {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.tax-doc-party {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.tax-doc .num {
+  text-align: end;
+}
+.tax-doc-totals {
+  max-width: 320px;
+  margin: 12px 0 0 auto;
+  margin-inline-start: auto;
+  margin-inline-end: 0;
+}
+.tax-doc-note {
+  font-size: 12px;
+  margin: 20px 0 0;
+}
+@media print {
+  .no-print,
+  .sidebar,
+  .page-actions,
+  .back-row {
+    display: none !important;
+  }
+}
+
+/* Team (B-30) */
+.avatar.md {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  font-size: 12px;
+  background: var(--color-brand-rosewood);
+  color: var(--color-text-inverse, #fff);
+}
+.team-list .table-row {
+  gap: 16px;
+}
+.team-perms {
+  font-size: 13px;
+  flex: 1;
+}
+.team-list form {
+  margin: 0;
+}
+.kpi-grid.dense .kpi {
+  padding: 16px;
+}
+.kpi-grid.dense .kpi-value {
+  font-size: 22px;
+}
