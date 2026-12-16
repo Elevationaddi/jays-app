@@ -72,6 +72,18 @@ async function withBypass(context) {
       });
     },
   );
+  // Redirects between the apps (portal -> app handoff) are not intercepted, so each host also
+  // gets Vercel's bypass cookie up front.
+  const warm = await context.newPage();
+  for (const [host, secret] of Object.entries(bypass)) {
+    if (!secret) continue;
+    await warm
+      .goto(
+        `https://${host}/robots.txt?x-vercel-protection-bypass=${secret}&x-vercel-set-bypass-cookie=samesitenone`,
+      )
+      .catch(() => null);
+  }
+  await warm.close();
 }
 
 const browser = await chromium.launch();
@@ -429,6 +441,52 @@ for (const [label, device] of [
     );
   }
   await dctx.close();
+}
+
+// 5b. Arabic: each app opens right-to-left in Arabic, on a phone.
+if (!ONLY || ONLY.includes('arabic')) {
+  const actx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ar-AE' });
+  await withBypass(actx);
+  await actx.addCookies(await ctx.cookies(PORTAL));
+  const p = await actx.newPage();
+  for (const [persona, appUrl] of [
+    ['customer', WEB],
+    ['business_hybrid', BUSINESS],
+    ['admin', ADMIN],
+  ]) {
+    try {
+      await p.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
+      await p.click(`a.demo-tile[href="/demo-portal/go/${persona}"]`);
+      await p.waitForURL((u) => u.origin === new URL(appUrl).origin, { timeout: 60_000 });
+      await p.waitForLoadState('networkidle');
+      await p.waitForTimeout(2500);
+      shotPrefix = `arabic-${persona}-`;
+      await shot(p, 'landing');
+      const dir = await p.evaluate(() => {
+        const rtl = (el) => el && getComputedStyle(el).direction === 'rtl';
+        return (
+          document.documentElement.dir === 'rtl' ||
+          rtl(document.body) ||
+          rtl(document.querySelector('#root > div, main'))
+        );
+      });
+      const body = (await p.textContent('body')) ?? '';
+      const arabic = /[\u0600-\u06FF]{3,}/.test(body);
+      check(
+        `Arabic, right to left: ${persona} (phone)`,
+        dir && arabic && !ERROR_TEXT.test(body),
+        `${dir ? 'rtl' : 'ltr'}; ${arabic ? 'Arabic text' : 'no Arabic text'}`,
+      );
+    } catch (error) {
+      check(
+        `Arabic, right to left: ${persona} (phone)`,
+        false,
+        error instanceof Error ? error.message.split('\n')[0] : String(error),
+      );
+    }
+  }
+  shotPrefix = '';
+  await actx.close();
 }
 
 // 6. Cross-role flows through the API with the same one-time codes the portal issues.
