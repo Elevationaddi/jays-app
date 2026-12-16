@@ -437,35 +437,46 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
 
   // Scenario A extras: stock moves with the sale, the customer is notified, fees add up.
   await step('Scenario A: stock goes down by one and the customer is notified', async () => {
-    const before = await call(C, 'GET', '/me/notifications?limit=1').catch(() => null);
-    const o = await placeOrder('stock');
     const B = product.token;
     const biz = product.businessId;
-    const detail = await call(B, 'GET', `/businesses/${biz}/products/${o.productId}`);
-    const line = o.view.merchants[0].items?.[0] ?? o.view.merchants[0].lines?.[0];
-    const vId = line?.variantId ?? line?.variant?.id;
-    const v = detail.variants.find((x) => x.id === vId) ?? detail.variants[0];
-    // Paid but not shipped: the unit is reserved (or already taken off hand).
-    if (!(v.stockReserved >= 1 || v.stockAvailable < v.stockOnHand + 1))
-      throw new Error(`stock not reserved: ${JSON.stringify(v).slice(0, 160)}`);
+    const stockOf = async (productId) => {
+      const d = await call(B, 'GET', `/businesses/${biz}/products/${productId}`);
+      return Object.fromEntries(d.variants.map((v) => [v.id, v]));
+    };
+    const notes = async () =>
+      (await call(C, 'GET', '/me/notifications?limit=20').catch(() => ({ items: [] }))).items ?? [];
+    const seenBefore = new Set((await notes()).map((n) => n.id));
+    // placeOrder picks the first in-stock product; read its stock right before buying.
+    const list = await call(C, 'GET', `/products?store=${biz}&availability=in_stock&limit=20`);
+    const before = {};
+    for (const it of list.items.slice(0, 20)) Object.assign(before, await stockOf(it.id));
+    const o = await placeOrder('stock');
+    const after = await stockOf(o.productId);
+    const changed = Object.values(after).find(
+      (v) => before[v.id] && before[v.id].stockAvailable - v.stockAvailable === 1,
+    );
+    if (!changed) {
+      const pairs = Object.values(after).map(
+        (v) => `${v.sku} ${before[v.id]?.stockAvailable}->${v.stockAvailable}`,
+      );
+      throw new Error(`available stock did not drop by one: ${pairs.join(', ')}`);
+    }
     const q = o.quote;
-    const sum =
-      (q.subtotalFils ?? 0) +
-      (q.deliveryFeeFils ?? q.deliveryFils ?? 0) +
-      (q.serviceFeeFils ?? 0) -
-      (q.discountFils ?? 0) +
-      (q.vatFils ?? 0);
-    const total = q.totalFils ?? q.grandTotalFils;
-    await call(product.token, 'POST', `/businesses/${biz}/orders/${o.mo.id}/fulfillment`, {
+    await call(B, 'POST', `/businesses/${biz}/orders/${o.mo.id}/fulfillment`, {
       action: 'process',
       expectedStatus: 'paid',
     });
-    const after = await call(C, 'GET', '/me/notifications?limit=5').catch(() => null);
-    const newer =
-      after && before
-        ? (after.items?.[0]?.id ?? null) !== (before.items?.[0]?.id ?? null)
-        : 'not checked';
-    return `variant ${v.sku}: on hand ${v.stockOnHand}, reserved ${v.stockReserved}, available ${v.stockAvailable}; quote total ${total} fils (parts ${sum}); new customer notification: ${newer}`;
+    // Notifications are written by the outbox, which runs on later requests (request ticker).
+    let fresh = [];
+    for (let i = 0; i < 12 && fresh.length === 0; i += 1) {
+      await sleep(2500);
+      fresh = (await notes()).filter((n) => !seenBefore.has(n.id));
+    }
+    if (fresh.length === 0) throw new Error('the customer got no new notification for the order');
+    return `${changed.sku}: available ${before[changed.id].stockAvailable} -> ${changed.stockAvailable}; quote total ${q.totalFils ?? q.grandTotalFils} fils; ${fresh.length} new customer notification(s): ${fresh
+      .map((n) => n.title ?? n.type ?? n.template)
+      .slice(0, 3)
+      .join(' / ')}`;
   });
 
   // Scenario C (customer half): sign-up, admin-assisted verification, sign-in.
