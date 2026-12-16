@@ -12,6 +12,9 @@
  *   OPERATOR_LABEL                                 the tester's name in the portal
  *   OPERATOR_SECRET_FILE                           where the tester's authenticator secret is kept
  *                                                  (inside the sandbox only, mode 0600)
+ *   PORTAL_STATE_FILE                              optional: keeps the portal session cookie so
+ *                                                  later runs reuse it (the portal allows only 5
+ *                                                  sign-ins per name per 15 minutes)
  */
 import { readFile, writeFile } from 'node:fs/promises';
 import { freshTotp } from '../demo-portal/totp.mjs';
@@ -56,7 +59,12 @@ export async function withBypass(context) {
 
 /** A context signed in to the demo portal as the QA tester. */
 export async function hostedContext(browser, options = {}) {
-  const context = await browser.newContext(options);
+  const stateFile = process.env.PORTAL_STATE_FILE;
+  const saved = stateFile ? await readFile(stateFile, 'utf8').catch(() => '') : '';
+  const context = await browser.newContext({
+    ...options,
+    ...(saved ? { storageState: JSON.parse(saved) } : {}),
+  });
   context.setDefaultNavigationTimeout(90_000);
   context.setDefaultTimeout(60_000);
   await withBypass(context);
@@ -74,20 +82,28 @@ export async function hostedContext(browser, options = {}) {
     await page.close();
     return context;
   }
+  const submit = async (name) => {
+    // Wait for the server action itself; navigating away early cancels the sign-in.
+    await Promise.all([
+      page.waitForResponse((r) => r.request().method() === 'POST', { timeout: 60_000 }),
+      page.getByRole('button', { name }).click(),
+    ]);
+    await page.waitForLoadState('networkidle');
+    const error = new URL(page.url()).searchParams.get('error');
+    if (error) throw new Error(`demo portal sign-in refused: ${error}`);
+  };
   if (!secret && process.env.ENROLL_URL) {
     await page.goto(process.env.ENROLL_URL, { waitUntil: 'networkidle' });
     secret = ((await page.textContent('.secret')) ?? '').replace(/\s+/g, '');
     if (!secret) throw new Error('the enrolment link showed no secret (already used?)');
     await page.fill('#code', await freshTotp(secret));
-    await page.getByRole('button', { name: 'Confirm and sign in' }).click();
-    await page.waitForURL(/\/demo-portal(\?|$)/);
+    await submit('Confirm and sign in');
     if (file) await writeFile(file, secret, { mode: 0o600 });
   } else {
     if (!secret) throw new Error('no ENROLL_URL and no kept OPERATOR_SECRET_FILE');
     await page.fill('#label', label);
     await page.fill('#code', await freshTotp(secret));
-    await page.getByRole('button', { name: 'Sign in' }).click();
-    await page.waitForLoadState('networkidle');
+    await submit('Sign in');
   }
   await page.goto(`${URLS.portal}/demo-portal`, { waitUntil: 'networkidle' });
   if (
@@ -97,6 +113,8 @@ export async function hostedContext(browser, options = {}) {
       .catch(() => false))
   )
     throw new Error('demo portal sign-in failed');
+  if (stateFile)
+    await writeFile(stateFile, JSON.stringify(await context.storageState()), { mode: 0o600 });
   await page.close();
   return context;
 }
