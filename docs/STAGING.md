@@ -178,3 +178,5 @@ Record results in `IMPLEMENTATION_STATUS.md` under "Staging-tested". Nothing is 
 - Send email, SMS or phone push.
 - Show its data to the public, or present it as real marketplace activity.
 - Serve as production: Render Free has no backups and expires.
+
+The Render Free staging database expires every 30 days. To replace it, see [STAGING_DB_REPLACEMENT.md](STAGING_DB_REPLACEMENT.md).

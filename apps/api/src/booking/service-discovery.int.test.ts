@@ -215,6 +215,11 @@ describe('search, profiles and next available', () => {
       cheap.serviceId,
     ]);
     expect((await search({ location: 'home' })).items).toEqual([]);
+    // Browsing without a search term (category pages, "all services") uses the default sort.
+    const browse = pageSchema(publicServiceListItemSchema).parse(
+      (await h.http().get('/v1/services').query({ limit: 50 }).expect(200)).body,
+    );
+    expect(browse.items.length).toBeGreaterThan(0);
     const first = await search({ limit: 1, sort: 'price_asc' });
     expect(first.items).toHaveLength(1);
     expect(first.nextCursor).not.toBeNull();

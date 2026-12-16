@@ -168,6 +168,9 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     const earnings = await call(admin.token, 'GET', '/admin/finance/earnings?limit=100');
     const earning = (earnings.items ?? []).find((e) => e.merchantOrderId === o.mo.id);
     if (!earning) throw new Error('admin earnings do not show the commission for this order');
+    // Founder decision D2: 10% default commission (demo businesses have no pilot promotion).
+    if (earning.commissionBps !== 1000)
+      throw new Error(`commission is ${earning.commissionBps / 100}%, expected the 10% default`);
     const mine = await call(B, 'GET', `/businesses/${biz}/finance/earnings?limit=100`);
     if (!(mine.items ?? []).some((e) => e.merchantOrderId === o.mo.id))
       throw new Error('business earnings do not show the order');
