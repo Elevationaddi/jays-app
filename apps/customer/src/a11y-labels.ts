@@ -12,7 +12,10 @@ export const heroLabel = (p: {
   link?: string | null;
 }) => join([p.kicker, p.title, p.line, p.link]);
 
-/** Product card: sold-out badge, brand, title, price, then the spoken was-price. */
+/**
+ * Product card: sold-out badge, brand, title, price and the struck-through price, as shown. The
+ * word "was" goes in the card's description, so the name keeps the visible text verbatim.
+ */
 export const productCardLabel = (p: {
   soldOut?: string | null;
   brand?: string;

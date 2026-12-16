@@ -54,7 +54,7 @@
 
 ### P-BUG-010 Customer shop: the hero fills the whole desktop screen
 
-- Severity: Low (design fidelity). Where: /shop at 1280 px. The hero image takes the full first screen and its text sits below the fold. Evidence: screenshots/portal/customer-shop-hero-desktop-en.png. Owner: design thread (section 2). Status: reported.
+- Severity: Low (design fidelity). Where: /shop at 1280 px. The hero image takes the full first screen and its text sits below the fold. Evidence: screenshots/portal/customer-shop-hero-desktop-en.png. Owner: design thread (section 2). Status: fixed in PR #67 (f75460c). Retested on hosted 16 Dec 15:42 UTC: hero 360 px tall at 1280x800, text ends at 576 px (above the fold); 390 px unchanged. Closed.
 
 ### Observation O-002 Notifications can arrive 1 to 3 minutes late when the site is idle
 
@@ -73,4 +73,16 @@
 - Severity: High (page unusable). Where: /admin/monetization/revenue, all devices and languages; 500 "Something went wrong".
 - Steps: after Scenario F (Services to Complete upgrade with a 298.98 AED proration credit), open Plans and prices > Platform revenue.
 - Cause: the credits total is a negative invoice line (-29898 fils) and the page formatted it with the money type, which only accepts non-negative amounts (runtime log: MoneyError "got -29898").
-- Fix: the page shows negative totals with a minus sign. Found by the targeted hosted crawl 16 Dec 15:16 UTC. Status: fixed in the QA docs PR; hosted retest after deploy.
+- Fix: the page shows negative totals with a minus sign. Found by the targeted hosted crawl 16 Dec 15:16 UTC. Status: fixed in PR #71 (merged bebeb95). Retested on hosted 16 Dec 15:58 UTC after a reset and a plan upgrade: page loads (desktop EN, phone AR). Closed.
+
+### P-BUG-012 Demo review-queue application could not be approved
+
+- Severity: Medium (demo cannot show scenario C business half). Where: admin /admin/businesses, Bloom Bar Florist Beauty (pending review).
+- Actual: Approve answered 422 ONBOARDING_INCOMPLETE (licence document, storefront name and description missing in the seeded application). The rule itself is right; the demo data was incomplete.
+- Fix: PR #71: the demo loader gives the application the same fictional scanned licence as the approved demo businesses, plus storefront text. Passed locally, then on hosted after the reset (16 Dec 15:57 UTC): submitted, under review, approved; stale approval 409. Closed.
+
+## P-BUG-013: customer "All categories" and "Brands" indexes unreachable (found by route inventory, 16 Dec)
+
+- Found: route inventory from code (scripts/qa/route-inventory.mjs). /shop/categories, /shop/brands and /services/categories render (hosted page scan OK by direct URL) but no screen navigates to them. The links were on the old home and were dropped in the JOIE rebuild (PR #53). The services home shows only the first 5 categories, so the rest were reachable only through the search filter.
+- Fix: text links "All categories" and "Brands" under the shop home tabs, and "All categories" under the services tiles (LinkRow in components/joie.tsx).
+- Status: fixed in code; hosted retest pending (needs a tester invite).
