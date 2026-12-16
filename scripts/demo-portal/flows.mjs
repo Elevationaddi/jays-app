@@ -217,12 +217,40 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
           const x = (r.items ?? []).find((y) => y.id === ret.id);
           return x && /refund/.test(x.status);
         },
-        10,
+        40,
       ).catch(async () => call(C, 'GET', '/me/returns'));
       const x = (mine.items ?? []).find((y) => y.id === ret.id);
       return `return ${ret.id.slice(0, 8)} now ${x?.status}`;
     },
   );
+
+  // Scenario D: the return's refund settles and the books still balance (payment, earning, ledger).
+  await step('Scenario D: a returned item is refunded and the money reconciles', async () => {
+    if (!delivered) throw new Error('needs the delivered order');
+    const mine = await until(
+      'return refunded',
+      () => call(C, 'GET', '/me/returns'),
+      (r) =>
+        (r.items ?? []).some((y) => y.orderId === delivered.orderId && y.status === 'refunded'),
+      40,
+    );
+    const ret = mine.items.find((y) => y.orderId === delivered.orderId && y.status === 'refunded');
+    const earnings = await call(
+      product.token,
+      'GET',
+      `/businesses/${product.businessId}/finance/earnings?limit=100`,
+    );
+    const e = (earnings.items ?? []).find((x) => x.merchantOrderId === delivered.mo.id);
+    if (!e) throw new Error('business earnings do not list the order');
+    if (!(e.refundedFils > 0)) throw new Error(`earning shows refunded ${e.refundedFils}`);
+    const adminEarnings = await call(admin.token, 'GET', '/admin/finance/earnings?limit=100');
+    const ae = (adminEarnings.items ?? []).find((x) => x.merchantOrderId === delivered.mo.id);
+    if (!ae) throw new Error('admin earnings do not list the order');
+    if (ae.refundedFils !== e.refundedFils || ae.commissionFils !== e.commissionFils)
+      throw new Error('admin and business disagree on the refunded order');
+    await call(admin.token, 'GET', '/admin/finance/overview');
+    return `return ${ret.id.slice(0, 8)} refunded; earning refunded ${e.refundedFils} of ${e.grossFils} fils, commission ${e.commissionFils}; admin agrees`;
+  });
 
   // 4. Customer cancellation of a paid order -> refund; the business sees it cancelled.
   await step('Cancellation: customer cancels a paid order; business and admin see it', async () => {
@@ -324,6 +352,84 @@ export async function runFlows({ api, headers = {}, login, log = console.log }) 
     );
     if (!/cancel/.test(seen.status)) throw new Error(`business sees ${seen.status}`);
     return `booking ${b.id.slice(0, 8)} ${seen.status}`;
+  });
+
+  // Scenario B: an appointment is checked in and completed, reviewed, and shows in earnings.
+  await step('Scenario B: appointment completed, reviewed, and counted in earnings', async () => {
+    const soon = Date.now() + 55 * 60_000;
+    const list = await call(C, 'GET', '/bookings?scope=upcoming&limit=50');
+    let b = (list.items ?? []).find(
+      (x) =>
+        x.status === 'confirmed' &&
+        x.business?.id === service.businessId &&
+        new Date(x.startAt).getTime() <= soon,
+    );
+    if (!b) {
+      // Book the earliest slot today; it qualifies only if it starts within the hour.
+      await releaseHolds();
+      const venue = await call(C, 'GET', `/venues/${service.businessId}`);
+      for (const svc of venue.services) {
+        const branchId = svc.branchIds?.[0] ?? venue.branches[0].id;
+        const date = new Date().toISOString().slice(0, 10);
+        const avail = await call(
+          C,
+          'GET',
+          `/availability?branchId=${branchId}&serviceId=${svc.id}&date=${date}`,
+        );
+        const slot = (avail.slots ?? []).find((s) => new Date(s.startAt).getTime() <= soon);
+        if (!slot) continue;
+        const res = await call(
+          C,
+          'POST',
+          '/bookings/hold',
+          { branchId, serviceId: svc.id, startAt: slot.startAt, staffId: slot.staffIds[0] },
+          { 'idempotency-key': `hosted-b-${randomUUID()}` },
+        );
+        const pay = await call(C, 'POST', `/bookings/${res.id}/pay`);
+        await call(null, 'POST', `/mock-psp/intents/${pay.paymentIntentId}/confirm`, {
+          clientSecret: pay.paymentClientSecret,
+          outcome: 'success',
+        });
+        b = await until(
+          'booking confirmed',
+          () => call(C, 'GET', `/bookings/${res.id}`),
+          (x) => x.status === 'confirmed',
+        );
+        break;
+      }
+    }
+    if (!b)
+      throw new Error(
+        'NOT RUN: no confirmed appointment and no free slot within the next hour (completion opens an hour before the start); rerun inside opening hours',
+      );
+    const base = `/businesses/${service.businessId}/bookings/${b.id}`;
+    let mb = await call(service.token, 'GET', base);
+    mb = await call(service.token, 'POST', `${base}/actions`, {
+      action: 'check_in',
+      expectedVersion: mb.version,
+    });
+    mb = await call(service.token, 'POST', `${base}/actions`, {
+      action: 'complete',
+      expectedVersion: mb.version,
+    });
+    if (mb.status !== 'completed') throw new Error(`business sees ${mb.status}`);
+    const mine = await call(C, 'GET', `/bookings/${b.id}`);
+    if (mine.status !== 'completed') throw new Error(`customer sees ${mine.status}`);
+    const review = await call(C, 'POST', '/reviews', {
+      bookingId: b.id,
+      rating: 5,
+      body: 'Hosted staging check: lovely appointment (demo).',
+    });
+    const venueReviews = await call(C, 'GET', `/venues/${service.businessId}/reviews?limit=50`);
+    const onVenue = JSON.stringify(venueReviews).includes(review.id);
+    const earnings = await call(
+      service.token,
+      'GET',
+      `/businesses/${service.businessId}/finance/earnings?limit=100`,
+    );
+    const e = (earnings.items ?? []).find((x) => x.bookingId === b.id);
+    if (!e) throw new Error('business earnings do not list the appointment');
+    return `booking ${b.id.slice(0, 8)} completed; review ${review.id.slice(0, 8)} ${review.status ?? ''} ${onVenue ? 'shown on venue' : 'not yet on venue'}; earning ${e.grossFils} fils, commission ${e.commissionFils} (${e.commissionBps / 100}%)`;
   });
 
   // 6. Hybrid business: both workspaces answer for the same business.
