@@ -57,6 +57,7 @@ import {
   releaseDeferred,
   renewalAddonLines,
   rollToRenewal,
+  assertAdReviewed,
   settleInvoice,
   type SubRow,
   SYSTEM,
@@ -891,6 +892,7 @@ export class SubscriptionsService {
     if (!inv) throw notFound();
     if (inv.status !== 'open') throw conflict('INVOICE_NOT_OPEN', 'This invoice is not open.');
     if (inv.total_fils === 0) throw conflict('NOTHING_TO_PAY', 'This invoice has nothing to pay.');
+    await assertAdReviewed(this.db, inv.id);
     const pendingTransfer = await this.db
       .selectFrom('billing_bank_transfers')
       .select('id')

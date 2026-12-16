@@ -7,6 +7,7 @@ import { DISPLAY, Text } from '../components/Text';
 import { Heart } from '../components/Heart';
 import { BackHeader, Cta, DirIcon, Eyebrow, ImageSlot, Skeleton, TAP } from '../components/joie';
 import { ProductCard } from '../components/ProductCard';
+import { SponsoredStrip } from '../components/Sponsored';
 import { Banner, Screen } from '../components/ui';
 import { FALLBACK_EMIRATES } from '../location';
 import { useApp } from '../context';
@@ -503,6 +504,12 @@ export function ProductScreen() {
           </ScrollView>
         </View>
       ) : null}
+      <View style={styles.block}>
+        <SponsoredStrip
+          flush
+          query={{ surface: 'recommendations', mode: 'shop', excludeBusinessId: product.store.id }}
+        />
+      </View>
     </Screen>
   );
 }

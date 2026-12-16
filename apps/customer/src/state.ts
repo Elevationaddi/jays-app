@@ -35,6 +35,9 @@ export type Route =
   | '/support'
   | '/support/new'
   | '/support/detail'
+  | '/shopping'
+  | '/shopping/new'
+  | '/shopping/detail'
   | '/documents/detail'
   | '/notifications'
   | '/privacy'
@@ -118,6 +121,8 @@ export interface AppState {
   /** The support ticket open in /support/detail, and the draft for /support/new. */
   ticketId: string | null;
   ticketDraft: TicketDraft;
+  /** The personal shopper or gift request open in /shopping/detail. */
+  shoppingRequestId: string | null;
   /** The invoice or credit note open in /documents/detail, and where its back button goes. */
   documentId: string | null;
   documentBack: Route;
@@ -158,6 +163,7 @@ export type Action =
   | { type: 'openBooking'; bookingId: string }
   | { type: 'openTicket'; ticketId: string }
   | { type: 'newTicket'; draft: TicketDraft }
+  | { type: 'openShoppingRequest'; requestId: string }
   | { type: 'openDocument'; documentId: string; back: Route }
   | { type: 'openLegal'; kind: string }
   | { type: 'openUnsubscribe'; token: string }
@@ -199,6 +205,7 @@ export function initialState(locale: Locale): AppState {
     bookingId: null,
     ticketId: null,
     ticketDraft: { type: 'other' },
+    shoppingRequestId: null,
     documentId: null,
     legalKind: null,
     documentBack: '/orders',
@@ -224,7 +231,7 @@ export function unsubscribeTokenFrom(url: string): string | null {
 
 /** The screen a notification link opens (links are written by the API), or null. */
 export function actionForLink(link: string): Action | null {
-  const m = /^\/(products|orders|bookings|support)\/([0-9a-f-]{36})$/.exec(link);
+  const m = /^\/(products|orders|bookings|support|shopping)\/([0-9a-f-]{36})$/.exec(link);
   if (m?.[1] && m[2]) {
     const id = m[2];
     switch (m[1]) {
@@ -236,6 +243,8 @@ export function actionForLink(link: string): Action | null {
         return { type: 'openBooking', bookingId: id };
       case 'support':
         return { type: 'openTicket', ticketId: id };
+      case 'shopping':
+        return { type: 'openShoppingRequest', requestId: id };
     }
   }
   const venue = /^\/venues\/([0-9a-f-]{36})\/services\/([0-9a-f-]{36})$/.exec(link);
@@ -364,6 +373,8 @@ export function reducer(state: AppState, action: Action): AppState {
       return { ...state, route: '/support/detail', ticketId: action.ticketId };
     case 'newTicket':
       return { ...state, route: '/support/new', ticketDraft: action.draft };
+    case 'openShoppingRequest':
+      return { ...state, route: '/shopping/detail', shoppingRequestId: action.requestId };
     case 'openDocument':
       return {
         ...state,

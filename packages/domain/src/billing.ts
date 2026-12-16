@@ -38,6 +38,9 @@ export const IMPLEMENTED_FEATURES: ReadonlySet<string> = new Set([
   'ads.featured_product',
   'ads.featured_service',
   'ads.new_business_spotlight',
+  // Sponsored Recommendations and Custom Homepage Banner (QA brief section 10, migration 0040).
+  'ads.sponsored_recommendations',
+  'ads.homepage_banner',
 ]);
 
 /** Why a feature cannot be marked live, or null when it can. */
@@ -205,6 +208,7 @@ export const SEED_FEATURES: readonly CatalogFeature[] = [
     'advertising',
     'Custom Homepage Banner',
     'لافتة مخصصة في الصفحة الرئيسية',
+    { status: 'live' },
   ),
   f(
     'ads.new_business_spotlight',
@@ -213,7 +217,9 @@ export const SEED_FEATURES: readonly CatalogFeature[] = [
     'إبراز الأعمال الجديدة',
     { status: 'live' },
   ),
-  f('ads.sponsored_recommendations', 'advertising', 'Sponsored Recommendations', 'توصيات مُموّلة'),
+  f('ads.sponsored_recommendations', 'advertising', 'Sponsored Recommendations', 'توصيات مُموّلة', {
+    status: 'live',
+  }),
   f('ads.exclusive_category', 'advertising', 'Exclusive Category Sponsorship', 'رعاية حصرية للفئة'),
   f('ads.exclusive_area', 'advertising', 'Exclusive Area Campaign', 'حملة حصرية للمنطقة'),
   f('ads.brand_campaign', 'advertising', 'Featured Brand Campaign', 'حملة علامة تجارية مميزة'),
@@ -588,6 +594,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     'لافتة مخصصة في الصفحة الرئيسية',
     [g('ads.homepage_banner')],
     [weekly(599)],
+    { status: 'live' },
   ),
   p(
     'addon.new_business_spotlight',
@@ -599,7 +606,7 @@ export const SEED_PRODUCTS: readonly CatalogProduct[] = [
     [weekly(119)],
     { status: 'live' },
   ),
-  addon('ads.sponsored_recommendations', 159),
+  addon('ads.sponsored_recommendations', 159, [], 'live'),
   p(
     'addon.exclusive_category',
     'addon',

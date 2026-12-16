@@ -415,6 +415,56 @@ export class NotificationsService {
           },
         };
       }
+      case 'shopping.quote_received': {
+        // Personal shopper (ADR-0049 section 7): the customer hears about each new quote.
+        const r = await this.db
+          .selectFrom('shopping_requests')
+          .select(['id', 'user_id', 'title'])
+          .where('id', '=', str('requestId') ?? '')
+          .executeTakeFirst();
+        if (!r) return null;
+        return {
+          recipients: await this.users([r.user_id], `/shopping/${r.id}`),
+          params: { title: r.title },
+        };
+      }
+      case 'shopping.quote_accepted':
+      case 'shopping.quote_declined':
+      case 'shopping.request_canceled':
+      case 'shopping.arrangement_confirmed': {
+        // The shopper hears what happened to their quote; the florist named on a chosen gift
+        // quote hears that the arrangement is confirmed.
+        const q = await this.db
+          .selectFrom('shopping_quotes as q')
+          .innerJoin('shopping_requests as r', 'r.id', 'q.request_id')
+          .select([
+            'q.shopper_business_id',
+            'q.florist_business_id',
+            'q.arrangement_fils',
+            'r.title',
+            'r.needed_by',
+          ])
+          .where('q.id', '=', str('quoteId') ?? '')
+          .executeTakeFirst();
+        if (!q) return null;
+        const businessId =
+          eventType === 'shopping.arrangement_confirmed'
+            ? q.florist_business_id
+            : q.shopper_business_id;
+        if (!businessId) return null;
+        return {
+          recipients: await this.members(
+            businessId,
+            'business.edit',
+            `/business/${businessId}/shopper`,
+          ),
+          params: {
+            title: q.title,
+            amount: aed(q.arrangement_fils),
+            neededBy: q.needed_by ? q.needed_by.toISOString().slice(0, 10) : '—',
+          },
+        };
+      }
       case 'ticket.replied': {
         const t = await this.db
           .selectFrom('support_tickets')

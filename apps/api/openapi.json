@@ -15007,7 +15007,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "productKey": {
@@ -15041,7 +15043,8 @@
                             "enum": [
                               "business",
                               "product",
-                              "service"
+                              "service",
+                              "listing"
                             ]
                           },
                           "scope": {
@@ -15114,7 +15117,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "placementName": {
@@ -15252,6 +15257,78 @@
                               "canceled"
                             ]
                           },
+                          "banner": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "headline": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "body": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "headline",
+                                  "body"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reviewStatus": {
+                            "type": "string",
+                            "enum": [
+                              "not_required",
+                              "awaiting",
+                              "approved",
+                              "rejected"
+                            ]
+                          },
+                          "reviewReason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "invoiceId": {
                             "type": "string",
                             "format": "uuid",
@@ -15292,6 +15369,9 @@
                           "amountFils",
                           "status",
                           "phase",
+                          "banner",
+                          "reviewStatus",
+                          "reviewReason",
                           "invoiceId",
                           "invoiceNumber",
                           "totalFils",
@@ -15528,7 +15608,9 @@
                       "new_business",
                       "category_spotlight",
                       "sponsored_search",
-                      "local_area"
+                      "local_area",
+                      "sponsored_recommendations",
+                      "home_banner"
                     ]
                   },
                   "productId": {
@@ -15549,6 +15631,56 @@
                   "emirateCode": {
                     "type": "string",
                     "pattern": "^[A-Z]{2,3}$"
+                  },
+                  "banner": {
+                    "type": "object",
+                    "properties": {
+                      "headline": {
+                        "type": "object",
+                        "properties": {
+                          "en": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 60
+                          },
+                          "ar": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 60
+                          }
+                        },
+                        "required": [
+                          "en",
+                          "ar"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "body": {
+                        "type": "object",
+                        "properties": {
+                          "en": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 140
+                          },
+                          "ar": {
+                            "type": "string",
+                            "minLength": 3,
+                            "maxLength": 140
+                          }
+                        },
+                        "required": [
+                          "en",
+                          "ar"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "required": [
+                      "headline",
+                      "body"
+                    ],
+                    "additionalProperties": false
                   },
                   "startDate": {
                     "type": "string",
@@ -15595,7 +15727,9 @@
                             "new_business",
                             "category_spotlight",
                             "sponsored_search",
-                            "local_area"
+                            "local_area",
+                            "sponsored_recommendations",
+                            "home_banner"
                           ]
                         },
                         "placementName": {
@@ -15733,6 +15867,78 @@
                             "canceled"
                           ]
                         },
+                        "banner": {
+                          "anyOf": [
+                            {
+                              "type": "object",
+                              "properties": {
+                                "headline": {
+                                  "type": "object",
+                                  "properties": {
+                                    "en": {
+                                      "type": "string",
+                                      "minLength": 3,
+                                      "maxLength": 60
+                                    },
+                                    "ar": {
+                                      "type": "string",
+                                      "minLength": 3,
+                                      "maxLength": 60
+                                    }
+                                  },
+                                  "required": [
+                                    "en",
+                                    "ar"
+                                  ],
+                                  "additionalProperties": false
+                                },
+                                "body": {
+                                  "type": "object",
+                                  "properties": {
+                                    "en": {
+                                      "type": "string",
+                                      "minLength": 3,
+                                      "maxLength": 140
+                                    },
+                                    "ar": {
+                                      "type": "string",
+                                      "minLength": 3,
+                                      "maxLength": 140
+                                    }
+                                  },
+                                  "required": [
+                                    "en",
+                                    "ar"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "required": [
+                                "headline",
+                                "body"
+                              ],
+                              "additionalProperties": false
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "reviewStatus": {
+                          "type": "string",
+                          "enum": [
+                            "not_required",
+                            "awaiting",
+                            "approved",
+                            "rejected"
+                          ]
+                        },
+                        "reviewReason": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
                         "invoiceId": {
                           "type": "string",
                           "format": "uuid",
@@ -15773,6 +15979,9 @@
                         "amountFils",
                         "status",
                         "phase",
+                        "banner",
+                        "reviewStatus",
+                        "reviewReason",
                         "invoiceId",
                         "invoiceNumber",
                         "totalFils",
@@ -15949,7 +16158,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "productKey": {
@@ -15983,7 +16194,8 @@
                             "enum": [
                               "business",
                               "product",
-                              "service"
+                              "service",
+                              "listing"
                             ]
                           },
                           "scope": {
@@ -16056,7 +16268,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "placementName": {
@@ -16194,6 +16408,78 @@
                               "canceled"
                             ]
                           },
+                          "banner": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "headline": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "body": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "headline",
+                                  "body"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reviewStatus": {
+                            "type": "string",
+                            "enum": [
+                              "not_required",
+                              "awaiting",
+                              "approved",
+                              "rejected"
+                            ]
+                          },
+                          "reviewReason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "invoiceId": {
                             "type": "string",
                             "format": "uuid",
@@ -16234,6 +16520,9 @@
                           "amountFils",
                           "status",
                           "phase",
+                          "banner",
+                          "reviewStatus",
+                          "reviewReason",
                           "invoiceId",
                           "invoiceNumber",
                           "totalFils",
@@ -16466,7 +16755,8 @@
               "enum": [
                 "home",
                 "category",
-                "search"
+                "search",
+                "recommendations"
               ]
             }
           },
@@ -16480,6 +16770,16 @@
                 "shop",
                 "services"
               ]
+            }
+          },
+          {
+            "name": "excludeBusinessId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
             }
           },
           {
@@ -16539,7 +16839,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "sponsored": {
@@ -16637,6 +16939,56 @@
                                 "type": "null"
                               }
                             ]
+                          },
+                          "banner": {
+                            "default": null,
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "headline": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string"
+                                      },
+                                      "ar": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "body": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string"
+                                      },
+                                      "ar": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "headline",
+                                  "body"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
                           }
                         },
                         "required": [
@@ -16650,7 +17002,8 @@
                           "serviceId",
                           "title",
                           "imageUrl",
-                          "priceFils"
+                          "priceFils",
+                          "banner"
                         ],
                         "additionalProperties": false
                       }
@@ -16767,7 +17120,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "placementName": {
@@ -16905,6 +17260,78 @@
                               "canceled"
                             ]
                           },
+                          "banner": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "headline": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "body": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "headline",
+                                  "body"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reviewStatus": {
+                            "type": "string",
+                            "enum": [
+                              "not_required",
+                              "awaiting",
+                              "approved",
+                              "rejected"
+                            ]
+                          },
+                          "reviewReason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "invoiceId": {
                             "type": "string",
                             "format": "uuid",
@@ -16980,6 +17407,9 @@
                           "amountFils",
                           "status",
                           "phase",
+                          "banner",
+                          "reviewStatus",
+                          "reviewReason",
                           "invoiceId",
                           "invoiceNumber",
                           "totalFils",
@@ -17004,7 +17434,9 @@
                               "new_business",
                               "category_spotlight",
                               "sponsored_search",
-                              "local_area"
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
                             ]
                           },
                           "productKey": {
@@ -17038,7 +17470,8 @@
                             "enum": [
                               "business",
                               "product",
-                              "service"
+                              "service",
+                              "listing"
                             ]
                           },
                           "scope": {
@@ -17116,6 +17549,531 @@
           }
         ],
         "summary": "Every placement booking, with the placements on offer",
+        "tags": [
+          "admin-billing"
+        ]
+      }
+    },
+    "/v1/admin/billing/ads/{bookingId}/review": {
+      "post": {
+        "description": "409 NOT_AWAITING_REVIEW. Rejecting voids the unpaid invoice and frees the slot.",
+        "operationId": "AdminAdsController_review",
+        "parameters": [
+          {
+            "name": "bookingId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "approve",
+                      "reject"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  }
+                },
+                "required": [
+                  "decision",
+                  "reason"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Placements.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "bookings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "placement": {
+                            "type": "string",
+                            "enum": [
+                              "home_spotlight",
+                              "featured_product",
+                              "featured_service",
+                              "new_business",
+                              "category_spotlight",
+                              "sponsored_search",
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
+                            ]
+                          },
+                          "placementName": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "ar": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "targetTitle": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "ar": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "productId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "serviceId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "categoryId": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "categoryName": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "ar": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "en",
+                                  "ar"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "emirateCode": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "startsAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "endsAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$"
+                          },
+                          "units": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "amountFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "pending",
+                              "booked",
+                              "canceled"
+                            ]
+                          },
+                          "phase": {
+                            "type": "string",
+                            "enum": [
+                              "awaiting_payment",
+                              "scheduled",
+                              "running",
+                              "ended",
+                              "canceled"
+                            ]
+                          },
+                          "banner": {
+                            "anyOf": [
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "headline": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 60
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "body": {
+                                    "type": "object",
+                                    "properties": {
+                                      "en": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      },
+                                      "ar": {
+                                        "type": "string",
+                                        "minLength": 3,
+                                        "maxLength": 140
+                                      }
+                                    },
+                                    "required": [
+                                      "en",
+                                      "ar"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "headline",
+                                  "body"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reviewStatus": {
+                            "type": "string",
+                            "enum": [
+                              "not_required",
+                              "awaiting",
+                              "approved",
+                              "rejected"
+                            ]
+                          },
+                          "reviewReason": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "invoiceId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "invoiceNumber": {
+                            "type": "string"
+                          },
+                          "totalFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "impressions": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "clicks": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "business": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              },
+                              "name": {
+                                "type": "object",
+                                "properties": {
+                                  "en": {
+                                    "type": "string"
+                                  },
+                                  "ar": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "en",
+                                  "ar"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "isDemo": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "isDemo"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "placement",
+                          "placementName",
+                          "targetTitle",
+                          "productId",
+                          "serviceId",
+                          "categoryId",
+                          "categoryName",
+                          "emirateCode",
+                          "startsAt",
+                          "endsAt",
+                          "units",
+                          "amountFils",
+                          "status",
+                          "phase",
+                          "banner",
+                          "reviewStatus",
+                          "reviewReason",
+                          "invoiceId",
+                          "invoiceNumber",
+                          "totalFils",
+                          "impressions",
+                          "clicks",
+                          "business"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "placements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "key": {
+                            "type": "string",
+                            "enum": [
+                              "home_spotlight",
+                              "featured_product",
+                              "featured_service",
+                              "new_business",
+                              "category_spotlight",
+                              "sponsored_search",
+                              "local_area",
+                              "sponsored_recommendations",
+                              "home_banner"
+                            ]
+                          },
+                          "productKey": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "ar": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "unit": {
+                            "type": "string",
+                            "enum": [
+                              "week",
+                              "month"
+                            ]
+                          },
+                          "target": {
+                            "type": "string",
+                            "enum": [
+                              "business",
+                              "product",
+                              "service",
+                              "listing"
+                            ]
+                          },
+                          "scope": {
+                            "type": "string",
+                            "enum": [
+                              "none",
+                              "category",
+                              "emirate"
+                            ]
+                          },
+                          "unitFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "capacity": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "maxUnits": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "key",
+                          "productKey",
+                          "name",
+                          "unit",
+                          "target",
+                          "scope",
+                          "unitFils",
+                          "capacity",
+                          "maxUnits"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "bookings",
+                    "placements"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not authenticated, or credentials are invalid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Authenticated but not allowed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Absent, or hidden from this caller.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicts with the current state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelopeDto"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Approve or reject the words of a Custom Homepage Banner before it can be paid",
         "tags": [
           "admin-billing"
         ]
@@ -17725,6 +18683,107 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "arrangements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "quoteId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "shopper": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "ar": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted",
+                              "accepted",
+                              "declined",
+                              "withdrawn",
+                              "expired"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "type": "string"
+                          },
+                          "giftMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "neededBy": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "emirateCode": {
+                            "type": "string"
+                          },
+                          "arrangementFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "commissionBps": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "commissionFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "payoutFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "quoteId",
+                          "shopper",
+                          "status",
+                          "title",
+                          "details",
+                          "giftMessage",
+                          "neededBy",
+                          "emirateCode",
+                          "arrangementFils",
+                          "commissionBps",
+                          "commissionFils",
+                          "payoutFils"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -17733,7 +18792,8 @@
                     "profile",
                     "giftPartner",
                     "subscribed",
-                    "florists"
+                    "florists",
+                    "arrangements"
                   ],
                   "additionalProperties": false
                 }
@@ -18014,6 +19074,107 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "arrangements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "quoteId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "shopper": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "ar": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted",
+                              "accepted",
+                              "declined",
+                              "withdrawn",
+                              "expired"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "type": "string"
+                          },
+                          "giftMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "neededBy": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "emirateCode": {
+                            "type": "string"
+                          },
+                          "arrangementFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "commissionBps": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "commissionFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "payoutFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "quoteId",
+                          "shopper",
+                          "status",
+                          "title",
+                          "details",
+                          "giftMessage",
+                          "neededBy",
+                          "emirateCode",
+                          "arrangementFils",
+                          "commissionBps",
+                          "commissionFils",
+                          "payoutFils"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -18022,7 +19183,8 @@
                     "profile",
                     "giftPartner",
                     "subscribed",
-                    "florists"
+                    "florists",
+                    "arrangements"
                   ],
                   "additionalProperties": false
                 }
@@ -18323,6 +19485,107 @@
                         ],
                         "additionalProperties": false
                       }
+                    },
+                    "arrangements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "quoteId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "shopper": {
+                            "type": "object",
+                            "properties": {
+                              "en": {
+                                "type": "string"
+                              },
+                              "ar": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "en",
+                              "ar"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "submitted",
+                              "accepted",
+                              "declined",
+                              "withdrawn",
+                              "expired"
+                            ]
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "details": {
+                            "type": "string"
+                          },
+                          "giftMessage": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "neededBy": {
+                            "anyOf": [
+                              {
+                                "type": "string",
+                                "format": "date",
+                                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "emirateCode": {
+                            "type": "string"
+                          },
+                          "arrangementFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "commissionBps": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "commissionFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          },
+                          "payoutFils": {
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": [
+                          "quoteId",
+                          "shopper",
+                          "status",
+                          "title",
+                          "details",
+                          "giftMessage",
+                          "neededBy",
+                          "emirateCode",
+                          "arrangementFils",
+                          "commissionBps",
+                          "commissionFils",
+                          "payoutFils"
+                        ],
+                        "additionalProperties": false
+                      }
                     }
                   },
                   "required": [
@@ -18331,7 +19594,8 @@
                     "profile",
                     "giftPartner",
                     "subscribed",
-                    "florists"
+                    "florists",
+                    "arrangements"
                   ],
                   "additionalProperties": false
                 }

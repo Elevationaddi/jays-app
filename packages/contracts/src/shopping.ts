@@ -51,6 +51,24 @@ export const businessShopperSchema = z.object({
   subscribed: z.boolean(),
   /** Approved florist gift partners an approved shopper can name on a gift quote. */
   florists: z.array(z.object({ businessId: z.uuid(), name: localized })),
+  /** Florist gift partners: gift quotes that name this business, newest first (no customer identity). */
+  arrangements: z.array(
+    z.object({
+      quoteId: z.uuid(),
+      shopper: localized,
+      status: z.enum(['submitted', 'accepted', 'declined', 'withdrawn', 'expired']),
+      title: z.string(),
+      details: z.string(),
+      giftMessage: z.string().nullable(),
+      neededBy: z.iso.date().nullable(),
+      emirateCode: z.string(),
+      arrangementFils: fils,
+      commissionBps: z.number().int(),
+      commissionFils: fils,
+      /** What the florist would receive once payment exists (arrangement less commission). */
+      payoutFils: fils,
+    }),
+  ),
 });
 export type BusinessShopperView = z.infer<typeof businessShopperSchema>;
 

@@ -658,6 +658,25 @@ export async function failInvoicePayment(trx: Trx, invoiceId: string, at: Date) 
   return 'failed';
 }
 
+/**
+ * A Custom Homepage Banner's invoice can be paid only once operations approved its words
+ * (migration 0040). Every other invoice passes.
+ */
+export async function assertAdReviewed(conn: Conn, invoiceId: string) {
+  const b = await conn
+    .selectFrom('ad_bookings')
+    .select('review_status')
+    .where('invoice_id', '=', invoiceId)
+    .executeTakeFirst();
+  if (b && (b.review_status === 'awaiting' || b.review_status === 'rejected')) {
+    throw new ApiError(
+      HttpStatus.CONFLICT,
+      'AD_AWAITING_REVIEW',
+      'The banner is waiting for review. You can pay once it is approved.',
+    );
+  }
+}
+
 /** Voids an open invoice; a pending checkout whose invoice is voided expires. */
 export async function voidInvoice(
   trx: Trx,

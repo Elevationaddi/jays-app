@@ -20,6 +20,18 @@ describe('browser history for the web app', () => {
     });
   });
 
+  it('opens a personal shopper request from its address', () => {
+    const s = reducer(initialState('en'), { type: 'openShoppingRequest', requestId: ID });
+    const path = pathOf(snapshotOf(s));
+    expect(path).toBe(`/shopping/detail?request=${ID}`);
+    const [p, q] = path!.split('?');
+    expect(snapshotFromPath(p!, `?${q}`)).toMatchObject({
+      route: '/shopping/detail',
+      shoppingRequestId: ID,
+    });
+    expect(snapshotFromPath('/shopping/detail', '')).toBeNull();
+  });
+
   it('restores the earlier screen on back', () => {
     let s = initialState('en');
     s = reducer(s, { type: 'openOrder', orderId: ID });

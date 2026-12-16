@@ -7,6 +7,7 @@ import {
   shoppingRequestSchema,
 } from '@jays/contracts';
 import { SHOPPER_PLAN_KEY } from '@jays/domain';
+import { sql } from 'kysely';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { approvedShop } from '../testing/commerce.js';
 import {
@@ -19,6 +20,7 @@ import {
   uniqueEmail,
 } from '../testing/harness.js';
 import { PlatformSettingsService } from '../platform/platform-settings.service.js';
+import { NotificationsService } from '../aftercare/notifications.service.js';
 
 // Personal shopper and luxury gifting behind disabled switches (ADR-0049 section 7, migration
 // 0038). Rates come from finance settings: 6% customer fee, AED 3,000 goods limit, 10% florist
@@ -371,5 +373,77 @@ describe('personal shopper (ADR-0049 section 7)', () => {
       .where('id', '=', quote.id)
       .executeTakeFirstOrThrow();
     expect(row).toEqual({ arrangement_commission_bps: 1_000, arrangement_commission_fils: 2_000 });
+
+    // The customer chooses it: the shopper and the florist hear about it in the app, and the
+    // florist sees the arrangement, its commission and what it would receive.
+    await h
+      .http()
+      .post(`/v1/me/shopping-requests/${gift.id}/quotes/${quote.id}/accept`)
+      .set('Authorization', bearer(customer))
+      .expect(200);
+    const events = await h.db
+      .selectFrom('outbox')
+      .select(['id', 'event_type'])
+      .where(sql<boolean>`payload->>'requestId' = ${gift.id}`)
+      .execute();
+    expect(events.map((e) => e.event_type).sort()).toEqual([
+      'shopping.arrangement_confirmed',
+      'shopping.quote_accepted',
+      'shopping.quote_received',
+    ]);
+    await h.app.get(NotificationsService).dispatch(
+      10,
+      events.map((e) => e.id),
+    );
+    const notes = await h.db
+      .selectFrom('notifications')
+      .select(['user_id', 'event_type', 'link'])
+      .where('event_type', 'in', [
+        'shopping.quote_received',
+        'shopping.quote_accepted',
+        'shopping.arrangement_confirmed',
+      ])
+      .where('user_id', 'in', [customer.user.id, shopper.owner.user.id, florist.owner.user.id])
+      .execute();
+    expect(notes).toEqual(
+      expect.arrayContaining([
+        {
+          user_id: customer.user.id,
+          event_type: 'shopping.quote_received',
+          link: `/shopping/${gift.id}`,
+        },
+        {
+          user_id: shopper.owner.user.id,
+          event_type: 'shopping.quote_accepted',
+          link: `/business/${shopper.businessId}/shopper`,
+        },
+        {
+          user_id: florist.owner.user.id,
+          event_type: 'shopping.arrangement_confirmed',
+          link: `/business/${florist.businessId}/shopper`,
+        },
+      ]),
+    );
+    const floristView = businessShopperSchema.parse(
+      (
+        await h
+          .http()
+          .get(`/v1/businesses/${florist.businessId}/shopper`)
+          .set('Authorization', bearer(florist.owner))
+          .expect(200)
+      ).body,
+    );
+    expect(floristView.arrangements).toEqual([
+      expect.objectContaining({
+        quoteId: quote.id,
+        status: 'accepted',
+        giftMessage: 'Happy birthday',
+        arrangementFils: 20_000,
+        commissionBps: 1_000,
+        commissionFils: 2_000,
+        payoutFils: 18_000,
+      }),
+    ]);
+    expect(JSON.stringify(floristView.arrangements)).not.toContain(customer.email);
   });
 });

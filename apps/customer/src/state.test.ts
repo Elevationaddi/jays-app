@@ -82,6 +82,7 @@ describe('customer navigation state', () => {
           orderId,
           bookingId: null,
           ticketId: null,
+          shoppingRequestId: null,
           documentId: null,
           legalKind: null,
           bookServiceId: null,
@@ -236,6 +237,10 @@ describe('product discovery', () => {
     const id = '00000000-0000-4000-8000-0000000000aa';
     expect(actionForLink(`/products/${id}`)).toEqual({ type: 'openProduct', productId: id });
     expect(actionForLink(`/orders/${id}`)).toEqual({ type: 'openOrder', orderId: id });
+    expect(actionForLink(`/shopping/${id}`)).toEqual({
+      type: 'openShoppingRequest',
+      requestId: id,
+    });
     expect(actionForLink('/business/x/returns')).toBeNull();
     const svc = '00000000-0000-4000-8000-0000000000bb';
     expect(actionForLink(`/venues/${id}/services/${svc}`)).toEqual({

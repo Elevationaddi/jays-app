@@ -5,7 +5,7 @@ import { translator } from '../../../../lib/i18n';
 import { bookAd, cancelAd, payAd } from '../ads-actions';
 
 type Search = Promise<Record<string, string | undefined>>;
-const DONE = ['booked', 'paid', 'paymentFailed', 'canceled'] as const;
+const DONE = ['booked', 'bannerSent', 'paid', 'paymentFailed', 'canceled'] as const;
 
 /**
  * Paid placements (ADR-0049 C5b): what can be booked, the price per week or month, and the
@@ -129,6 +129,58 @@ export default async function AdsPage({
                               </select>
                             </label>
                           ) : null}
+                          {p.target === 'listing' ? (
+                            <label className="field">
+                              <span>{tr('ads.listing')}</span>
+                              <select name="listing" required>
+                                {ads.products.map((x) => (
+                                  <option key={x.id} value={`product:${x.id}`}>
+                                    {x.title[locale]}
+                                  </option>
+                                ))}
+                                {ads.services.map((x) => (
+                                  <option key={x.id} value={`service:${x.id}`}>
+                                    {x.title[locale]}
+                                  </option>
+                                ))}
+                              </select>
+                            </label>
+                          ) : null}
+                          {p.key === 'home_banner' ? (
+                            <>
+                              <p className="muted" style={{ fontSize: 13 }}>
+                                {tr('ads.bannerNote')}
+                              </p>
+                              <label className="field">
+                                <span>{tr('ads.bannerHeadlineEn')}</span>
+                                <input name="headlineEn" required minLength={3} maxLength={60} />
+                              </label>
+                              <label className="field">
+                                <span>{tr('ads.bannerHeadlineAr')}</span>
+                                <input
+                                  name="headlineAr"
+                                  dir="rtl"
+                                  required
+                                  minLength={3}
+                                  maxLength={60}
+                                />
+                              </label>
+                              <label className="field">
+                                <span>{tr('ads.bannerBodyEn')}</span>
+                                <input name="bodyEn" required minLength={3} maxLength={140} />
+                              </label>
+                              <label className="field">
+                                <span>{tr('ads.bannerBodyAr')}</span>
+                                <input
+                                  name="bodyAr"
+                                  dir="rtl"
+                                  required
+                                  minLength={3}
+                                  maxLength={140}
+                                />
+                              </label>
+                            </>
+                          ) : null}
                           {p.scope === 'category' ? (
                             <label className="field">
                               <span>{tr('ads.category')}</span>
@@ -226,6 +278,26 @@ export default async function AdsPage({
                       <span className={`badge ${phaseBadge(b.phase)}`}>
                         {tr(`ads.phase.${b.phase}`)}
                       </span>
+                      {b.reviewStatus !== 'not_required' ? (
+                        <>
+                          {' '}
+                          <span
+                            className={`badge ${b.reviewStatus === 'approved' ? 'active' : b.reviewStatus === 'awaiting' ? 'onboarding' : 'not_activated'}`}
+                          >
+                            {tr(`ads.review.${b.reviewStatus}`)}
+                          </span>
+                        </>
+                      ) : null}
+                      {b.banner ? (
+                        <div className="muted" style={{ fontSize: 13 }} dir="auto">
+                          “{b.banner.headline[locale]}” · {b.banner.body[locale]}
+                        </div>
+                      ) : null}
+                      {b.reviewStatus === 'rejected' && b.reviewReason ? (
+                        <div className="muted" style={{ fontSize: 13 }}>
+                          {tr('ads.reviewReason', { reason: b.reviewReason })}
+                        </div>
+                      ) : null}
                     </td>
                     <td data-label={tr('ads.dates')}>
                       {date.format(new Date(b.startsAt))} – {lastDay(b.endsAt)}
@@ -237,7 +309,20 @@ export default async function AdsPage({
                       {b.impressions} / {b.clicks}
                     </td>
                     <td>
-                      {b.status === 'pending' && canBook ? (
+                      {b.status === 'pending' && canBook && b.reviewStatus === 'awaiting' ? (
+                        <div className="row" style={{ gap: 8 }}>
+                          <span className="muted" style={{ fontSize: 13 }}>
+                            {tr('ads.awaitingReview')}
+                          </span>
+                          <form action={cancelAd}>
+                            <input type="hidden" name="businessId" value={businessId} />
+                            <input type="hidden" name="bookingId" value={b.id} />
+                            <button type="submit" className="btn secondary">
+                              {tr('ads.cancel')}
+                            </button>
+                          </form>
+                        </div>
+                      ) : b.status === 'pending' && canBook ? (
                         <div className="row" style={{ gap: 8 }}>
                           <form action={payAd}>
                             <input type="hidden" name="businessId" value={businessId} />

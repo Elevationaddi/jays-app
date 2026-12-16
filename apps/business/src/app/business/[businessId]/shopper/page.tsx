@@ -214,6 +214,69 @@ export default async function ShopperPage({
         )}
       </section>
 
+      {view.giftPartner?.status === 'approved' || view.arrangements.length > 0 ? (
+        <section
+          className="card"
+          aria-labelledby="shopper-arrangements"
+          style={{ marginBottom: 16 }}
+        >
+          <h2 id="shopper-arrangements">{tr('shopper.arrangements')}</h2>
+          <p className="muted" style={{ fontSize: 13 }}>
+            {tr('shopper.arrangementsIntro')}
+          </p>
+          {view.arrangements.length === 0 ? (
+            <p className="muted">{tr('shopper.noArrangements')}</p>
+          ) : (
+            <div className="table-wrap">
+              <table className="cards">
+                <thead>
+                  <tr>
+                    <th>{tr('shopper.arr.request')}</th>
+                    <th>{tr('shopper.arr.shopper')}</th>
+                    <th>{tr('shopper.arr.neededBy')}</th>
+                    <th>{tr('shopper.arrangement')}</th>
+                    <th>{tr('shopper.arr.commission')}</th>
+                    <th>{tr('shopper.arr.payout')}</th>
+                    <th>{tr('shopper.arr.status')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {view.arrangements.map((a) => (
+                    <tr key={a.quoteId}>
+                      <td data-label={tr('shopper.arr.request')}>
+                        <strong>{a.title}</strong> · {a.emirateCode}
+                        <div className="muted" dir="auto" style={{ fontSize: 13 }}>
+                          {a.details}
+                        </div>
+                        {a.giftMessage ? (
+                          <div className="muted" dir="auto" style={{ fontSize: 13 }}>
+                            “{a.giftMessage}”
+                          </div>
+                        ) : null}
+                      </td>
+                      <td data-label={tr('shopper.arr.shopper')}>{a.shopper[locale]}</td>
+                      <td data-label={tr('shopper.arr.neededBy')}>
+                        {a.neededBy ? date.format(new Date(`${a.neededBy}T12:00:00Z`)) : '—'}
+                      </td>
+                      <td data-label={tr('shopper.arrangement')}>
+                        {money(a.arrangementFils, locale)}
+                      </td>
+                      <td data-label={tr('shopper.arr.commission')}>
+                        {money(a.commissionFils, locale)} ({a.commissionBps / 100}%)
+                      </td>
+                      <td data-label={tr('shopper.arr.payout')}>{money(a.payoutFils, locale)}</td>
+                      <td data-label={tr('shopper.arr.status')}>
+                        <span className="badge">{tr(`shopper.quote.${a.status}`)}</span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ) : null}
+
       {canQuote ? (
         <section className="card" aria-labelledby="shopper-requests">
           <h2 id="shopper-requests">{tr('shopper.requests')}</h2>

@@ -87,3 +87,24 @@ export async function setStatus(f: FormData) {
   }
   redirect('/admin/monetization?saved=1');
 }
+
+/** Approves or rejects the words of a Custom Homepage Banner (promotions.manage). */
+export async function reviewAdBanner(f: FormData) {
+  const bookingId = str(f, 'bookingId');
+  const decision = str(f, 'decision');
+  const reason = str(f, 'reason');
+  if (
+    !/^[0-9a-f-]{36}$/i.test(bookingId) ||
+    (decision !== 'approve' && decision !== 'reject') ||
+    reason.length < 3
+  ) {
+    redirect('/admin/monetization/ads?error=VALIDATION_FAILED');
+  }
+  try {
+    await (await serverApi()).adminReviewAdBanner(bookingId, { decision, reason });
+  } catch (error) {
+    const code = error instanceof ApiClientError ? error.code : 'INTERNAL';
+    redirect(`/admin/monetization/ads?error=${encodeURIComponent(code)}`);
+  }
+  redirect(`/admin/monetization/ads?done=${decision === 'approve' ? 'approved' : 'rejected'}`);
+}

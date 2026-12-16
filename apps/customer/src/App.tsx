@@ -37,6 +37,11 @@ import { SearchScreen } from './screens/SearchScreen';
 import { ServiceSearchScreen } from './screens/ServiceSearchScreen';
 import { StoreScreen } from './screens/StoreScreen';
 import { NewTicketScreen, SupportScreen, TicketScreen } from './screens/SupportScreens';
+import {
+  NewShoppingScreen,
+  ShoppingRequestScreen,
+  ShoppingScreen,
+} from './screens/ShoppingScreens';
 import { VerifyScreen } from './screens/VerifyScreen';
 import { WelcomeScreen } from './screens/WelcomeScreen';
 import { WishlistScreen } from './screens/WishlistScreen';
@@ -317,6 +322,12 @@ export function App() {
         return <NewTicketScreen />;
       case '/support/detail':
         return <TicketScreen />;
+      case '/shopping':
+        return <ShoppingScreen />;
+      case '/shopping/new':
+        return <NewShoppingScreen />;
+      case '/shopping/detail':
+        return <ShoppingRequestScreen />;
       case '/documents/detail':
         return <DocumentScreen />;
       case '/notifications':

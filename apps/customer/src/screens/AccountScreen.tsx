@@ -10,6 +10,7 @@ import {
   Shield,
   ShieldCheck,
   Store,
+  ShoppingBag,
 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -19,6 +20,7 @@ import { DISPLAY, Text } from '../components/Text';
 import { Screen } from '../components/ui';
 import { useApp } from '../context';
 import { FALLBACK_EMIRATES } from '../location';
+import { useShopperSwitches } from './ShoppingScreens';
 
 /**
  * /account (C-16, approved JOIE layout): profile card with initials, order and appointment
@@ -28,6 +30,7 @@ import { FALLBACK_EMIRATES } from '../location';
 export function AccountScreen() {
   const { state, api, dispatch, tr, signOut } = useApp();
   const user = state.session?.user;
+  const switches = useShopperSwitches();
   const [unread, setUnread] = useState(0);
   const [counts, setCounts] = useState<{ orders: string; bookings: string } | null>(null);
   useEffect(() => {
@@ -149,6 +152,13 @@ export function AccountScreen() {
               badge={unread}
               onPress={() => dispatch({ type: 'navigate', route: '/notifications' })}
             />
+            {switches?.shopper ? (
+              <ListRow
+                icon={ShoppingBag}
+                label={tr('ps.title')}
+                onPress={() => dispatch({ type: 'navigate', route: '/shopping' })}
+              />
+            ) : null}
             <ListRow
               icon={LifeBuoy}
               label={tr('joie.account.support')}

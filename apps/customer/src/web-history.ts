@@ -15,6 +15,7 @@ export interface NavSnapshot {
   orderId: string | null;
   bookingId: string | null;
   ticketId: string | null;
+  shoppingRequestId: string | null;
   documentId: string | null;
   legalKind: string | null;
   bookServiceId: string | null;
@@ -55,6 +56,9 @@ export const KNOWN_ROUTES: readonly Route[] = [
   '/support',
   '/support/new',
   '/support/detail',
+  '/shopping',
+  '/shopping/new',
+  '/shopping/detail',
   '/documents/detail',
   '/notifications',
   '/privacy',
@@ -77,6 +81,7 @@ export function snapshotOf(state: AppState): NavSnapshot {
     orderId: state.route === '/orders/detail' ? state.orderId : null,
     bookingId: state.route === '/appointments/detail' ? state.bookingId : null,
     ticketId: state.route === '/support/detail' ? state.ticketId : null,
+    shoppingRequestId: state.route === '/shopping/detail' ? state.shoppingRequestId : null,
     documentId: state.route === '/documents/detail' ? state.documentId : null,
     legalKind: state.route === '/legal/detail' ? state.legalKind : null,
     bookServiceId: state.route === '/services/book' ? state.bookServiceId : null,
@@ -104,6 +109,7 @@ export function pathOf(nav: NavSnapshot): string | null {
     ['order', nav.orderId],
     ['booking', nav.bookingId],
     ['ticket', nav.ticketId],
+    ['request', nav.shoppingRequestId],
     ['document', nav.documentId],
     ['legal', nav.legalKind],
     ['service', nav.bookServiceId],
@@ -149,6 +155,7 @@ export function snapshotFromPath(pathname: string, search: string): NavSnapshot 
     orderId: id('order'),
     bookingId: id('booking'),
     ticketId: id('ticket'),
+    shoppingRequestId: id('request'),
     documentId: id('document'),
     legalKind: kind && KIND.test(kind) ? kind : null,
     bookServiceId: id('service'),
@@ -160,6 +167,7 @@ export function snapshotFromPath(pathname: string, search: string): NavSnapshot 
     '/orders/detail': 'orderId',
     '/appointments/detail': 'bookingId',
     '/support/detail': 'ticketId',
+    '/shopping/detail': 'shoppingRequestId',
     '/documents/detail': 'documentId',
     '/legal/detail': 'legalKind',
     '/services/book': 'bookServiceId',
@@ -188,6 +196,7 @@ export function applySnapshot(state: AppState, nav: NavSnapshot): AppState {
     orderId: nav.orderId ?? state.orderId,
     bookingId: nav.bookingId ?? state.bookingId,
     ticketId: nav.ticketId ?? state.ticketId,
+    shoppingRequestId: nav.shoppingRequestId ?? state.shoppingRequestId,
     documentId: nav.documentId ?? state.documentId,
     legalKind: nav.legalKind ?? state.legalKind,
     bookServiceId: nav.bookServiceId ?? state.bookServiceId,

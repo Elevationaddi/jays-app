@@ -212,6 +212,10 @@ export function errorMessageKey(code: string | undefined): MessageKey | null {
       return 'ads.error.notCancelable';
     case 'TOO_MANY_UNITS':
       return 'ads.error.tooMany';
+    case 'BANNER_REQUIRED':
+      return 'ads.error.banner';
+    case 'AD_AWAITING_REVIEW':
+      return 'ads.awaitingReview';
     case 'GOODS_LIMIT':
       return 'shopper.error.goodsLimit';
     case 'FLORIST_REQUIRED':
