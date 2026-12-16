@@ -15,6 +15,8 @@ import {
   adminAdsSchema,
   bookAdInputSchema,
   businessAdsSchema,
+  platformRevenueSchema,
+  revenueQuerySchema,
   sponsoredListSchema,
   sponsoredQuerySchema,
 } from '@jays/contracts';
@@ -39,6 +41,7 @@ import {
   ZodQuery,
 } from '../common/zod.js';
 import { AdsService } from './ads.service.js';
+import { RevenueService } from './revenue.service.js';
 
 const businessParam = ApiParam({ name: 'businessId', format: 'uuid' });
 
@@ -154,5 +157,28 @@ export class AdminAdsController {
   @ApiErrors(401, 403)
   list() {
     return this.ads.adminList();
+  }
+}
+
+/** Platform revenue analytics (ADR-0049 section 8, C6). */
+@ApiTags('admin-billing')
+@ApiBearerAuth()
+@UseGuards(AdminAuthGuard)
+@Controller('admin/billing/revenue')
+export class AdminRevenueController {
+  constructor(@Inject(RevenueService) private readonly revenue: RevenueService) {}
+
+  @Get()
+  @RequirePlatformCapability('finance.view')
+  @ApiOperation({
+    summary: 'Revenue by stream (commission, service fee, plans and add-ons, placements)',
+    description:
+      'Earned revenue from the ledger, collections from paid JOIE invoices, deferred revenue, subscriptions, recurring value at list prices, add-ons and placements. Simulated money on staging.',
+  })
+  @ApiZodQuery(revenueQuerySchema)
+  @ApiZodResponse(200, platformRevenueSchema, 'Revenue.')
+  @ApiErrors(400, 401, 403)
+  get(@ZodQuery(revenueQuerySchema) query: z.infer<typeof revenueQuerySchema>) {
+    return this.revenue.revenue(query);
   }
 }
