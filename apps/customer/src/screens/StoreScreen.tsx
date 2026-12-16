@@ -68,7 +68,11 @@ export function StoreScreen() {
       <Screen bleed>
         <Cover onBack={back} height={200} />
         {store === 'loading' ? (
-          <View style={{ padding: 20, gap: 10 }} accessibilityLabel={tr('common.loading')}>
+          <View
+            role="progressbar"
+            style={{ padding: 20, gap: 10 }}
+            accessibilityLabel={tr('common.loading')}
+          >
             <Skeleton style={{ height: 30, width: '70%' }} />
             <Skeleton style={{ height: 14, width: '50%' }} />
             <Skeleton style={{ height: 14, width: '90%' }} />

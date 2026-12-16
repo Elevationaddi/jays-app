@@ -179,7 +179,7 @@ export function ProductScreen() {
       <Screen bleed>
         <BackHeader onBack={back} />
         {product === 'loading' ? (
-          <View accessibilityLabel={tr('common.loading')}>
+          <View role="progressbar" accessibilityLabel={tr('common.loading')}>
             <Skeleton style={{ width: '100%', aspectRatio: 390 / 420, maxHeight: 560 }} />
             <View style={{ padding: 20, gap: 10 }}>
               <Skeleton style={{ height: 14, width: '40%' }} />

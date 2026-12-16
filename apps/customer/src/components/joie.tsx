@@ -612,7 +612,11 @@ export function Skeleton({ style }: { style?: ViewStyle }) {
 export function SkeletonList() {
   const { tr } = useApp();
   return (
-    <View accessibilityLabel={tr('common.loading')} style={{ gap: 16, paddingHorizontal: G }}>
+    <View
+      role="progressbar"
+      accessibilityLabel={tr('common.loading')}
+      style={{ gap: 16, paddingHorizontal: G }}
+    >
       <View style={{ flexDirection: 'row', gap: 16 }}>
         <Skeleton style={{ flex: 1, aspectRatio: 4 / 5 }} />
         <Skeleton style={{ flex: 1, aspectRatio: 4 / 5 }} />

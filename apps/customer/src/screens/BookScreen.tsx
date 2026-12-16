@@ -343,7 +343,7 @@ export function BookScreen() {
   if (venue === 'loading') {
     return (
       <Screen bleed>
-        <View style={styles.pad} accessibilityLabel={tr('common.loading')}>
+        <View role="progressbar" style={styles.pad} accessibilityLabel={tr('common.loading')}>
           <Skeleton style={{ height: 28, width: '70%' }} />
           <Skeleton style={{ height: 14, width: '40%', marginTop: 8 }} />
           <Skeleton style={{ height: 64, marginTop: 24 }} />

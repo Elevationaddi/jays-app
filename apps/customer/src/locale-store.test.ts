@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 vi.mock('react-native', () => ({ Platform: { OS: 'web' } }));
 
-const { savedLocale, saveLocale } = await import('./locale-store');
+const { applyDocumentLocale, savedLocale, saveLocale } = await import('./locale-store');
 
 describe('language kept in the browser (QA F-BUG-002)', () => {
   beforeEach(() => {
@@ -40,5 +40,17 @@ describe('language kept in the browser (QA F-BUG-002)', () => {
     };
     expect(savedLocale()).toBeNull();
     expect(() => saveLocale('ar')).not.toThrow();
+  });
+});
+
+describe('page language and direction follow the app (QA F-BUG-019)', () => {
+  it('sets lang and dir on the document', () => {
+    const root = { lang: 'en', dir: '' };
+    (globalThis as { document?: unknown }).document = { documentElement: root };
+    applyDocumentLocale('ar');
+    expect(root).toEqual({ lang: 'ar', dir: 'rtl' });
+    applyDocumentLocale('en');
+    expect(root).toEqual({ lang: 'en', dir: 'ltr' });
+    delete (globalThis as { document?: unknown }).document;
   });
 });
