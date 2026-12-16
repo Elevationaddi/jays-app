@@ -20,15 +20,18 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { totp } from '../demo-portal/totp.mjs';
 
+import { HOSTED, URLS, enterPersona, hostedContext } from './hosted-auth.mjs';
+
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const OUT = process.argv[2] ?? '/tmp/qa-scan';
 const BIZ = process.env.BIZ_URL ?? 'http://localhost:3001';
 const ADMIN = process.env.ADMIN_URL ?? 'http://localhost:3002';
-const CREDS = JSON.parse(
-  readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'),
-).accounts;
+const CREDS = HOSTED
+  ? []
+  : JSON.parse(readFileSync(process.env.CREDENTIALS ?? 'apps/api/demo-credentials.json', 'utf8'))
+      .accounts;
 const MAX_PAGES = Number(process.env.MAX_PAGES ?? 60);
 const LANGS = (process.env.LANGS ?? 'en,ar').split(',');
 const AXE = readFileSync(
@@ -46,14 +49,26 @@ const DEFAULT_PERSONAS = [
   pick('business:hybrid'),
   pick('admin:superadmin'),
 ].filter(Boolean);
-const personas = process.env.PERSONAS
-  ? process.env.PERSONAS.split(',').map((e) => CREDS.find((c) => c.email === e))
-  : DEFAULT_PERSONAS;
+// Hosted: demo portal persona keys (business_product, business_service, business_hybrid, admin).
+const personas = HOSTED
+  ? (process.env.PERSONAS ?? 'business_product,business_service,business_hybrid,admin')
+      .split(',')
+      .map((key) => ({ role: key, email: '', key }))
+  : process.env.PERSONAS
+    ? process.env.PERSONAS.split(',').map((e) => CREDS.find((c) => c.email === e))
+    : DEFAULT_PERSONAS;
 
 mkdirSync(OUT, { recursive: true });
 const results = [];
 
 async function signIn(context, persona) {
+  if (HOSTED) {
+    const p = await context.newPage();
+    const { base, path } = await enterPersona(p, persona.key);
+    await p.close();
+    const admin = base === new URL(URLS.admin).origin;
+    return { base, start: path, prefix: admin ? '/admin/' : '/business/' };
+  }
   const p = await context.newPage();
   if (persona.role.startsWith('admin')) {
     await p.goto(`${ADMIN}/sign-in`);
@@ -98,6 +113,8 @@ function layoutProbe(phone) {
     if (r.width === 0 || r.height === 0) continue;
     const s = getComputedStyle(el);
     if (s.visibility === 'hidden' || s.position === 'fixed') continue;
+    // Content of a closed <details> (the staging demo switcher) keeps a box but is not shown.
+    if (el.closest('details:not([open])') && !el.closest('summary')) continue;
     if ((r.right > vw + 1 || r.left < -1) && !scrollsSideways(el)) {
       if (issues.offscreen.length < 8) issues.offscreen.push(label(el));
     }
@@ -144,7 +161,9 @@ function latinProbe() {
 }
 
 async function scanPersona(browser, persona) {
-  const context = await browser.newContext({ extraHTTPHeaders: EXTRA });
+  const context = HOSTED
+    ? await hostedContext(browser)
+    : await browser.newContext({ extraHTTPHeaders: EXTRA });
   const { base, start, prefix } = await signIn(context, persona);
   const page = await context.newPage();
   const consoleErrors = [];
@@ -178,7 +197,8 @@ async function scanPersona(browser, persona) {
     pages.push(u);
     const links = await page.$$eval('a[href]', (as) => as.map((a) => a.getAttribute('href')));
     for (const l of links) {
-      if (!l || !l.startsWith(prefix) || /sign-out|logout|export|download|\.csv/.test(l)) continue;
+      if (!l || !l.startsWith(prefix) || /sign-out|logout|export|download|\.csv|\/demo/.test(l))
+        continue;
       queue.push(l.split('#')[0]);
     }
   }
