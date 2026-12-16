@@ -58,7 +58,49 @@ describe('signed URL redaction', () => {
     expect(JSON.stringify(unsub)).not.toContain('abc.def');
   });
 
+  it('never changes the live request it is given', () => {
+    // pino-http hands the serializer the live query and params objects; the controller reads them
+    // after any log line written during the request.
+    const query = { code: 'HOSTED-ABC123', businessId: 'b1' };
+    const headers = { 'user-agent': 'fictional-agent', authorization: 'Bearer fictional' };
+    const live = { url: '/v1/promo-codes/check?code=HOSTED-ABC123', query, headers };
+    const out = serializeRequest(live);
+    expect(out.query).toEqual({ code: '[redacted]', businessId: 'b1' });
+    expect(live.query).toBe(query);
+    expect(query.code).toBe('HOSTED-ABC123');
+    expect(live.url).toBe('/v1/promo-codes/check?code=HOSTED-ABC123');
+    expect(live.headers).toBe(headers);
+    expect(headers.authorization).toBe('Bearer fictional');
+  });
+
   it('redacts the staging access header', () => {
     expect(REDACT_PATHS).toContain('req.headers["x-staging-access"]');
+  });
+
+  it('keeps only an allowlist of request headers', () => {
+    const req = serializeRequest({
+      url: '/v1/staging/demo-portal/reset',
+      headers: {
+        'user-agent': 'fictional-agent',
+        'x-demo-portal-secret': 'fictional-portal-secret',
+        'x-demo-portal-session': 'fictional-portal-session',
+        'x-vercel-oidc-token': 'fictional.oidc.token',
+        'x-vercel-proxy-signature': 'Bearer fictional-signature',
+        forwarded: 'for=1.2.3.4;sig=fictional-forwarded-sig',
+        'x-staging-access': 'fictional-staging-token',
+      },
+    });
+    const out = JSON.stringify(req);
+    for (const value of [
+      'fictional-portal-secret',
+      'fictional-portal-session',
+      'fictional.oidc.token',
+      'fictional-signature',
+      'fictional-forwarded-sig',
+      'fictional-staging-token',
+    ]) {
+      expect(out).not.toContain(value);
+    }
+    expect(req.headers).toEqual({ 'user-agent': 'fictional-agent' });
   });
 });

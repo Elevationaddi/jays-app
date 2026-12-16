@@ -5,6 +5,16 @@
 //                                              (created for the run, revoked afterwards)
 //   OPERATOR_LABEL                             portal operator to create (default "Claude verification")
 //   REMOVE_OPERATOR=1                          remove that operator at the end (default on)
+//   OPERATOR_SECRET_FILE                       keep the operator's authenticator secret in this
+//                                              file (mode 0600, never committed) and sign in with
+//                                              it on later runs instead of first-time set-up
+//   ENROLL_URL                                 a one-time tester enrolment link: enrol with it
+//                                              (secret kept in OPERATOR_SECRET_FILE), then sign in
+//   OPERATOR_SECRET                            the kept secret itself (instead of the file)
+//   INVITE_LABEL                               after signing in, add a tester with this name and
+//                                              print their one-time enrolment link
+//   RESET=1                                    run the protected reset even when data exists
+//   SETUP_ONLY=1                               stop after sign-in, invite and reset
 //
 // It needs an empty operator list (first-time set-up), enrols an operator with a computed TOTP
 // code, loads demo data if the database has none, opens every persona on a laptop and a phone
@@ -22,6 +32,18 @@ const WEB = process.env.WEB_URL ?? 'https://jays-staging-web.vercel.app';
 const API = process.env.API_URL ?? 'https://jays-staging-api.vercel.app/v1';
 const LABEL = process.env.OPERATOR_LABEL ?? 'Claude verification';
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
+// SHOTS=<dir> saves a JPEG of every page the run lands on (persona landing pages and tabs).
+const SHOTS = process.env.SHOTS ?? null;
+let shotPrefix = '';
+async function shot(p, name) {
+  if (!SHOTS) return;
+  const { mkdir } = await import('node:fs/promises');
+  await mkdir(SHOTS, { recursive: true });
+  const slug = `${shotPrefix}${name}`.replace(/[^a-z0-9_-]+/gi, '-').replace(/-+$/, '');
+  await p
+    .screenshot({ path: `${SHOTS}/${slug}.jpg`, type: 'jpeg', quality: 60, fullPage: false })
+    .catch(() => null);
+}
 
 const bypass = {
   [new URL(PORTAL).host]: process.env.BYPASS_ADMIN,
@@ -39,17 +61,42 @@ const ERROR_TEXT =
   /application error|something went wrong|could not be found|unexpected error|internal server error|staging backend unavailable/i;
 
 async function withBypass(context) {
-  await context.route('**/*', (route) => {
-    const host = new URL(route.request().url()).host;
-    const secret = bypass[host];
-    if (!secret) return route.continue();
-    return route.continue({
-      headers: { ...route.request().headers(), 'x-vercel-protection-bypass': secret },
-    });
-  });
+  // Only our own hosts are intercepted: intercepting every request (third-party scripts too)
+  // made navigations time out from a Vercel Sandbox.
+  await context.route(
+    (url) => Boolean(bypass[url.host]),
+    (route) => {
+      const secret = bypass[new URL(route.request().url()).host];
+      return route.continue({
+        headers: { ...route.request().headers(), 'x-vercel-protection-bypass': secret },
+      });
+    },
+  );
+  // Redirects between the apps (portal -> app handoff) are not intercepted, so each host also
+  // gets Vercel's bypass cookie up front.
+  const warm = await context.newPage();
+  for (const [host, secret] of Object.entries(bypass)) {
+    if (!secret) continue;
+    await warm
+      .goto(
+        `https://${host}/robots.txt?x-vercel-protection-bypass=${secret}&x-vercel-set-bypass-cookie=samesitenone`,
+      )
+      .catch(() => null);
+  }
+  await warm.close();
 }
 
 const browser = await chromium.launch();
+// Cold starts on Hobby can take longer than Playwright's 30 s default.
+{
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const c = await newContext(opts);
+    c.setDefaultNavigationTimeout(90_000);
+    c.setDefaultTimeout(60_000);
+    return c;
+  };
+}
 
 // 1. Without Vercel sign-in nothing is served (portal, business portal, customer app).
 {
@@ -75,11 +122,14 @@ const browser = await chromium.launch();
     );
   }
   // The API refuses requests without the staging access header, and bogus handoff codes.
-  const api = await ctx.request.get(`${API}/staging/demo-portal/state`);
+  // Plain fetch: Playwright's request context has hung on this call from a Vercel Sandbox.
+  const api = await fetch(`${API}/staging/demo-portal/state`, {
+    signal: AbortSignal.timeout(60_000),
+  });
   check(
     'API refuses requests without the staging access header',
-    api.status() === 401,
-    String(api.status()),
+    api.status === 401,
+    String(api.status),
   );
   await ctx.close();
 }
@@ -119,7 +169,29 @@ const page = await ctx.newPage();
 await page.goto(`${PORTAL}/`);
 check('Portal address opens the portal', /\/demo-portal/.test(page.url()), page.url());
 let secret;
-if (
+const SECRET_FILE = process.env.OPERATOR_SECRET_FILE ?? null;
+const { readFile, writeFile } = await import('node:fs/promises');
+let saved =
+  process.env.OPERATOR_SECRET ??
+  (SECRET_FILE ? await readFile(SECRET_FILE, 'utf8').catch(() => null) : null);
+if (process.env.ENROLL_URL) {
+  await page.goto(process.env.ENROLL_URL, { waitUntil: 'networkidle' });
+  saved = (await page.textContent('.secret'))?.replace(/\s+/g, '') ?? null;
+  if (!saved) throw new Error('enrolment link did not show a secret');
+  await page.fill('#code', await freshTotp(saved));
+  await page.getByRole('button', { name: 'Confirm and sign in' }).click();
+  await page.waitForURL(/\/demo-portal(\?|$)/);
+  if (SECRET_FILE) await writeFile(SECRET_FILE, saved, { mode: 0o600 });
+  check('Tester enrolment through a one-time link', true, LABEL);
+  await page.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
+}
+const alreadyIn = await page
+  .locator('#operators')
+  .isVisible()
+  .catch(() => false);
+if (alreadyIn) {
+  secret = saved?.trim();
+} else if (
   await page
     .getByRole('heading', { name: 'First-time set-up' })
     .isVisible()
@@ -132,7 +204,23 @@ if (
   await page.fill('#code', await freshTotp(secret));
   await page.getByRole('button', { name: 'Confirm and sign in' }).click();
   await page.waitForURL(/\/demo-portal(\?|$)/);
+  if (SECRET_FILE) await writeFile(SECRET_FILE, secret, { mode: 0o600 });
   check('First-time set-up and authenticator enrolment', true, LABEL);
+} else if (saved) {
+  secret = saved.trim();
+  await page.fill('#label', LABEL);
+  await page.fill('#code', await freshTotp(secret));
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await page.waitForLoadState('networkidle');
+  const inPortal = await page
+    .locator('#operators')
+    .isVisible()
+    .catch(() => false);
+  check('Sign-in with the authenticator code of the kept verification operator', inPortal);
+  if (!inPortal) {
+    console.log(JSON.stringify(report));
+    process.exit(1);
+  }
 } else {
   check(
     'First-time set-up available',
@@ -141,6 +229,16 @@ if (
   );
   console.log(JSON.stringify(report));
   process.exit(1);
+}
+
+if (process.env.INVITE_LABEL) {
+  await page.goto(`${PORTAL}/demo-portal#operators`, { waitUntil: 'networkidle' });
+  await page.fill('#new-label', process.env.INVITE_LABEL);
+  await page.getByRole('button', { name: 'Add tester' }).click();
+  await page.waitForURL(/invite=/);
+  const link = (await page.locator('#operators .secret').textContent())?.trim();
+  console.log(`INVITE ${link}`);
+  check('Tester invited with a one-time enrolment link', Boolean(link), process.env.INVITE_LABEL);
 }
 
 // A wrong code is refused (and the right one, already used, is not replayed).
@@ -163,11 +261,13 @@ if (
 
 // 4. Demo data.
 if (
-  await page
+  process.env.RESET === '1' ||
+  (await page
     .getByText('The staging database has no demo data yet')
     .isVisible()
-    .catch(() => false)
+    .catch(() => false))
 ) {
+  await page.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
   await page.fill('#confirm', 'reset-demo-data');
   const started = Date.now();
   await page.getByRole('button', { name: 'Reset demo data' }).click();
@@ -183,6 +283,7 @@ if (
     .catch(() => '');
   console.log(`reset: ${outcome}`);
   await page.goto(`${PORTAL}/demo-portal`);
+  await shot(page, 'portal-after-reset');
   const loaded = !(await page.getByText('The staging database has no demo data yet').isVisible());
   check(
     'Protected reset loads the demo marketplace on hosted staging',
@@ -192,14 +293,27 @@ if (
 } else {
   check('Demo data already loaded', true);
 }
+await shot(page, 'portal-home');
+if (process.env.SETUP_ONLY === '1') {
+  console.log(JSON.stringify(report));
+  await browser.close();
+  process.exit(0);
+}
 
 // 5. Every persona, on a laptop and a phone.
 async function visit(p, url) {
   const res = await p.goto(url, { waitUntil: 'networkidle', timeout: 60_000 }).catch((e) => e);
   await p.waitForTimeout(800);
-  const body = (await p.textContent('body').catch(() => '')) ?? '';
+  await shot(p, new URL(url).pathname.replace(/\/business\/[0-9a-f-]{36}/, '') || 'home');
+  // Visible text only: textContent also holds the page's inline scripts (translation strings).
+  const body = (await p.innerText('body').catch(() => '')) ?? '';
   const status = res instanceof Error ? 0 : (res?.status() ?? 0);
-  return { ok: status > 0 && status < 400 && !ERROR_TEXT.test(body), status, body };
+  const bad = body.match(ERROR_TEXT)?.[0];
+  return {
+    ok: status > 0 && status < 400 && !bad,
+    status: bad ? `${status} "${bad}"` : status,
+    body,
+  };
 }
 
 async function crawlLinks(p, origin, limit = 30) {
@@ -251,7 +365,9 @@ for (const [label, device] of [
       await p.waitForURL((u) => u.origin === new URL(appUrl).origin, { timeout: 60_000 });
       await p.waitForLoadState('networkidle');
       await p.waitForTimeout(2500);
-      const body = (await p.textContent('body')) ?? '';
+      shotPrefix = `${label}-${persona}-`;
+      await shot(p, 'landing');
+      const body = (await p.innerText('body')) ?? '';
       const url = new URL(p.url());
       let ok = !ERROR_TEXT.test(body);
       let detail = url.pathname;
@@ -331,6 +447,56 @@ for (const [label, device] of [
     );
   }
   await dctx.close();
+}
+
+// 5b. Arabic: each app opens right-to-left in Arabic, on a phone.
+if (!ONLY || ONLY.includes('arabic')) {
+  const actx = await browser.newContext({ ...devices['iPhone 13'], locale: 'ar-AE' });
+  await withBypass(actx);
+  await actx.addCookies(await ctx.cookies(PORTAL));
+  const p = await actx.newPage();
+  for (const [persona, appUrl] of [
+    ['customer', WEB],
+    ['business_hybrid', BUSINESS],
+    ['admin', ADMIN],
+  ]) {
+    try {
+      await p.goto(`${PORTAL}/demo-portal`, { waitUntil: 'networkidle' });
+      await p.click(`a.demo-tile[href="/demo-portal/go/${persona}"]`);
+      await p.waitForURL((u) => u.origin === new URL(appUrl).origin, { timeout: 60_000 });
+      await p.waitForLoadState('networkidle');
+      await p.waitForTimeout(2500);
+      shotPrefix = `arabic-${persona}-`;
+      await shot(p, 'landing');
+      const dir = await p.evaluate(() => {
+        const rtl = (el) => el && getComputedStyle(el).direction === 'rtl';
+        // The customer app (React Native Web) mirrors each row itself and sets right-to-left
+        // per text element rather than on the document.
+        return (
+          document.documentElement.dir === 'rtl' ||
+          rtl(document.body) ||
+          [...document.querySelectorAll('[dir="rtl"], div, span')].some(
+            (el) => rtl(el) && /[\u0600-\u06FF]/.test(el.textContent ?? ''),
+          )
+        );
+      });
+      const body = (await p.innerText('body')) ?? '';
+      const arabic = /[\u0600-\u06FF]{3,}/.test(body);
+      check(
+        `Arabic, right to left: ${persona} (phone)`,
+        dir && arabic && !ERROR_TEXT.test(body),
+        `${dir ? 'rtl' : 'ltr'}; ${arabic ? 'Arabic text' : 'no Arabic text'}`,
+      );
+    } catch (error) {
+      check(
+        `Arabic, right to left: ${persona} (phone)`,
+        false,
+        error instanceof Error ? error.message.split('\n')[0] : String(error),
+      );
+    }
+  }
+  shotPrefix = '';
+  await actx.close();
 }
 
 // 6. Cross-role flows through the API with the same one-time codes the portal issues.

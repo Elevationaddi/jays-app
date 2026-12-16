@@ -17,6 +17,9 @@ export const REDACT_PATHS = [
   'req.headers["x-psp-signature"]',
   // Private staging access token (ADR-0035).
   'req.headers["x-staging-access"]',
+  // Demo portal secret and operator session (ADR-0050).
+  'req.headers["x-demo-portal-secret"]',
+  'req.headers["x-demo-portal-session"]',
   'res.headers["set-cookie"]',
   '*.password',
   '*.otp',
@@ -53,26 +56,59 @@ export function redactUrl(url: string): string {
   return `${safePath}?${safeQuery}`;
 }
 
+/**
+ * The only request headers the HTTP logger keeps. Everything else is dropped rather than
+ * redacted: platform headers carry signed tokens (x-vercel-oidc-token, x-vercel-proxy-signature,
+ * forwarded) and new secret headers must never reach the logs by default. Dropping them also keeps
+ * each line short enough for the hosting log viewer, which cuts long lines.
+ */
+export const LOGGED_HEADERS = [
+  'user-agent',
+  'content-type',
+  'content-length',
+  'accept-language',
+  'origin',
+  'x-request-id',
+  'x-vercel-id',
+] as const;
+
 interface SerializedRequest {
   url?: string;
+  headers?: Record<string, unknown>;
   query?: Record<string, unknown>;
   params?: Record<string, unknown>;
 }
 
-/** pino-http request serializer: the URL, parsed query and route params without secrets. */
+/**
+ * pino-http request serializer: the URL, parsed query and route params without secrets.
+ *
+ * Returns a new object and never writes to `req`: the serializer is handed the live request's
+ * headers, query and params, and any log line written while the request runs would otherwise
+ * hand the controller "[redacted]" instead of the caller's ?code= or ?token= (seen on hosted
+ * staging as GET /promo-codes/check answering NOT_FOUND).
+ */
 export function serializeRequest<T extends SerializedRequest>(req: T): T {
-  if (typeof req.url === 'string') req.url = redactUrl(req.url);
-  for (const bag of [req.query, req.params]) {
-    if (!bag || typeof bag !== 'object') continue;
-    for (const name of Object.keys(bag)) {
-      if (SECRET_QUERY.test(name)) bag[name] = '[redacted]';
+  const out = { ...req };
+  if (typeof req.url === 'string') out.url = redactUrl(req.url);
+  if (req.headers && typeof req.headers === 'object') {
+    const kept: Record<string, unknown> = {};
+    for (const name of LOGGED_HEADERS) {
+      if (req.headers[name] !== undefined) kept[name] = req.headers[name];
     }
+    out.headers = kept;
   }
   // Route params of the storage route hold the signed token under a wildcard or "token".
-  if (req.url?.includes('/storage/objects/') && req.params) {
-    for (const name of Object.keys(req.params)) req.params[name] = '[redacted]';
+  const storage = req.url?.includes('/storage/objects/') ?? false;
+  for (const key of ['query', 'params'] as const) {
+    const bag = req[key];
+    if (!bag || typeof bag !== 'object') continue;
+    const copy: Record<string, unknown> = {};
+    for (const [name, value] of Object.entries(bag)) {
+      copy[name] = SECRET_QUERY.test(name) || (key === 'params' && storage) ? '[redacted]' : value;
+    }
+    out[key] = copy;
   }
-  return req;
+  return out;
 }
 
 export function loggerParams(env: Pick<ApiEnv, 'LOG_LEVEL' | 'APP_ENV'>): Params {

@@ -107,6 +107,20 @@ export async function runDemoLoad(input: DemoLoadInput): Promise<DemoLoadResult>
   }
 }
 
+/** Businesses built at the same time by the loader (each one is independent of the others). */
+const BUSINESS_CONCURRENCY = 8;
+
+/**
+ * Workers for the order and booking phases. Each worker has its own customers (and, for bookings,
+ * its own venues), so no customer has two carts or holds in flight at once.
+ */
+const FLOW_WORKERS = 6;
+
+/** Runs `work(worker)` for each worker at once and waits for all of them. */
+async function inWorkers(count: number, work: (worker: number) => Promise<void>): Promise<void> {
+  await Promise.all(Array.from({ length: count }, (_, worker) => work(worker)));
+}
+
 /** Founder decision D2: 10% default commission on products and services. */
 export const DEFAULT_COMMISSION_BPS = 1_000;
 
@@ -204,7 +218,11 @@ async function load(
   const pickOne = <T>(items: readonly T[]): T => items[randomInt(items.length)] as T;
   const json = (body: unknown) => body as Record<string, unknown>;
   let step = 0;
-  const log = (message: string) => env.log(`[demo ${String(++step).padStart(3, '0')}] ${message}`);
+  const loadStarted = Date.now();
+  const log = (message: string) =>
+    env.log(
+      `[demo ${String(++step).padStart(3, '0')} +${((Date.now() - loadStarted) / 1000).toFixed(1)}s] ${message}`,
+    );
 
   interface Account {
     key: string;
@@ -323,7 +341,15 @@ async function load(
   }
   log(`created ${admins.size} admin accounts (one per role)`);
 
-  async function adminAuth(role: (typeof DEMO_ADMIN_ROLES)[number]): Promise<string> {
+  // One admin sign-in at a time: each TOTP step can be used once, so concurrent business builds
+  // must not sign the same admin in with the same code.
+  let adminLock: Promise<unknown> = Promise.resolve();
+  function adminAuth(role: (typeof DEMO_ADMIN_ROLES)[number]): Promise<string> {
+    const next = adminLock.then(() => adminSignIn(role));
+    adminLock = next.catch(() => undefined);
+    return next;
+  }
+  async function adminSignIn(role: (typeof DEMO_ADMIN_ROLES)[number]): Promise<string> {
     const a = admins.get(role);
     if (!a) throw new Error(role);
     if (!a.token || Date.now() - a.at > 10 * 60_000) {
@@ -839,11 +865,23 @@ async function load(
       .execute();
   }
 
-  const built: Built[] = [];
-  for (const def of DEMO_BUSINESSES) {
-    built.push(await buildBusiness(def));
-    log(`business ready: ${def.name.en}`);
-  }
+  // Businesses are independent of each other, so a few are built at once: on the hosted staging
+  // database every query waits on the network and the disk, and one at a time is too slow for the
+  // reset's time limit. The list keeps the catalogue order.
+  const built: Built[] = new Array<Built>(DEMO_BUSINESSES.length);
+  let nextBusiness = 0;
+  await Promise.all(
+    Array.from({ length: BUSINESS_CONCURRENCY }, async () => {
+      for (;;) {
+        const index = nextBusiness;
+        nextBusiness += 1;
+        const def = DEMO_BUSINESSES[index];
+        if (!def) return;
+        built[index] = await buildBusiness(def);
+        log(`business ready: ${def.name.en}`);
+      }
+    }),
+  );
 
   // Businesses in the review queue, so compliance admins have something to review.
   for (const [key, name, status] of [
@@ -949,108 +987,111 @@ async function load(
   }
 
   const orderTarget = small ? 12 : 70;
-  for (let n = 0; n < orderTarget; n += 1) {
-    const customer = pickOne(customers);
-    const shop = pickOne(shops);
-    const inStock = shop.variants.filter((x) => x.stock > 2);
-    const lines = new Set([pickOne(inStock), ...(randomInt(3) === 0 ? [pickOne(inStock)] : [])]);
-    try {
-      for (const line of lines) {
+  await inWorkers(FLOW_WORKERS, async (worker) => {
+    const mine = customers.filter((_, i) => i % FLOW_WORKERS === worker);
+    for (let n = worker; n < orderTarget; n += FLOW_WORKERS) {
+      const customer = pickOne(mine);
+      const shop = pickOne(shops);
+      const inStock = shop.variants.filter((x) => x.stock > 2);
+      const lines = new Set([pickOne(inStock), ...(randomInt(3) === 0 ? [pickOne(inStock)] : [])]);
+      try {
+        for (const line of lines) {
+          await h
+            .http()
+            .put(`/v1/cart/items/${line.variantId}`)
+            .set('Authorization', await auth(customer))
+            .send({ qty: randomInt(4) === 0 ? 2 : 1 })
+            .expect(status(200));
+          line.stock -= 2;
+        }
+        const quote = quoteSchema.parse(
+          (
+            await h
+              .http()
+              .post('/v1/checkout/quote')
+              .set('Authorization', await auth(customer))
+              .send({ addressId: customer.addressId })
+              .expect(status(201))
+          ).body,
+        );
+        const order = createOrderResponseSchema.parse(
+          (
+            await h
+              .http()
+              .post('/v1/orders')
+              .set('Authorization', await auth(customer))
+              .set('Idempotency-Key', `demo-order-${randomUUID()}`)
+              .send({ quoteId: quote.quoteId })
+              .expect(status(201))
+          ).body,
+        );
+        const fail = n % 12 === 5; // about 8% declined test payments
         await h
           .http()
-          .put(`/v1/cart/items/${line.variantId}`)
-          .set('Authorization', await auth(customer))
-          .send({ qty: randomInt(4) === 0 ? 2 : 1 })
+          .post(`/v1/mock-psp/intents/${order.paymentIntentId}/confirm`)
+          .send({ clientSecret: order.paymentClientSecret, outcome: fail ? 'fail' : 'success' })
           .expect(status(200));
-        line.stock -= 2;
-      }
-      const quote = quoteSchema.parse(
-        (
-          await h
-            .http()
-            .post('/v1/checkout/quote')
-            .set('Authorization', await auth(customer))
-            .send({ addressId: customer.addressId })
-            .expect(status(201))
-        ).body,
-      );
-      const order = createOrderResponseSchema.parse(
-        (
-          await h
-            .http()
-            .post('/v1/orders')
-            .set('Authorization', await auth(customer))
-            .set('Idempotency-Key', `demo-order-${randomUUID()}`)
-            .send({ quoteId: quote.quoteId })
-            .expect(status(201))
-        ).body,
-      );
-      const fail = n % 12 === 5; // about 8% declined test payments
-      await h
-        .http()
-        .post(`/v1/mock-psp/intents/${order.paymentIntentId}/confirm`)
-        .send({ clientSecret: order.paymentClientSecret, outcome: fail ? 'fail' : 'success' })
-        .expect(status(200));
-      await h.deliverWebhooks();
-      counts.orders += 1;
-      if (fail) {
-        counts.failedPayments += 1;
-        // Clear the cart so the next order starts empty.
-        await clearCart(customer.session.user.id);
-        continue;
-      }
-      const view = orderSchema.parse(
-        (
-          await h
-            .http()
-            .get(`/v1/orders/${order.orderId}`)
-            .set('Authorization', await auth(customer))
-            .expect(status(200))
-        ).body,
-      );
-      for (const mo of view.merchants) {
-        const seller = built.find((b) => b.businessId === mo.store.id) ?? shop;
-        const roll = randomInt(100);
-        if (roll < 12) {
-          continue; // paid, waiting for the merchant
+        await h.deliverWebhooks();
+        counts.orders += 1;
+        if (fail) {
+          counts.failedPayments += 1;
+          // Clear the cart so the next order starts empty.
+          await clearCart(customer.session.user.id);
+          continue;
         }
-        if (roll < 18) {
+        const view = orderSchema.parse(
+          (
+            await h
+              .http()
+              .get(`/v1/orders/${order.orderId}`)
+              .set('Authorization', await auth(customer))
+              .expect(status(200))
+          ).body,
+        );
+        for (const mo of view.merchants) {
+          const seller = built.find((b) => b.businessId === mo.store.id) ?? shop;
+          const roll = randomInt(100);
+          if (roll < 12) {
+            continue; // paid, waiting for the merchant
+          }
+          if (roll < 18) {
+            await fulfil(seller, mo.id, {
+              action: 'cancel',
+              expectedStatus: 'paid',
+              reason: 'Item damaged in the warehouse (demo).',
+            });
+            counts.cancelled += 1;
+            continue;
+          }
+          await fulfil(seller, mo.id, { action: 'process', expectedStatus: 'paid' });
+          if (roll < 28) continue; // processing
           await fulfil(seller, mo.id, {
-            action: 'cancel',
-            expectedStatus: 'paid',
-            reason: 'Item damaged in the warehouse (demo).',
+            action: 'ship',
+            expectedStatus: 'processing',
+            carrier: 'Fictional Express (demo)',
+            trackingNumber: `DEMO${randomInt(1e6, 9e6)}`,
           });
-          counts.cancelled += 1;
-          continue;
+          if (roll < 40) {
+            counts.shipped += 1;
+            continue;
+          }
+          await fulfil(seller, mo.id, { action: 'deliver', expectedStatus: 'shipped' });
+          counts.delivered += 1;
+          deliveredOrders.push({
+            customer,
+            orderId: order.orderId,
+            mo: { id: mo.id, businessId: mo.store.id, items: mo.items.map((i) => ({ id: i.id })) },
+            shop: seller,
+          });
         }
-        await fulfil(seller, mo.id, { action: 'process', expectedStatus: 'paid' });
-        if (roll < 28) continue; // processing
-        await fulfil(seller, mo.id, {
-          action: 'ship',
-          expectedStatus: 'processing',
-          carrier: 'Fictional Express (demo)',
-          trackingNumber: `DEMO${randomInt(1e6, 9e6)}`,
-        });
-        if (roll < 40) {
-          counts.shipped += 1;
-          continue;
-        }
-        await fulfil(seller, mo.id, { action: 'deliver', expectedStatus: 'shipped' });
-        counts.delivered += 1;
-        deliveredOrders.push({
-          customer,
-          orderId: order.orderId,
-          mo: { id: mo.id, businessId: mo.store.id, items: mo.items.map((i) => ({ id: i.id })) },
-          shop: seller,
-        });
+        await h.deliverWebhooks();
+      } catch (error) {
+        // A line went out of stock between picks: skip this order, keep going.
+        await clearCart(customer.session.user.id);
+        if (!(error instanceof Error && /expected (201|200)/.test(error.message))) throw error;
       }
-      await h.deliverWebhooks();
-    } catch (error) {
-      // A line went out of stock between picks: skip this order, keep going.
-      await clearCart(customer.session.user.id);
-      if (!(error instanceof Error && /expected (201|200)/.test(error.message))) throw error;
     }
-  }
+  });
   log(`orders: ${JSON.stringify(counts)}`);
 
   // Returns: approved and refunded (partial refunds), and one rejected.
@@ -1174,28 +1215,31 @@ async function load(
 
   const perVenue = small ? 3 : 10;
   const past: { venue: Built; customer: (typeof customers)[number]; id: string }[] = [];
-  for (const venue of venues) {
-    // Upcoming: the next 14 days.
-    for (let i = 0; i < perVenue; i += 1) {
-      const customer = pickOne(customers);
-      const booked = await book(venue, customer, 1 + randomInt(14), (11 + randomInt(7)) * 60);
-      if (booked && i % 5 === 2) {
-        const cancelled = await h
-          .http()
-          .post(`/v1/bookings/${booked.id}/cancel`)
-          .set('Authorization', await auth(customer))
-          .send({ reason: 'Plans changed (demo).' });
-        if (cancelled.status === 200) counts.cancelledBookings += 1;
+  await inWorkers(FLOW_WORKERS, async (worker) => {
+    const mine = customers.filter((_, i) => i % FLOW_WORKERS === worker);
+    for (const venue of venues.filter((_, i) => i % FLOW_WORKERS === worker)) {
+      // Upcoming: the next 14 days.
+      for (let i = 0; i < perVenue; i += 1) {
+        const customer = pickOne(mine);
+        const booked = await book(venue, customer, 1 + randomInt(14), (11 + randomInt(7)) * 60);
+        if (booked && i % 5 === 2) {
+          const cancelled = await h
+            .http()
+            .post(`/v1/bookings/${booked.id}/cancel`)
+            .set('Authorization', await auth(customer))
+            .send({ reason: 'Plans changed (demo).' });
+          if (cancelled.status === 200) counts.cancelledBookings += 1;
+        }
+      }
+      // History: booked into days 15-28, then moved back 28 days (as the booking tests do) and closed
+      // through the business's own check-in / complete / no-show actions.
+      for (let i = 0; i < perVenue; i += 1) {
+        const customer = pickOne(mine);
+        const booked = await book(venue, customer, 15 + randomInt(14), (11 + randomInt(7)) * 60);
+        if (booked) past.push({ venue, customer, id: booked.id });
       }
     }
-    // History: booked into days 15-28, then moved back 28 days (as the booking tests do) and closed
-    // through the business's own check-in / complete / no-show actions.
-    for (let i = 0; i < perVenue; i += 1) {
-      const customer = pickOne(customers);
-      const booked = await book(venue, customer, 15 + randomInt(14), (11 + randomInt(7)) * 60);
-      if (booked) past.push({ venue, customer, id: booked.id });
-    }
-  }
+  });
   // Move all history bookings back together, so they keep the non-overlap they were booked with.
   const shiftMs = 28 * 24 * 3600 * 1000;
   await sql`
@@ -1204,48 +1248,51 @@ async function load(
                       occupied_start = occupied_start - ${`${shiftMs} milliseconds`}::interval,
                       occupied_end = occupied_end - ${`${shiftMs} milliseconds`}::interval
   WHERE id = ANY(${past.map((p) => p.id)}::uuid[])`.execute(h.db);
-  for (const [i, p] of past.entries()) {
-    const base = `/v1/businesses/${p.venue.businessId}/bookings/${p.id}/actions`;
-    const version = async () =>
-      (
-        await h.db
-          .selectFrom('bookings')
-          .select('version')
-          .where('id', '=', p.id)
-          .executeTakeFirstOrThrow()
-      ).version;
-    if (i % 9 === 4) {
-      const res = await h
+  await inWorkers(FLOW_WORKERS, async (worker) => {
+    for (const [i, p] of past.entries()) {
+      if (venues.indexOf(p.venue) % FLOW_WORKERS !== worker) continue;
+      const base = `/v1/businesses/${p.venue.businessId}/bookings/${p.id}/actions`;
+      const version = async () =>
+        (
+          await h.db
+            .selectFrom('bookings')
+            .select('version')
+            .where('id', '=', p.id)
+            .executeTakeFirstOrThrow()
+        ).version;
+      if (i % 9 === 4) {
+        const res = await h
+          .http()
+          .post(base)
+          .set('Authorization', await auth(p.venue.owner))
+          .send({ action: 'no_show', expectedVersion: await version() });
+        if (res.status < 300) counts.noShows += 1;
+        continue;
+      }
+      const checkIn = await h
         .http()
         .post(base)
         .set('Authorization', await auth(p.venue.owner))
-        .send({ action: 'no_show', expectedVersion: await version() });
-      if (res.status < 300) counts.noShows += 1;
-      continue;
-    }
-    const checkIn = await h
-      .http()
-      .post(base)
-      .set('Authorization', await auth(p.venue.owner))
-      .send({ action: 'check_in', expectedVersion: await version() });
-    if (checkIn.status >= 300) continue;
-    const done = await h
-      .http()
-      .post(base)
-      .set('Authorization', await auth(p.venue.owner))
-      .send({ action: 'complete', expectedVersion: await version() });
-    if (done.status >= 300) continue;
-    counts.completed += 1;
-    if (randomInt(10) < 7) {
-      const text = pickOne(REVIEW_TEXTS);
-      const res = await h
+        .send({ action: 'check_in', expectedVersion: await version() });
+      if (checkIn.status >= 300) continue;
+      const done = await h
         .http()
-        .post('/v1/reviews')
-        .set('Authorization', await auth(p.customer))
-        .send({ bookingId: p.id, rating: text.rating, body: text.en });
-      if (res.status === 201) counts.reviews += 1;
+        .post(base)
+        .set('Authorization', await auth(p.venue.owner))
+        .send({ action: 'complete', expectedVersion: await version() });
+      if (done.status >= 300) continue;
+      counts.completed += 1;
+      if (randomInt(10) < 7) {
+        const text = pickOne(REVIEW_TEXTS);
+        const res = await h
+          .http()
+          .post('/v1/reviews')
+          .set('Authorization', await auth(p.customer))
+          .send({ bookingId: p.id, rating: text.rating, body: text.en });
+        if (res.status === 201) counts.reviews += 1;
+      }
     }
-  }
+  });
   await h.deliverWebhooks();
   log(
     `bookings: ${counts.bookings} (completed ${counts.completed}, no-shows ${counts.noShows}, cancelled ${counts.cancelledBookings})`,
@@ -1482,7 +1529,10 @@ async function load(
       .where('status', '=', 'pending')
       .executeTakeFirst();
     if (!pending) break;
-    await h.http().get('/v1/internal/cron/minute').set('Authorization', `Bearer ${cronSecret}`);
+    // The outbox is claimed row by row, so parallel runs share the work without sending twice.
+    await inWorkers(FLOW_WORKERS, async () => {
+      await h.http().get('/v1/internal/cron/minute').set('Authorization', `Bearer ${cronSecret}`);
+    });
   }
   // Anything still pending (for example events with no template) must never reach real email.
   await h.db
