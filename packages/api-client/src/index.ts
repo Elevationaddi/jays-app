@@ -1,6 +1,8 @@
 import {
   adCheckoutSchema,
   adminAdsSchema,
+  platformRevenueSchema,
+  type RevenueQuery,
   businessAdsSchema,
   sponsoredListSchema,
   type BookAdInput,
@@ -1539,6 +1541,12 @@ export function createApiClient(options: ApiClientOptions) {
     sponsoredEvent: (bookingId: string, kind: 'impression' | 'click') =>
       call('POST', `/sponsored/${encodeURIComponent(bookingId)}/events`, z.null(), { kind }),
     adminAds: () => call('GET', '/admin/billing/ads', adminAdsSchema),
+    adminRevenue: (query: RevenueQuery = {}) => {
+      const qs = new URLSearchParams(
+        Object.entries(query).filter((e): e is [string, string] => !!e[1]),
+      ).toString();
+      return call('GET', `/admin/billing/revenue${qs ? `?${qs}` : ''}`, platformRevenueSchema);
+    },
     adminSubscriptions: (query: { status?: string; planKey?: string } = {}) => {
       const qs = new URLSearchParams(
         Object.entries(query).filter((e): e is [string, string] => !!e[1]),

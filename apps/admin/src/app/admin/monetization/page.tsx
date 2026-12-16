@@ -90,6 +90,8 @@ export default async function MonetizationPage({ searchParams }: { searchParams:
         <a href="/admin/monetization/subscriptions">{tr('admin.subscriptions.title')}</a>
         {' · '}
         <a href="/admin/monetization/ads">{tr('admin.ads.title')}</a>
+        {' · '}
+        <a href="/admin/monetization/revenue">{tr('admin.revenue.title')}</a>
       </p>
       {d.liveAiApproved ? null : (
         <div className="alert info">{tr('admin.monetization.liveAiOff')}</div>
