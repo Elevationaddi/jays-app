@@ -137,7 +137,7 @@ function ShopView({
     <Screen bleed>
       <Cover uri={store.bannerUrl} onBack={onBack} height={200} />
       <View style={styles.head}>
-        <Text accessibilityRole="header" style={styles.name}>
+        <Text accessibilityRole="header" aria-level={1} style={styles.name}>
           {store.name[state.locale]}
         </Text>
         <Text style={styles.meta}>
@@ -297,7 +297,8 @@ function VenueView({
             accessibilityHint={tr(saved ? 'venues.unsaveNamed' : 'venues.saveNamed', {
               name: store.name[state.locale],
             })}
-            accessibilityState={{ selected: saved, busy: saveBusy }}
+            aria-pressed={saved}
+            aria-busy={saveBusy}
             disabled={saveBusy}
             onPress={() => void toggleSave()}
             style={styles.disc}
@@ -313,7 +314,7 @@ function VenueView({
       </View>
 
       <View style={styles.head}>
-        <Text accessibilityRole="header" style={styles.name}>
+        <Text accessibilityRole="header" aria-level={1} style={styles.name}>
           {store.name[state.locale]}
         </Text>
         <Text style={styles.meta}>

@@ -74,7 +74,12 @@ const home = await first(() => api.adminHomeServices({ limit: 5 }));
 const payment = await first(() => api.adminPayments({ limit: 5 }));
 const taxDoc = await first(() => api.adminTaxDocuments({ limit: 5 }));
 const ticket = await first(() => api.adminTickets({ limit: 5 }));
-const legal = await first(() => api.adminLegal());
+let legal = await first(() => api.adminLegal());
+// A fresh local database has no legal documents until the drafts are imported (local data only).
+if (!legal) {
+  await api.adminImportLegalDrafts().catch(() => {});
+  legal = await first(() => api.adminLegal());
+}
 
 const SCREENS = {
   'A-01': { path: '/sign-in', signedIn: false },
@@ -108,6 +113,19 @@ const SCREENS = {
   'A-31': { path: '/admin/operations' },
   'A-32': { path: '/admin/pilot' },
   'A-33': { path: '/admin/security' },
+  // Monetization and other screens still waiting for their approved designs (JOIE system only).
+  'M-plans': { path: '/admin/monetization' },
+  'M-subscriptions': { path: '/admin/monetization/subscriptions' },
+  'M-fees': { path: '/admin/monetization/service-fees' },
+  'M-adsadmin': { path: '/admin/monetization/ads' },
+  'M-revenue': { path: '/admin/monetization/revenue' },
+  'M-shopperadmin': { path: '/admin/monetization/shopper' },
+  'X-analytics': { path: '/admin/analytics' },
+  'X-alerts': { path: '/admin/alerts' },
+  'X-campaigns': { path: '/admin/campaigns' },
+  'X-featured': { path: '/admin/featured' },
+  'X-customers': { path: '/admin/customers' },
+  'X-settings-admin': { path: '/admin/settings' },
 };
 const ids = only.length ? only : Object.keys(SCREENS);
 const browser = await chromium.launch();

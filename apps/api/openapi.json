@@ -52650,6 +52650,31 @@
                             "minimum": -9007199254740991,
                             "maximum": 9007199254740991
                           },
+                          "titles": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "en": {
+                                  "type": "string"
+                                },
+                                "ar": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "en",
+                                "ar"
+                              ],
+                              "additionalProperties": false
+                            }
+                          },
+                          "customerName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
                           "totalFils": {
                             "type": "integer",
                             "minimum": 0,
@@ -52670,6 +52695,8 @@
                           "orderId",
                           "status",
                           "itemCount",
+                          "titles",
+                          "customerName",
                           "totalFils",
                           "currency",
                           "createdAt"

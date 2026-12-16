@@ -139,7 +139,7 @@ export default async function BillingPage({
               live.cancelAtPeriodEnd ? (
                 <form action={resumePlan} className="inline-form">
                   <input type="hidden" name="businessId" value={businessId} />
-                  <button type="submit" className="primary">
+                  <button type="submit" className="btn">
                     {tr('billing.resume')}
                   </button>
                 </form>
@@ -155,7 +155,9 @@ export default async function BillingPage({
                       <span>{tr('billing.cancelReason')}</span>
                       <textarea name="reason" maxLength={500} rows={2} />
                     </label>
-                    <button type="submit">{tr('billing.cancelConfirm')}</button>
+                    <button type="submit" className="btn secondary">
+                      {tr('billing.cancelConfirm')}
+                    </button>
                   </form>
                 </details>
               )
@@ -199,7 +201,7 @@ export default async function BillingPage({
               <form action={payInvoice}>
                 <input type="hidden" name="businessId" value={businessId} />
                 <input type="hidden" name="invoiceId" value={open.id} />
-                <button type="submit" className="primary">
+                <button type="submit" className="btn">
                   {tr('billing.pay', { amount: money(open.totalFils, locale) })}
                 </button>
               </form>
@@ -207,7 +209,9 @@ export default async function BillingPage({
                 <input type="hidden" name="businessId" value={businessId} />
                 <input type="hidden" name="invoiceId" value={open.id} />
                 <input type="hidden" name="outcome" value="fail" />
-                <button type="submit">{tr('billing.payFail')}</button>
+                <button type="submit" className="btn secondary">
+                  {tr('billing.payFail')}
+                </button>
               </form>
             </div>
           ) : null}
@@ -229,7 +233,9 @@ export default async function BillingPage({
                 <th>{tr('subscription.interval.year')}</th>
                 <th>{tr('billing.teamAccounts')}</th>
                 <th>{tr('billing.branches')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -276,7 +282,7 @@ export default async function BillingPage({
                               <option value="year">{tr('subscription.interval.year')}</option>
                             ) : null}
                           </select>
-                          <button type="submit" className={current ? undefined : 'primary'}>
+                          <button type="submit" className={current ? 'btn secondary' : 'btn'}>
                             {tr(live ? 'billing.switch' : 'billing.choose')}
                           </button>
                         </form>
@@ -306,7 +312,9 @@ export default async function BillingPage({
                   <th>{tr('billing.addons.name')}</th>
                   <th>{tr('billing.addons.price')}</th>
                   <th>{tr('billing.addons.held')}</th>
-                  <th />
+                  <th>
+                    <span className="sr-only">{tr('common.actions')}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -353,7 +361,7 @@ export default async function BillingPage({
                           ) : (
                             <input type="hidden" name="quantity" value="1" />
                           )}
-                          <button type="submit" className="primary">
+                          <button type="submit" className="btn">
                             {tr('billing.addons.add')}
                           </button>
                         </form>
@@ -373,7 +381,9 @@ export default async function BillingPage({
                               </option>
                             ))}
                           </select>
-                          <button type="submit">{tr('billing.addons.renewWith')}</button>
+                          <button type="submit" className="btn secondary">
+                            {tr('billing.addons.renewWith')}
+                          </button>
                         </form>
                       ) : null}
                     </td>

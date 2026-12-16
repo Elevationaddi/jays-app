@@ -8,6 +8,7 @@ import { fontVariables } from './fonts';
 import './tokens.css';
 import './globals.css';
 import '@jays/ui/portal.css';
+import { ScrollRegions } from '../components/ScrollRegions';
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await currentLocale();
@@ -28,6 +29,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </div>
         ) : null}
         {children}
+        <ScrollRegions />
         <DemoSwitcher />
       </body>
     </html>

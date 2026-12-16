@@ -91,7 +91,7 @@ export function MultiChips<T extends string>({
           <Pressable
             key={o.value}
             accessibilityRole="checkbox"
-            accessibilityState={{ checked: on }}
+            aria-checked={on}
             onPress={() =>
               onChange(on ? values.filter((v) => v !== o.value) : [...values, o.value])
             }

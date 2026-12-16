@@ -6,7 +6,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { MapPin } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { DISPLAY, Text } from '../components/Text';
-import { Cta, ImageSlot, Sheet, Wordmark } from '../components/joie';
+import { Cta, ImageSlot, Sheet, Wordmark, TAP } from '../components/joie';
 import { Banner, Button, Screen } from '../components/ui';
 import { useApp } from '../context';
 import { FALLBACK_EMIRATES, nearestEmirate } from '../location';
@@ -80,7 +80,7 @@ export function WelcomeScreen() {
           </Pressable>
         </View>
         <ImageSlot aspect={350 / 300} style={{ marginTop: 22 }} />
-        <Text accessibilityRole="header" style={styles.title}>
+        <Text accessibilityRole="header" aria-level={1} style={styles.title}>
           {tr('joie.welcome.title')}
         </Text>
         <Text style={styles.body}>{tr('joie.welcome.body')}</Text>
@@ -94,6 +94,7 @@ export function WelcomeScreen() {
             accessibilityHint={tr('welcome.emirate.choose')}
             onPress={() => setSheet(true)}
             hitSlop={10}
+            style={TAP}
           >
             <Text style={styles.change}>{tr('joie.welcome.change')}</Text>
           </Pressable>
@@ -127,6 +128,7 @@ export function WelcomeScreen() {
               accessibilityRole="button"
               onPress={() => dispatch({ type: 'requireSignIn', returnTo: '/welcome' })}
               hitSlop={10}
+              style={TAP}
             >
               <Text style={styles.signInLink}>{tr('common.signIn')}</Text>
             </Pressable>

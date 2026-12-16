@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { colors } from '@jays/ui';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { BackArrow, CodeBoxes, Cta } from '../components/joie';
+import { BackArrow, CodeBoxes, Cta, TAP } from '../components/joie';
 import { Text } from '../components/Text';
 import { Banner, Screen } from '../components/ui';
 import { useApp } from '../context';
@@ -53,7 +53,7 @@ export function VerifyScreen() {
     <Screen bleed>
       <BackArrow onPress={() => dispatch({ type: 'navigate', route: '/auth' })} />
       <View style={st.body}>
-        <Text accessibilityRole="header" style={st.title}>
+        <Text accessibilityRole="header" aria-level={1} style={st.title}>
           {tr('auth.verify.title')}
         </Text>
         {challenge.delivery === 'assisted' ? (
@@ -77,6 +77,7 @@ export function VerifyScreen() {
               disabled={wait > 0}
               onPress={() => void resend()}
               hitSlop={8}
+              style={TAP}
             >
               <Text style={[st.link, wait > 0 && { color: colors.textMuted }]}>
                 {wait > 0

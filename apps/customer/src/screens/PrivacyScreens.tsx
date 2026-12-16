@@ -14,6 +14,7 @@ import {
   Skeleton,
   Toggle,
   Wordmark,
+  TAP,
 } from '../components/joie';
 import { useApp } from '../context';
 import { errorKey } from '../errors';
@@ -200,6 +201,7 @@ export function PrivacyScreen() {
                 onPress={exportData}
                 disabled={busy}
                 hitSlop={8}
+                style={TAP}
               >
                 <Text style={st.link}>{tr('joie.privacy.request')}</Text>
               </Pressable>
@@ -313,7 +315,7 @@ export function UnsubscribeScreen() {
     <Screen bleed>
       <View style={st.unsub}>
         <Wordmark size={20} />
-        <Text accessibilityRole="header" style={st.unsubTitle}>
+        <Text accessibilityRole="header" aria-level={1} style={st.unsubTitle}>
           {tr('unsubscribe.title')}
         </Text>
         {check === null ? (

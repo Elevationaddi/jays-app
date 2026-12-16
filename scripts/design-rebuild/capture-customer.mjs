@@ -65,7 +65,7 @@ let serviceId = null;
 try {
   const svc = await api.searchServices({ limit: 5 });
   serviceId = svc.items[0]?.id ?? svc.items[0]?.serviceId;
-  var serviceVenue = svc.items[0]?.businessId ?? svc.items[0]?.venueId ?? venue.id;
+  var serviceVenue = svc.items[0]?.venue?.id ?? svc.items[0]?.venueId ?? venue.id;
 } catch {}
 // GET /v1/services without a query fails on main (fixed separately); fall back to the venue.
 if (!serviceId && venue) {

@@ -26,6 +26,10 @@ const SPECIAL_PATHS = ['/pay', '/demo-enter', '/unsubscribe'];
 export function useWebHistory(state: AppState, dispatch: Dispatch<Action>): void {
   const restoring = useRef(false);
   const started = useRef(false);
+  // The screen named by the address the app was opened at, until the state shows it. Without
+  // this the first render (still the welcome screen) replaced that address with "/", so the
+  // browser back button left a direct link for the home page (QA PWA-06).
+  const opening = useRef<NavSnapshot | null>(null);
   const win = Platform.OS === 'web' ? (globalThis as unknown as Win) : null;
 
   // Opened at an address: show that screen (special entry pages are handled by App).
@@ -36,6 +40,7 @@ export function useWebHistory(state: AppState, dispatch: Dispatch<Action>): void
     const nav = snapshotFromPath(pathname, search);
     if (nav && nav.route !== '/welcome') {
       restoring.current = true;
+      opening.current = nav;
       dispatch({ type: 'restoreNav', nav });
     }
     const onPop = (e: PopStateEvent) => {
@@ -54,6 +59,10 @@ export function useWebHistory(state: AppState, dispatch: Dispatch<Action>): void
   const key = JSON.stringify(nav);
   useEffect(() => {
     if (!win) return;
+    if (opening.current) {
+      if (opening.current.route !== nav.route) return;
+      opening.current = null;
+    }
     const current = (win.history.state as { nav?: NavSnapshot } | null)?.nav;
     if (sameSnapshot(current, nav)) {
       restoring.current = false;

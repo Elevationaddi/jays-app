@@ -23,9 +23,10 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
   const when = dateTime(locale);
   const manage = can(admin, 'finance.manage');
   const settingValue = (key: string, value: number) => {
-    if (key === 'payout_dispute_window_days') return tr('admin.finance.days', { n: value });
+    // Every *_days setting is a number of days and every *_bps one a rate; only *_fils are amounts.
+    if (key.endsWith('_days')) return tr('admin.finance.days', { n: value });
     if (key === 'platform_vat_registered') return tr(value === 1 ? 'common.yes' : 'common.no');
-    if (key === 'commission_vat_bps' || key === 'processing_fee_bps') {
+    if (key.endsWith('_bps')) {
       return `${(value / 100).toFixed(2)}%`;
     }
     if (key === 'processing_fee_bearer') {
@@ -83,61 +84,81 @@ export default async function FinanceOverviewPage({ searchParams }: { searchPara
       <ErrorAlert locale={locale} code={params['error']} />
       <Notice locale={locale} params={params} />
 
-      <div className="cards">
-        <section className="card">
-          <h2 style={{ margin: 0 }}>{tr('admin.finance.attention')}</h2>
-          <ul className="list" style={{ gap: 6 }}>
+      {/* A-14: headline balances as tiles, then open work and the full ledger side by side. */}
+      <div className="kpi-grid six">
+        {balances.slice(0, 6).map(([key, value]) => (
+          <div key={key} className="kpi">
+            <div className="kpi-label">{tr(key)}</div>
+            <div className="kpi-value">{money(value, locale)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="panel-grid">
+        <section className="panel flush" aria-labelledby="fin-attention">
+          <div className="panel-bar">
+            <h2 id="fin-attention">{tr('admin.finance.attention')}</h2>
+          </div>
+          <ul className="table-list bare">
             {attention.map((a) => (
-              <li
-                key={a.key}
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                  alignItems: 'center',
-                }}
-              >
-                <Link href={a.href}>{tr(a.key)}</Link>
-                <span className={`badge ${a.n > 0 ? 'held' : 'expired'}`}>{a.n}</span>
+              <li key={a.key}>
+                <Link href={a.href} className="table-row">
+                  <span className="row-main">
+                    <strong>{tr(a.key)}</strong>
+                  </span>
+                  <span className={`badge ${a.n > 0 ? 'held' : 'expired'}`}>{a.n}</span>
+                  <span aria-hidden="true" className="chev next" />
+                </Link>
               </li>
             ))}
           </ul>
         </section>
-        <section className="card">
-          <h2 style={{ margin: 0 }}>{tr('admin.finance.balances')}</h2>
-          <dl className="kv">
-            {balances.map(([key, value]) => (
-              <div key={key} style={{ display: 'contents' }}>
-                <dt>{tr(key)}</dt>
-                <dd>{money(value, locale)}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="muted" style={{ margin: 0 }}>
-            {tr('admin.finance.balancesNote')}
-          </p>
-        </section>
-        <section className="card">
-          <h2 style={{ margin: 0 }}>{tr('admin.finance.lastReconciliation')}</h2>
-          {o.lastReconciliation ? (
-            <dl className="kv">
-              <dt>{tr('admin.finance.recon.day')}</dt>
-              <dd>{o.lastReconciliation.periodStart.slice(0, 10)}</dd>
-              <dt>{tr('admin.bookings.status')}</dt>
-              <dd>
-                <span className={`badge ${o.lastReconciliation.status}`}>
-                  {tr(`admin.finance.recon.status.${o.lastReconciliation.status}`)}
-                </span>
-              </dd>
-              <dt>{tr('admin.finance.recon.recovered')}</dt>
-              <dd>{o.lastReconciliation.recoveredCount}</dd>
-              <dt>{tr('admin.finance.recon.mismatches')}</dt>
-              <dd>{o.lastReconciliation.mismatchCount}</dd>
+        <div className="panel-stack">
+          <section className="panel" aria-labelledby="fin-balances">
+            <h2 id="fin-balances" className="panel-title">
+              {tr('admin.finance.balances')}
+            </h2>
+            <dl className="value-rows">
+              {balances.map(([key, value]) => (
+                <div key={key}>
+                  <dt>{tr(key)}</dt>
+                  <dd>{money(value, locale)}</dd>
+                </div>
+              ))}
             </dl>
-          ) : (
-            <p className="muted">{tr('admin.finance.recon.none')}</p>
-          )}
-        </section>
+            <p className="muted panel-note">{tr('admin.finance.balancesNote')}</p>
+          </section>
+          <section className="panel" aria-labelledby="fin-recon">
+            <h2 id="fin-recon" className="panel-title">
+              {tr('admin.finance.lastReconciliation')}
+            </h2>
+            {o.lastReconciliation ? (
+              <dl className="value-rows">
+                <div>
+                  <dt>{tr('admin.finance.recon.day')}</dt>
+                  <dd>{o.lastReconciliation.periodStart.slice(0, 10)}</dd>
+                </div>
+                <div>
+                  <dt>{tr('admin.bookings.status')}</dt>
+                  <dd>
+                    <span className={`badge ${o.lastReconciliation.status}`}>
+                      {tr(`admin.finance.recon.status.${o.lastReconciliation.status}`)}
+                    </span>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{tr('admin.finance.recon.recovered')}</dt>
+                  <dd>{o.lastReconciliation.recoveredCount}</dd>
+                </div>
+                <div>
+                  <dt>{tr('admin.finance.recon.mismatches')}</dt>
+                  <dd>{o.lastReconciliation.mismatchCount}</dd>
+                </div>
+              </dl>
+            ) : (
+              <p className="muted">{tr('admin.finance.recon.none')}</p>
+            )}
+          </section>
+        </div>
       </div>
 
       <h2>{tr('admin.finance.settings')}</h2>

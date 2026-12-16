@@ -12,7 +12,7 @@ export function VenueServices({ venue }: { venue: PublicVenue }) {
   if (venue.services.length === 0) return null;
   return (
     <View style={{ gap: 12 }}>
-      <Text style={cardStyles.section} accessibilityRole="header">
+      <Text style={cardStyles.section} accessibilityRole="header" aria-level={2}>
         {tr('venue.services')}
       </Text>
       {venue.services.map((s) => (

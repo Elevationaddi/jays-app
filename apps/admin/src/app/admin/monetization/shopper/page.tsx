@@ -43,17 +43,17 @@ export default async function ShopperAdminPage({ searchParams }: { searchParams:
           aria-label={tr('admin.shopper.reason')}
         />
         {status !== 'approved' ? (
-          <button type="submit" name="decision" value="approve" className="primary">
+          <button type="submit" name="decision" value="approve" className="btn">
             {tr('admin.shopper.approve')}
           </button>
         ) : null}
         {status === 'submitted' ? (
-          <button type="submit" name="decision" value="reject">
+          <button type="submit" name="decision" value="reject" className="btn secondary">
             {tr('admin.shopper.reject')}
           </button>
         ) : null}
         {status === 'approved' ? (
-          <button type="submit" name="decision" value="suspend">
+          <button type="submit" name="decision" value="suspend" className="btn secondary">
             {tr('admin.shopper.suspend')}
           </button>
         ) : null}
@@ -85,7 +85,9 @@ export default async function ShopperAdminPage({ searchParams }: { searchParams:
                 <th>{tr('admin.shopper.business')}</th>
                 <th>{tr('shopper.emirates')}</th>
                 <th>{tr('admin.shopper.status')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -128,7 +130,9 @@ export default async function ShopperAdminPage({ searchParams }: { searchParams:
               <tr>
                 <th>{tr('admin.shopper.business')}</th>
                 <th>{tr('admin.shopper.status')}</th>
-                <th />
+                <th>
+                  <span className="sr-only">{tr('common.actions')}</span>
+                </th>
               </tr>
             </thead>
             <tbody>

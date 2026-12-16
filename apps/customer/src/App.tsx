@@ -1,12 +1,15 @@
 import { useFonts } from 'expo-font';
+import { t } from '@jays/i18n';
+import { colors } from '@jays/ui';
 import { StatusBar } from 'expo-status-bar';
 import { ApiClientError } from '@jays/api-client';
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { Linking, Platform, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, View } from 'react-native';
 import { makeApi } from './api';
 import { FONT_ASSETS } from './fonts';
 import { AppContext } from './context';
 import { deviceLocale } from './locale';
+import { savedLocale, saveLocale } from './locale-store';
 import { expoPushSource, type PushPermission, stopPush, syncPush } from './push';
 import { AccountScreen } from './screens/AccountScreen';
 import { SecurityScreen } from './screens/SecurityScreen';
@@ -45,12 +48,15 @@ import { linkPathOf, parsePaymentFragment } from './payment-link';
 import { actionForLink, initialState, reducer, unsubscribeTokenFrom } from './state';
 import { useWebHistory } from './use-web-history';
 
+/** The longest start-up waits for the saved session before showing screens signed out. */
+const RESTORE_WAIT_MS = 6000;
+
 export function App() {
   // Bundled fonts (ADR-0047). A load failure falls back to system fonts rather than blocking.
   const [fontsLoaded, fontError] = useFonts(FONT_ASSETS);
   const [state, dispatch] = useReducer(
     reducer,
-    deviceLocale([Intl.DateTimeFormat().resolvedOptions().locale]),
+    savedLocale() ?? deviceLocale([Intl.DateTimeFormat().resolvedOptions().locale]),
     initialState,
   );
   const stateRef = useRef(state);
@@ -84,6 +90,7 @@ export function App() {
         const previous = await loadRefreshToken();
         if (previous) await api.logout(previous).catch(() => undefined);
         await saveRefreshToken(null);
+        dispatch({ type: 'sessionRestored' });
         if (!entry.code) {
           if (entry.next === 'register') dispatch({ type: 'navigate', route: '/auth' });
           return;
@@ -104,9 +111,16 @@ export function App() {
         cancelled = true;
       };
     }
+    // A slow network must not hold the screens back for long: after a few seconds they show
+    // signed out, and the session still signs in when the refresh answers.
+    const giveUp = setTimeout(() => dispatch({ type: 'sessionRestored' }), RESTORE_WAIT_MS);
     void (async () => {
       const refresh = await loadRefreshToken();
-      if (!refresh) return;
+      if (!refresh) {
+        clearTimeout(giveUp);
+        dispatch({ type: 'sessionRestored' });
+        return;
+      }
       try {
         const tokens = await api.refresh(refresh);
         await saveRefreshToken(tokens.refreshToken);
@@ -115,14 +129,18 @@ export function App() {
           () => stateRef.current.locale,
         );
         const user = await authed.me();
-        if (!cancelled) dispatch({ type: 'signedIn', user, tokens });
+        if (!cancelled) dispatch({ type: 'sessionRestored', user, tokens });
       } catch (error) {
         // Only forget the saved session when the API rejects it; offline starts keep it for next time.
         if (error instanceof ApiClientError && error.status === 401) await saveRefreshToken(null);
+        dispatch({ type: 'sessionRestored' });
+      } finally {
+        clearTimeout(giveUp);
       }
     })();
     return () => {
       cancelled = true;
+      clearTimeout(giveUp);
     };
   }, [api]);
 
@@ -231,6 +249,18 @@ export function App() {
     dispatch({ type: 'signedOut' });
   }, [api]);
 
+  // The language choice is kept: on this browser for a guest, and on the account when signed in,
+  // so a reload, the next sign-in and notifications all use it (QA F-BUG-002).
+  const sessionLocale = state.session?.user.locale;
+  useEffect(() => {
+    saveLocale(state.locale);
+    if (!sessionLocale || sessionLocale === state.locale) return;
+    api
+      .updateMe({ locale: state.locale })
+      .then((user) => dispatch({ type: 'profile', user }))
+      .catch(() => undefined);
+  }, [api, state.locale, sessionLocale]);
+
   // Browser back and forward, reload and shareable addresses on the web. Declared after the
   // entry-link effects above, so those read /pay, /demo-enter and /unsubscribe first.
   useWebHistory(state, dispatch);
@@ -322,7 +352,18 @@ export function App() {
     >
       <View style={{ flex: 1 }}>
         <AppStatus />
-        <View style={{ flex: 1 }}>{screen}</View>
+        <View style={{ flex: 1 }}>
+          {state.restoringSession ? (
+            <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+              <ActivityIndicator
+                color={colors.accent}
+                accessibilityLabel={t(state.locale, 'common.loading')}
+              />
+            </View>
+          ) : (
+            screen
+          )}
+        </View>
       </View>
       <DemoSwitcher />
       <StatusBar style="dark" />

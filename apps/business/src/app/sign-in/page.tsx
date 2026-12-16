@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { ErrorAlert } from '../../components/ErrorAlert';
+import { PasswordInput } from '../../components/PasswordInput';
 import { TopBar } from '../../components/TopBar';
 import { safeReturnTo } from '../../lib/api';
 import { translator } from '../../lib/i18n';
@@ -34,14 +35,17 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
           </div>
           <div className="field">
             <label htmlFor="password">{tr('auth.password')}</label>
-            <input
+            <PasswordInput
               id="password"
               name="password"
-              type="password"
               autoComplete="current-password"
-              required
+              show={tr('joie.auth.show')}
+              hide={tr('joie.auth.hide')}
             />
           </div>
+          <p className="auth-row">
+            <Link href="/forgot-password">{tr('auth.forgot')}</Link>
+          </p>
           {params['error'] === 'TWO_FACTOR_REQUIRED' ||
           params['error'] === 'INVALID_TWO_FACTOR_CODE' ? (
             <div className="field">
@@ -62,11 +66,8 @@ export default async function SignInPage({ searchParams }: { searchParams: Searc
             {tr('common.signIn')}
           </button>
         </form>
-        <p>
-          <Link href="/forgot-password">{tr('auth.forgot')}</Link>
-        </p>
-        <p>
-          <Link href="/register">{tr('auth.noAccount')}</Link>
+        <p className="auth-foot">
+          {tr('joie.biz.newBusiness')} <Link href="/register">{tr('joie.auth.registerTab')}</Link>
         </p>
       </main>
     </>

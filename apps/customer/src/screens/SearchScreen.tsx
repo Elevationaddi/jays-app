@@ -19,6 +19,8 @@ import {
   Sheet,
   SkeletonList,
   Toggle,
+  HiddenHeading,
+  TAP,
 } from '../components/joie';
 import { Text, TextInput } from '../components/Text';
 import { gridStyle, ProductCard } from '../components/ProductCard';
@@ -147,6 +149,7 @@ export function SearchScreen() {
 
   return (
     <Screen bleed footer={<Tabs />}>
+      <HiddenHeading>{tr('search.title')}</HiddenHeading>
       {/* C-03: back arrow and the live search field outlined in rosewood. */}
       <View style={styles.top}>
         <Pressable
@@ -154,6 +157,7 @@ export function SearchScreen() {
           accessibilityLabel={tr('store.back')}
           onPress={() => dispatch({ type: 'navigate', route: '/shop' })}
           hitSlop={10}
+          style={TAP}
         >
           <DirIcon Icon={ArrowLeft} size={22} />
         </Pressable>
@@ -178,6 +182,7 @@ export function SearchScreen() {
                 set({ q: undefined });
               }}
               hitSlop={10}
+              style={TAP}
             >
               <Text style={styles.clear}>{tr('joie.search.clear')}</Text>
             </Pressable>
@@ -262,7 +267,7 @@ export function SearchScreen() {
           accessibilityRole="button"
           accessibilityHint={tr('search.sort')}
           onPress={() => setSheet('sort')}
-          style={styles.sort}
+          style={[TAP, styles.sort]}
           hitSlop={8}
         >
           <Text style={styles.sortText}>{tr(`search.sort.${f.sort ?? 'newest'}`)}</Text>

@@ -13,7 +13,7 @@ export function ModeSwitch() {
       <Pressable
         key={mode}
         accessibilityRole="tab"
-        accessibilityState={{ selected }}
+        aria-selected={selected}
         onPress={() => dispatch({ type: 'chooseMode', mode })}
         style={({ pressed }) => [
           styles.option,

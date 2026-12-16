@@ -3,7 +3,7 @@ import { colors, radius } from '@jays/ui';
 import { ArrowLeft } from 'lucide-react-native';
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Cta, DirIcon, EmptyState, ImageSlot, SkeletonList } from '../components/joie';
+import { Cta, DirIcon, EmptyState, ImageSlot, SkeletonList, TAP } from '../components/joie';
 import { Text } from '../components/Text';
 import { Tabs } from '../components/Tabs';
 import { Banner, Screen } from '../components/ui';
@@ -108,7 +108,7 @@ export function CartScreen() {
         <DirIcon Icon={ArrowLeft} size={22} />
         <Text style={styles.backText}>{tr('joie.cart.continue')}</Text>
       </Pressable>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" aria-level={1} style={styles.title}>
         {tr('joie.cart.title')}
       </Text>
       {cart === 'loading' ? (
@@ -148,7 +148,7 @@ export function CartScreen() {
           {cart.groups.map((g) => (
             <View key={g.store.id} style={styles.group}>
               <View style={styles.groupHead}>
-                <Text style={styles.store} accessibilityRole="header">
+                <Text style={styles.store} accessibilityRole="header" aria-level={2}>
                   {g.store.name[state.locale]}
                 </Text>
                 <Text style={styles.muted}>{money(g.subtotalFils, state.locale)}</Text>
@@ -202,7 +202,7 @@ export function CartScreen() {
                       onPress={() => void change(l.variantId, 0)}
                       disabled={busy !== null}
                       hitSlop={8}
-                      style={{ alignSelf: 'flex-start' }}
+                      style={[TAP, { alignSelf: 'flex-start' }]}
                     >
                       <Text style={styles.remove}>{tr('cart.remove')}</Text>
                     </Pressable>
