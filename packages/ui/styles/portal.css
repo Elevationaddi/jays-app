@@ -2499,6 +2499,16 @@ a.table-row:hover strong {
   /* As many tiles per row as fit with a whole amount ("AED 40,800.70") on one line; never cut. */
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
 }
+.kpi-grid.six.money {
+  /* Six money tiles in one row cut "AED 45,887.30" at laptop widths (hosted QA 16 Dec,
+     P-BUG-007). Three per row keeps every amount whole. */
+  grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+}
+@media (min-width: 720px) {
+  .kpi-grid.six.money {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
 .kpi-grid.four {
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
   margin-bottom: 0;
@@ -2606,6 +2616,9 @@ a.kpi:hover .kpi-label {
   margin-bottom: 20px;
   font-size: 14px;
   overflow-x: auto;
+  /* overflow-x: auto makes overflow-y auto too; the tabs' -1px underline then shows a vertical
+     scroller beside the tabs (hosted QA 16 Dec, P-BUG-008). */
+  overflow-y: hidden;
 }
 .under-tabs a {
   padding: 10px 0;

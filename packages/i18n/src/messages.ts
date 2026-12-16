@@ -4313,7 +4313,7 @@ const ar: Record<MessageKey, string> = {
   'admin.finance.value': 'القيمة',
   'admin.finance.valueHint':
     'المبالغ بالدرهم (مثل 500.00)، ومهلة النزاع بالأيام، ويوم الدفعات من 1 (الاثنين) إلى 7، وضريبة العمولة نسبةً مئوية، والتسجيل 1 أو 0.',
-  'admin.finance.days': '{n} يوم',
+  'admin.finance.days': 'الأيام: {n}',
   'admin.finance.default': 'القيمة الافتراضية',
   'admin.finance.effectiveAt': 'يسري من',
   'admin.finance.effectiveHint': 'بتوقيت دبي. اتركه فارغًا ليسري الآن.',
