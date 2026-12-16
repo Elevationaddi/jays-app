@@ -2641,6 +2641,15 @@ a.kpi:hover .kpi-label {
 fieldset {
   min-width: 0;
 }
+.field {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Grid cells may shrink below their content's width (long figures wrap instead of widening the page). */
+.panel-grid > *,
+.cards > *,
+.kpi-grid > * {
+  min-width: 0;
+}
 input[type='file'] {
   max-width: 100%;
 }

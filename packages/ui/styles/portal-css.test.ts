@@ -9,6 +9,16 @@ describe('portal styles at phone widths', () => {
     expect(css).not.toMatch(/repeat\(auto-(fit|fill), minmax\(\d+px, 1fr\)\)/);
   });
 
+  it('caps grid minimums in the portal apps too', () => {
+    for (const app of ['business', 'admin']) {
+      const own = readFileSync(
+        new URL(`../../../apps/${app}/src/app/globals.css`, import.meta.url),
+        'utf8',
+      );
+      expect(own).not.toMatch(/repeat\(auto-(fit|fill), minmax\(\d+px, 1fr\)\)/);
+    }
+  });
+
   it('lets fieldsets and file inputs shrink to the screen', () => {
     expect(css).toMatch(/fieldset \{\s*min-width: 0;/);
     expect(css).toMatch(/input\[type='file'\] \{\s*max-width: 100%;/);
