@@ -12,6 +12,9 @@ export const STAGING_ACCESS_HEADER = 'x-staging-access';
  * - internal/cron: Vercel Cron, protected by CRON_SECRET;
  * - metrics: protected by METRICS_TOKEN;
  * - storage/objects: links opened by `<img>` tags and browsers, each HMAC-signed and short-lived;
+ * - media: public storefront, product and portfolio images opened by `<img>` tags, which cannot
+ *   add a header. Each answers only for an approved, public image (404 otherwise) and redirects
+ *   to a signed, short-lived storage/objects link;
  * - unsubscribe: links in emails, each carrying a signed one-time token;
  * - mock-psp: the mock test payment page opened in a browser (only exists with PSP_PROVIDER=mock).
  */
@@ -21,6 +24,7 @@ const OPEN_PREFIXES = [
   '/v1/internal/cron/',
   '/v1/metrics',
   '/v1/storage/objects/',
+  '/v1/media/',
   '/v1/unsubscribe',
   '/v1/mock-psp/',
 ];
