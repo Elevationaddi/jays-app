@@ -206,7 +206,9 @@ input[dir='ltr'] {
   color: var(--text);
 }
 
-.cards {
+/* Card grid. Not for table.cards (a table that becomes one card per row on phones): as a grid it
+   put the header and the rows side by side on desktop. */
+.cards:not(table) {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 24px;
